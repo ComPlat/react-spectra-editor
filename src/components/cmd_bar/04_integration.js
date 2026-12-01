@@ -162,7 +162,7 @@ const Integration = ({
             <Icon
               path={isFocusAddIntgSt ? mdiClose : mdiMathIntegral}
               size={iconSize}
-              color={iconColor(isFocusAddIntgSt)}
+              color={isFocusAddIntgSt ? '#d32f2f' : iconColor(false)}
               className={classNames(classes.iconMdi, 'icon-sv-bar-addint')}
             />
             {
@@ -194,26 +194,32 @@ const Integration = ({
           </MuButton>
         </span>
       </Tooltip>
-      <Tooltip title={<span className="txt-sv-tp">Set Integration Reference</span>}>
-        <span>
-          <MuButton
-            className={
-              classNames(
-                focusStyle(isFocusSetRefSt, classes),
-                'btn-set-inter-ref',
-              )
-            }
-            onClick={onSweepIntegtSR}
-          >
-            <Icon
-              path={mdiReflectVertical}
-              size={iconSize}
-              color={iconColor(isFocusSetRefSt)}
-              className={classNames(classes.iconMdi, 'icon-sv-bar-refint')}
-            />
-          </MuButton>
-        </span>
-      </Tooltip>
+      {
+        ignoreRef
+          ? null
+          : (
+            <Tooltip title={<span className="txt-sv-tp">Set Integration Reference</span>}>
+              <span>
+                <MuButton
+                  className={
+                    classNames(
+                      focusStyle(isFocusSetRefSt, classes),
+                      'btn-set-inter-ref',
+                    )
+                  }
+                  onClick={onSweepIntegtSR}
+                >
+                  <Icon
+                    path={mdiReflectVertical}
+                    size={iconSize}
+                    color={iconColor(isFocusSetRefSt)}
+                    className={classNames(classes.iconMdi, 'icon-sv-bar-refint')}
+                  />
+                </MuButton>
+              </span>
+            </Tooltip>
+          )
+      }
       {
         showIntegSplitToolsSt
           ? (

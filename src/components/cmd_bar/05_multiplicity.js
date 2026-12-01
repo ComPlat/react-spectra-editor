@@ -28,7 +28,7 @@ const styles = () => (
 
 const Multiplicity = ({
   classes, isFocusAddMpySt, disableAddMpySt, isFocusRmMpySt,
-  isFocusAddPeakSt, isFocusRmPeakSt,
+  isFocusAddPeakSt, isFocusRmPeakSt, disableMpyPeakSt,
   setUiSweepTypeAct, clearMpyAllAct, curveSt, multiplicitySt,
 }) => {
   const onSweepMutAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD);
@@ -89,6 +89,7 @@ const Multiplicity = ({
                 'btn-sv-bar-addpeakmpy',
               )
             }
+            disabled={disableMpyPeakSt}
             onClick={onPeakMutAdd}
           >
             <span className={classNames(classes.txt, 'txt-sv-bar-addpeakmpy')}>JP+</span>
@@ -104,6 +105,7 @@ const Multiplicity = ({
                 'btn-sv-bar-rmpeakmpy',
               )
             }
+            disabled={disableMpyPeakSt}
             onClick={onPeakMutRm}
           >
             <span className={classNames(classes.txt, 'txt-sv-bar-rmpeakmpy')}>JP-</span>
