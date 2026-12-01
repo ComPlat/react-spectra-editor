@@ -270,4 +270,37 @@ describe('standalone client sagas', () => {
       HTMLAnchorElement.prototype.click = click;
     }
   });
+
+  it('refreshes safely when shift is false or omitted, and omits shift_select_x when shift.peak is false', async () => {
+    const calls = installFetch({
+      ...convertRoute(nmr1HJcamp),
+      'file/refresh': { status: true, jcamp: encodeJcamp(nmr1HJcamp), img: 'refreshed-preview' },
+    });
+    const store = createClientStore();
+    await loadSpectrum(store);
+    calls.length = 0;
+
+    store.dispatch({
+      type: FILE.REFRESH_INIT,
+      payload: { peakStr: '1,2', shift: false },
+    });
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0].url).toBe('/api/v1/chemspectra/file/refresh');
+
+    store.dispatch({
+      type: FILE.REFRESH_INIT,
+      payload: { peakStr: '1,2', shift: undefined },
+    });
+    await waitFor(() => expect(calls).toHaveLength(2));
+    expect(calls[1].url).toBe('/api/v1/chemspectra/file/refresh');
+
+    store.dispatch({
+      type: FILE.REFRESH_INIT,
+      payload: { peakStr: '1,2', shift: { peak: false, ref: { name: 'CDCl3', value: 7.26 } } },
+    });
+    await waitFor(() => expect(calls).toHaveLength(3));
+    const refreshBody = formEntries(calls[2].options.body) as AnyRecord;
+    expect(refreshBody.shift_select_x).toBeUndefined();
+    expect(refreshBody.shift_ref_name).toBe('CDCl3');
+  });
 });

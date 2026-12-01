@@ -15,6 +15,8 @@ interface SectionLoadingState {
 }
 
 class SectionLoading extends React.Component<Record<string, unknown>, SectionLoadingState> {
+  timeoutId: ReturnType<typeof setTimeout> | null = null;
+
   constructor(props: Record<string, unknown>) {
     super(props);
 
@@ -24,7 +26,14 @@ class SectionLoading extends React.Component<Record<string, unknown>, SectionLoa
   }
 
   componentDidMount() {
-    setTimeout(() => this.setState({ loading: false }), 5000);
+    this.timeoutId = setTimeout(() => this.setState({ loading: false }), 5000);
+  }
+
+  componentWillUnmount() {
+    if (this.timeoutId !== null) {
+      clearTimeout(this.timeoutId);
+      this.timeoutId = null;
+    }
   }
 
   renderLoading() {

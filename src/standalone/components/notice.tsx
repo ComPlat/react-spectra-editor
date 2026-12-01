@@ -25,10 +25,6 @@ import type { StandaloneRootState } from '../reducers/index';
 import type { NoticeState, NoticeVariant } from '../reducers/reducer_notice';
 import type { WithStylesProps } from '../../types/index';
 
-interface LegacySpacing {
-  unit?: number;
-}
-
 const stylesBar = (theme: Theme) => ({
   success: {
     backgroundColor: green[600],
@@ -47,7 +43,7 @@ const stylesBar = (theme: Theme) => ({
   },
   iconVariant: {
     opacity: 0.9,
-    marginRight: (theme.spacing as unknown as LegacySpacing).unit,
+    marginRight: theme.spacing(1),
   },
   message: {
     display: 'flex',
@@ -104,7 +100,6 @@ function BarContent(props: BarContentProps) {
             key="close"
             aria-label="Close"
             color="inherit"
-            className={classes.close}
             onClick={onClose}
             size="large"
           >
@@ -126,7 +121,7 @@ const BarContentWrapper = withStyles(stylesBar)(BarContent);
 // - - - - - - - - - - - - - - - - - - - - - - - - - - -
 const stylesNotice = (theme: Theme) => ({
   margin: {
-    margin: (theme.spacing as unknown as LegacySpacing).unit,
+    margin: theme.spacing(1),
   },
 });
 

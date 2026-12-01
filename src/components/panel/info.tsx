@@ -331,6 +331,7 @@ const InfoPanel = ({
   const {
     title, observeFrequency, solventName, secData,
   } = feature;
+  const parsedObserveFrequency = parseInt(String(observeFrequency), 10);
   const { dscMetaData } = metaSt;
   const { curveIdx } = curveSt;
   const { curves = [] } = detectorSt || {};
@@ -402,8 +403,9 @@ const InfoPanel = ({
             ? (
               <div className={classNames(classes.rowRoot, classes.rowEven)}>
                 <span className={classNames(classes.tTxt, classes.tHead, 'txt-sv-panel-txt')}>Freq : </span>
-                {/* eslint-disable-next-line no-constant-binary-expression */}
-                <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{ `${parseInt(String(observeFrequency), 10)} MHz` || ' - ' }</span>
+                <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>
+                  {Number.isFinite(parsedObserveFrequency) ? `${parsedObserveFrequency} MHz` : ' - '}
+                </span>
               </div>
             )
             : null
