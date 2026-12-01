@@ -9,7 +9,7 @@ var _utils = require("./utils");
 var _persistence = require("./persistence");
 var _uvvis = require("./uvvis");
 var _pageValue = require("../../features/lc-ms/parsing/pageValue");
-/* eslint-disable prefer-object-spread, import/prefer-default-export */
+/* eslint-disable prefer-object-spread */
 
 const updateLcmsData = (state, action) => {
   const {

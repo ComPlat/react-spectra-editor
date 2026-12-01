@@ -38,5 +38,5 @@ const LIST_WAVE_LENGTH: WavelengthOption[] = [
 ];
 
 export {
-  LIST_WAVE_LENGTH, // eslint-disable-line import/prefer-default-export
+  LIST_WAVE_LENGTH,
 };

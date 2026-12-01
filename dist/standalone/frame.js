@@ -5,7 +5,6 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.default = void 0;
-var _react = _interopRequireDefault(require("react"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _ScopedCssBaseline = _interopRequireDefault(require("@mui/material/ScopedCssBaseline"));
 var _styles = require("@mui/material/styles");

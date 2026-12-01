@@ -1,4 +1,3 @@
-import React from 'react';
 import { render } from '@testing-library/react';
 import { TabLabel } from '../../../../components/common/comps';
 import '@testing-library/jest-dom';

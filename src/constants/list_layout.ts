@@ -26,5 +26,5 @@ const LIST_LAYOUT = {
 } as const;
 
 export {
-  LIST_LAYOUT, // eslint-disable-line import/prefer-default-export
+  LIST_LAYOUT,
 };

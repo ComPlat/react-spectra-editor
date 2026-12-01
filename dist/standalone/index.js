@@ -5,7 +5,6 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.ChemSpectraClient = ChemSpectraClient;
-var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _store = _interopRequireDefault(require("./store"));
 var _frame = _interopRequireDefault(require("./frame"));

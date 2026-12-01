@@ -402,6 +402,7 @@ const InfoPanel = ({
             ? (
               <div className={classNames(classes.rowRoot, classes.rowEven)}>
                 <span className={classNames(classes.tTxt, classes.tHead, 'txt-sv-panel-txt')}>Freq : </span>
+                {/* eslint-disable-next-line no-constant-binary-expression */}
                 <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{ `${parseInt(String(observeFrequency), 10)} MHz` || ' - ' }</span>
               </div>
             )

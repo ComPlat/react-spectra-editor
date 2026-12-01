@@ -1,5 +1,4 @@
 /* eslint-disable react/jsx-indent */
-import React from 'react';
 import classNames from 'classnames';
 
 import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';

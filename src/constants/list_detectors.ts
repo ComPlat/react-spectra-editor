@@ -18,5 +18,5 @@ const LIST_DETECTORS: DetectorOption[] = [
 ];
 
 export {
-  LIST_DETECTORS, // eslint-disable-line import/prefer-default-export
+  LIST_DETECTORS,
 };

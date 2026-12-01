@@ -5,7 +5,7 @@ import { EDITPEAK, MANAGER } from '../../../constants/action_type';
 describe('Test redux reducer for edit peak', () => {
   interface PeaksState {
     selectedIdx: number,
-    peaks: Object[]
+    peaks: Record<string, any>[]
   }
 
   interface PeaksAction {

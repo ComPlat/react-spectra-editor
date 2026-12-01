@@ -1,6 +1,6 @@
 /* eslint-disable prefer-object-spread, react/jsx-one-expression-per-line,
 react/function-component-definition, max-len */
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 import { bindActionCreators } from 'redux';

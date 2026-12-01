@@ -5,7 +5,7 @@ import type { Point2D } from '../../../helpers/converter';
 
 describe('Test Converter', () => {
   type VoltammetryPeaks = { max: any, min: any, pecker: any}
-  type EditPeaks = { selectedIdx: number, peaks: {}[]}
+  type EditPeaks = { selectedIdx: number, peaks: Record<string, any>[]}
 
   describe('Convert peak to xy data', () => {
     it('ToXY without data', () => {

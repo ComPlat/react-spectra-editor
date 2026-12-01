@@ -17,5 +17,5 @@ const LIST_AXES: {
 };
 
 export {
-  LIST_AXES, // eslint-disable-line import/prefer-default-export
+  LIST_AXES,
 };

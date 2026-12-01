@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   render, act, waitFor, configure,
 } from '@testing-library/react';

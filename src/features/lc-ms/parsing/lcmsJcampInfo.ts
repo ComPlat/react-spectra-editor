@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 import type { AnyRecord } from '../../../types/index';
 import { parsePageValue } from './lcmsMsPage';
 

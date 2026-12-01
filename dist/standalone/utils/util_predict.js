@@ -17,6 +17,4 @@ const parsePredictionJson = str => {
   const result = json?.output?.result;
   return Array.isArray(result) ? json : null;
 };
-
-// eslint-disable-line import/prefer-default-export
 exports.parsePredictionJson = parsePredictionJson;

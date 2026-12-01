@@ -1,6 +1,5 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition */
-import React from 'react';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';

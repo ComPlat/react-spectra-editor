@@ -25,4 +25,4 @@ const parsePredictionJson = (str: string): PredictionJson | null => {
   return Array.isArray(result) ? (json as PredictionJson) : null;
 };
 
-export { parsePredictionJson }; // eslint-disable-line import/prefer-default-export
+export { parsePredictionJson };

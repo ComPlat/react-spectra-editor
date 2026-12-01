@@ -1,6 +1,5 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition, max-len */
-import React from 'react';
 import { connect } from 'react-redux';
 import type { Dispatch } from 'redux';
 import classNames from 'classnames';

@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 import type { AnyRecord } from '../../../types/index';
 
 export const parseFeaturePageValue = (feature?: AnyRecord | null): number | null => {

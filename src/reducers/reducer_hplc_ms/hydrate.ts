@@ -1,4 +1,4 @@
-/* eslint-disable prefer-object-spread, import/prefer-default-export */
+/* eslint-disable prefer-object-spread */
 import { getLcMsInfo } from '../../helpers/extractEntityLCMS';
 import {
   normalizeSpectrumId,

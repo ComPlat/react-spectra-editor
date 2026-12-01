@@ -1,4 +1,3 @@
-/* eslint-disable import/prefer-default-export */
 import { SEC } from '../constants/action_type';
 
 const updateDetector = <T = any>(payload: T) => ({

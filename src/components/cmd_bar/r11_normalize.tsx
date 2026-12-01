@@ -1,5 +1,4 @@
 /* eslint-disable prefer-object-spread, react/function-component-definition */
-import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 import type { Dispatch } from 'redux';

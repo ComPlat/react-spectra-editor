@@ -7,7 +7,7 @@ import { LIST_LAYOUT } from '../../../constants/list_layout';
 
 describe('Test redux curve reducer', () => {
   interface CurveState {
-    listCurves: Object[]
+    listCurves: Record<string, any>[]
     curveIdx: number
   }
 

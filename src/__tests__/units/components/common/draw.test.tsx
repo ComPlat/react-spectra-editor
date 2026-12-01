@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import * as d3 from 'd3';
