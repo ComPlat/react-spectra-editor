@@ -26,6 +26,7 @@ import MultiFocus from './multi_focus';
 import {
   drawMain, drawLabel, drawDisplay, drawDestroy, drawArrowOnCurve,
 } from '../common/draw';
+import { maxY } from '../../helpers/normalize';
 
 // Fallback size, and the aspect used when the host leaves the height open - see
 // ContainerSize. 9/12 matches the `xs={9}` chart column of MultiJcampsViewer, the only
@@ -190,7 +191,10 @@ class ViewerMulti extends React.Component {
       const baseUnit = /mA/i.test(String(yyLabel)) ? 'mA' : 'A';
       yyLabel = `Current density in ${baseUnit}/${areaUnit}`;
     }
-    if (curveSt && curveSt.isNormalized && !Format.isCyclicVoltaLayout(props.layoutSt)) {
+    // MultiFocus only normalises against a working curve with a positive peak; label
+    // the axis as percent only when it does.
+    if (curveSt && curveSt.isNormalized && !Format.isCyclicVoltaLayout(props.layoutSt)
+      && maxY(props.seed) > 0) {
       yyLabel = 'Normalized intensity in %';
     }
     return { xxLabel, yyLabel };
