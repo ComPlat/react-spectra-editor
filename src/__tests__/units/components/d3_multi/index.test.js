@@ -93,3 +93,23 @@ describe('<ViewerMulti /> chart size', () => {
     expect(viewBox(container)).toEqual(first);
   });
 });
+
+describe('<ViewerMulti /> y-axis label when normalised', () => {
+  const { resolveAxisLabels } = ViewerMulti.WrappedComponent.prototype;
+  const labelFor = (seed) => resolveAxisLabels({
+    curveSt: { curveIdx: 0, isNormalized: true },
+    xLabel: 'ppm',
+    yLabel: 'I',
+    layoutSt: '1H',
+    seed,
+  }).yyLabel;
+
+  it('labels the axis as percent when the working curve has a positive peak', () => {
+    expect(labelFor([{ x: 1, y: 0 }, { x: 2, y: 5 }])).toEqual('Normalized intensity in %');
+  });
+
+  // MultiFocus leaves such a chart in raw units, so the label must too.
+  it('keeps the raw label when the working curve has no positive peak', () => {
+    expect(labelFor([{ x: 1, y: -3 }, { x: 2, y: 0 }])).toEqual('I');
+  });
+});

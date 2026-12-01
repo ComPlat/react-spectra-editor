@@ -166,44 +166,6 @@ const handleDescriptionChanged = (content, delta, source, editor, onDescriptionC
   if (!onDescriptionChanged) return;
   onDescriptionChanged(normalizeQuillValue(content), delta, source, editor);
 };
-const aucValue = (integration, hplcMsSt) => {
-  const values = [];
-  const stackIntegration = integration?.stack;
-  if (Array.isArray(stackIntegration)) {
-    let sumVal = 0.0;
-    stackIntegration.forEach(inte => {
-      if (inte.absoluteArea) {
-        sumVal += inte.absoluteArea;
-      }
-    });
-    sumVal = sumVal.toFixed(2);
-    stackIntegration.forEach(inte => {
-      if (inte.absoluteArea) {
-        const areaVal = inte.absoluteArea.toFixed(2);
-        const percent = (areaVal * 100 / sumVal).toFixed(2);
-        const valStr = areaVal + " (" + percent + "%)"; // eslint-disable-line
-        values.push(valStr);
-      }
-    });
-  }
-  const spectraList = hplcMsSt?.uvvis?.spectraList || [];
-  const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
-  spectraList.forEach((spectrum, idx) => {
-    const wavelength = listWaveLength[idx];
-    const integrations = spectrum?.integrations || [];
-    if (integrations.length > 0) {
-      const sumArea = integrations.reduce((sum, integ) => sum + (integ.absoluteArea ?? integ.area ?? 0), 0);
-      const integrationStrings = integrations.map(integ => {
-        const rawArea = integ.absoluteArea ?? integ.area ?? 0;
-        const areaVal = rawArea.toFixed(2);
-        const percent = sumArea > 0 ? (rawArea * 100 / sumArea).toFixed(2) : '0.00';
-        return `${areaVal} (${percent}%)`;
-      });
-      values.push(`[${wavelength} nm]: ${integrationStrings.join(', ')}`);
-    }
-  });
-  return values.join('\n');
-};
 const SECData = ({
   classes,
   layout,
@@ -336,6 +298,25 @@ DSCData.propTypes = {
   dscMetaData: _propTypes.default.object,
   updateAction: _propTypes.default.func.isRequired
 };
+
+// LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store, not in
+// `integration`: one line per wavelength that has any.
+const lcmsAucLines = hplcMsSt => {
+  const spectraList = hplcMsSt?.uvvis?.spectraList || [];
+  const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
+  return spectraList.flatMap((spectrum, idx) => {
+    const integrations = spectrum?.integrations || [];
+    if (integrations.length === 0) return [];
+    const areaOf = integ => integ.absoluteArea ?? integ.area ?? 0;
+    const sumArea = integrations.reduce((sum, integ) => sum + areaOf(integ), 0);
+    const values = integrations.map(integ => {
+      const area = areaOf(integ);
+      const percent = sumArea > 0 ? (area * 100 / sumArea).toFixed(2) : '0.00';
+      return `${area.toFixed(2)} (${percent}%)`;
+    });
+    return [`[${listWaveLength[idx]} nm]: ${values.join(', ')}`];
+  });
+};
 const InfoPanel = ({
   classes,
   expand,
@@ -355,8 +336,8 @@ const InfoPanel = ({
   detectorSt,
   metaSt,
   updateDSCMetaDataAct,
-  hplcMsSt,
-  entities
+  entities,
+  hplcMsSt
 }) => {
   if (!feature) return null;
   const msExactMass = _format.default.isMsLayout(layoutSt) && exactMass ? formatMsExactMass(exactMass) : null;
@@ -393,9 +374,9 @@ const InfoPanel = ({
   } = shiftSt;
   const selectedShift = shifts[curveIdx];
   let showSolvName = solventName;
-  if (selectedShift !== undefined) {
-    const shiftName = selectedShift.ref.name;
-    showSolvName = shiftName === '- - -' ? solventName : shiftName;
+  const shiftName = selectedShift?.ref?.name;
+  if (shiftName && shiftName !== '- - -') {
+    showSolvName = shiftName;
   }
   let originStack = null;
   if (integration) {
@@ -483,7 +464,7 @@ const InfoPanel = ({
           children: "Area under curve (AUC):"
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("br", {}), /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           className: (0, _classnames.default)(classes.tTxt, classes.tTxtSim, 'txt-sv-panel-txt'),
-          children: aucValue(integration)
+          children: _format.default.formatHplcAucPanel(integration, feature)
         })]
       }) : null, /*#__PURE__*/(0, _jsxRuntime.jsx)(DSCData, {
         classes: classes,
@@ -533,7 +514,7 @@ const InfoPanel = ({
           wordBreak: 'break-word',
           marginBottom: '100px'
         },
-        children: aucValue(integration, hplcMsSt).split('\n').map((line, idx) => /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
+        children: [_format.default.formatHplcAucPanel(integration, feature), ...lcmsAucLines(hplcMsSt)].filter(Boolean).map((line, idx) => /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
           children: line
         }, idx))
       })]
@@ -572,8 +553,8 @@ InfoPanel.propTypes = {
   exactMass: _propTypes.default.string,
   detectorSt: _propTypes.default.object.isRequired,
   metaSt: _propTypes.default.object.isRequired,
+  hplcMsSt: _propTypes.default.object,
   updateDSCMetaDataAct: _propTypes.default.func.isRequired,
-  hplcMsSt: _propTypes.default.object.isRequired,
   entities: _propTypes.default.array
 };
 var _default = exports.default = (0, _reactRedux.connect)(
