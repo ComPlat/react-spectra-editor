@@ -1,6 +1,5 @@
 /* eslint-disable default-param-last */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { JCAMP } from '../constants/action_type';
+import { FILE, JCAMP } from '../constants/action_type';
 import type { AnyRecord, AppAction } from '../../types/index';
 
 export interface JcampState {
@@ -17,8 +16,13 @@ const jcampReducer = (state: JcampState = initialState, action: AppAction): Jcam
   switch (action.type) {
     case JCAMP.ADD_OTHERS_RDC:
       return addOthers(action.payload);
-    default:
+    case FILE.ADD_DONE:
+    case FILE.CONVERT_DONE:
+    case FILE.ADD_FAIL:
+    case FILE.CONVERT_FAIL:
       return initialState;
+    default:
+      return state;
   }
 };
 

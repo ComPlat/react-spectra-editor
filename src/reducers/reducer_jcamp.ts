@@ -41,9 +41,10 @@ const addOthers = (
     selectedJcamp,
     { others: [...decoOthers].slice(0, 5), addOthersCb },
   );
-  jcamps[selectedIdx] = newJcamp;
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
 
-  return Object.assign({}, state, { jcamps });
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 
 const rmOthersOne = (state: JcampState, payload: number): JcampState => {
@@ -55,8 +56,9 @@ const rmOthersOne = (state: JcampState, payload: number): JcampState => {
   const nextOther = others.filter((_, i) => i !== idx);
 
   const newJcamp = Object.assign({}, selectedJcamp, { others: nextOther });
-  jcamps[selectedIdx] = newJcamp;
-  return Object.assign({}, state, { jcamps });
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 
 const toggleShow = (state: JcampState, payload: number): JcampState => {
@@ -72,8 +74,9 @@ const toggleShow = (state: JcampState, payload: number): JcampState => {
   });
 
   const newJcamp = Object.assign({}, selectedJcamp, { others: nextOthers });
-  jcamps[selectedIdx] = newJcamp;
-  return Object.assign({}, state, { jcamps });
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 
 const layoutReducer = (state: JcampState = initialState, action: AppAction): JcampState => {

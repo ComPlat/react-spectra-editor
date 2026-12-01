@@ -64,13 +64,15 @@ const initSpectra: VoltammetrySpectraItem = {
 
 const addPairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload !== undefined) {
-    let spectra = spectraList[payload];
-    if (!spectra) {
-      spectra = initSpectra;
-      spectraList.push(spectra);
-    }
+    const spectraList = [...state.spectraList];
+    const spectra = spectraList[payload] || {
+      ...initSpectra,
+      list: [],
+      origin: [],
+      shift: { ...initSpectra.shift },
+      history: [],
+    };
     const { list, selectedIdx } = spectra;
     let index = selectedIdx;
     index += 1;
@@ -89,15 +91,18 @@ const addPairPeak = (state: VoltammetryState, action: AppAction): VoltammetrySta
 
 const removePairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload !== undefined) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     if (spectra) {
-      const { list, origin } = spectra;
-      list.splice(index, 1);
-      origin.splice(index, 1);
-      spectraList[jcampIdx] = Object.assign({}, spectra, { list, selectedIdx: index, origin });
+      const nextList = spectra.list.filter((_, i) => i !== index);
+      const nextOrigin = spectra.origin.filter((_, i) => i !== index);
+      spectraList[jcampIdx] = Object.assign(
+        {},
+        spectra,
+        { list: nextList, selectedIdx: index, origin: nextOrigin },
+      );
       return Object.assign({}, state, { spectraList });
     }
     return state;
@@ -120,9 +125,9 @@ const addPeak = (
   isMax = true,
 ): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { peak, index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const { list } = spectra;
     const newList = list.map((item) => {  // eslint-disable-line
@@ -156,21 +161,21 @@ const removePeak = (
   isMax = true,
 ): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    if (isMax) {
-      pairPeak.max = null;
-    } else {
-      pairPeak.min = null;
-    }
-    pairPeak.e12 = getE12(pairPeak);
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => {
+      if (idx !== index) return item;
+      const updated: VoltammetryPairPeak = Object.assign(
+        {},
+        item,
+        isMax ? { max: null } : { min: null },
+      );
+      updated.e12 = getE12(updated);
+      updated.updatedAt = Date.now();
+      return updated;
+    });
 
     spectraList[jcampIdx] = Object.assign(
       {},
@@ -187,7 +192,7 @@ const removePeak = (
 const selectPairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   if (payload !== undefined) {
-    const { spectraList } = state;
+    const spectraList = [...state.spectraList];
     const { index, jcampIdx } = payload;
     const spectra = spectraList[jcampIdx];
     if (spectra) {
@@ -202,7 +207,7 @@ const selectPairPeak = (state: VoltammetryState, action: AppAction): Voltammetry
 const setWorkWithMaxPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   if (payload !== undefined) {
-    const { spectraList } = state;
+    const spectraList = [...state.spectraList];
     const { isMax, jcampIdx } = payload;
     const spectra = spectraList[jcampIdx];
     if (spectra) {
@@ -216,16 +221,13 @@ const setWorkWithMaxPeak = (state: VoltammetryState, action: AppAction): Voltamm
 
 const addPecker = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { peak, index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    pairPeak.pecker = peak;
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => (
+      idx === index ? Object.assign({}, item, { pecker: peak, updatedAt: Date.now() }) : item
+    ));
 
     spectraList[jcampIdx] = Object.assign(
       {},
@@ -241,16 +243,13 @@ const addPecker = (state: VoltammetryState, action: AppAction): VoltammetryState
 
 const removePecker = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    pairPeak.pecker = null;
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => (
+      idx === index ? Object.assign({}, item, { pecker: null, updatedAt: Date.now() }) : item
+    ));
 
     spectraList[jcampIdx] = Object.assign(
       {},
@@ -266,9 +265,9 @@ const removePecker = (state: VoltammetryState, action: AppAction): VoltammetrySt
 
 const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const {
       list, shift, hasRefPeak, history,
@@ -276,13 +275,14 @@ const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState =>
     const newShift = Object.assign({}, shift);
     const refPeaks = list.filter((pairPeak) => pairPeak.isRef === true);
     let offset = 0.0;
+    let newList: VoltammetryPairPeak[];
     if (hasRefPeak) {
       const currRefPeaks = refPeaks[0];
       newShift.ref = currRefPeaks;
       const { val } = shift;
       const { e12 } = currRefPeaks;
       offset = (e12 as number) - val;
-      const newList = spectra.list.map((pairPeak) => { //eslint-disable-line
+      newList = spectra.list.map((pairPeak) => { //eslint-disable-line
         const {
           max, min, pecker, isRef,
         } = pairPeak;
@@ -310,14 +310,12 @@ const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState =>
         }
         return newPairPeak;
       });
-      history.push(...[newList]);
-      spectra.list = newList;
     } else {
       newShift.ref = null;
       const { val } = newShift;
       offset = val;
 
-      const newList = spectra.origin.map((pairPeak) => { //eslint-disable-line
+      newList = spectra.origin.map((pairPeak) => { //eslint-disable-line
         const {
           max, min, pecker,
         } = pairPeak;
@@ -339,15 +337,15 @@ const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState =>
         return newPairPeak;
       });
 
-      history.push(...[newList]);
-      spectra.list = newList;
       newShift.prevValue = parseFloat(String(offset));
     }
 
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
-      { shift: newShift, jcampIdx },
+      {
+        list: newList, history: [...history, newList], shift: newShift, jcampIdx,
+      },
     );
     return Object.assign({}, state, { spectraList });
   }
@@ -356,30 +354,30 @@ const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState =>
 
 const selectRefPeaks = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx, checked } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const { list, shift, history } = spectra;
-    const newShift = shift;
-    const newList = list;
-    newList.forEach((pairPeak, idx) => {
-      const newPairPeak = pairPeak;
-      newPairPeak.isRef = false;
-      newPairPeak.updatedAt = Date.now();
-      if (idx === index) {
-        newPairPeak.isRef = checked;
-        newList[index] = newPairPeak;
-      }
-    });
+    const newShift = Object.assign({}, shift);
+    const newList = list.map((pairPeak, idx) => (
+      Object.assign({}, pairPeak, {
+        isRef: idx === index ? checked : false,
+        updatedAt: Date.now(),
+      })
+    ));
     const refPeaks = newList.filter((pairPeak) => pairPeak.isRef === true);
     const hasRefPeak = refPeaks.length > 0;
-    history.push(...[newList]);
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
       {
-        list: newList, selectedIdx: index, jcampIdx, hasRefPeak, shift: newShift,
+        list: newList,
+        selectedIdx: index,
+        jcampIdx,
+        hasRefPeak,
+        shift: newShift,
+        history: [...history, newList],
       },
     );
     return Object.assign({}, state, { spectraList });
@@ -389,9 +387,9 @@ const selectRefPeaks = (state: VoltammetryState, action: AppAction): Voltammetry
 
 const selectRefFactor = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { factor, curveIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[curveIdx];
     const { shift } = spectra;
     const newShift = Object.assign({}, shift);

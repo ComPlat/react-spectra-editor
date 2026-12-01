@@ -28,7 +28,7 @@ const updateAxis = (
   isYAxis = false,
 ): AxesState => {
   const { value, curveIndex } = payload;
-  const { axes } = state;
+  const axes = [...state.axes];
   let selectedAxes = axes[curveIndex];
   if (!selectedAxes) {
     selectedAxes = { xUnit: '', yUnit: '' };

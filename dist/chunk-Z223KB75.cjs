@@ -1,11 +1,11 @@
-// src/app.tsx
-import { Provider } from "react-redux";
-import { createStore, compose as compose8, applyMiddleware } from "redux";
-import { StyledEngineProvider as StyledEngineProvider2 } from "@mui/material";
-import createSagaMiddleware from "redux-saga";
+"use strict";Object.defineProperty(exports, "__esModule", {value: true}); function _interopRequireWildcard(obj) { if (obj && obj.__esModule) { return obj; } else { var newObj = {}; if (obj != null) { for (var key in obj) { if (Object.prototype.hasOwnProperty.call(obj, key)) { newObj[key] = obj[key]; } } } newObj.default = obj; return newObj; } } function _interopRequireDefault(obj) { return obj && obj.__esModule ? obj : { default: obj }; } function _nullishCoalesce(lhs, rhsFn) { if (lhs != null) { return lhs; } else { return rhsFn(); } } function _optionalChain(ops) { let lastAccessLHS = undefined; let value = ops[0]; let i = 1; while (i < ops.length) { const op = ops[i]; const fn = ops[i + 1]; i += 2; if ((op === 'optionalAccess' || op === 'optionalCall') && value == null) { return undefined; } if (op === 'access' || op === 'optionalAccess') { lastAccessLHS = value; value = fn(value); } else if (op === 'call' || op === 'optionalCall') { value = fn((...args) => value.call(lastAccessLHS, ...args)); lastAccessLHS = undefined; } } return value; } var _class;// src/app.tsx
+var _reactredux = require('react-redux');
+var _redux = require('redux');
+var _material = require('@mui/material');
+var _reduxsaga = require('redux-saga'); var _reduxsaga2 = _interopRequireDefault(_reduxsaga);
 
 // src/reducers/index.ts
-import { combineReducers } from "redux";
+
 
 // src/constants/action_type.ts
 var THRESHOLD = {
@@ -339,11 +339,10 @@ var thresholdReducer = (state = initialState, action) => {
 var reducer_threshold_default = thresholdReducer;
 
 // src/reducers/reducer_edit_peak.ts
-import undoable from "redux-undo";
+var _reduxundo = require('redux-undo'); var _reduxundo2 = _interopRequireDefault(_reduxundo);
 
 // src/reducers/undo_redo_config.ts
-import { includeAction } from "redux-undo";
-var integrationLegacy = INTEGRATION;
+
 var undoRedoActions = [
   EDITPEAK.ADD_POSITIVE,
   EDITPEAK.ADD_NEGATIVE,
@@ -365,7 +364,6 @@ var undoRedoActions = [
   INTEGRATION.SPLIT,
   INTEGRATION.ADD_VISUAL_SPLIT,
   INTEGRATION.RM_VISUAL_SPLIT,
-  integrationLegacy.RESET_ALL,
   INTEGRATION.CLEAR_ALL,
   MULTIPLICITY.PEAK_RM_BY_PANEL_RDC,
   MULTIPLICITY.PEAK_RM_BY_UI_RDC,
@@ -382,7 +380,7 @@ var undoRedoConfig = {
   debug: false,
   limit: 10,
   ignoreInitialState: false,
-  filter: includeAction(undoRedoActions),
+  filter: _reduxundo.includeAction.call(void 0, undoRedoActions),
   clearHistoryType: [
     EDITPEAK.SHIFT,
     EDITPEAK.CLEAR_ALL,
@@ -393,16 +391,7 @@ var undoRedoConfig = {
     MANAGER.RESET_INIT_MS,
     MANAGER.RESET_INIT_COMMON_WITH_INTERGATION
   ],
-  neverSkipReducer: [
-    EDITPEAK.SHIFT,
-    EDITPEAK.CLEAR_ALL,
-    MANAGER.RESETALL,
-    MANAGER.RESETSHIFT,
-    MANAGER.RESET_INIT_COMMON,
-    MANAGER.RESET_INIT_NMR,
-    MANAGER.RESET_INIT_MS,
-    MANAGER.RESET_INIT_COMMON_WITH_INTERGATION
-  ]
+  neverSkipReducer: true
 };
 
 // src/helpers/calc.ts
@@ -582,7 +571,7 @@ var editPeakReducer = (state = initialState2, action) => {
       return undoRedoActions.indexOf(action.type) >= 0 ? Object.assign({}, state) : state;
   }
 };
-var undoableEditPeakReducer = undoable(
+var undoableEditPeakReducer = _reduxundo2.default.call(void 0, 
   editPeakReducer,
   undoRedoConfig
 );
@@ -592,7 +581,6 @@ var reducer_edit_peak_default = undoableEditPeakReducer;
 var initialState3 = {
   btnSubmit: false
 };
-var legacyEditPeak = EDITPEAK;
 var statusReducer = (state = initialState3, action) => {
   switch (action.type) {
     case STATUS.TOGGLEBTNSUBMIT:
@@ -610,10 +598,10 @@ var statusReducer = (state = initialState3, action) => {
         // !state.btnSubmit
       );
     case STATUS.ENABLEBTNALL:
-    case legacyEditPeak.ADDPOSITIVE:
-    case legacyEditPeak.RMPOSITIVE:
-    case legacyEditPeak.ADDNEGATIVE:
-    case legacyEditPeak.RMNEGATIVE:
+    case EDITPEAK.ADD_POSITIVE:
+    case EDITPEAK.RM_POSITIVE:
+    case EDITPEAK.ADD_NEGATIVE:
+    case EDITPEAK.RM_NEGATIVE:
     case THRESHOLD.UPDATE_VALUE:
     case THRESHOLD.RESET_VALUE:
       return Object.assign(
@@ -630,7 +618,7 @@ var statusReducer = (state = initialState3, action) => {
     case MANAGER.RESETALL:
       return initialState3;
     default:
-      return initialState3;
+      return state;
   }
 };
 var reducer_status_default = statusReducer;
@@ -1493,7 +1481,7 @@ var toPeakStr = (peaks) => {
   return str;
 };
 var extractUvvisLcmsPeaks = (hplcMsSt) => {
-  if (!hplcMsSt?.uvvis) {
+  if (!_optionalChain([hplcMsSt, 'optionalAccess', _2 => _2.uvvis])) {
     return "{}";
   }
   const { listWaveLength = [], spectraList = [] } = hplcMsSt.uvvis;
@@ -1534,11 +1522,11 @@ var spectraOps = {
 };
 var shiftAnchorX = (selectedShift) => {
   if (!selectedShift) return null;
-  const x = selectedShift.ref?.value ?? selectedShift.peak?.x;
+  const x = _nullishCoalesce(_optionalChain([selectedShift, 'access', _3 => _3.ref, 'optionalAccess', _4 => _4.value]), () => ( _optionalChain([selectedShift, 'access', _5 => _5.peak, 'optionalAccess', _6 => _6.x])));
   return x == null ? null : x;
 };
 var rmRef = (peaks, shift, atIndex = 0) => {
-  if (!shift?.shifts) return peaks;
+  if (!_optionalChain([shift, 'optionalAccess', _7 => _7.shifts])) return peaks;
   const refValue = shiftAnchorX(shift.shifts[atIndex]);
   if (refValue == null) return peaks;
   return peaks.map(
@@ -1549,7 +1537,7 @@ var isValidLcmsWavelengthLabel = (wl) => Number.isFinite(wl) && wl > 0;
 var LCMS_INTEGRATION_EXPORT_MODES = ["percent", "area", "both"];
 var isLcmsIntegrationExportMode = (v) => typeof v === "string" && LCMS_INTEGRATION_EXPORT_MODES.includes(v);
 var formatedLCMS = (hplcMsSt, isAscend, decimal, options2 = {}) => {
-  if (!hplcMsSt?.uvvis) {
+  if (!_optionalChain([hplcMsSt, 'optionalAccess', _8 => _8.uvvis])) {
     return "";
   }
   const {
@@ -1558,7 +1546,7 @@ var formatedLCMS = (hplcMsSt, isAscend, decimal, options2 = {}) => {
   } = options2;
   let lcmsIntegrationsExport = modeOpt;
   if (!isLcmsIntegrationExportMode(lcmsIntegrationsExport)) {
-    lcmsIntegrationsExport = hplcMsSt?.lcmsIntegrationsExport;
+    lcmsIntegrationsExport = _optionalChain([hplcMsSt, 'optionalAccess', _9 => _9.lcmsIntegrationsExport]);
   }
   if (!isLcmsIntegrationExportMode(lcmsIntegrationsExport)) {
     lcmsIntegrationsExport = includeIntegrationArea ? "both" : "percent";
@@ -1578,7 +1566,7 @@ var formatedLCMS = (hplcMsSt, isAscend, decimal, options2 = {}) => {
     }
     const peaks = spectrum.peaks || [];
     const integrations = spectrum.integrations || [];
-    const stack = integrations?.[0]?.stack;
+    const stack = _optionalChain([integrations, 'optionalAccess', _10 => _10[0], 'optionalAccess', _11 => _11.stack]);
     const hasStack = Array.isArray(stack) && stack.length > 0;
     const hasList = !hasStack && Array.isArray(integrations) && integrations.length > 0;
     const hasIntegrations = hasStack || hasList;
@@ -1602,7 +1590,7 @@ var formatedLCMS = (hplcMsSt, isAscend, decimal, options2 = {}) => {
     }
     if (hasIntegrations) {
       const entries = hasStack ? stack : integrations;
-      const refAreaCandidate = hasStack ? integrations?.[0]?.refArea : integrations?.[0]?.refArea ?? integrations?.[0]?.area;
+      const refAreaCandidate = hasStack ? _optionalChain([integrations, 'optionalAccess', _12 => _12[0], 'optionalAccess', _13 => _13.refArea]) : _nullishCoalesce(_optionalChain([integrations, 'optionalAccess', _14 => _14[0], 'optionalAccess', _15 => _15.refArea]), () => ( _optionalChain([integrations, 'optionalAccess', _16 => _16[0], 'optionalAccess', _17 => _17.area])));
       const refArea = refAreaCandidate && refAreaCandidate > 0 ? refAreaCandidate : 1;
       const sortedIntegrations = [...entries].sort((a, b) => a.xL - b.xL);
       const integrationLines = sortedIntegrations.map((integ) => {
@@ -1626,7 +1614,7 @@ var formatedLCMS = (hplcMsSt, isAscend, decimal, options2 = {}) => {
     result = `
 ${sections.join("\n\n")}`;
   }
-  const polarity = tic?.polarity || "positive";
+  const polarity = _optionalChain([tic, 'optionalAccess', _18 => _18.polarity]) || "positive";
   let polarityKey = "neutral";
   if (polarity === "negative") {
     polarityKey = "negative";
@@ -1648,7 +1636,7 @@ ${sections.join("\n\n")}`;
         (value) => Number.isFinite(value) && Math.abs(value - tic.currentPageValue) < 1e-6
       );
     }
-    if (Array.isArray(tic[polarityKey]?.data?.x)) {
+    if (Array.isArray(_optionalChain([tic, 'access', _19 => _19[polarityKey], 'optionalAccess', _20 => _20.data, 'optionalAccess', _21 => _21.x]))) {
       const fallbackIndex = tic[polarityKey].data.x.findIndex(
         (x) => Math.abs(x - tic.currentPageValue) < 1e-6
       );
@@ -1657,7 +1645,7 @@ ${sections.join("\n\n")}`;
     if (currentIndex >= 0 && peaksByPage[currentIndex]) {
       const peaks = peaksByPage[currentIndex];
       const maxIntensity = Math.max(...peaks.map((p) => p.y)) || 1;
-      const thresholdValue = threshold?.value != null ? threshold.value : 5;
+      const thresholdValue = _optionalChain([threshold, 'optionalAccess', _22 => _22.value]) != null ? threshold.value : 5;
       const filtered = peaks.filter(
         (peak) => peak.y / maxIntensity * 100 >= thresholdValue
       );
@@ -1671,7 +1659,7 @@ ${sections.join("\n\n")}`;
       if (result) {
         result += "\n\n";
       }
-      const rtPage = tic?.currentPageValue;
+      const rtPage = _optionalChain([tic, 'optionalAccess', _23 => _23.currentPageValue]);
       const rtDecimal = Math.max(resolvedDecimal, 3);
       const rtPart = Number.isFinite(rtPage) ? `RT ${fixDigit(rtPage, rtDecimal)} min, ` : "";
       result += `MS (${label}), ${rtPart}m/z (\u2265${thresholdValue}%):
@@ -1784,7 +1772,7 @@ var HPLC_RT_UNIT = "min";
 var formatHplcRetentionTime = (rt) => `${fixDigit(rt, HPLC_RT_DECIMAL)} ${HPLC_RT_UNIT}`;
 var formatHplcAuc = (area3) => fixDigit(area3, HPLC_VALUE_DECIMAL);
 var findHplcPeakRetentionTime = (feature, xL, xU) => {
-  if (!feature?.data?.[0]) {
+  if (!_optionalChain([feature, 'optionalAccess', _24 => _24.data, 'optionalAccess', _25 => _25[0]])) {
     return (xL + xU) / 2;
   }
   const { x, y } = feature.data[0];
@@ -1800,7 +1788,7 @@ var findHplcPeakRetentionTime = (feature, xL, xU) => {
 };
 var isSameHplcRt = (a, b) => fixDigit(a, HPLC_RT_DECIMAL) === fixDigit(b, HPLC_RT_DECIMAL);
 var integrationApexRt = (inte, feature, peaks) => {
-  if (feature?.data?.[0]) {
+  if (_optionalChain([feature, 'optionalAccess', _26 => _26.data, 'optionalAccess', _27 => _27[0]])) {
     return findHplcPeakRetentionTime(feature, inte.xL, inte.xU);
   }
   if (!Array.isArray(peaks)) return null;
@@ -1856,7 +1844,7 @@ var formatedHplcUvVis = (peaks, decimal = 2, integration, feature, isAscend = fa
     const rt = formatHplcRetentionTime(o.x);
     const yVal = o.y.toFixed(HPLC_VALUE_DECIMAL);
     const inte = findIntegrationForPeak(o.x, stack, peaks, feature);
-    const pStr = inte?.absoluteArea ? `${rt} (${yVal}, AUC=${formatHplcAuc(inte.absoluteArea)})` : `${rt} (${yVal})`;
+    const pStr = _optionalChain([inte, 'optionalAccess', _28 => _28.absoluteArea]) ? `${rt} (${yVal}, AUC=${formatHplcAuc(inte.absoluteArea)})` : `${rt} (${yVal})`;
     arrResult.push(pStr);
   });
   return arrResult.join(", ");
@@ -1880,7 +1868,7 @@ var formatedXRD = (peaks, isAscend = true, waveLength, temperature) => {
 };
 var rmShiftFromPeaks = (peaks, shift, atIndex = 0) => {
   const peaksXY = ToXY(peaks);
-  if (!shift?.shifts) return peaks;
+  if (!_optionalChain([shift, 'optionalAccess', _29 => _29.shifts])) return peaks;
   const rmShiftX = shiftAnchorX(shift.shifts[atIndex]);
   if (rmShiftX == null) return peaks;
   const result = peaksXY.map((p) => {
@@ -1944,8 +1932,8 @@ var peaksBody = ({
 };
 var peaksWrapper = (layout, shift, atIndex = 0) => {
   let solvTxt = "";
-  const selectedShift = shift?.shifts ? shift.shifts[atIndex] : shift;
-  if (selectedShift?.ref?.label) {
+  const selectedShift = _optionalChain([shift, 'optionalAccess', _30 => _30.shifts]) ? shift.shifts[atIndex] : shift;
+  if (_optionalChain([selectedShift, 'optionalAccess', _31 => _31.ref, 'optionalAccess', _32 => _32.label])) {
     solvTxt = ` (${selectedShift.ref.label})`;
   }
   if (layout === LIST_LAYOUT.PLAIN || layout === LIST_LAYOUT.DLS_ACF) {
@@ -1974,7 +1962,7 @@ var is1HLayout = (layoutSt) => LIST_LAYOUT.H1 === layoutSt;
 var isMsLayout = (layoutSt) => LIST_LAYOUT.MS === layoutSt;
 var isPlainLayout = (layoutSt) => LIST_LAYOUT.PLAIN === layoutSt;
 var resetAllLayout = (feature) => {
-  const layout = feature?.operation?.layout;
+  const layout = _optionalChain([feature, 'optionalAccess', _33 => _33.operation, 'optionalAccess', _34 => _34.layout]);
   return layout && layout !== LIST_LAYOUT.PLAIN ? layout : null;
 };
 var isIrLayout = (layoutSt) => [LIST_LAYOUT.IR, "INFRARED"].indexOf(layoutSt) >= 0;
@@ -2865,7 +2853,7 @@ var defaultEmptyShift = {
   enable: true
 };
 var listEntryAtIndex = (list, index, fallback) => Array.isArray(list) && list[index] !== void 0 ? list[index] : fallback;
-var shiftEntryAtIndex = (shiftSt, atIndex = 0) => listEntryAtIndex(shiftSt?.shifts, atIndex, defaultEmptyShift);
+var shiftEntryAtIndex = (shiftSt, atIndex = 0) => listEntryAtIndex(_optionalChain([shiftSt, 'optionalAccess', _35 => _35.shifts]), atIndex, defaultEmptyShift);
 var FromManualToOffset = (ref, peak) => {
   if (!peak || !ref || ref.name === shiftNone.name) return 0;
   const offset = peak.x - ref.value;
@@ -2965,7 +2953,8 @@ var resetShift = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 var updateShift = (state, action) => {
-  const { selectedIdx, shifts } = state;
+  const { selectedIdx } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[selectedIdx];
   if (selectedShift === false || selectedShift === void 0) {
     selectedShift = defaultEmptyShift;
@@ -2984,7 +2973,7 @@ var updateShift = (state, action) => {
 var setRef = (state, action) => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
   if (selectedShift === false || selectedShift === void 0) {
     selectedShift = defaultEmptyShift;
@@ -3003,7 +2992,7 @@ var setRef = (state, action) => {
 var setPeak = (state, action) => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
   if (selectedShift === false || selectedShift === void 0) {
     selectedShift = defaultEmptyShift;
@@ -3014,8 +3003,10 @@ var setPeak = (state, action) => {
     dataToSet
   );
   const trueApex = RealPts([dataToSet], resX)[0];
-  const isSamePt = selectedShift.peak.x === trueApex.x;
-  const truePeak = trueApex && trueApex.x && !isSamePt ? trueApex : false;
+  const isSamePt = Boolean(
+    selectedShift.peak && typeof selectedShift.peak === "object" && selectedShift.peak.x === trueApex.x
+  );
+  const truePeak = trueApex && Number.isFinite(trueApex.x) && !isSamePt ? trueApex : false;
   const newShift = Object.assign(
     {},
     selectedShift,
@@ -3028,7 +3019,8 @@ var setPeak = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 var removePeak = (state, action) => {
-  const { selectedIdx, shifts } = state;
+  const { selectedIdx } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[selectedIdx];
   if (selectedShift === false || selectedShift === void 0) {
     selectedShift = defaultEmptyShift;
@@ -3047,12 +3039,14 @@ var removePeak = (state, action) => {
 var addNegative = (state, action) => {
   const { payload } = action;
   const { dataToAdd, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
   if (selectedShift === false || selectedShift === void 0) {
     selectedShift = defaultEmptyShift;
   }
-  const rmApex = selectedShift.peak.x === dataToAdd.x;
+  const rmApex = Boolean(
+    selectedShift.peak && typeof selectedShift.peak === "object" && selectedShift.peak.x === dataToAdd.x
+  );
   if (!rmApex) {
     return state;
   }
@@ -3465,7 +3459,7 @@ var submitReducer = (state = initialState10, action) => {
 var reducer_submit_default = submitReducer;
 
 // src/reducers/reducer_integration.ts
-import undoable2 from "redux-undo";
+
 
 // src/helpers/integration.ts
 var getArea2 = (xL, xU, data) => {
@@ -4015,14 +4009,14 @@ var integrationReducer = (state = initialState11, action) => {
       return undoRedoActions.indexOf(action.type) >= 0 ? Object.assign({}, state) : state;
   }
 };
-var undoableIntegrationReducer = undoable2(
+var undoableIntegrationReducer = _reduxundo2.default.call(void 0, 
   integrationReducer,
   undoRedoConfig
 );
 var reducer_integration_default = undoableIntegrationReducer;
 
 // src/reducers/reducer_multiplicity.ts
-import undoable3 from "redux-undo";
+
 var initialState12 = {
   selectedIdx: 0,
   multiplicities: [
@@ -4158,7 +4152,7 @@ var multiplicityReducer = (state = initialState12, action) => {
       return undoRedoActions.indexOf(action.type) >= 0 ? Object.assign({}, state) : state;
   }
 };
-var undoableMultiplicityReducer = undoable3(
+var undoableMultiplicityReducer = _reduxundo2.default.call(void 0, 
   multiplicityReducer,
   undoRedoConfig
 );
@@ -4231,8 +4225,9 @@ var addOthers = (state, { others, addOthersCb }) => {
     selectedJcamp,
     { others: [...decoOthers].slice(0, 5), addOthersCb }
   );
-  jcamps[selectedIdx] = newJcamp;
-  return Object.assign({}, state, { jcamps });
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 var rmOthersOne = (state, payload) => {
   const { selectedIdx, jcamps } = state;
@@ -4241,8 +4236,9 @@ var rmOthersOne = (state, payload) => {
   const { others } = selectedJcamp;
   const nextOther = others.filter((_, i) => i !== idx);
   const newJcamp = Object.assign({}, selectedJcamp, { others: nextOther });
-  jcamps[selectedIdx] = newJcamp;
-  return Object.assign({}, state, { jcamps });
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 var toggleShow = (state, payload) => {
   const { selectedIdx, jcamps } = state;
@@ -4255,8 +4251,9 @@ var toggleShow = (state, payload) => {
     return Object.assign({}, o, { show: !currentShow });
   });
   const newJcamp = Object.assign({}, selectedJcamp, { others: nextOthers });
-  jcamps[selectedIdx] = newJcamp;
-  return Object.assign({}, state, { jcamps });
+  const nextJcamps = [...jcamps];
+  nextJcamps[selectedIdx] = newJcamp;
+  return Object.assign({}, state, { jcamps: nextJcamps });
 };
 var layoutReducer2 = (state = initialState15, action) => {
   switch (action.type) {
@@ -4321,8 +4318,8 @@ var wavelengthReducer = (state = initialState16, action) => {
 var reducer_wavelength_default = wavelengthReducer;
 
 // src/helpers/chem.ts
-import Jcampconverter from "jcampconverter";
-import { createSelector } from "reselect";
+var _jcampconverter = require('jcampconverter'); var _jcampconverter2 = _interopRequireDefault(_jcampconverter);
+var _reselect = require('reselect');
 
 // src/features/lc-ms/parsing/lcmsCategory.ts
 var normalizeLcMsMode = (value) => {
@@ -4334,14 +4331,14 @@ var normalizeLcMsMode = (value) => {
   return "NEUTRAL";
 };
 var inferLcMsKind = (spectrum, jcamp) => {
-  const spectrumDataType = String(spectrum?.dataType || "").toUpperCase();
-  const jcampDataType = String(jcamp?.dataType || "").toUpperCase();
-  const type = String(jcamp?.info?.TYPE || "").toUpperCase();
+  const spectrumDataType = String(_optionalChain([spectrum, 'optionalAccess', _36 => _36.dataType]) || "").toUpperCase();
+  const jcampDataType = String(_optionalChain([jcamp, 'optionalAccess', _37 => _37.dataType]) || "").toUpperCase();
+  const type = String(_optionalChain([jcamp, 'optionalAccess', _38 => _38.info, 'optionalAccess', _39 => _39.TYPE]) || "").toUpperCase();
   const xUnit = String(
-    spectrum?.xUnit || jcamp?.info?.XUNITS || jcamp?.xUnit || ""
+    _optionalChain([spectrum, 'optionalAccess', _40 => _40.xUnit]) || _optionalChain([jcamp, 'optionalAccess', _41 => _41.info, 'optionalAccess', _42 => _42.XUNITS]) || _optionalChain([jcamp, 'optionalAccess', _43 => _43.xUnit]) || ""
   ).toUpperCase();
   const yUnit = String(
-    spectrum?.yUnit || jcamp?.info?.YUNITS || jcamp?.yUnit || ""
+    _optionalChain([spectrum, 'optionalAccess', _44 => _44.yUnit]) || _optionalChain([jcamp, 'optionalAccess', _45 => _45.info, 'optionalAccess', _46 => _46.YUNITS]) || _optionalChain([jcamp, 'optionalAccess', _47 => _47.yUnit]) || ""
   ).toUpperCase();
   if (spectrumDataType.includes("MASS TIC") || jcampDataType.includes("MASS TIC") || type.includes("CHROMATOGRAM")) {
     return "TIC";
@@ -4356,10 +4353,10 @@ var inferLcMsKind = (spectrum, jcamp) => {
   return "SPECTRUM";
 };
 var inferLcMsCategory = (spectrum, jcamp) => {
-  const existing = spectrum?.csCategory;
+  const existing = _optionalChain([spectrum, 'optionalAccess', _48 => _48.csCategory]);
   if (existing) return existing;
   const category = inferLcMsKind(spectrum, jcamp);
-  const mode = normalizeLcMsMode(jcamp?.info?.SCAN_MODE || jcamp?.info?.SCANMODE);
+  const mode = normalizeLcMsMode(_optionalChain([jcamp, 'optionalAccess', _49 => _49.info, 'optionalAccess', _50 => _50.SCAN_MODE]) || _optionalChain([jcamp, 'optionalAccess', _51 => _51.info, 'optionalAccess', _52 => _52.SCANMODE]));
   if (category === "UVVIS") return "UVVIS PEAK TABLE";
   if (category === "TIC" || category === "MZ") return `${category} ${mode} SPECTRUM`;
   return `${category} SPECTRUM`;
@@ -4370,12 +4367,12 @@ var collectCategories = (entity) => {
   const categories = [];
   if (Array.isArray(entity.features)) {
     entity.features.forEach((feature) => {
-      if (feature?.csCategory) {
+      if (_optionalChain([feature, 'optionalAccess', _53 => _53.csCategory])) {
         categories.push(...[].concat(feature.csCategory));
       }
     });
   }
-  if (entity.feature?.csCategory) {
+  if (_optionalChain([entity, 'access', _54 => _54.feature, 'optionalAccess', _55 => _55.csCategory])) {
     categories.push(...[].concat(entity.feature.csCategory));
   }
   if (entity.csCategory) {
@@ -4390,7 +4387,7 @@ var getEntityValue = (entity, path, fallback = "") => {
     if (!current) return fallback;
     current = current[parts[i]];
   }
-  return current ?? fallback;
+  return _nullishCoalesce(current, () => ( fallback));
 };
 var normalizeUnit = (value) => String(value || "").toUpperCase().replace(/\s+/g, "");
 var normalizeText = (value) => String(value || "").toUpperCase();
@@ -4403,15 +4400,15 @@ var parseNumeric = (value) => {
   const parsed = Number(match[0]);
   return Number.isFinite(parsed) ? parsed : null;
 };
-var firstSpectrum = (entity) => entity?.spectra?.[0] || entity?.feature || entity?.features?.[0] || null;
+var firstSpectrum = (entity) => _optionalChain([entity, 'optionalAccess', _56 => _56.spectra, 'optionalAccess', _57 => _57[0]]) || _optionalChain([entity, 'optionalAccess', _58 => _58.feature]) || _optionalChain([entity, 'optionalAccess', _59 => _59.features, 'optionalAccess', _60 => _60[0]]) || null;
 var getFirstTicX = (entity) => {
   const spectrum = firstSpectrum(entity);
-  const x0 = spectrum?.data?.[0]?.x?.[0];
+  const x0 = _optionalChain([spectrum, 'optionalAccess', _61 => _61.data, 'optionalAccess', _62 => _62[0], 'optionalAccess', _63 => _63.x, 'optionalAccess', _64 => _64[0]]);
   return parseNumeric(x0);
 };
 var getMzPage = (entity) => {
   const spectrum = firstSpectrum(entity);
-  return parseNumeric(spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol);
+  return parseNumeric(_nullishCoalesce(_nullishCoalesce(_optionalChain([spectrum, 'optionalAccess', _65 => _65.pageValue]), () => ( _optionalChain([spectrum, 'optionalAccess', _66 => _66.page]))), () => ( _optionalChain([spectrum, 'optionalAccess', _67 => _67.pageSymbol]))));
 };
 function getLcMsInfo(entity = {}) {
   if (entity.lcmsKind) {
@@ -4518,7 +4515,7 @@ function splitAndReindexEntities(entities = []) {
   const byPolarity = (a, b) => {
     const aInfo = getLcMsInfo(a);
     const bInfo = getLcMsInfo(b);
-    return (polarityRank[aInfo.polarity] ?? 99) - (polarityRank[bInfo.polarity] ?? 99);
+    return (_nullishCoalesce(polarityRank[aInfo.polarity], () => ( 99))) - (_nullishCoalesce(polarityRank[bInfo.polarity], () => ( 99)));
   };
   tic.sort(byPolarity).forEach((e, i) => {
     e.curveIdx = i;
@@ -4566,18 +4563,18 @@ var stringifyLcmsPageValue = (value) => {
   return String(value).trim();
 };
 var getLcmsPageCandidates = (entity = {}) => {
-  const spectra = Array.isArray(entity?.spectra) ? entity.spectra : [];
+  const spectra = Array.isArray(_optionalChain([entity, 'optionalAccess', _68 => _68.spectra])) ? entity.spectra : [];
   if (spectra.length > 0) return spectra;
-  const features = entity?.features;
+  const features = _optionalChain([entity, 'optionalAccess', _69 => _69.features]);
   if (Array.isArray(features)) return features;
   if (features && typeof features === "object") return Object.values(features);
-  if (entity?.feature) return [entity.feature];
+  if (_optionalChain([entity, 'optionalAccess', _70 => _70.feature])) return [entity.feature];
   return [];
 };
 var getSpectrumDataPairs = (spectrum = {}) => {
-  const data = spectrum?.data?.[0];
-  const x = Array.isArray(data?.x) ? data.x : [];
-  const y = Array.isArray(data?.y) ? data.y : [];
+  const data = _optionalChain([spectrum, 'optionalAccess', _71 => _71.data, 'optionalAccess', _72 => _72[0]]);
+  const x = Array.isArray(_optionalChain([data, 'optionalAccess', _73 => _73.x])) ? data.x : [];
+  const y = Array.isArray(_optionalChain([data, 'optionalAccess', _74 => _74.y])) ? data.y : [];
   const size = Math.min(x.length, y.length);
   return {
     x: x.slice(0, size),
@@ -4586,8 +4583,8 @@ var getSpectrumDataPairs = (spectrum = {}) => {
 };
 var describeLcmsMsSource = (entity = {}, entityIndex = -1) => {
   const info = getLcMsInfo(entity);
-  const title = entity?.title || entity?.info?.TITLE || entity?.info?.$TITLE || "untitled";
-  const scanMode = entity?.scanMode || entity?.SCAN_MODE || entity?.info?.SCAN_MODE || entity?.info?.SCANMODE || "";
+  const title = _optionalChain([entity, 'optionalAccess', _75 => _75.title]) || _optionalChain([entity, 'optionalAccess', _76 => _76.info, 'optionalAccess', _77 => _77.TITLE]) || _optionalChain([entity, 'optionalAccess', _78 => _78.info, 'optionalAccess', _79 => _79.$TITLE]) || "untitled";
+  const scanMode = _optionalChain([entity, 'optionalAccess', _80 => _80.scanMode]) || _optionalChain([entity, 'optionalAccess', _81 => _81.SCAN_MODE]) || _optionalChain([entity, 'optionalAccess', _82 => _82.info, 'optionalAccess', _83 => _83.SCAN_MODE]) || _optionalChain([entity, 'optionalAccess', _84 => _84.info, 'optionalAccess', _85 => _85.SCANMODE]) || "";
   return {
     index: entityIndex,
     kind: info.kind,
@@ -4598,12 +4595,12 @@ var describeLcmsMsSource = (entity = {}, entityIndex = -1) => {
   };
 };
 var selectLcmsMsPage = (entities = [], request = {}) => {
-  const retentionTimeRaw = stringifyLcmsPageValue(request?.retentionTime);
+  const retentionTimeRaw = stringifyLcmsPageValue(_optionalChain([request, 'optionalAccess', _86 => _86.retentionTime]));
   const retentionTime = parsePageValue(retentionTimeRaw);
-  const polarity = normalizeLcmsRequestPolarity(request?.polarity);
+  const polarity = normalizeLcmsRequestPolarity(_optionalChain([request, 'optionalAccess', _87 => _87.polarity]));
   const tolerance = 1e-5;
   const split = splitAndReindexEntities(entities);
-  const mzEntities = split?.mzEntities || [];
+  const mzEntities = _optionalChain([split, 'optionalAccess', _88 => _88.mzEntities]) || [];
   if (mzEntities.length === 0) {
     return {
       retentionTimeRaw,
@@ -4638,7 +4635,7 @@ var selectLcmsMsPage = (entities = [], request = {}) => {
     for (let spectrumIndex = 0; spectrumIndex < candidates.length; spectrumIndex += 1) {
       const spectrum = candidates[spectrumIndex];
       const pageValue = parsePageValue(
-        spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol
+        _nullishCoalesce(_nullishCoalesce(_optionalChain([spectrum, 'optionalAccess', _89 => _89.pageValue]), () => ( _optionalChain([spectrum, 'optionalAccess', _90 => _90.page]))), () => ( _optionalChain([spectrum, 'optionalAccess', _91 => _91.pageSymbol])))
       );
       const distance = typeof retentionTime === "number" && typeof pageValue === "number" && Number.isFinite(retentionTime) && Number.isFinite(pageValue) ? Math.abs(pageValue - retentionTime) : Number.POSITIVE_INFINITY;
       const hasExactMatch = Number.isFinite(distance) && distance <= tolerance;
@@ -4677,8 +4674,8 @@ var selectLcmsMsPage = (entities = [], request = {}) => {
   }
   const hasFiniteRetentionTime = typeof retentionTime === "number" && Number.isFinite(retentionTime);
   if (!best) {
-    const fallbackEntity = candidateEntries[0]?.entity || mzEntities[0];
-    const fallbackEntityIndex = candidateEntries[0]?.index ?? 0;
+    const fallbackEntity = _optionalChain([candidateEntries, 'access', _92 => _92[0], 'optionalAccess', _93 => _93.entity]) || mzEntities[0];
+    const fallbackEntityIndex = _nullishCoalesce(_optionalChain([candidateEntries, 'access', _94 => _94[0], 'optionalAccess', _95 => _95.index]), () => ( 0));
     const fallbackSpectrum = getLcmsPageCandidates(fallbackEntity)[0] || null;
     return {
       retentionTimeRaw,
@@ -4715,7 +4712,7 @@ var buildLcmsMsPageJcamp = (entities = [], request = {}) => {
     pageFallback
   } = selection;
   const pageHeader = retentionTimeRaw || stringifyLcmsPageValue(
-    spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol
+    _nullishCoalesce(_nullishCoalesce(_optionalChain([spectrum, 'optionalAccess', _96 => _96.pageValue]), () => ( _optionalChain([spectrum, 'optionalAccess', _97 => _97.page]))), () => ( _optionalChain([spectrum, 'optionalAccess', _98 => _98.pageSymbol])))
   );
   if (!entity || !spectrum) {
     const emptyResult = {
@@ -4737,12 +4734,12 @@ var buildLcmsMsPageJcamp = (entities = [], request = {}) => {
   const maxX = x.length > 0 ? Math.max(...x) : null;
   const minY = y.length > 0 ? Math.min(...y) : null;
   const maxY2 = y.length > 0 ? Math.max(...y) : null;
-  const xUnit = spectrum?.xUnit || entity?.xUnit || entity?.info?.XUNITS || "m/z";
-  const yUnit = spectrum?.yUnit || entity?.yUnit || entity?.info?.YUNITS || "Intensity";
-  const scanMode = spectrum?.scanMode || entity?.scanMode || entity?.info?.SCAN_MODE || entity?.info?.SCANMODE || "";
-  const title = spectrum?.title || entity?.title || entity?.info?.TITLE || "Spectrum";
+  const xUnit = _optionalChain([spectrum, 'optionalAccess', _99 => _99.xUnit]) || _optionalChain([entity, 'optionalAccess', _100 => _100.xUnit]) || _optionalChain([entity, 'optionalAccess', _101 => _101.info, 'optionalAccess', _102 => _102.XUNITS]) || "m/z";
+  const yUnit = _optionalChain([spectrum, 'optionalAccess', _103 => _103.yUnit]) || _optionalChain([entity, 'optionalAccess', _104 => _104.yUnit]) || _optionalChain([entity, 'optionalAccess', _105 => _105.info, 'optionalAccess', _106 => _106.YUNITS]) || "Intensity";
+  const scanMode = _optionalChain([spectrum, 'optionalAccess', _107 => _107.scanMode]) || _optionalChain([entity, 'optionalAccess', _108 => _108.scanMode]) || _optionalChain([entity, 'optionalAccess', _109 => _109.info, 'optionalAccess', _110 => _110.SCAN_MODE]) || _optionalChain([entity, 'optionalAccess', _111 => _111.info, 'optionalAccess', _112 => _112.SCANMODE]) || "";
+  const title = _optionalChain([spectrum, 'optionalAccess', _113 => _113.title]) || _optionalChain([entity, 'optionalAccess', _114 => _114.title]) || _optionalChain([entity, 'optionalAccess', _115 => _115.info, 'optionalAccess', _116 => _116.TITLE]) || "Spectrum";
   const pageChosen = stringifyLcmsPageValue(
-    spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol
+    _nullishCoalesce(_nullishCoalesce(_optionalChain([spectrum, 'optionalAccess', _117 => _117.pageValue]), () => ( _optionalChain([spectrum, 'optionalAccess', _118 => _118.page]))), () => ( _optionalChain([spectrum, 'optionalAccess', _119 => _119.pageSymbol])))
   );
   const lines = [
     `##TITLE=${title}`,
@@ -4799,11 +4796,11 @@ var parseChemstationPages = (source, jcamp) => {
   if (typeof source !== "string") return [];
   const parts = source.split(/##PAGE=/);
   if (parts.length <= 1) return [];
-  const info = jcamp?.info || {};
-  const baseSpectrum = Array.isArray(jcamp?.spectra) ? jcamp.spectra[0] : null;
-  const dataType = baseSpectrum?.dataType || jcamp?.dataType || "LC/MS";
-  const xUnit = info.XUNITS || baseSpectrum?.xUnit || jcamp?.xUnit || "";
-  const yUnit = info.YUNITS || baseSpectrum?.yUnit || jcamp?.yUnit || "";
+  const info = _optionalChain([jcamp, 'optionalAccess', _120 => _120.info]) || {};
+  const baseSpectrum = Array.isArray(_optionalChain([jcamp, 'optionalAccess', _121 => _121.spectra])) ? jcamp.spectra[0] : null;
+  const dataType = _optionalChain([baseSpectrum, 'optionalAccess', _122 => _122.dataType]) || _optionalChain([jcamp, 'optionalAccess', _123 => _123.dataType]) || "LC/MS";
+  const xUnit = info.XUNITS || _optionalChain([baseSpectrum, 'optionalAccess', _124 => _124.xUnit]) || _optionalChain([jcamp, 'optionalAccess', _125 => _125.xUnit]) || "";
+  const yUnit = info.YUNITS || _optionalChain([baseSpectrum, 'optionalAccess', _126 => _126.yUnit]) || _optionalChain([jcamp, 'optionalAccess', _127 => _127.yUnit]) || "";
   const spectra = [];
   for (let i = 1; i < parts.length; i += 1) {
     const block = parts[i];
@@ -4852,16 +4849,16 @@ var upperList = (value) => [].concat(value == null ? [] : value).map((entry) => 
 var upperTokens = (value) => upperList(value).reduce((acc, entry) => acc.concat(entry.split(/[,;]/)), []).map((token) => token.trim()).filter(Boolean);
 var isChemstationLcms = (source, jcamp) => {
   if (typeof source !== "string") return false;
-  const info = jcamp?.info || {};
-  const spectra = Array.isArray(jcamp?.spectra) ? jcamp.spectra : [];
-  const dataTypes = upperList(jcamp?.dataType ?? info.DATATYPE);
-  const spectrumDataTypes = spectra.map((s) => String(s?.dataType || "").toUpperCase());
+  const info = _optionalChain([jcamp, 'optionalAccess', _128 => _128.info]) || {};
+  const spectra = Array.isArray(_optionalChain([jcamp, 'optionalAccess', _129 => _129.spectra])) ? jcamp.spectra : [];
+  const dataTypes = upperList(_nullishCoalesce(_optionalChain([jcamp, 'optionalAccess', _130 => _130.dataType]), () => ( info.DATATYPE)));
+  const spectrumDataTypes = spectra.map((s) => String(_optionalChain([s, 'optionalAccess', _131 => _131.dataType]) || "").toUpperCase());
   const type = String(info.TYPE || "").toUpperCase();
   if (dataTypes.some((d) => d.includes("LC/MS") || d.includes("MASS TIC"))) return true;
   if (spectrumDataTypes.some((d) => TIC_TOKEN.test(d))) return true;
   if (type.includes("MS CHROMATOGRAM")) return true;
   const hasMassSpectrumRootDataType = dataTypes.some((d) => d.includes("MASS SPECTRUM"));
-  const scanMode = normalizeLcMsMode(info.SCAN_MODE ?? info.SCANMODE);
+  const scanMode = normalizeLcMsMode(_nullishCoalesce(info.SCAN_MODE, () => ( info.SCANMODE)));
   const software = String(info.SOFTWARE || "").toUpperCase();
   const hasPageAxis = upperTokens(info.VARTYPE).includes("PAGE") || /##NTUPLES_PAGE_HEADER\s*=/.test(source);
   if (hasPageAxis) {
@@ -4873,7 +4870,7 @@ var isChemstationLcms = (source, jcamp) => {
 
 // src/features/lc-ms/parsing/pageValue.ts
 var parseFeaturePageValue = (feature) => {
-  const candidates = [feature?.pageValue, feature?.page, feature?.pageSymbol];
+  const candidates = [_optionalChain([feature, 'optionalAccess', _132 => _132.pageValue]), _optionalChain([feature, 'optionalAccess', _133 => _133.page]), _optionalChain([feature, 'optionalAccess', _134 => _134.pageSymbol])];
   for (let i = 0; i < candidates.length; i += 1) {
     const raw = candidates[i];
     if (raw != null) {
@@ -4952,7 +4949,7 @@ var convertTopic = (topic, layout, feature, offset) => {
   if (!isItgDisable) return calcXYK(xs, ys, maxY2, offset);
   return calcXY(xs, ys, maxY2, offset);
 };
-var Topic2Seed = createSelector(
+var Topic2Seed = _reselect.createSelector.call(void 0, 
   getTopic,
   getLayout,
   getFeature,
@@ -4983,7 +4980,7 @@ var convertComparisons = (layout, comparisons, feature) => {
     return calcRescaleXY(xs, ys, minY, maxY2, show);
   });
 };
-var GetComparisons = createSelector(
+var GetComparisons = _reselect.createSelector.call(void 0, 
   getLayout,
   getOthers,
   getFeature,
@@ -4995,15 +4992,15 @@ var convertFrequency = (layout, feature) => {
   const freq = Array.isArray(observeFrequency) ? observeFrequency[0] : observeFrequency;
   return parseFloat(freq) || false;
 };
-var ToFrequency = createSelector(
+var ToFrequency = _reselect.createSelector.call(void 0, 
   getLayout,
   getFeature,
   convertFrequency
 );
 var getThreshold = (state) => state.threshold ? state.threshold.list[state.curve.curveIdx].value * 1 : false;
 var Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThreshold = false) => {
-  if (feature?.operation?.layout === "LC/MS") {
-    if (feature.peaks?.length) {
+  if (_optionalChain([feature, 'optionalAccess', _135 => _135.operation, 'optionalAccess', _136 => _136.layout]) === "LC/MS") {
+    if (_optionalChain([feature, 'access', _137 => _137.peaks, 'optionalAccess', _138 => _138.length])) {
       return feature.peaks.map((p) => ({
         x: p.x - (offset || 0),
         y: p.y
@@ -5075,7 +5072,7 @@ var Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThreshol
   }
   return peak;
 };
-var Feature2Peak = createSelector(
+var Feature2Peak = _reselect.createSelector.call(void 0, 
   getFeature,
   getThreshold,
   getShiftOffset,
@@ -5114,7 +5111,7 @@ var Convert2MaxMinPeak = (layout, feature, offset) => {
   }
   return peaks;
 };
-var Feature2MaxMinPeak = createSelector(
+var Feature2MaxMinPeak = _reselect.createSelector.call(void 0, 
   getLayout,
   getFeature,
   getShiftOffset,
@@ -5133,7 +5130,7 @@ var convertThresEndPts = (feature, threshold) => {
   const endPts = [{ x: minX - 200, y: yThres }, { x: maxX + 200, y: yThres }];
   return endPts;
 };
-var ToThresEndPts = createSelector(
+var ToThresEndPts = _reselect.createSelector.call(void 0, 
   getFeature,
   getThreshold,
   convertThresEndPts
@@ -5152,13 +5149,13 @@ var convertSfPeaks = (peak, offset) => {
   if (!peak || !peak.x) return [];
   return [{ x: peak.x - offset, y: peak.y }];
 };
-var ToShiftPeaks = createSelector(
+var ToShiftPeaks = _reselect.createSelector.call(void 0, 
   getShiftPeak,
   getShiftOffset,
   convertSfPeaks
 );
 var readLayout = (jcamp) => {
-  if (jcamp.dataType?.toUpperCase?.() === "LC/MS") {
+  if (_optionalChain([jcamp, 'access', _139 => _139.dataType, 'optionalAccess', _140 => _140.toUpperCase, 'optionalCall', _141 => _141()]) === "LC/MS") {
     return LIST_LAYOUT.LC_MS;
   }
   const { xType, spectra } = jcamp;
@@ -5228,20 +5225,20 @@ var readLayout = (jcamp) => {
 };
 var extrSpectraShare = (spectra, layout) => spectra.map((s) => Object.assign({ layout }, s)).filter((r) => r != null);
 var extrSpectraMs = (jcamp, layout) => {
-  const csCategories = [].concat(jcamp?.info?.$CSCATEGORY || []).map((c) => String(c).toUpperCase());
+  const csCategories = [].concat(_optionalChain([jcamp, 'optionalAccess', _142 => _142.info, 'optionalAccess', _143 => _143.$CSCATEGORY]) || []).map((c) => String(c).toUpperCase());
   const hasUvvisCategory = csCategories.some((c) => c.includes("UVVIS"));
-  const hasUvvisDataType = jcamp?.spectra?.some((s) => {
-    const dt = String(s?.dataType || "").toUpperCase();
+  const hasUvvisDataType = _optionalChain([jcamp, 'optionalAccess', _144 => _144.spectra, 'optionalAccess', _145 => _145.some, 'call', _146 => _146((s) => {
+    const dt = String(_optionalChain([s, 'optionalAccess', _147 => _147.dataType]) || "").toUpperCase();
     return dt.includes("UV-VIS") || dt.includes("UVVIS") || dt.includes("HPLC UV");
-  });
-  const jcampDataType = String(jcamp?.dataType || "").toUpperCase();
+  })]);
+  const jcampDataType = String(_optionalChain([jcamp, 'optionalAccess', _148 => _148.dataType]) || "").toUpperCase();
   const hasUvvisJcampDataType = jcampDataType.includes("UV-VIS") || jcampDataType.includes("UVVIS") || jcampDataType.includes("HPLC UV");
   const isUvvisData = hasUvvisCategory || hasUvvisDataType || hasUvvisJcampDataType;
   const hasTicCategory = csCategories.some((c) => c.includes("TIC"));
-  const hasTicDataType = jcamp?.spectra?.some((s) => {
-    const dt = String(s?.dataType || "").toUpperCase();
+  const hasTicDataType = _optionalChain([jcamp, 'optionalAccess', _149 => _149.spectra, 'optionalAccess', _150 => _150.some, 'call', _151 => _151((s) => {
+    const dt = String(_optionalChain([s, 'optionalAccess', _152 => _152.dataType]) || "").toUpperCase();
     return dt.includes("MASS TIC") || dt.includes("TIC");
-  });
+  })]);
   const hasTicJcampDataType = jcampDataType.includes("MASS TIC") || jcampDataType.includes("TIC");
   const isTicData = hasTicCategory || hasTicDataType || hasTicJcampDataType;
   const getCategory = (idx) => csCategories[idx] || "";
@@ -5270,7 +5267,7 @@ var extrSpectraMs = (jcamp, layout) => {
   };
   const pickIntegralsForPair = (raw, idx) => {
     if (raw == null) return "";
-    if (Array.isArray(raw)) return raw[idx] ?? "";
+    if (Array.isArray(raw)) return _nullishCoalesce(raw[idx], () => ( ""));
     if (typeof raw === "string") return idx === 0 ? raw : "";
     return "";
   };
@@ -5286,11 +5283,11 @@ var extrSpectraMs = (jcamp, layout) => {
     const offset = units2.length === symbols.length + 1 ? 1 : 0;
     return units2[xIdx + offset] || "";
   };
-  const jcampUnitsField = resolveJcampXUnit(jcamp?.info).toUpperCase();
+  const jcampUnitsField = resolveJcampXUnit(_optionalChain([jcamp, 'optionalAccess', _153 => _153.info])).toUpperCase();
   const jcampUnitsIndicatesMinutes = jcampUnitsField.includes("MINUTE");
   const jcampUnitsIndicatesSeconds = jcampUnitsField.includes("SECOND");
   const getMaxAbsX = (data) => {
-    const xs = data?.[0]?.x;
+    const xs = _optionalChain([data, 'optionalAccess', _154 => _154[0], 'optionalAccess', _155 => _155.x]);
     if (!Array.isArray(xs) || xs.length === 0) return 0;
     return xs.reduce((max7, value) => {
       const abs = Math.abs(Number(value));
@@ -5298,11 +5295,11 @@ var extrSpectraMs = (jcamp, layout) => {
     }, 0);
   };
   const resolveSecToMinScale = (spectrum) => {
-    const xUnitUpper = String(spectrum?.xUnit || "").toUpperCase();
+    const xUnitUpper = String(_optionalChain([spectrum, 'optionalAccess', _156 => _156.xUnit]) || "").toUpperCase();
     const isExplicitMinutes = xUnitUpper.includes("MINUTE") || jcampUnitsIndicatesMinutes;
     const isExplicitSeconds = xUnitUpper.includes("SECOND") || jcampUnitsIndicatesSeconds;
     const isTimeAxis = xUnitUpper.includes("TIME") || xUnitUpper.includes("SECOND");
-    const dataLooksLikeSeconds = getMaxAbsX(spectrum?.data) > 60;
+    const dataLooksLikeSeconds = getMaxAbsX(_optionalChain([spectrum, 'optionalAccess', _157 => _157.data])) > 60;
     const needsSecToMin = isTimeAxis && !isExplicitMinutes && (isExplicitSeconds || dataLooksLikeSeconds);
     return needsSecToMin ? 1 / 60 : 1;
   };
@@ -5312,16 +5309,16 @@ var extrSpectraMs = (jcamp, layout) => {
     if (jcampUnitsIndicatesSeconds || Math.abs(pageValue) > 60) return 1 / 60;
     return 1;
   };
-  const scaleSpectrumDataX = (data, scale) => (data || []).map((block) => Array.isArray(block?.x) ? Object.assign({}, block, { x: block.x.map((value) => value * scale) }) : block);
+  const scaleSpectrumDataX = (data, scale) => (data || []).map((block) => Array.isArray(_optionalChain([block, 'optionalAccess', _158 => _158.x])) ? Object.assign({}, block, { x: block.x.map((value) => value * scale) }) : block);
   if (isUvvisData) {
     const spectraList = jcamp.spectra || [];
     const uvvisSpectra = [];
     const peakTablesByPage = /* @__PURE__ */ new Map();
     const hasPeakData = (table) => {
-      const data = table?.data?.[0];
+      const data = _optionalChain([table, 'optionalAccess', _159 => _159.data, 'optionalAccess', _160 => _160[0]]);
       if (!data) return false;
       if (Array.isArray(data)) return data.length >= 2;
-      if (data?.x && data?.y) return data.x.length > 0 && data.y.length > 0;
+      if (_optionalChain([data, 'optionalAccess', _161 => _161.x]) && _optionalChain([data, 'optionalAccess', _162 => _162.y])) return data.x.length > 0 && data.y.length > 0;
       return false;
     };
     const buildPeaks = (source) => {
@@ -5335,7 +5332,7 @@ var extrSpectraMs = (jcamp, layout) => {
         }
         return peaks;
       }
-      if (source?.x && source?.y) {
+      if (_optionalChain([source, 'optionalAccess', _163 => _163.x]) && _optionalChain([source, 'optionalAccess', _164 => _164.y])) {
         const len = Math.min(source.x.length, source.y.length);
         const peaks = new Array(len);
         for (let j = 0; j < len; j++) peaks[j] = { x: source.x[j], y: source.y[j] };
@@ -5350,8 +5347,8 @@ var extrSpectraMs = (jcamp, layout) => {
       if (isUvvisSpectrum) {
         uvvisSpectra.push({ spectrum: s, idx });
       }
-      if (s.dataType?.includes("PEAKTABLE")) {
-        const pageKey = s.pageValue ?? s.page;
+      if (_optionalChain([s, 'access', _165 => _165.dataType, 'optionalAccess', _166 => _166.includes, 'call', _167 => _167("PEAKTABLE")])) {
+        const pageKey = _nullishCoalesce(s.pageValue, () => ( s.page));
         if (pageKey == null) return;
         const entry = peakTablesByPage.get(pageKey) || {};
         const cat = getCategory(idx);
@@ -5361,22 +5358,22 @@ var extrSpectraMs = (jcamp, layout) => {
         peakTablesByPage.set(pageKey, entry);
       }
     });
-    const container = jcamp?.info?.$OBSERVEDINTEGRALS ?? null;
+    const container = _nullishCoalesce(_optionalChain([jcamp, 'optionalAccess', _168 => _168.info, 'optionalAccess', _169 => _169.$OBSERVEDINTEGRALS]), () => ( null));
     uvvisSpectra.forEach(({ spectrum }, pairIdx) => {
       const minuteScale = resolveSecToMinScale(spectrum);
       const needsSecToMin = minuteScale !== 1;
       const scaleX = (value) => value * minuteScale;
-      const pageKey = spectrum.pageValue ?? spectrum.page;
+      const pageKey = _nullishCoalesce(spectrum.pageValue, () => ( spectrum.page));
       const peakTable = peakTablesByPage.get(pageKey);
       let selectedPeakTable = null;
-      if (hasPeakData(peakTable?.edit)) {
+      if (hasPeakData(_optionalChain([peakTable, 'optionalAccess', _170 => _170.edit]))) {
         selectedPeakTable = peakTable.edit || null;
-      } else if (hasPeakData(peakTable?.auto)) {
+      } else if (hasPeakData(_optionalChain([peakTable, 'optionalAccess', _171 => _171.auto]))) {
         selectedPeakTable = peakTable.auto || null;
-      } else if (hasPeakData(peakTable?.other)) {
+      } else if (hasPeakData(_optionalChain([peakTable, 'optionalAccess', _172 => _172.other]))) {
         selectedPeakTable = peakTable.other || null;
       } else {
-        selectedPeakTable = peakTable?.edit || peakTable?.auto || peakTable?.other || null;
+        selectedPeakTable = _optionalChain([peakTable, 'optionalAccess', _173 => _173.edit]) || _optionalChain([peakTable, 'optionalAccess', _174 => _174.auto]) || _optionalChain([peakTable, 'optionalAccess', _175 => _175.other]) || null;
       }
       const normalizedData = needsSecToMin ? scaleSpectrumDataX(spectrum.data, minuteScale) : spectrum.data;
       const mainSpectrum = {
@@ -5386,7 +5383,7 @@ var extrSpectraMs = (jcamp, layout) => {
         integrations: [],
         csCategory: "UVVIS PEAK TABLE"
       };
-      const peakSource = selectedPeakTable?.data?.[0] || spectrum?.data?.[0];
+      const peakSource = _optionalChain([selectedPeakTable, 'optionalAccess', _176 => _176.data, 'optionalAccess', _177 => _177[0]]) || _optionalChain([spectrum, 'optionalAccess', _178 => _178.data, 'optionalAccess', _179 => _179[0]]);
       const peaks = buildPeaks(peakSource).map((p) => ({ ...p, x: scaleX(p.x) }));
       if (peaks.length) mainSpectrum.peaks = peaks;
       const rawText = pickIntegralsForPair(container, pairIdx);
@@ -5401,7 +5398,7 @@ var extrSpectraMs = (jcamp, layout) => {
     });
   } else if (isTicData) {
     (jcamp.spectra || []).forEach((s) => {
-      const hasPoints = s?.data?.[0]?.x?.length > 0;
+      const hasPoints = _optionalChain([s, 'optionalAccess', _180 => _180.data, 'optionalAccess', _181 => _181[0], 'optionalAccess', _182 => _182.x, 'optionalAccess', _183 => _183.length]) > 0;
       if (hasPoints) {
         const minuteScale = resolveSecToMinScale(s);
         const data = minuteScale === 1 ? s.data : scaleSpectrumDataX(s.data, minuteScale);
@@ -5411,11 +5408,11 @@ var extrSpectraMs = (jcamp, layout) => {
   } else {
     const isLcmsGroupLayout = layout === LIST_LAYOUT.LC_MS;
     (jcamp.spectra || []).forEach((s) => {
-      const hasPoints = s?.data?.[0]?.x?.length > 0;
+      const hasPoints = _optionalChain([s, 'optionalAccess', _184 => _184.data, 'optionalAccess', _185 => _185[0], 'optionalAccess', _186 => _186.x, 'optionalAccess', _187 => _187.length]) > 0;
       if (hasPoints) {
         let spectrum = s;
         if (isLcmsGroupLayout) {
-          const pageScale = resolvePageMinuteScale(s?.pageValue);
+          const pageScale = resolvePageMinuteScale(_optionalChain([s, 'optionalAccess', _188 => _188.pageValue]));
           if (pageScale !== 1) {
             spectrum = { ...s, pageValue: s.pageValue * pageScale };
           }
@@ -5425,7 +5422,7 @@ var extrSpectraMs = (jcamp, layout) => {
     });
   }
   let spectra = extrSpectraShare(finalSpectra, layout) || [];
-  const info = jcamp?.info || {};
+  const info = _optionalChain([jcamp, 'optionalAccess', _189 => _189.info]) || {};
   if (info.UNITS && info.SYMBOL) {
     const unitsString = Array.isArray(info.UNITS) ? info.UNITS[0] : info.UNITS;
     const symbolString = Array.isArray(info.SYMBOL) ? info.SYMBOL[0] : info.SYMBOL;
@@ -5435,8 +5432,8 @@ var extrSpectraMs = (jcamp, layout) => {
     let yUnit = null;
     symbols.forEach((sym, idx) => {
       const curr = String(sym).replace(" ", "").toLowerCase();
-      if (curr === "x") xUnit = units2[idx]?.trim?.() || null;
-      if (curr === "y") yUnit = units2[idx]?.trim?.() || null;
+      if (curr === "x") xUnit = _optionalChain([units2, 'access', _190 => _190[idx], 'optionalAccess', _191 => _191.trim, 'optionalCall', _192 => _192()]) || null;
+      if (curr === "y") yUnit = _optionalChain([units2, 'access', _193 => _193[idx], 'optionalAccess', _194 => _194.trim, 'optionalCall', _195 => _195()]) || null;
     });
     spectra = spectra.map((sp) => {
       const spectrum = sp;
@@ -5524,7 +5521,7 @@ var extractVoltammetryData = (jcamp) => {
   });
   return peakStack;
 };
-var isTrueRecord = (value) => [].concat(value ?? []).some((v) => String(v).trim().toLowerCase() === "true");
+var isTrueRecord = (value) => [].concat(_nullishCoalesce(value, () => ( []))).some((v) => String(v).trim().toLowerCase() === "true");
 var buildPeakFeature = (jcamp, layout, peakUp, s, thresRef, upperThres = false, lowerThres = false) => {
   const { xType, info } = jcamp;
   const subTyp = xType ? ` - ${xType}` : "";
@@ -5735,7 +5732,7 @@ var extrFeaturesNi = (jcamp, layout, peakUp, spectra) => {
 };
 var getBoundary = (s) => {
   const { x, y } = s.data[0];
-  if (!x?.length || !y?.length) {
+  if (!_optionalChain([x, 'optionalAccess', _196 => _196.length]) || !_optionalChain([y, 'optionalAccess', _197 => _197.length])) {
     return {
       maxX: 0,
       minX: 0,
@@ -5879,7 +5876,7 @@ var ensureSpectrumData = (spectrum, source) => {
   return result;
 };
 var ExtractJcamp = (source) => {
-  const jcamp = Jcampconverter.convert(
+  const jcamp = _jcampconverter2.default.convert(
     source,
     {
       xy: true,
@@ -5895,8 +5892,8 @@ var ExtractJcamp = (source) => {
   }
   const hasNtuples = jcamp.ntuples && Array.isArray(jcamp.ntuples) && jcamp.ntuples.length > 0;
   const hasSpectra = jcamp.spectra && Array.isArray(jcamp.spectra) && jcamp.spectra.length > 0;
-  const hasNtupleData = hasNtuples && jcamp.ntuples.some((ntuple) => !!normalizeXyData(ntuple?.data) || !!normalizeXyData({ x: ntuple?.x, y: ntuple?.y }));
-  const hasSpectraData = hasSpectra && jcamp.spectra.some((spectrum) => !!normalizeXyData(spectrum?.data) || !!normalizeXyData({ x: spectrum?.x, y: spectrum?.y }));
+  const hasNtupleData = hasNtuples && jcamp.ntuples.some((ntuple) => !!normalizeXyData(_optionalChain([ntuple, 'optionalAccess', _198 => _198.data])) || !!normalizeXyData({ x: _optionalChain([ntuple, 'optionalAccess', _199 => _199.x]), y: _optionalChain([ntuple, 'optionalAccess', _200 => _200.y]) }));
+  const hasSpectraData = hasSpectra && jcamp.spectra.some((spectrum) => !!normalizeXyData(_optionalChain([spectrum, 'optionalAccess', _201 => _201.data])) || !!normalizeXyData({ x: _optionalChain([spectrum, 'optionalAccess', _202 => _202.x]), y: _optionalChain([spectrum, 'optionalAccess', _203 => _203.y]) }));
   if (hasNtuples && hasNtupleData) {
     if (hasSpectra && jcamp.spectra.length === 1 && jcamp.ntuples.length > 1) {
       const singleSpectrum = jcamp.spectra[0];
@@ -5905,8 +5902,8 @@ var ExtractJcamp = (source) => {
           ...singleSpectrum,
           ...ntuple,
           dataType: singleSpectrum.dataType || jcamp.dataType || ntuple.dataType,
-          xUnit: ntuple.xUnit || singleSpectrum.xUnit || jcamp.info?.XUNITS,
-          yUnit: ntuple.yUnit || singleSpectrum.yUnit || jcamp.info?.YUNITS,
+          xUnit: ntuple.xUnit || singleSpectrum.xUnit || _optionalChain([jcamp, 'access', _204 => _204.info, 'optionalAccess', _205 => _205.XUNITS]),
+          yUnit: ntuple.yUnit || singleSpectrum.yUnit || _optionalChain([jcamp, 'access', _206 => _206.info, 'optionalAccess', _207 => _207.YUNITS]),
           pageValue: ntuple.pageValue || ntuple.page,
           page: ntuple.page || ntuple.pageValue,
           pageSymbol: ntuple.pageSymbol || ntuple.pageValue || ntuple.page
@@ -5919,8 +5916,8 @@ var ExtractJcamp = (source) => {
         const spectrum = {
           ...ntuple,
           dataType: jcamp.dataType || ntuple.dataType,
-          xUnit: ntuple.xUnit || jcamp.info?.XUNITS,
-          yUnit: ntuple.yUnit || jcamp.info?.YUNITS,
+          xUnit: ntuple.xUnit || _optionalChain([jcamp, 'access', _208 => _208.info, 'optionalAccess', _209 => _209.XUNITS]),
+          yUnit: ntuple.yUnit || _optionalChain([jcamp, 'access', _210 => _210.info, 'optionalAccess', _211 => _211.YUNITS]),
           pageValue: ntuple.pageValue || ntuple.page,
           page: ntuple.page || ntuple.pageValue,
           pageSymbol: ntuple.pageSymbol || ntuple.pageValue || ntuple.page
@@ -6042,13 +6039,15 @@ var initSpectra = {
 };
 var addPairPeak = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload !== void 0) {
-    let spectra = spectraList[payload];
-    if (!spectra) {
-      spectra = initSpectra;
-      spectraList.push(spectra);
-    }
+    const spectraList = [...state.spectraList];
+    const spectra = spectraList[payload] || {
+      ...initSpectra,
+      list: [],
+      origin: [],
+      shift: { ...initSpectra.shift },
+      history: []
+    };
     const { list, selectedIdx } = spectra;
     let index = selectedIdx;
     index += 1;
@@ -6069,15 +6068,18 @@ var addPairPeak = (state, action) => {
 };
 var removePairPeak = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload !== void 0) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     if (spectra) {
-      const { list, origin } = spectra;
-      list.splice(index, 1);
-      origin.splice(index, 1);
-      spectraList[jcampIdx] = Object.assign({}, spectra, { list, selectedIdx: index, origin });
+      const nextList = spectra.list.filter((_, i) => i !== index);
+      const nextOrigin = spectra.origin.filter((_, i) => i !== index);
+      spectraList[jcampIdx] = Object.assign(
+        {},
+        spectra,
+        { list: nextList, selectedIdx: index, origin: nextOrigin }
+      );
       return Object.assign({}, state, { spectraList });
     }
     return state;
@@ -6094,9 +6096,9 @@ var getE12 = (data) => {
 };
 var addPeak = (state, action, isMax = true) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { peak, index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const { list } = spectra;
     const newList = list.map((item) => {
@@ -6127,21 +6129,21 @@ var addPeak = (state, action, isMax = true) => {
 };
 var removePeak2 = (state, action, isMax = true) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    if (isMax) {
-      pairPeak.max = null;
-    } else {
-      pairPeak.min = null;
-    }
-    pairPeak.e12 = getE12(pairPeak);
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => {
+      if (idx !== index) return item;
+      const updated = Object.assign(
+        {},
+        item,
+        isMax ? { max: null } : { min: null }
+      );
+      updated.e12 = getE12(updated);
+      updated.updatedAt = Date.now();
+      return updated;
+    });
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
@@ -6159,7 +6161,7 @@ var removePeak2 = (state, action, isMax = true) => {
 var selectPairPeak = (state, action) => {
   const { payload } = action;
   if (payload !== void 0) {
-    const { spectraList } = state;
+    const spectraList = [...state.spectraList];
     const { index, jcampIdx } = payload;
     const spectra = spectraList[jcampIdx];
     if (spectra) {
@@ -6173,7 +6175,7 @@ var selectPairPeak = (state, action) => {
 var setWorkWithMaxPeak = (state, action) => {
   const { payload } = action;
   if (payload !== void 0) {
-    const { spectraList } = state;
+    const spectraList = [...state.spectraList];
     const { isMax, jcampIdx } = payload;
     const spectra = spectraList[jcampIdx];
     if (spectra) {
@@ -6186,16 +6188,11 @@ var setWorkWithMaxPeak = (state, action) => {
 };
 var addPecker = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { peak, index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    pairPeak.pecker = peak;
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => idx === index ? Object.assign({}, item, { pecker: peak, updatedAt: Date.now() }) : item);
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
@@ -6212,16 +6209,11 @@ var addPecker = (state, action) => {
 };
 var removePecker = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
-    const { list } = spectra;
-    const newList = list;
-    const pairPeak = newList[index];
-    pairPeak.pecker = null;
-    pairPeak.updatedAt = Date.now();
-    newList[index] = pairPeak;
+    const newList = spectra.list.map((item, idx) => idx === index ? Object.assign({}, item, { pecker: null, updatedAt: Date.now() }) : item);
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
@@ -6238,9 +6230,9 @@ var removePecker = (state, action) => {
 };
 var setRef3 = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { jcampIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const {
       list,
@@ -6251,13 +6243,14 @@ var setRef3 = (state, action) => {
     const newShift = Object.assign({}, shift);
     const refPeaks = list.filter((pairPeak) => pairPeak.isRef === true);
     let offset = 0;
+    let newList;
     if (hasRefPeak) {
       const currRefPeaks = refPeaks[0];
       newShift.ref = currRefPeaks;
       const { val } = shift;
       const { e12 } = currRefPeaks;
       offset = e12 - val;
-      const newList = spectra.list.map((pairPeak) => {
+      newList = spectra.list.map((pairPeak) => {
         const {
           max: max7,
           min: min4,
@@ -6285,13 +6278,11 @@ var setRef3 = (state, action) => {
         }
         return newPairPeak;
       });
-      history.push(...[newList]);
-      spectra.list = newList;
     } else {
       newShift.ref = null;
       const { val } = newShift;
       offset = val;
-      const newList = spectra.origin.map((pairPeak) => {
+      newList = spectra.origin.map((pairPeak) => {
         const {
           max: max7,
           min: min4,
@@ -6314,14 +6305,17 @@ var setRef3 = (state, action) => {
         newPairPeak.updatedAt = Date.now();
         return newPairPeak;
       });
-      history.push(...[newList]);
-      spectra.list = newList;
       newShift.prevValue = parseFloat(String(offset));
     }
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
-      { shift: newShift, jcampIdx }
+      {
+        list: newList,
+        history: [...history, newList],
+        shift: newShift,
+        jcampIdx
+      }
     );
     return Object.assign({}, state, { spectraList });
   }
@@ -6329,25 +6323,18 @@ var setRef3 = (state, action) => {
 };
 var selectRefPeaks = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { index, jcampIdx, checked } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[jcampIdx];
     const { list, shift, history } = spectra;
-    const newShift = shift;
-    const newList = list;
-    newList.forEach((pairPeak, idx) => {
-      const newPairPeak = pairPeak;
-      newPairPeak.isRef = false;
-      newPairPeak.updatedAt = Date.now();
-      if (idx === index) {
-        newPairPeak.isRef = checked;
-        newList[index] = newPairPeak;
-      }
-    });
+    const newShift = Object.assign({}, shift);
+    const newList = list.map((pairPeak, idx) => Object.assign({}, pairPeak, {
+      isRef: idx === index ? checked : false,
+      updatedAt: Date.now()
+    }));
     const refPeaks = newList.filter((pairPeak) => pairPeak.isRef === true);
     const hasRefPeak = refPeaks.length > 0;
-    history.push(...[newList]);
     spectraList[jcampIdx] = Object.assign(
       {},
       spectra,
@@ -6356,7 +6343,8 @@ var selectRefPeaks = (state, action) => {
         selectedIdx: index,
         jcampIdx,
         hasRefPeak,
-        shift: newShift
+        shift: newShift,
+        history: [...history, newList]
       }
     );
     return Object.assign({}, state, { spectraList });
@@ -6365,9 +6353,9 @@ var selectRefPeaks = (state, action) => {
 };
 var selectRefFactor = (state, action) => {
   const { payload } = action;
-  const { spectraList } = state;
   if (payload) {
     const { factor, curveIdx } = payload;
+    const spectraList = [...state.spectraList];
     const spectra = spectraList[curveIdx];
     const { shift } = spectra;
     const newShift = Object.assign({}, shift);
@@ -6437,8 +6425,8 @@ var getScanIdx = (entity, scanState) => {
   const { target, isAuto } = scanState || {};
   const { features = {}, spectra = [] } = entity || {};
   const defaultFeature = features.editPeak || features.autoPeak || features[0] || {};
-  const hasEdit = !!defaultFeature?.scanEditTarget;
-  const defaultIdx = isAuto || !hasEdit ? defaultFeature?.scanAutoTarget : defaultFeature?.scanEditTarget;
+  const hasEdit = !!_optionalChain([defaultFeature, 'optionalAccess', _212 => _212.scanEditTarget]);
+  const defaultIdx = isAuto || !hasEdit ? _optionalChain([defaultFeature, 'optionalAccess', _213 => _213.scanAutoTarget]) : _optionalChain([defaultFeature, 'optionalAccess', _214 => _214.scanEditTarget]);
   const defaultCount = +spectra.length;
   let idx = +(target || defaultIdx || 0);
   if (idx > defaultCount) idx = defaultCount;
@@ -6449,8 +6437,8 @@ var extractSharedParams = (entity, thresholdState, scanIdx = 0) => {
   const emptyFeature = { operation: { layout } };
   const autoPeak = features.autoPeak || features[scanIdx] || features[0] || emptyFeature;
   const editPeak = features.editPeak || features[scanIdx] || features[0] || emptyFeature;
-  const hasEdit = !!editPeak?.data?.[0]?.x?.length;
-  const feature = hasEdit && thresholdState?.isEdit ? editPeak : autoPeak;
+  const hasEdit = !!_optionalChain([editPeak, 'optionalAccess', _215 => _215.data, 'optionalAccess', _216 => _216[0], 'optionalAccess', _217 => _217.x, 'optionalAccess', _218 => _218.length]);
+  const feature = hasEdit && _optionalChain([thresholdState, 'optionalAccess', _219 => _219.isEdit]) ? editPeak : autoPeak;
   const { integration, multiplicity } = features;
   return {
     spectra,
@@ -6472,15 +6460,15 @@ var extractLcmsParams = (entity) => {
     featuresArray = Object.values(features);
   }
   if (entityInfo.kind === "tic") {
-    const ticFeature = featuresArray.find((spectrum) => spectrum?.data?.[0]?.x?.length > 0);
-    if (ticFeature?.data?.[0]) {
+    const ticFeature = featuresArray.find((spectrum) => _optionalChain([spectrum, 'optionalAccess', _220 => _220.data, 'optionalAccess', _221 => _221[0], 'optionalAccess', _222 => _222.x, 'optionalAccess', _223 => _223.length]) > 0);
+    if (_optionalChain([ticFeature, 'optionalAccess', _224 => _224.data, 'optionalAccess', _225 => _225[0]])) {
       const { x, y } = ticFeature.data[0];
       topicX = x;
       topicY = y;
     }
   } else {
     featuresArray.forEach((spectrum) => {
-      if (!spectrum?.data?.[0]) return;
+      if (!_optionalChain([spectrum, 'optionalAccess', _226 => _226.data, 'optionalAccess', _227 => _227[0]])) return;
       const { y } = spectrum.data[0];
       const { pageValue } = spectrum;
       topicX.push(pageValue);
@@ -6502,7 +6490,7 @@ var extractMsParams = (entity, thresholdState, scanState, forceLcms = false) => 
   if (format_default.isMsLayout(layout) && !forceLcms) {
     const scanIdx = getScanIdx(entity, scanState);
     const { spectra: spectra2, feature: feature2, hasEdit } = extractSharedParams(entity, thresholdState, scanIdx);
-    const topic2 = spectra2?.[scanIdx]?.data?.[0] || { x: [], y: [] };
+    const topic2 = _optionalChain([spectra2, 'optionalAccess', _228 => _228[scanIdx], 'optionalAccess', _229 => _229.data, 'optionalAccess', _230 => _230[0]]) || { x: [], y: [] };
     return { topic: topic2, feature: feature2, hasEdit };
   }
   const { spectra, features } = entity;
@@ -6524,7 +6512,7 @@ var extractNonMsParams = (entity, thresholdState) => {
     integration,
     multiplicity
   } = extractSharedParams(entity, thresholdState, scanIdx);
-  const topic = spectra?.[0]?.data?.[0] || { x: [], y: [] };
+  const topic = _optionalChain([spectra, 'optionalAccess', _231 => _231[0], 'optionalAccess', _232 => _232.data, 'optionalAccess', _233 => _233[0]]) || { x: [], y: [] };
   return {
     topic,
     feature,
@@ -6558,7 +6546,7 @@ var resolveCurveIdx = (entitiesLength, state, explicitIdx) => {
 };
 var setAllCurves = (state, action) => {
   const { payload } = action;
-  const explicitIdx = action.meta?.curveIdx;
+  const explicitIdx = _optionalChain([action, 'access', _234 => _234.meta, 'optionalAccess', _235 => _235.curveIdx]);
   if (!Array.isArray(payload)) return { ...state, curveIdx: 0, listCurves: [] };
   const isLcmsGroup = isLcMsGroup(payload);
   const entities = payload.map((entity, idx) => {
@@ -6579,7 +6567,7 @@ var setAllCurves = (state, action) => {
     } = extracted;
     let finalFeatures = features;
     if (!finalFeatures || Array.isArray(finalFeatures) && finalFeatures.length === 0) {
-      finalFeatures = entityFromExtract?.features || entity.features || [];
+      finalFeatures = _optionalChain([entityFromExtract, 'optionalAccess', _236 => _236.features]) || entity.features || [];
     }
     const maxminPeak = Convert2MaxMinPeak(layout, feature, 0);
     const color = format_default.mutiEntitiesColors(idx);
@@ -6634,7 +6622,7 @@ var initialState19 = {
 };
 var updateAxis = (state, payload, isYAxis = false) => {
   const { value, curveIndex } = payload;
-  const { axes } = state;
+  const axes = [...state.axes];
   let selectedAxes = axes[curveIndex];
   if (!selectedAxes) {
     selectedAxes = { xUnit: "", yUnit: "" };
@@ -6767,7 +6755,7 @@ var persistLcmsUvvisWavelength = (datasetKey, wavelength) => {
         normalized
       );
     }
-  } catch {
+  } catch (e2) {
   }
 };
 var readPersistedLcmsUvvisWavelength = (datasetKey) => {
@@ -6777,7 +6765,7 @@ var readPersistedLcmsUvvisWavelength = (datasetKey) => {
     if (raw == null || raw === "") return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : raw;
-  } catch {
+  } catch (e3) {
     return null;
   }
 };
@@ -6787,7 +6775,7 @@ var readPersistedLastLcmsUvvisWavelength = () => {
     if (raw == null || raw === "") return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : raw;
-  } catch {
+  } catch (e4) {
     return null;
   }
 };
@@ -6802,7 +6790,7 @@ var persistLcmsTicHints = (datasetKey, partial) => {
       cur = JSON.parse(raw) || {};
     }
     sessionStorage.setItem(key, JSON.stringify({ ...cur, ...partial }));
-  } catch {
+  } catch (e5) {
   }
 };
 var readPersistedLcmsTicHints = (datasetKey) => {
@@ -6810,7 +6798,7 @@ var readPersistedLcmsTicHints = (datasetKey) => {
   try {
     const raw = sessionStorage.getItem(`${LC_TIC_STORAGE_PREFIX}${datasetKey}`);
     return raw ? JSON.parse(raw) : {};
-  } catch {
+  } catch (e6) {
     return {};
   }
 };
@@ -6898,7 +6886,7 @@ var updateHplcMsPeaks = (state, action) => {
   const normalizedSpectrumId = normalizeSpectrumId(spectrumId);
   const spectrumIndex = (listWaveLength || []).map((waveLength) => normalizeSpectrumId(waveLength)).indexOf(normalizedSpectrumId);
   if (spectrumIndex === -1) return state;
-  const st = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+  const st = _optionalChain([action, 'access', _237 => _237.meta, 'optionalAccess', _238 => _238.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
   const newSpectraList = [...spectraList];
   const updatedSpectrum = {
     ...newSpectraList[spectrumIndex],
@@ -6917,7 +6905,7 @@ var updateHplcMsPeaks = (state, action) => {
 };
 var updateWavelength = (state, action) => {
   const { payload } = action;
-  if (payload?.target) {
+  if (_optionalChain([payload, 'optionalAccess', _239 => _239.target])) {
     const { value } = payload.target;
     const { uvvis } = state;
     const { listWaveLength = [], spectraList = [] } = uvvis;
@@ -6963,14 +6951,14 @@ var updateHplcMsIntegrations = (state, action) => {
     return state;
   }
   const getRange = (intg) => {
-    const xL2 = intg?.xExtent?.xL ?? intg?.xL;
-    const xU2 = intg?.xExtent?.xU ?? intg?.xU;
+    const xL2 = _nullishCoalesce(_optionalChain([intg, 'optionalAccess', _240 => _240.xExtent, 'optionalAccess', _241 => _241.xL]), () => ( _optionalChain([intg, 'optionalAccess', _242 => _242.xL])));
+    const xU2 = _nullishCoalesce(_optionalChain([intg, 'optionalAccess', _243 => _243.xExtent, 'optionalAccess', _244 => _244.xU]), () => ( _optionalChain([intg, 'optionalAccess', _245 => _245.xU])));
     return { xL: xL2, xU: xU2 };
   };
   if (remove) {
     const { xL: rmXL, xU: rmXU } = getRange(integration);
     if (rmXL == null || rmXU == null) return state;
-    const stRm = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+    const stRm = _optionalChain([action, 'access', _246 => _246.meta, 'optionalAccess', _247 => _247.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
     const uvRm = stRm.uvvis;
     const spListRm = uvRm.spectraList;
     const specRm = spListRm[curveIdx];
@@ -7002,7 +6990,7 @@ var updateHplcMsIntegrations = (state, action) => {
   if (!xExtent || !data || xExtent.xL == null || xExtent.xU == null || xExtent.xU === xExtent.xL) {
     return state;
   }
-  const stAdd = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+  const stAdd = _optionalChain([action, 'access', _248 => _248.meta, 'optionalAccess', _249 => _249.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
   const uvAdd = stAdd.uvvis;
   const spListAdd = uvAdd.spectraList;
   const specAdd = spListAdd[curveIdx];
@@ -7016,7 +7004,7 @@ var updateHplcMsIntegrations = (state, action) => {
     xU: xU + shift,
     area: area3,
     absoluteArea,
-    refArea: isFirst ? area3 : integrationsAdd[0]?.refArea ?? area3,
+    refArea: isFirst ? area3 : _nullishCoalesce(_optionalChain([integrationsAdd, 'access', _250 => _250[0], 'optionalAccess', _251 => _251.refArea]), () => ( area3)),
     xExtent,
     data
   };
@@ -7045,7 +7033,7 @@ var removeHplcMsPeak = (state, action) => {
   if (index === -1) return state;
   const spectrum = spectraList[index];
   if (!spectrum || !Array.isArray(spectrum.peaks) || !peak) return state;
-  const stPk = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+  const stPk = _optionalChain([action, 'access', _252 => _252.meta, 'optionalAccess', _253 => _253.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
   const uvPk = stPk.uvvis;
   const spListPk = uvPk.spectraList;
   const spectrumPk = spListPk[index];
@@ -7072,7 +7060,7 @@ var clearIntegrationAllHplcMs = (state, action = {}) => {
   if (!uvvis || !Array.isArray(uvvis.spectraList)) {
     return state;
   }
-  const stCl = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+  const stCl = _optionalChain([action, 'access', _254 => _254.meta, 'optionalAccess', _255 => _255.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
   const uvCl = stCl.uvvis;
   const newSpectraList = uvCl.spectraList.map((spectrum) => ({
     ...spectrum,
@@ -7093,7 +7081,7 @@ var clearAllPeaksHplcMs = (state, action = {}) => {
   if (!uvvis || !Array.isArray(uvvis.spectraList)) {
     return state;
   }
-  const stPkAll = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
+  const stPkAll = _optionalChain([action, 'access', _256 => _256.meta, 'optionalAccess', _257 => _257.skipUvvisHistory]) ? state : recordUvvisEditBefore(state);
   const uvPkAll = stPkAll.uvvis;
   const newSpectraList = uvPkAll.spectraList.map((spectrum) => ({
     ...spectrum,
@@ -7115,17 +7103,17 @@ var updateLcmsData = (state, action) => {
   if (!payload || payload.length === 0) return state;
   const meta = actionMeta && typeof actionMeta === "object" ? actionMeta : {};
   const normalizeFeatures = (curve) => {
-    if (Array.isArray(curve?.features)) return curve.features;
-    if (Array.isArray(curve?.spectra)) return curve.spectra;
-    if (curve?.feature) return [curve.feature];
-    if (curve?.entity?.features) {
+    if (Array.isArray(_optionalChain([curve, 'optionalAccess', _258 => _258.features]))) return curve.features;
+    if (Array.isArray(_optionalChain([curve, 'optionalAccess', _259 => _259.spectra]))) return curve.spectra;
+    if (_optionalChain([curve, 'optionalAccess', _260 => _260.feature])) return [curve.feature];
+    if (_optionalChain([curve, 'optionalAccess', _261 => _261.entity, 'optionalAccess', _262 => _262.features])) {
       if (Array.isArray(curve.entity.features)) return curve.entity.features;
       if (typeof curve.entity.features === "object") {
-        return Object.values(curve.entity.features).filter((f) => f?.data?.[0]);
+        return Object.values(curve.entity.features).filter((f) => _optionalChain([f, 'optionalAccess', _263 => _263.data, 'optionalAccess', _264 => _264[0]]));
       }
     }
-    if (curve?.features && typeof curve.features === "object") {
-      return Object.values(curve.features).filter((f) => f?.data?.[0]);
+    if (_optionalChain([curve, 'optionalAccess', _265 => _265.features]) && typeof curve.features === "object") {
+      return Object.values(curve.features).filter((f) => _optionalChain([f, 'optionalAccess', _266 => _266.data, 'optionalAccess', _267 => _267[0]]));
     }
     return [];
   };
@@ -7141,7 +7129,7 @@ var updateLcmsData = (state, action) => {
     const featuresArr = normalizeFeatures(curve);
     if (kind === "tic") {
       const [feature] = featuresArr;
-      const featureData = feature?.data?.[0];
+      const featureData = _optionalChain([feature, 'optionalAccess', _268 => _268.data, 'optionalAccess', _269 => _269[0]]);
       if (!featureData || !featureData.x || featureData.x.length === 0) {
         return;
       }
@@ -7188,7 +7176,7 @@ var updateLcmsData = (state, action) => {
   const filteredFeatures = features.filter((fe) => fe.data && fe.data[0] && fe.data[0].x && fe.data[0].x.length > 0 && fe.data[0].y && fe.data[0].y.length > 0);
   const listWaveLength = filteredFeatures.map((fe) => getPageValue(fe));
   const prevUvvis = state.uvvis || {};
-  const nextDatasetKey = meta.idDt ?? meta.datasetId ?? state.lcmsDatasetKey ?? null;
+  const nextDatasetKey = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(meta.idDt, () => ( meta.datasetId)), () => ( state.lcmsDatasetKey)), () => ( null));
   const sameDatasetScope = nextDatasetKey === state.lcmsDatasetKey || nextDatasetKey == null && state.lcmsDatasetKey == null;
   const prevSpectraById = (() => {
     const map = /* @__PURE__ */ new Map();
@@ -7199,7 +7187,7 @@ var updateLcmsData = (state, action) => {
       const sp = prevList[i];
       if (!sp) continue;
       const wl = prevWls[i];
-      const id = normalizeSpectrumId(wl ?? sp.pageValue);
+      const id = normalizeSpectrumId(_nullishCoalesce(wl, () => ( sp.pageValue)));
       map.set(id, sp);
     }
     return map;
@@ -7225,10 +7213,10 @@ var updateLcmsData = (state, action) => {
     };
   });
   const normalizedNew = listWaveLength.map((w) => normalizeSpectrumId(w));
-  const metaWlHint = readFiniteNumber(meta.lcmsUvvisWavelength ?? meta.lcms_uvvis_wavelength);
+  const metaWlHint = readFiniteNumber(_nullishCoalesce(meta.lcmsUvvisWavelength, () => ( meta.lcms_uvvis_wavelength)));
   const curveWlHint = (() => {
     const c = uvvisCurve;
-    const v = readFiniteNumber(c?.lcms_uvvis_wavelength ?? c?.lcmsUvvisWavelength) ?? readFiniteNumber(c?.entity?.lcms_uvvis_wavelength ?? c?.entity?.lcmsUvvisWavelength);
+    const v = _nullishCoalesce(readFiniteNumber(_nullishCoalesce(_optionalChain([c, 'optionalAccess', _270 => _270.lcms_uvvis_wavelength]), () => ( _optionalChain([c, 'optionalAccess', _271 => _271.lcmsUvvisWavelength])))), () => ( readFiniteNumber(_nullishCoalesce(_optionalChain([c, 'optionalAccess', _272 => _272.entity, 'optionalAccess', _273 => _273.lcms_uvvis_wavelength]), () => ( _optionalChain([c, 'optionalAccess', _274 => _274.entity, 'optionalAccess', _275 => _275.lcmsUvvisWavelength]))))));
     return v;
   })();
   let wavelengthIdx = 0;
@@ -7243,7 +7231,7 @@ var updateLcmsData = (state, action) => {
   if (!resolvedFromPrev) {
     const persistedWl = readPersistedLcmsUvvisWavelength(nextDatasetKey);
     const persistedLastWl = readPersistedLastLcmsUvvisWavelength();
-    const hinted = metaWlHint ?? curveWlHint ?? persistedWl ?? persistedLastWl ?? null;
+    const hinted = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(metaWlHint, () => ( curveWlHint)), () => ( persistedWl)), () => ( persistedLastWl)), () => ( null));
     if (hinted != null) {
       const idx = normalizedNew.indexOf(normalizeSpectrumId(hinted));
       if (idx >= 0) {
@@ -7266,7 +7254,7 @@ var updateLcmsData = (state, action) => {
     const peaks = [];
     const pageValues = [];
     fts.forEach((feature) => {
-      const data = feature?.data?.[0] || {};
+      const data = _optionalChain([feature, 'optionalAccess', _276 => _276.data, 'optionalAccess', _277 => _277[0]]) || {};
       const xValues = Array.isArray(data.x) ? data.x : [];
       const yValues = Array.isArray(data.y) ? data.y : [];
       const length = Math.min(xValues.length, yValues.length);
@@ -7281,34 +7269,34 @@ var updateLcmsData = (state, action) => {
     return { peaks, pageValues };
   };
   const available = {
-    positive: ticPosData?.x?.length > 0,
-    negative: ticNegData?.x?.length > 0,
-    neutral: ticNeutralData?.x?.length > 0
+    positive: _optionalChain([ticPosData, 'optionalAccess', _278 => _278.x, 'optionalAccess', _279 => _279.length]) > 0,
+    negative: _optionalChain([ticNegData, 'optionalAccess', _280 => _280.x, 'optionalAccess', _281 => _281.length]) > 0,
+    neutral: _optionalChain([ticNeutralData, 'optionalAccess', _282 => _282.x, 'optionalAccess', _283 => _283.length]) > 0
   };
   const preferredOrder = ["positive", "negative", "neutral"];
   const fallbackPolarity = preferredOrder.find((pol) => available[pol]) || "positive";
   const readMetaPolarity = () => normalizeHintPolarity(
-    meta.lcmsPolarity ?? meta.lcms_polarity ?? meta.ticPolarity
+    _nullishCoalesce(_nullishCoalesce(meta.lcmsPolarity, () => ( meta.lcms_polarity)), () => ( meta.ticPolarity))
   );
   const metaPol = readMetaPolarity();
   const persistedTicHints = readPersistedLcmsTicHints(nextDatasetKey);
   const polarityCandidates = sameDatasetScope ? [
-    normalizeHintPolarity(state.tic?.polarity),
-    normalizeHintPolarity(persistedTicHints?.polarity),
+    normalizeHintPolarity(_optionalChain([state, 'access', _284 => _284.tic, 'optionalAccess', _285 => _285.polarity])),
+    normalizeHintPolarity(_optionalChain([persistedTicHints, 'optionalAccess', _286 => _286.polarity])),
     metaPol
   ] : [
     metaPol,
-    normalizeHintPolarity(persistedTicHints?.polarity),
-    normalizeHintPolarity(state.tic?.polarity)
+    normalizeHintPolarity(_optionalChain([persistedTicHints, 'optionalAccess', _287 => _287.polarity])),
+    normalizeHintPolarity(_optionalChain([state, 'access', _288 => _288.tic, 'optionalAccess', _289 => _289.polarity]))
   ];
   const selectedPolarity = pickFirstAvailablePolarity(
     available,
     polarityCandidates
   ) || fallbackPolarity;
   const ticXsFor = (pol) => {
-    if (pol === "negative") return ticNegData?.x;
-    if (pol === "neutral") return ticNeutralData?.x;
-    return ticPosData?.x;
+    if (pol === "negative") return _optionalChain([ticNegData, 'optionalAccess', _290 => _290.x]);
+    if (pol === "neutral") return _optionalChain([ticNeutralData, 'optionalAccess', _291 => _291.x]);
+    return _optionalChain([ticPosData, 'optionalAccess', _292 => _292.x]);
   };
   const nextRtXs = ticXsFor(selectedPolarity) || [];
   const rtHintFromMzCurve = (pol) => {
@@ -7318,7 +7306,7 @@ var updateLcmsData = (state, action) => {
     });
     if (!c) return null;
     return readFiniteNumber(
-      c.lcms_mz_page ?? c.lcmsMzPage ?? c.entity?.lcms_mz_page ?? c.entity?.lcmsMzPage
+      _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(c.lcms_mz_page, () => ( c.lcmsMzPage)), () => ( _optionalChain([c, 'access', _293 => _293.entity, 'optionalAccess', _294 => _294.lcms_mz_page]))), () => ( _optionalChain([c, 'access', _295 => _295.entity, 'optionalAccess', _296 => _296.lcmsMzPage])))
     );
   };
   const rtFromMzFeature = (pol) => {
@@ -7334,19 +7322,19 @@ var updateLcmsData = (state, action) => {
     if (pol === "neutral") return findIn(mzNeutralFeatures);
     return findIn(mzPosFeatures);
   };
-  const metaRt = readFiniteNumber(meta.lcms_mz_page ?? meta.lcmsMzPage);
+  const metaRt = readFiniteNumber(_nullishCoalesce(meta.lcms_mz_page, () => ( meta.lcmsMzPage)));
   const curveRt = rtHintFromMzCurve(selectedPolarity);
   const uvvisCurveAny = uvvisCurve;
   const uvvisRtHint = readFiniteNumber(
-    uvvisCurveAny?.lcms_mz_page ?? uvvisCurveAny?.lcmsMzPage ?? uvvisCurveAny?.entity?.lcms_mz_page ?? uvvisCurveAny?.entity?.lcmsMzPage
+    _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([uvvisCurveAny, 'optionalAccess', _297 => _297.lcms_mz_page]), () => ( _optionalChain([uvvisCurveAny, 'optionalAccess', _298 => _298.lcmsMzPage]))), () => ( _optionalChain([uvvisCurveAny, 'optionalAccess', _299 => _299.entity, 'optionalAccess', _300 => _300.lcms_mz_page]))), () => ( _optionalChain([uvvisCurveAny, 'optionalAccess', _301 => _301.entity, 'optionalAccess', _302 => _302.lcmsMzPage])))
   );
-  const mzFeatureRt = rtFromMzFeature(selectedPolarity) ?? rtFromMzFeature("positive") ?? rtFromMzFeature("negative") ?? rtFromMzFeature("neutral");
-  const fromHints = pickFirstRtOnAxis(
+  const mzFeatureRt = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(rtFromMzFeature(selectedPolarity), () => ( rtFromMzFeature("positive"))), () => ( rtFromMzFeature("negative"))), () => ( rtFromMzFeature("neutral")));
+  const fromHints = _nullishCoalesce(_nullishCoalesce(pickFirstRtOnAxis(
     [metaRt, uvvisRtHint, curveRt],
     nextRtXs
-  ) ?? nextRtXs[0] ?? null;
-  const persistedMzPage = readFiniteNumber(persistedTicHints?.mzPage);
-  const prevPageFromState = sameDatasetScope ? readFiniteNumber(state.tic?.currentPageValue) : null;
+  ), () => ( nextRtXs[0])), () => ( null));
+  const persistedMzPage = readFiniteNumber(_optionalChain([persistedTicHints, 'optionalAccess', _303 => _303.mzPage]));
+  const prevPageFromState = sameDatasetScope ? readFiniteNumber(_optionalChain([state, 'access', _304 => _304.tic, 'optionalAccess', _305 => _305.currentPageValue])) : null;
   let nextCurrentPageValue = fromHints;
   const snappedState = snapRtToAxis(prevPageFromState, nextRtXs);
   const snappedPersisted = snapRtToAxis(persistedMzPage, nextRtXs);
@@ -7413,7 +7401,7 @@ var updateThresholdValue = (state, action) => {
       threshold: {
         isEdit: true,
         value,
-        originalValue: state.threshold.originalValue ?? value
+        originalValue: _nullishCoalesce(state.threshold.originalValue, () => ( value))
       }
     };
   }
@@ -7475,13 +7463,13 @@ var initialState21 = {
 };
 var clearState = (state) => ({
   ...initialState21,
-  lcmsIntegrationsExport: state?.lcmsIntegrationsExport ?? initialState21.lcmsIntegrationsExport
+  lcmsIntegrationsExport: _nullishCoalesce(_optionalChain([state, 'optionalAccess', _306 => _306.lcmsIntegrationsExport]), () => ( initialState21.lcmsIntegrationsExport))
 });
 var hplcMsReducer = (state = initialState21, action) => {
   switch (action.type) {
     case HPLC_MS.SET_LCMS_INTEGRATIONS_EXPORT: {
       const next = normalizeLcmsIntegrationsExport(
-        action.payload?.lcmsIntegrationsExport
+        _optionalChain([action, 'access', _307 => _307.payload, 'optionalAccess', _308 => _308.lcmsIntegrationsExport])
       );
       return { ...state, lcmsIntegrationsExport: next };
     }
@@ -7520,7 +7508,7 @@ var hplcMsReducer = (state = initialState21, action) => {
 var reducer_hplc_ms_default = hplcMsReducer;
 
 // src/reducers/index.ts
-var rootReducer = combineReducers({
+var rootReducer = _redux.combineReducers.call(void 0, {
   threshold: reducer_threshold_default,
   editPeak: reducer_edit_peak_default,
   status: reducer_status_default,
@@ -7547,15 +7535,15 @@ var rootReducer = combineReducers({
 var reducers_default = rootReducer;
 
 // src/sagas/index.ts
-import { all } from "redux-saga/effects";
+var _effects = require('redux-saga/effects');
 
 // src/sagas/saga_edit_peak.ts
-import { put, takeEvery, select } from "redux-saga/effects";
+
 var getShift = (state) => state.shift;
 var getEditPeak = (state) => state.editPeak.present;
 function* addVirtualFactor(action) {
-  const originShift = yield select(getShift);
-  const origEPeak = yield select(getEditPeak);
+  const originShift = yield _effects.select.call(void 0, getShift);
+  const origEPeak = yield _effects.select.call(void 0, getEditPeak);
   const { payload } = action;
   const { curveIdx } = payload;
   const { peaks } = origEPeak;
@@ -7583,7 +7571,7 @@ function* addVirtualFactor(action) {
   const relOffset = prevOffset - absOffset;
   const nextPos = VirtalPts(pos, relOffset);
   const nextNeg = VirtalPts(neg, relOffset);
-  yield put({
+  yield _effects.put.call(void 0, {
     type: EDITPEAK.SHIFT,
     payload: Object.assign({}, payload, {
       // eslint-disable-line
@@ -7594,13 +7582,13 @@ function* addVirtualFactor(action) {
   });
 }
 var editPeakSagas = [
-  takeEvery(SHIFT.SET_REF, addVirtualFactor),
-  takeEvery(SHIFT.SET_PEAK, addVirtualFactor)
+  _effects.takeEvery.call(void 0, SHIFT.SET_REF, addVirtualFactor),
+  _effects.takeEvery.call(void 0, SHIFT.SET_PEAK, addVirtualFactor)
 ];
 var saga_edit_peak_default = editPeakSagas;
 
 // src/sagas/saga_manager.ts
-import { put as put2, takeEvery as takeEvery2, select as select2 } from "redux-saga/effects";
+
 var getLayout2 = (state) => state.layout;
 var getCurveSt = (state) => state.curve;
 var getIntegrationSt = (state) => state.integration.present;
@@ -7612,12 +7600,12 @@ var defaultEmptyIntegration2 = {
   edited: false
 };
 function* resetShift2(action) {
-  const curveSt = yield select2(getCurveSt);
-  const layout = yield select2(getLayout2);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt);
+  const layout = yield _effects.select.call(void 0, getLayout2);
   const { payload } = action;
   const { curveIdx, listCurves } = curveSt;
   const numberOfCurve = Array.isArray(listCurves) ? listCurves.length : 0;
-  yield put2({
+  yield _effects.put.call(void 0, {
     type: MANAGER.RESETSHIFT,
     payload: Object.assign(
       // eslint-disable-line
@@ -7635,46 +7623,46 @@ function* resetShift2(action) {
   });
 }
 function* resetInitNmr(action) {
-  const curveSt = yield select2(getCurveSt);
-  const integationSt = yield select2(getIntegrationSt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt);
+  const integationSt = yield _effects.select.call(void 0, getIntegrationSt);
   const { curveIdx } = curveSt;
   const { integration, simulation } = action.payload;
   const newArrIntegration = new Array(curveIdx + 1).fill(defaultEmptyIntegration2);
   newArrIntegration[curveIdx] = integration || defaultEmptyIntegration2;
   const payload = Object.assign({}, integationSt, { integrations: newArrIntegration, selectedIdx: curveIdx });
-  yield put2({
+  yield _effects.put.call(void 0, {
     type: INTEGRATION.RESET_ALL_RDC,
     payload
   });
   if (simulation) {
-    yield put2({
+    yield _effects.put.call(void 0, {
       type: SIMULATION.RESET_ALL_RDC,
       payload: simulation
     });
   }
 }
 function* resetInitCommonWithIntergation(action) {
-  const curveSt = yield select2(getCurveSt);
-  const integationSt = yield select2(getIntegrationSt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt);
+  const integationSt = yield _effects.select.call(void 0, getIntegrationSt);
   const { curveIdx } = curveSt;
   const { integration } = action.payload;
   const newArrIntegration = new Array(curveIdx + 1).fill(defaultEmptyIntegration2);
   newArrIntegration[curveIdx] = integration || defaultEmptyIntegration2;
   const payload = Object.assign({}, integationSt, { integrations: newArrIntegration, selectedIdx: curveIdx });
-  yield put2({
+  yield _effects.put.call(void 0, {
     type: INTEGRATION.RESET_ALL_RDC,
     payload
   });
 }
 var managerSagas = [
-  takeEvery2(MANAGER.RESETALL, resetShift2),
-  takeEvery2(MANAGER.RESET_INIT_NMR, resetInitNmr),
-  takeEvery2(MANAGER.RESET_INIT_COMMON_WITH_INTERGATION, resetInitCommonWithIntergation)
+  _effects.takeEvery.call(void 0, MANAGER.RESETALL, resetShift2),
+  _effects.takeEvery.call(void 0, MANAGER.RESET_INIT_NMR, resetInitNmr),
+  _effects.takeEvery.call(void 0, MANAGER.RESET_INIT_COMMON_WITH_INTERGATION, resetInitCommonWithIntergation)
 ];
 var saga_manager_default = managerSagas;
 
 // src/sagas/saga_ui.ts
-import { put as put4, takeEvery as takeEvery3, select as select3 } from "redux-saga/effects";
+
 
 // src/constants/list_graph.ts
 var LIST_ROOT_SVG_GRAPH = {
@@ -7700,17 +7688,17 @@ var LIST_TIC_POLARITY_LABEL = {
 };
 
 // src/sagas/saga_lcms_ui.ts
-import { put as put3 } from "redux-saga/effects";
+
 function* lcmsHandleSelectZoomIn({
   payload,
   zoom
 }) {
   const { graphIndex } = zoom;
   let lcmsSyncX;
-  if ((graphIndex === 0 || graphIndex === 1) && payload?.xExtent) {
+  if ((graphIndex === 0 || graphIndex === 1) && _optionalChain([payload, 'optionalAccess', _309 => _309.xExtent])) {
     lcmsSyncX = graphIndex === 0 ? 1 : 0;
   }
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: UI.SWEEP.SELECT_ZOOMIN,
     payload: {
       graphIndex,
@@ -7720,11 +7708,11 @@ function* lcmsHandleSelectZoomIn({
   });
 }
 function* lcmsHandleSelectZoomReset() {
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: UI.SWEEP.SELECT_ZOOMRESET,
     payload: { graphIndex: 0 }
   });
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: UI.SWEEP.SELECT_ZOOMRESET,
     payload: { graphIndex: 1 }
   });
@@ -7733,7 +7721,7 @@ function* lcmsHandleIntegrationAdd({
   uvvis,
   payload
 }) {
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: HPLC_MS.UPDATE_HPLCMS_INTEGRATIONS,
     payload: {
       spectrumId: uvvis.selectedWaveLength,
@@ -7745,7 +7733,7 @@ function* lcmsHandlePeakDelete({
   uvvis,
   payload
 }) {
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: HPLC_MS.REMOVE_HPLCMS_PEAK,
     payload: {
       spectrumId: uvvis.selectedWaveLength,
@@ -7757,7 +7745,7 @@ function* lcmsHandleIntegrationRm({
   uvvis,
   payload
 }) {
-  yield put3({
+  yield _effects.put.call(void 0, {
     type: HPLC_MS.UPDATE_HPLCMS_INTEGRATIONS,
     payload: {
       spectrumId: uvvis.selectedWaveLength,
@@ -7782,30 +7770,30 @@ var calcPeaks = (payload) => {
 };
 var getLayoutState = (state) => state.layout;
 function* selectUiSweep(action) {
-  const uiState = yield select3(getUiState);
+  const uiState = yield _effects.select.call(void 0, getUiState);
   const { sweepType, zoom } = uiState;
   const { payload } = action;
-  const curveState = yield select3(getCurveState);
+  const curveState = yield _effects.select.call(void 0, getCurveState);
   const { curveIdx } = curveState;
-  const hplcMsState = yield select3(getHplcMsState);
+  const hplcMsState = yield _effects.select.call(void 0, getHplcMsState);
   const { uvvis } = hplcMsState;
-  const layoutState = yield select3(getLayoutState);
+  const layoutState = yield _effects.select.call(void 0, getLayoutState);
   switch (sweepType) {
     case LIST_UI_SWEEP_TYPE.ZOOMIN:
       if (layoutState === LIST_LAYOUT.LC_MS && uvvis.listWaveLength) {
         yield* lcmsHandleSelectZoomIn({ payload, zoom });
       } else {
-        yield put4({
+        yield _effects.put.call(void 0, {
           type: UI.SWEEP.SELECT_ZOOMIN,
           payload
         });
       }
       break;
     case LIST_UI_SWEEP_TYPE.ZOOMRESET:
-      if (layoutState === LIST_LAYOUT.LC_MS && (payload?.graphIndex === 0 || payload?.graphIndex === 1)) {
+      if (layoutState === LIST_LAYOUT.LC_MS && (_optionalChain([payload, 'optionalAccess', _310 => _310.graphIndex]) === 0 || _optionalChain([payload, 'optionalAccess', _311 => _311.graphIndex]) === 1)) {
         yield* lcmsHandleSelectZoomReset();
       } else {
-        yield put4({
+        yield _effects.put.call(void 0, {
           type: UI.SWEEP.SELECT_ZOOMRESET,
           payload
         });
@@ -7815,7 +7803,7 @@ function* selectUiSweep(action) {
       if (uvvis.selectedWaveLength && layoutState === LIST_LAYOUT.LC_MS) {
         yield* lcmsHandleIntegrationAdd({ uvvis, payload });
       } else {
-        yield put4({
+        yield _effects.put.call(void 0, {
           type: UI.SWEEP.SELECT_INTEGRATION,
           payload: { newData: payload, curveIdx }
         });
@@ -7828,11 +7816,11 @@ function* selectUiSweep(action) {
         break;
       }
       const newPayload = { ...payload, peaks };
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: UI.SWEEP.SELECT_INTEGRATION,
         payload: { newData: newPayload, curveIdx }
       });
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: UI.SWEEP.SELECT_MULTIPLICITY,
         payload: { newData: newPayload, curveIdx }
       });
@@ -7844,9 +7832,9 @@ function* selectUiSweep(action) {
   return null;
 }
 function* scrollUiWheel(action) {
-  const layoutState = yield select3(getLayoutState);
+  const layoutState = yield _effects.select.call(void 0, getLayoutState);
   const { payload } = action;
-  if (!payload?.xExtent || !payload?.yExtent) return;
+  if (!_optionalChain([payload, 'optionalAccess', _312 => _312.xExtent]) || !_optionalChain([payload, 'optionalAccess', _313 => _313.yExtent])) return;
   const {
     xExtent,
     yExtent,
@@ -7885,12 +7873,12 @@ function* scrollUiWheel(action) {
       break;
   }
   if (brushClass === `.${LIST_BRUSH_SVG_GRAPH.RECT}`) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: getSubViewZoomActionType(),
       payload: nextExtent
     });
   } else {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: UI.SWEEP.SELECT_ZOOMIN,
       payload: nextExtent
     });
@@ -7902,7 +7890,7 @@ var shouldDisplayLcmsSubViewerAt = ({
   payload,
   sourceHint,
   uiSweepType
-}) => isLcmsLayout && sourceHint === "lcms_tic" && Number.isFinite(payload?.x) && [
+}) => isLcmsLayout && sourceHint === "lcms_tic" && Number.isFinite(_optionalChain([payload, 'optionalAccess', _314 => _314.x])) && [
   LIST_UI_SWEEP_TYPE.ZOOMIN,
   LIST_UI_SWEEP_TYPE.ZOOMRESET,
   LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT
@@ -7916,20 +7904,20 @@ function* clickUiTarget(action) {
     sourceHint,
     jcampIdx
   } = action;
-  const uiSweepType = yield select3(getUiSweepType);
-  const curveState = yield select3(getCurveState);
+  const uiSweepType = yield _effects.select.call(void 0, getUiSweepType);
+  const curveState = yield _effects.select.call(void 0, getCurveState);
   const { curveIdx } = curveState;
   const targetCurveIdx = Number.isFinite(jcampIdx) ? jcampIdx : curveIdx;
-  const hplcMsState = yield select3(getHplcMsState);
+  const hplcMsState = yield _effects.select.call(void 0, getHplcMsState);
   const { uvvis } = hplcMsState;
-  const isLcmsLayout = (yield select3(getLayoutState)) === LIST_LAYOUT.LC_MS;
+  const isLcmsLayout = (yield _effects.select.call(void 0, getLayoutState)) === LIST_LAYOUT.LC_MS;
   if (shouldDisplayLcmsSubViewerAt({
     isLcmsLayout,
     payload,
     sourceHint,
     uiSweepType
   })) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: UI.SUB_VIEWER.DISPLAY_VIEWER_AT,
       payload
     });
@@ -7937,11 +7925,11 @@ function* clickUiTarget(action) {
   }
   if (uiSweepType === LIST_UI_SWEEP_TYPE.PEAK_ADD && !onPeak) {
     if (isLcmsLayout) {
-      const spectrumId = hplcMsState?.uvvis?.selectedWaveLength;
+      const spectrumId = _optionalChain([hplcMsState, 'optionalAccess', _315 => _315.uvvis, 'optionalAccess', _316 => _316.selectedWaveLength]);
       if (spectrumId == null) return;
-      const currentPeaks = hplcMsState?.uvvis?.currentSpectrum?.peaks || [];
+      const currentPeaks = _optionalChain([hplcMsState, 'optionalAccess', _317 => _317.uvvis, 'optionalAccess', _318 => _318.currentSpectrum, 'optionalAccess', _319 => _319.peaks]) || [];
       const updatedPeaks = [...currentPeaks, payload];
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: HPLC_MS.UPDATE_HPLCMS_PEAKS,
         payload: {
           spectrumId,
@@ -7949,7 +7937,7 @@ function* clickUiTarget(action) {
         }
       });
     } else {
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: EDITPEAK.ADD_POSITIVE,
         payload: { dataToAdd: payload, curveIdx: targetCurveIdx }
       });
@@ -7958,13 +7946,13 @@ function* clickUiTarget(action) {
     if (isLcmsLayout && uvvis.selectedWaveLength) {
       yield* lcmsHandlePeakDelete({ uvvis, payload });
     } else {
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: EDITPEAK.ADD_NEGATIVE,
         payload: { dataToAdd: payload, curveIdx: targetCurveIdx }
       });
     }
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: SHIFT.SET_PEAK,
       payload: { dataToSet: payload, curveIdx: targetCurveIdx }
     });
@@ -7972,98 +7960,98 @@ function* clickUiTarget(action) {
     if (uvvis.selectedWaveLength && isLcmsLayout) {
       yield* lcmsHandleIntegrationRm({ uvvis, payload });
     } else {
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: INTEGRATION.RM_ONE,
         payload: { dataToRemove: payload, curveIdx: targetCurveIdx }
       });
     }
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_RM && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: INTEGRATION.RM_ONE,
       payload: { dataToRemove: payload, curveIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_SET_REF && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: INTEGRATION.SET_REF,
       payload: { refData: payload, curveIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_CLICK && onPeak) {
     const { xExtent, xL, xU } = payload;
     if (xExtent) {
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: xExtent, curveIdx: targetCurveIdx }
       });
     } else if (xL && xU) {
-      yield put4({
+      yield _effects.put.call(void 0, {
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: { xL, xU }, curveIdx: targetCurveIdx }
       });
     }
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_ADD) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: MULTIPLICITY.PEAK_ADD_BY_UI_SAG,
       payload
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_RM && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: MULTIPLICITY.PEAK_RM_BY_UI,
       payload
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK && !onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.ADD_MAX_PEAK,
       payload: { peak: payload, index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.REMOVE_MAX_PEAK,
       payload: { index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK && !onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.ADD_MIN_PEAK,
       payload: { peak: payload, index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.REMOVE_MIN_PEAK,
       payload: { index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_PECKER && !onPecker) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.ADD_PECKER,
       payload: { peak: payload, index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_PECKER && onPecker) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.REMOVE_PECKER,
       payload: { index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF && onPeak) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.SET_REF,
       payload: { index: voltammetryPeakIdx, jcampIdx: targetCurveIdx }
     });
   } else if (uiSweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT) {
-    yield put4({
+    yield _effects.put.call(void 0, {
       type: UI.SUB_VIEWER.DISPLAY_VIEWER_AT,
       payload
     });
   }
 }
 var managerSagas2 = [
-  takeEvery3(UI.CLICK_TARGET, clickUiTarget),
-  takeEvery3(UI.SWEEP.SELECT, selectUiSweep),
-  takeEvery3(UI.WHEEL.SCROLL, scrollUiWheel)
+  _effects.takeEvery.call(void 0, UI.CLICK_TARGET, clickUiTarget),
+  _effects.takeEvery.call(void 0, UI.SWEEP.SELECT, selectUiSweep),
+  _effects.takeEvery.call(void 0, UI.WHEEL.SCROLL, scrollUiWheel)
 ];
 var saga_ui_default = managerSagas2;
 
 // src/sagas/saga_meta.ts
-import { put as put5, takeEvery as takeEvery4 } from "redux-saga/effects";
+
 
 // src/third_party/peakInterval.ts
-import SG from "ml-savitzky-golay-generalized";
+var _mlsavitzkygolaygeneralized = require('ml-savitzky-golay-generalized'); var _mlsavitzkygolaygeneralized2 = _interopRequireDefault(_mlsavitzkygolaygeneralized);
 var options = {
   sgOptions: {
     windowSize: 9,
@@ -8082,17 +8070,17 @@ var getPeakIntervals = (entity) => {
   const data = entity.spectra[0].data[0];
   const X = data.x;
   const dX = X[1] - X[0];
-  const Y = SG(data.y, data.x, {
+  const Y = _mlsavitzkygolaygeneralized2.default.call(void 0, data.y, data.x, {
     windowSize: options.sgOptions.windowSize,
     polynomial: options.sgOptions.polynomial,
     derivative: 0
   });
-  const dY = SG(data.y, data.x, {
+  const dY = _mlsavitzkygolaygeneralized2.default.call(void 0, data.y, data.x, {
     windowSize: options.sgOptions.windowSize,
     polynomial: options.sgOptions.polynomial,
     derivative: 1
   });
-  const ddY = SG(data.y, data.x, {
+  const ddY = _mlsavitzkygolaygeneralized2.default.call(void 0, data.y, data.x, {
     windowSize: options.sgOptions.windowSize,
     polynomial: options.sgOptions.polynomial,
     derivative: 2
@@ -8154,7 +8142,7 @@ function* updateMetaPeaks(action) {
   const { intervalL, intervalR } = getPeakIntervals(payload);
   const { observeFrequency, data } = payload.spectra[0];
   const deltaX = Math.abs(data[0].x[0] - data[0].x[1]);
-  yield put5({
+  yield _effects.put.call(void 0, {
     type: META.UPDATE_PEAKS_RDC,
     payload: {
       peaks: {
@@ -8167,7 +8155,7 @@ function* updateMetaPeaks(action) {
   });
 }
 function* updateMetaData2(action) {
-  yield put5({
+  yield _effects.put.call(void 0, {
     type: META.UPDATE_META_DATA_RDC,
     payload: {
       dscMetaData: action.payload
@@ -8175,13 +8163,13 @@ function* updateMetaData2(action) {
   });
 }
 var metaSagas = [
-  takeEvery4(META.UPDATE_PEAKS, updateMetaPeaks),
-  takeEvery4(META.UPDATE_META_DATA, updateMetaData2)
+  _effects.takeEvery.call(void 0, META.UPDATE_PEAKS, updateMetaPeaks),
+  _effects.takeEvery.call(void 0, META.UPDATE_META_DATA, updateMetaData2)
 ];
 var saga_meta_default = metaSagas;
 
 // src/sagas/saga_multiplicity.ts
-import { put as put6, takeEvery as takeEvery5, select as select4 } from "redux-saga/effects";
+
 
 // src/helpers/multiplicity_manual.ts
 var isTypeM = (mpyType) => mpyType === "m";
@@ -8282,8 +8270,8 @@ var defaultEmptyMultiplicity2 = {
   edited: false
 };
 function* selectMpy(action) {
-  const metaSt = yield select4(getMetaSt);
-  const mpySt = yield select4(getMultiplicitySt);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
   const { newData, curveIdx } = action.payload;
   const { multiplicities } = mpySt;
   let selectedMulti = multiplicities[curveIdx];
@@ -8325,15 +8313,15 @@ function* selectMpy(action) {
     mpySt,
     { multiplicities: newMultiplicities, selectedIdx: curveIdx }
   );
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: UI.SWEEP.SELECT_MULTIPLICITY_RDC,
     payload
   });
 }
 function* addUiPeakToStack(action) {
-  const metaSt = yield select4(getMetaSt);
-  const mpySt = yield select4(getMultiplicitySt);
-  const curveSt = yield select4(getCurveSt2);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
   const { curveIdx } = curveSt;
   const { multiplicities } = mpySt;
   const selectedMulti = multiplicities[curveIdx];
@@ -8372,7 +8360,7 @@ function* addUiPeakToStack(action) {
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
   const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities });
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.PEAK_ADD_BY_UI_RDC,
     payload
   });
@@ -8413,20 +8401,20 @@ var rmPeakFromStack = (action, metaSt, mpySt, curveIdx = 0) => {
   return Object.assign({}, mpySt, { multiplicities: newMultiplicities });
 };
 function* rmPanelPeakFromStack(action) {
-  const metaSt = yield select4(getMetaSt);
-  const mpySt = yield select4(getMultiplicitySt);
-  const curveSt = yield select4(getCurveSt2);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
   const { curveIdx } = curveSt;
   const payload = rmPeakFromStack(action, metaSt, mpySt, curveIdx);
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.PEAK_RM_BY_PANEL_RDC,
     payload
   });
 }
 function* rmUiPeakFromStack(action) {
-  const metaSt = yield select4(getMetaSt);
-  const mpySt = yield select4(getMultiplicitySt);
-  const curveSt = yield select4(getCurveSt2);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
   const { curveIdx } = curveSt;
   const { multiplicities } = mpySt;
   const selectedMulti = multiplicities[curveIdx];
@@ -8434,29 +8422,29 @@ function* rmUiPeakFromStack(action) {
   const xExtent = selectedMulti.smExtext;
   const newAction = Object.assign({}, action, { payload: { peak, xExtent } });
   const payload = rmPeakFromStack(newAction, metaSt, mpySt, curveIdx);
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.PEAK_RM_BY_UI_RDC,
     payload
   });
 }
 function* resetInitNmr2(action) {
   const { multiplicity } = action.payload;
-  const curveSt = yield select4(getCurveSt2);
-  const mpySt = yield select4(getMultiplicitySt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
   const { curveIdx } = curveSt;
   const newMultiplicities = new Array(curveIdx + 1).fill(defaultEmptyMultiplicity2);
   newMultiplicities[curveIdx] = multiplicity || defaultEmptyMultiplicity2;
   const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities, selectedIdx: curveIdx });
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.RESET_ALL_RDC,
     payload
   });
 }
 function* resetOne(action) {
   const xExtent = action.payload;
-  const metaSt = yield select4(getMetaSt);
-  const mpySt = yield select4(getMultiplicitySt);
-  const curveSt = yield select4(getCurveSt2);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
   const { curveIdx } = curveSt;
   const { multiplicities } = mpySt;
   const selectedMulti = multiplicities[curveIdx];
@@ -8482,15 +8470,15 @@ function* resetOne(action) {
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
   const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities });
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.RESET_ONE_RDC,
     payload
   });
 }
 function* selectMpyType(action) {
-  const mpySt = yield select4(getMultiplicitySt);
-  const metaSt = yield select4(getMetaSt);
-  const curveSt = yield select4(getCurveSt2);
+  const mpySt = yield _effects.select.call(void 0, getMultiplicitySt);
+  const metaSt = yield _effects.select.call(void 0, getMetaSt);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt2);
   const { curveIdx } = curveSt;
   const { multiplicities } = mpySt;
   const selectedMulti = multiplicities[curveIdx];
@@ -8505,24 +8493,24 @@ function* selectMpyType(action) {
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
   const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities });
-  yield put6({
+  yield _effects.put.call(void 0, {
     type: MULTIPLICITY.TYPE_SELECT_RDC,
     payload
   });
 }
 var multiplicitySagas = [
-  takeEvery5(UI.SWEEP.SELECT_MULTIPLICITY, selectMpy),
-  takeEvery5(MULTIPLICITY.PEAK_ADD_BY_UI_SAG, addUiPeakToStack),
-  takeEvery5(MULTIPLICITY.PEAK_RM_BY_PANEL, rmPanelPeakFromStack),
-  takeEvery5(MULTIPLICITY.PEAK_RM_BY_UI, rmUiPeakFromStack),
-  takeEvery5(MULTIPLICITY.TYPE_SELECT, selectMpyType),
-  takeEvery5(MULTIPLICITY.RESET_ONE, resetOne),
-  takeEvery5(MANAGER.RESET_INIT_NMR, resetInitNmr2)
+  _effects.takeEvery.call(void 0, UI.SWEEP.SELECT_MULTIPLICITY, selectMpy),
+  _effects.takeEvery.call(void 0, MULTIPLICITY.PEAK_ADD_BY_UI_SAG, addUiPeakToStack),
+  _effects.takeEvery.call(void 0, MULTIPLICITY.PEAK_RM_BY_PANEL, rmPanelPeakFromStack),
+  _effects.takeEvery.call(void 0, MULTIPLICITY.PEAK_RM_BY_UI, rmUiPeakFromStack),
+  _effects.takeEvery.call(void 0, MULTIPLICITY.TYPE_SELECT, selectMpyType),
+  _effects.takeEvery.call(void 0, MULTIPLICITY.RESET_ONE, resetOne),
+  _effects.takeEvery.call(void 0, MANAGER.RESET_INIT_NMR, resetInitNmr2)
 ];
 var saga_multiplicity_default = multiplicitySagas;
 
 // src/sagas/saga_multi_entities.ts
-import { put as put7, takeEvery as takeEvery6, select as select5 } from "redux-saga/effects";
+
 var getLayoutSt = (state) => state.layout;
 var getCurveSt3 = (state) => state.curve;
 var getIntegrationSt2 = (state) => state.integration.present;
@@ -8531,10 +8519,10 @@ function getMaxMinPeak(curve) {
   return curve.maxminPeak;
 }
 function* setCyclicVoltametry(action) {
-  const curveSt = yield select5(getCurveSt3);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt3);
   const { listCurves } = curveSt;
   if (listCurves) {
-    yield put7({
+    yield _effects.put.call(void 0, {
       type: CYCLIC_VOLTA_METRY.RESETALL,
       payload: null
     });
@@ -8547,15 +8535,15 @@ function* setCyclicVoltametry(action) {
     if (layout !== LIST_LAYOUT.CYCLIC_VOLTAMMETRY) {
       return;
     }
-    const cvSt = yield select5((state) => state.cyclicvolta);
+    const cvSt = yield _effects.select.call(void 0, (state) => state.cyclicvolta);
     const { feature } = firstCurve;
     if (feature) {
       const { weAreaValue, weAreaUnit, currentMode } = feature;
       if (typeof weAreaUnit === "string" && weAreaUnit.length > 0) {
         const unit = weAreaUnit.replace("^2", "\xB2");
-        yield put7({ type: CYCLIC_VOLTA_METRY.SET_AREA_UNIT, payload: { unit } });
+        yield _effects.put.call(void 0, { type: CYCLIC_VOLTA_METRY.SET_AREA_UNIT, payload: { unit } });
       } else {
-        yield put7({ type: CYCLIC_VOLTA_METRY.SET_AREA_UNIT, payload: { unit: "cm\xB2" } });
+        yield _effects.put.call(void 0, { type: CYCLIC_VOLTA_METRY.SET_AREA_UNIT, payload: { unit: "cm\xB2" } });
       }
       if (weAreaValue !== void 0 && weAreaValue !== null) {
         let numeric = null;
@@ -8566,45 +8554,45 @@ function* setCyclicVoltametry(action) {
           numeric = weAreaValue;
         }
         if (Number.isFinite(numeric)) {
-          yield put7({ type: CYCLIC_VOLTA_METRY.SET_AREA_VALUE, payload: { value: numeric } });
+          yield _effects.put.call(void 0, { type: CYCLIC_VOLTA_METRY.SET_AREA_VALUE, payload: { value: numeric } });
         } else {
-          yield put7({ type: CYCLIC_VOLTA_METRY.SET_AREA_VALUE, payload: { value: 1 } });
+          yield _effects.put.call(void 0, { type: CYCLIC_VOLTA_METRY.SET_AREA_VALUE, payload: { value: 1 } });
         }
       }
       if (typeof currentMode === "string" && currentMode.length > 0) {
         const wantDensity = currentMode.toUpperCase() === "DENSITY";
         if (!!cvSt.useCurrentDensity !== wantDensity) {
-          yield put7({ type: CYCLIC_VOLTA_METRY.TOGGLE_DENSITY, payload: null });
+          yield _effects.put.call(void 0, { type: CYCLIC_VOLTA_METRY.TOGGLE_DENSITY, payload: null });
         }
       }
     }
     for (let index = 0; index < listCurves.length; index++) {
       const curve = listCurves[index];
       const maxminPeak = getMaxMinPeak(curve);
-      yield put7({
+      yield _effects.put.call(void 0, {
         type: CYCLIC_VOLTA_METRY.ADD_PAIR_PEAKS,
         payload: index
       });
       for (let pidx = 0; pidx < maxminPeak.max.length; pidx++) {
         const maxPeak = maxminPeak.max[pidx];
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: CYCLIC_VOLTA_METRY.ADD_MAX_PEAK,
           payload: { peak: maxPeak, index: pidx, jcampIdx: index }
         });
         const minPeak = maxminPeak.min[pidx];
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: CYCLIC_VOLTA_METRY.ADD_MIN_PEAK,
           payload: { peak: minPeak, index: pidx, jcampIdx: index }
         });
         const pecker = maxminPeak.pecker[pidx];
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: CYCLIC_VOLTA_METRY.ADD_PECKER,
           payload: { peak: pecker, index: pidx, jcampIdx: index }
         });
       }
       const { refIndex } = maxminPeak;
       if (refIndex > -1) {
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: CYCLIC_VOLTA_METRY.SELECT_REF_PEAK,
           payload: { index: refIndex, jcampIdx: index, checked: true }
         });
@@ -8613,35 +8601,35 @@ function* setCyclicVoltametry(action) {
   }
 }
 function* setCyclicVoltametryRef(action) {
-  const layoutSt = yield select5(getLayoutSt);
+  const layoutSt = yield _effects.select.call(void 0, getLayoutSt);
   if (layoutSt !== LIST_LAYOUT.CYCLIC_VOLTAMMETRY) {
     return;
   }
-  const curveSt = yield select5(getCurveSt3);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt3);
   const { curveIdx } = curveSt;
-  yield put7({
+  yield _effects.put.call(void 0, {
     type: CYCLIC_VOLTA_METRY.SET_REF,
     payload: { jcampIdx: curveIdx }
   });
 }
 function* setInitShifts() {
-  const curveSt = yield select5(getCurveSt3);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt3);
   const { listCurves } = curveSt;
   if (!listCurves || listCurves.length <= 1) {
     return;
   }
-  const layoutSt = yield select5(getLayoutSt);
+  const layoutSt = yield _effects.select.call(void 0, getLayoutSt);
   const numberOfCurve = listCurves.length;
   for (let index = 0; index < listCurves.length; index += 1) {
     const { feature } = listCurves[index];
     if (feature) {
-      yield put7({
+      yield _effects.put.call(void 0, {
         type: MANAGER.RESETSHIFT,
         payload: {
           ...feature,
           // Resolve the solvent against the curve's own layout; the global
           // layout may belong to a different nucleus (e.g. 1H vs 13C names).
-          layout: feature.operation?.layout || layoutSt,
+          layout: _optionalChain([feature, 'access', _320 => _320.operation, 'optionalAccess', _321 => _321.layout]) || layoutSt,
           curvesInfo: {
             isMultiCurve: true,
             curveIdx: index,
@@ -8653,12 +8641,12 @@ function* setInitShifts() {
   }
 }
 function* setInitIntegrations(action) {
-  const curveSt = yield select5(getCurveSt3);
+  const curveSt = yield _effects.select.call(void 0, getCurveSt3);
   const { listCurves } = curveSt;
   if (listCurves) {
     for (let index = 0; index < listCurves.length; index++) {
-      const integationSt = yield select5(getIntegrationSt2);
-      const multiplicitySt = yield select5(getMultiplicitySt2);
+      const integationSt = yield _effects.select.call(void 0, getIntegrationSt2);
+      const multiplicitySt = yield _effects.select.call(void 0, getMultiplicitySt2);
       const curve = listCurves[index];
       const { integration, multiplicity } = curve;
       if (integration) {
@@ -8670,7 +8658,7 @@ function* setInitIntegrations(action) {
           newArrIntegration.push(integration);
         }
         const payload = Object.assign({}, integationSt, { integrations: newArrIntegration, selectedIdx: index });
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: INTEGRATION.RESET_ALL_RDC,
           payload
         });
@@ -8684,7 +8672,7 @@ function* setInitIntegrations(action) {
           newArrMultiplicities.push(multiplicity);
         }
         const payload = Object.assign({}, multiplicitySt, { multiplicities: newArrMultiplicities, selectedIdx: index });
-        yield put7({
+        yield _effects.put.call(void 0, {
           type: MULTIPLICITY.RESET_ALL_RDC,
           payload
         });
@@ -8693,29 +8681,29 @@ function* setInitIntegrations(action) {
   }
 }
 function* setCurveSimulation(action) {
-  const layoutSt = yield select5(getLayoutSt);
+  const layoutSt = yield _effects.select.call(void 0, getLayoutSt);
   if (!format_default.isNmrLayout(layoutSt)) return;
-  const { listCurves, curveIdx } = yield select5(getCurveSt3);
+  const { listCurves, curveIdx } = yield _effects.select.call(void 0, getCurveSt3);
   if (!Array.isArray(listCurves) || listCurves.length < 2) return;
   const curve = listCurves[curveIdx];
-  yield put7({
+  yield _effects.put.call(void 0, {
     type: SIMULATION.RESET_ALL_RDC,
     payload: curve && curve.simulation || { nmrSimPeaks: [] }
   });
 }
 var multiEntitiesSagas = [
-  takeEvery6(CURVE.SET_ALL_CURVES, setCyclicVoltametry),
-  takeEvery6(CURVE.SET_ALL_CURVES, setInitShifts),
-  takeEvery6(CURVE.SET_ALL_CURVES, setInitIntegrations),
-  takeEvery6(CURVE.SET_ALL_CURVES, setCurveSimulation),
-  takeEvery6(CURVE.SELECT_WORKING_CURVE, setCurveSimulation),
-  takeEvery6(CYCLIC_VOLTA_METRY.SET_FACTOR, setCyclicVoltametryRef)
+  _effects.takeEvery.call(void 0, CURVE.SET_ALL_CURVES, setCyclicVoltametry),
+  _effects.takeEvery.call(void 0, CURVE.SET_ALL_CURVES, setInitShifts),
+  _effects.takeEvery.call(void 0, CURVE.SET_ALL_CURVES, setInitIntegrations),
+  _effects.takeEvery.call(void 0, CURVE.SET_ALL_CURVES, setCurveSimulation),
+  _effects.takeEvery.call(void 0, CURVE.SELECT_WORKING_CURVE, setCurveSimulation),
+  _effects.takeEvery.call(void 0, CYCLIC_VOLTA_METRY.SET_FACTOR, setCyclicVoltametryRef)
 ];
 var saga_multi_entities_default = multiEntitiesSagas;
 
 // src/sagas/index.ts
 function* rootSaga() {
-  yield all([
+  yield _effects.all.call(void 0, [
     ...saga_edit_peak_default,
     ...saga_manager_default,
     ...saga_ui_default,
@@ -8726,9 +8714,9 @@ function* rootSaga() {
 }
 
 // src/layer_init.tsx
-import React18 from "react";
-import { connect as connect45 } from "react-redux";
-import { bindActionCreators as bindActionCreators40 } from "redux";
+var _react = require('react'); var _react2 = _interopRequireDefault(_react);
+
+
 
 // src/actions/submit.ts
 var toggleIsAscend = () => ({
@@ -8817,51 +8805,51 @@ var toggleShow2 = (payload) => ({
 });
 
 // src/layer_prism.tsx
-import { useRef } from "react";
-import { connect as connect39 } from "react-redux";
-import { bindActionCreators as bindActionCreators35 } from "redux";
-import Grid4 from "@mui/material/Grid";
+
+
+
+var _Grid = require('@mui/material/Grid'); var _Grid2 = _interopRequireDefault(_Grid);
 
 // src/components/panel/index.tsx
-import React6 from "react";
-import classNames9 from "classnames";
-import { connect as connect9 } from "react-redux";
-import {
-  createTheme,
-  ThemeProvider,
-  StyledEngineProvider
-} from "@mui/material/styles";
+
+var _classnames = require('classnames'); var _classnames2 = _interopRequireDefault(_classnames);
+
+
+
+
+
+var _styles = require('@mui/material/styles');
 
 // src/components/panel/info.tsx
-import classNames from "classnames";
-import { connect } from "react-redux";
-import { bindActionCreators } from "redux";
-import SvgFileZoomPan from "@complat/react-svg-file-zoom-pan";
-import ReactQuill from "react-quill";
-import {
-  Accordion,
-  AccordionSummary,
-  Divider,
-  Typography
-} from "@mui/material";
-import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+
+
+
+var _reactsvgfilezoompan = require('@complat/react-svg-file-zoom-pan'); var _reactsvgfilezoompan2 = _interopRequireDefault(_reactsvgfilezoompan);
+var _reactquill = require('react-quill'); var _reactquill2 = _interopRequireDefault(_reactquill);
+
+
+
+
+
+
+var _ExpandMore = require('@mui/icons-material/ExpandMore'); var _ExpandMore2 = _interopRequireDefault(_ExpandMore);
 
 // src/helpers/with_styles.tsx
-import React from "react";
-import createCache from "@emotion/cache";
-import {
-  CacheProvider,
-  ClassNames,
-  __unsafe_useEmotionCache
-} from "@emotion/react";
-import { useTheme } from "@mui/material/styles";
-import { jsx } from "react/jsx-runtime";
+
+var _cache = require('@emotion/cache'); var _cache2 = _interopRequireDefault(_cache);
+
+
+
+
+var _react3 = require('@emotion/react');
+
+var _jsxruntime = require('react/jsx-runtime');
 var EMPTY_THEME = {};
 var rseCache = null;
 var getRseCache = () => {
   if (typeof document === "undefined") return null;
   if (!rseCache) {
-    rseCache = createCache({ key: "rse", prepend: false });
+    rseCache = _cache2.default.call(void 0, { key: "rse", prepend: false });
   }
   return rseCache;
 };
@@ -8896,9 +8884,9 @@ var withStyles = (stylesOrCreator) => {
   let lastClasses = null;
   let staticClasses = null;
   return (Component) => {
-    const WithEmotionStyles = React.forwardRef((props, ref) => {
-      const theme2 = useTheme();
-      const outerCache = __unsafe_useEmotionCache();
+    const WithEmotionStyles = _react2.default.forwardRef((props, ref) => {
+      const theme2 = _styles.useTheme.call(void 0, );
+      const outerCache = _react3.__unsafe_useEmotionCache.call(void 0, );
       const activeCache = getRseCache();
       const refProps = ref ? { ref } : {};
       const cacheKeyTheme = theme2 && typeof theme2 === "object" ? theme2 : EMPTY_THEME;
@@ -8925,11 +8913,11 @@ var withStyles = (stylesOrCreator) => {
         }
         const classes = mergeClasses(computedClasses, props.classes);
         const mergedProps = { ...refProps, ...props, classes };
-        const element = /* @__PURE__ */ jsx(Component, { ...mergedProps });
-        return outerCache ? /* @__PURE__ */ jsx(CacheProvider, { value: outerCache, children: element }) : element;
+        const element = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, Component, { ...mergedProps });
+        return outerCache ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _react3.CacheProvider, { value: outerCache, children: element }) : element;
       };
-      const content2 = /* @__PURE__ */ jsx(ClassNames, { children: ({ css }) => renderWithCss(css) });
-      return activeCache ? /* @__PURE__ */ jsx(CacheProvider, { value: activeCache, children: content2 }) : content2;
+      const content2 = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _react3.ClassNames, { children: ({ css }) => renderWithCss(css) });
+      return activeCache ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _react3.CacheProvider, { value: activeCache, children: content2 }) : content2;
     });
     WithEmotionStyles.displayName = `WithStyles(${Component.displayName || Component.name || "Component"})`;
     return WithEmotionStyles;
@@ -8938,7 +8926,7 @@ var withStyles = (stylesOrCreator) => {
 var with_styles_default = withStyles;
 
 // src/components/panel/info.tsx
-import { Fragment, jsx as jsx2, jsxs } from "react/jsx-runtime";
+
 var ELECTRON_MASS = 548579909065e-15;
 var styles = () => ({
   chip: {
@@ -9071,7 +9059,7 @@ var renderReadableSubscript = (txt = "") => {
     if (at > cursor) parts.push(txt.slice(cursor, at));
     parts.push(prefix);
     parts.push(
-      /* @__PURE__ */ jsx2("span", { style: chemSubStyle, children: digits }, `${at}-${digits}`)
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { style: chemSubStyle, children: digits }, `${at}-${digits}`)
     );
     cursor = at + raw.length;
     match = regex.exec(txt);
@@ -9096,26 +9084,26 @@ var SECData = ({
       mp,
       mw
     } = secData;
-    return /* @__PURE__ */ jsxs("div", { children: [
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Detector: " }),
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: detector })
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Detector: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: detector })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowEven), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "D: " }),
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: d })
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowEven), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "D: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: d })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MN: " }),
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: mn })
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MN: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: mn })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowEven), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MP: " }),
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: mp })
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowEven), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MP: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: mp })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MW: " }),
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: mw })
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "MW: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: mw })
       ] })
     ] });
   }
@@ -9138,26 +9126,26 @@ var DSCData = ({
       dataToUpdate[name] = value;
       updateAction(dataToUpdate);
     };
-    return /* @__PURE__ */ jsxs("div", { children: [
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Melting Point: " }),
-        /* @__PURE__ */ jsx2("input", { type: "text", name: "meltingPoint", className: classNames(classes.tTxt, "txt-sv-panel-txt"), value: meltingPoint, onChange })
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Melting Point: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "input", { type: "text", name: "meltingPoint", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), value: meltingPoint, onChange })
       ] }),
-      /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowEven), children: [
-        /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "TG: " }),
-        /* @__PURE__ */ jsx2("input", { type: "text", name: "tg", className: classNames(classes.tTxt, "txt-sv-panel-txt"), value: tg, onChange })
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowEven), children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "TG: " }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "input", { type: "text", name: "tg", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), value: tg, onChange })
       ] })
     ] });
   }
   return null;
 };
 var lcmsAucLines = (hplcMsSt) => {
-  const spectraList = hplcMsSt?.uvvis?.spectraList || [];
-  const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
+  const spectraList = _optionalChain([hplcMsSt, 'optionalAccess', _322 => _322.uvvis, 'optionalAccess', _323 => _323.spectraList]) || [];
+  const listWaveLength = _optionalChain([hplcMsSt, 'optionalAccess', _324 => _324.uvvis, 'optionalAccess', _325 => _325.listWaveLength]) || [];
   return spectraList.flatMap((spectrum, idx) => {
-    const integrations = spectrum?.integrations || [];
+    const integrations = _optionalChain([spectrum, 'optionalAccess', _326 => _326.integrations]) || [];
     if (integrations.length === 0) return [];
-    const areaOf = (integ) => integ.absoluteArea ?? integ.area ?? 0;
+    const areaOf = (integ) => _nullishCoalesce(_nullishCoalesce(integ.absoluteArea, () => ( integ.area)), () => ( 0));
     const sumArea = integrations.reduce(
       (sum, integ) => sum + areaOf(integ),
       0
@@ -9204,11 +9192,11 @@ var InfoPanel = ({
   const { curveIdx } = curveSt;
   const { curves = [] } = detectorSt || {};
   const currentEntity = Array.isArray(entities) ? entities[curveIdx] : null;
-  const entityTitle = currentEntity?.entity?.title || currentEntity?.title || currentEntity?.spectra?.[0]?.title || currentEntity?.entity?.spectra?.[0]?.title || "";
+  const entityTitle = _optionalChain([currentEntity, 'optionalAccess', _327 => _327.entity, 'optionalAccess', _328 => _328.title]) || _optionalChain([currentEntity, 'optionalAccess', _329 => _329.title]) || _optionalChain([currentEntity, 'optionalAccess', _330 => _330.spectra, 'optionalAccess', _331 => _331[0], 'optionalAccess', _332 => _332.title]) || _optionalChain([currentEntity, 'optionalAccess', _333 => _333.entity, 'optionalAccess', _334 => _334.spectra, 'optionalAccess', _335 => _335[0], 'optionalAccess', _336 => _336.title]) || "";
   const displayTitle = title || entityTitle;
   const getSelectedDetectorForCurve = (_detectorSt, targetCurveIdx) => {
     const targetCurve = curves.find((curve) => curve.curveIdx === targetCurveIdx);
-    return targetCurve?.selectedDetector?.name || "";
+    return _optionalChain([targetCurve, 'optionalAccess', _337 => _337.selectedDetector, 'optionalAccess', _338 => _338.name]) || "";
   };
   let selectedDetector = getSelectedDetectorForCurve(detectorSt, curveIdx);
   if (!selectedDetector && feature.detector) {
@@ -9217,7 +9205,7 @@ var InfoPanel = ({
   const { shifts } = shiftSt;
   const selectedShift = shifts[curveIdx];
   let showSolvName = solventName;
-  const shiftName = selectedShift?.ref?.name;
+  const shiftName = _optionalChain([selectedShift, 'optionalAccess', _339 => _339.ref, 'optionalAccess', _340 => _340.name]);
   if (shiftName && shiftName !== "- - -") {
     showSolvName = shiftName;
   }
@@ -9226,8 +9214,8 @@ var InfoPanel = ({
     originStack = integration.originStack;
   }
   const simulatedSignals = simContent(simulationSt.nmrSimPeaks);
-  return /* @__PURE__ */ jsxs(
-    Accordion,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Accordion,
     {
       "data-testid": "PanelInfo",
       expanded: expand,
@@ -9239,53 +9227,53 @@ var InfoPanel = ({
       },
       TransitionProps: { unmountOnExit: true },
       children: [
-        /* @__PURE__ */ jsx2(
-          AccordionSummary,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.AccordionSummary,
           {
-            expandIcon: /* @__PURE__ */ jsx2(ExpandMoreIcon, {}),
-            className: classNames(classes.panelSummary),
-            children: /* @__PURE__ */ jsx2(Typography, { className: "txt-panel-header", children: /* @__PURE__ */ jsx2("span", { className: classNames(classes.txtBadge, "txt-sv-panel-title"), children: "Info" }) })
+            expandIcon: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {}),
+            className: _classnames2.default.call(void 0, classes.panelSummary),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Typography, { className: "txt-panel-header", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Info" }) })
           }
         ),
-        /* @__PURE__ */ jsx2(Divider, {}),
-        /* @__PURE__ */ jsxs("div", { className: classNames(classes.panelDetail), children: [
-          /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Title : " }),
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: displayTitle })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.panelDetail), children: [
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Title : " }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: displayTitle })
           ] }),
-          format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowEven), children: [
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Freq : " }),
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: `${parseInt(String(observeFrequency), 10)} MHz` || " - " })
+          format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowEven), children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Freq : " }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: `${parseInt(String(observeFrequency), 10)} MHz` || " - " })
           ] }) : null,
-          format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Solv : " }),
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: renderReadableSubscript(showSolvName) })
+          format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Solv : " }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: renderReadableSubscript(showSolvName) })
           ] }) : null,
-          msExactMass ? /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOdd), children: [
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Exact mass (M+): " }),
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, "txt-sv-panel-txt"), children: `${msExactMass} g/mol` })
+          msExactMass ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOdd), children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Exact mass (M+): " }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: `${msExactMass} g/mol` })
           ] }) : null,
-          /* @__PURE__ */ jsx2(SECData, { classes, layout: layoutSt, detector: selectedDetector, secData }),
-          !molSvg ? null : /* @__PURE__ */ jsx2(
-            SvgFileZoomPan,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SECData, { classes, layout: layoutSt, detector: selectedDetector, secData }),
+          !molSvg ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+            _reactsvgfilezoompan2.default,
             {
               svg: molSvg,
               duration: 300,
               resize: true
             }
           ),
-          format_default.isHplcUvVisLayout(layoutSt) ? /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOddSim), children: [
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Area under curve (AUC):" }),
-            /* @__PURE__ */ jsx2("br", {}),
-            /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tTxtSim, "txt-sv-panel-txt"), children: format_default.formatHplcAucPanel(integration, feature) })
+          format_default.isHplcUvVisLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOddSim), children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Area under curve (AUC):" }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tTxtSim, "txt-sv-panel-txt"), children: format_default.formatHplcAucPanel(integration, feature) })
           ] }) : null,
-          /* @__PURE__ */ jsx2(DSCData, { classes, layout: layoutSt, dscMetaData, updateAction: updateDSCMetaDataAct }),
-          !format_default.isCyclicVoltaLayout(layoutSt) ? /* @__PURE__ */ jsxs(Fragment, { children: [
-            /* @__PURE__ */ jsx2("div", { className: classes.subSectionHeader, children: "Content" }),
-            /* @__PURE__ */ jsx2("div", { className: classes.quillContainer, children: /* @__PURE__ */ jsx2(
-              ReactQuill,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, DSCData, { classes, layout: layoutSt, dscMetaData, updateAction: updateDSCMetaDataAct }),
+          !format_default.isCyclicVoltaLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.subSectionHeader, children: "Content" }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.quillContainer, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _reactquill2.default,
               {
-                className: classNames(classes.quill, "card-sv-quill"),
+                className: _classnames2.default.call(void 0, classes.quill, "card-sv-quill"),
                 value: normalizeQuillValue(descriptions),
                 placeholder: canChangeDescription ? "Peaks will be written here..." : void 0,
                 readOnly: !canChangeDescription,
@@ -9294,12 +9282,12 @@ var InfoPanel = ({
               }
             ) })
           ] }) : null,
-          !editorOnly && format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ jsxs(Fragment, { children: [
-            /* @__PURE__ */ jsx2("div", { className: classes.subSectionHeader, children: simTitle() }),
-            /* @__PURE__ */ jsx2("div", { className: classNames(classes.rowRoot, classes.rowOddSim), children: /* @__PURE__ */ jsx2(
+          !editorOnly && format_default.isNmrLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.subSectionHeader, children: simTitle() }),
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOddSim), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
               "span",
               {
-                className: classNames(
+                className: _classnames2.default.call(void 0, 
                   classes.tTxt,
                   classes.tTxtSim,
                   !simulatedSignals && classes.simPlaceholder,
@@ -9310,13 +9298,13 @@ var InfoPanel = ({
             ) })
           ] }) : null
         ] }),
-        format_default.isLCMsLayout(layoutSt) ? /* @__PURE__ */ jsxs("div", { className: classNames(classes.rowRoot, classes.rowOddSim), children: [
-          /* @__PURE__ */ jsx2("span", { className: classNames(classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Area under curve (AUC):" }),
-          /* @__PURE__ */ jsx2("br", {}),
-          /* @__PURE__ */ jsx2(
+        format_default.isLCMsLayout(layoutSt) ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.rowRoot, classes.rowOddSim), children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, classes.tHead, "txt-sv-panel-txt"), children: "Area under curve (AUC):" }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
             "div",
             {
-              className: classNames(classes.tTxt, classes.tTxtSim, "txt-sv-panel-txt"),
+              className: _classnames2.default.call(void 0, classes.tTxt, classes.tTxtSim, "txt-sv-panel-txt"),
               style: {
                 maxHeight: "80px",
                 overflowY: "auto",
@@ -9324,7 +9312,7 @@ var InfoPanel = ({
                 wordBreak: "break-word",
                 marginBottom: "100px"
               },
-              children: [format_default.formatHplcAucPanel(integration, feature), ...lcmsAucLines(hplcMsSt)].filter(Boolean).map((line8, idx) => /* @__PURE__ */ jsx2("div", { children: line8 }, idx))
+              children: [format_default.formatHplcAucPanel(integration, feature), ...lcmsAucLines(hplcMsSt)].filter(Boolean).map((line8, idx) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { children: line8 }, idx))
             }
           )
         ] }) : null
@@ -9341,32 +9329,32 @@ var mapStateToProps = (state) => ({
   metaSt: state.meta,
   hplcMsSt: state.hplcMs
 });
-var mapDispatchToProps = (dispatch) => bindActionCreators({
+var mapDispatchToProps = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateDSCMetaDataAct: updateDSCMetaData
 }, dispatch);
-var info_default = connect(
+var info_default = _reactredux.connect.call(void 0, 
   // eslint-disable-line
   mapStateToProps,
   mapDispatchToProps
 )(with_styles_default(styles)(InfoPanel));
 
 // src/components/panel/peaks.tsx
-import classNames2 from "classnames";
-import { connect as connect2 } from "react-redux";
-import { bindActionCreators as bindActionCreators2 } from "redux";
-import {
-  Accordion as Accordion2,
-  AccordionSummary as AccordionSummary2,
-  Divider as Divider2,
-  Typography as Typography2,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow
-} from "@mui/material";
-import ExpandMoreIcon2 from "@mui/icons-material/ExpandMore";
-import HighlightOffIcon from "@mui/icons-material/HighlightOff";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var _HighlightOff = require('@mui/icons-material/HighlightOff'); var _HighlightOff2 = _interopRequireDefault(_HighlightOff);
 
 // src/actions/edit_peak.ts
 var rmFromPosList = (payload) => ({
@@ -9383,7 +9371,7 @@ var clearAllPeaks2 = (payload) => ({
 });
 
 // src/components/panel/peaks.tsx
-import { jsx as jsx3, jsxs as jsxs2 } from "react/jsx-runtime";
+
 var styles2 = (theme2) => ({
   chip: {
     margin: "1px 0 1px 0"
@@ -9443,7 +9431,7 @@ var createData = (classes, idx, x, y, cb, digits) => ({
   idx: idx + 1,
   x: x.toFixed(digits),
   y,
-  rmBtn: /* @__PURE__ */ jsx3(HighlightOffIcon, { onClick: cb, className: classes.rmBtn })
+  rmBtn: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { onClick: cb, className: classes.rmBtn })
 });
 var peakList = (peaks, digits, cbAct, classes, isPos) => {
   const rows = peaks.map((pp, idx) => {
@@ -9452,18 +9440,18 @@ var peakList = (peaks, digits, cbAct, classes, isPos) => {
   });
   const rowKlass = isPos ? classes.tRowHeadPos : classes.tRowHeadNeg;
   const headTxt = isPos ? "P+" : "P-";
-  return /* @__PURE__ */ jsxs2(Table, { className: classes.table, children: [
-    /* @__PURE__ */ jsx3(TableHead, { children: /* @__PURE__ */ jsxs2(TableRow, { className: rowKlass, children: [
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxtHead, "txt-sv-panel-head"), children: /* @__PURE__ */ jsx3("i", { children: headTxt }) }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxtHeadXY, "txt-sv-panel-head"), children: "X" }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxtHeadXY, "txt-sv-panel-head"), children: "Y" }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxtHead, "txt-sv-panel-head"), children: "-" })
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Table, { className: classes.table, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableHead, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: rowKlass, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxtHead, "txt-sv-panel-head"), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "i", { children: headTxt }) }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxtHeadXY, "txt-sv-panel-head"), children: "X" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxtHeadXY, "txt-sv-panel-head"), children: "Y" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxtHead, "txt-sv-panel-head"), children: "-" })
     ] }) }),
-    /* @__PURE__ */ jsx3(TableBody, { children: rows.map((row) => /* @__PURE__ */ jsxs2(TableRow, { className: classes.tRow, hover: true, children: [
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxt, "txt-sv-panel-txt"), children: row.idx }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxt, "txt-sv-panel-txt"), children: row.x }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxt, "txt-sv-panel-txt"), children: row.y.toExponential(2) }),
-      /* @__PURE__ */ jsx3(TableCell, { align: "right", className: classNames2(classes.tTxt, "txt-sv-panel-txt"), children: row.rmBtn })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: rows.map((row) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: classes.tRow, hover: true, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: row.idx }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: row.x }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: row.y.toExponential(2) }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: row.rmBtn })
     ] }, row.idx)) })
   ] });
 };
@@ -9496,8 +9484,8 @@ var PeakPanel = ({
   const filteredArray = currentPeakOfCurve.filter((element) => neg.includes(element));
   const peaksData = [].concat(filteredArray).concat(pos);
   const digits = format_default.isEmWaveLayout(layoutSt) ? 0 : 4;
-  return /* @__PURE__ */ jsxs2(
-    Accordion2,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Accordion,
     {
       "data-testid": "PeaksPanelInfo",
       expanded: expand,
@@ -9509,16 +9497,16 @@ var PeakPanel = ({
       },
       TransitionProps: { unmountOnExit: true },
       children: [
-        /* @__PURE__ */ jsx3(
-          AccordionSummary2,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.AccordionSummary,
           {
-            expandIcon: /* @__PURE__ */ jsx3(ExpandMoreIcon2, {}),
-            className: classNames2(classes.panelSummary),
-            children: /* @__PURE__ */ jsx3(Typography2, { className: "txt-panel-header", children: /* @__PURE__ */ jsx3("span", { className: classNames2(classes.txtBadge, "txt-sv-panel-title"), children: "Peaks" }) })
+            expandIcon: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {}),
+            className: _classnames2.default.call(void 0, classes.panelSummary),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Typography, { className: "txt-panel-header", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Peaks" }) })
           }
         ),
-        /* @__PURE__ */ jsx3(Divider2, {}),
-        /* @__PURE__ */ jsx3("div", { className: classNames2(classes.panelDetail), children: peakList(peaksData, digits, rmFromPosListAct, classes, true) })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.panelDetail), children: peakList(peaksData, digits, rmFromPosListAct, classes, true) })
       ]
     }
   );
@@ -9528,37 +9516,37 @@ var mapStateToProps2 = (state) => ({
   layoutSt: state.layout,
   curveSt: state.curve
 });
-var mapDispatchToProps2 = (dispatch) => bindActionCreators2({
+var mapDispatchToProps2 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   rmFromPosListAct: rmFromPosList,
   rmFromNegListAct: rmFromNegList
 }, dispatch);
-var peaks_default = connect2(
+var peaks_default = _reactredux.connect.call(void 0, 
   // eslint-disable-line
   mapStateToProps2,
   mapDispatchToProps2
 )(with_styles_default(styles2)(PeakPanel));
 
 // src/components/panel/compare.tsx
-import React2 from "react";
-import classNames3 from "classnames";
-import { connect as connect3 } from "react-redux";
-import { bindActionCreators as bindActionCreators3 } from "redux";
-import {
-  Accordion as Accordion3,
-  AccordionSummary as AccordionSummary3,
-  Table as Table2,
-  TableBody as TableBody2,
-  TableCell as TableCell2,
-  TableRow as TableRow2,
-  Divider as Divider3,
-  Typography as Typography3,
-  Tooltip
-} from "@mui/material";
-import ExpandMoreIcon3 from "@mui/icons-material/ExpandMore";
-import HighlightOffIcon2 from "@mui/icons-material/HighlightOff";
-import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
-import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
-import { jsx as jsx4, jsxs as jsxs3 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var _VisibilityOutlined = require('@mui/icons-material/VisibilityOutlined'); var _VisibilityOutlined2 = _interopRequireDefault(_VisibilityOutlined);
+var _VisibilityOffOutlined = require('@mui/icons-material/VisibilityOffOutlined'); var _VisibilityOffOutlined2 = _interopRequireDefault(_VisibilityOffOutlined);
+
 var styles3 = (theme2) => ({
   panel: {
     backgroundColor: "#eee",
@@ -9647,29 +9635,29 @@ var styles3 = (theme2) => ({
   }
 });
 var msgDefault = "Add spectra to compare.";
-var tpHint = (classes) => /* @__PURE__ */ jsxs3("span", { className: classNames3(classes.tpCard), children: [
-  /* @__PURE__ */ jsx4("p", { className: classNames3(classes.tpLabel, "txt-sv-tp"), children: "- Accept *.dx, *.jdx, *.JCAMP," }),
-  /* @__PURE__ */ jsx4("p", { className: classNames3(classes.tpLabel, "txt-sv-tp"), children: "- Max 5 spectra." })
+var tpHint = (classes) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tpCard), children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { className: _classnames2.default.call(void 0, classes.tpLabel, "txt-sv-tp"), children: "- Accept *.dx, *.jdx, *.JCAMP," }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { className: _classnames2.default.call(void 0, classes.tpLabel, "txt-sv-tp"), children: "- Max 5 spectra." })
 ] });
-var content = (classes, desc) => /* @__PURE__ */ jsx4(
-  Tooltip,
+var content = (classes, desc) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+  _material.Tooltip,
   {
     title: tpHint(classes),
     placement: "bottom",
-    children: /* @__PURE__ */ jsx4("span", { className: classNames3(classes.tpLabel, "txt-sv-tp"), children: desc })
+    children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tpLabel, "txt-sv-tp"), children: desc })
   }
 );
-var inputOthers = (classes, desc, onDropFiles, onFileChange, inputRef) => /* @__PURE__ */ jsxs3(
+var inputOthers = (classes, desc, onDropFiles, onFileChange, inputRef) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
   "div",
   {
-    className: classNames3(classes.baseDD),
+    className: _classnames2.default.call(void 0, classes.baseDD),
     role: "button",
     tabIndex: 0,
-    onClick: () => inputRef.current?.click(),
+    onClick: () => _optionalChain([inputRef, 'access', _341 => _341.current, 'optionalAccess', _342 => _342.click, 'call', _343 => _343()]),
     onKeyDown: (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
-        inputRef.current?.click();
+        _optionalChain([inputRef, 'access', _344 => _344.current, 'optionalAccess', _345 => _345.click, 'call', _346 => _346()]);
       }
     },
     onDragOver: (event) => {
@@ -9677,10 +9665,10 @@ var inputOthers = (classes, desc, onDropFiles, onFileChange, inputRef) => /* @__
     },
     onDrop: (event) => {
       event.preventDefault();
-      onDropFiles(event.dataTransfer?.files);
+      onDropFiles(_optionalChain([event, 'access', _347 => _347.dataTransfer, 'optionalAccess', _348 => _348.files]));
     },
     children: [
-      /* @__PURE__ */ jsx4(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         "input",
         {
           ref: inputRef,
@@ -9707,32 +9695,32 @@ var compareList = (classes, jcampSt, rmOthersOneAct, toggleShowAct) => {
     isShow: Boolean(o.show),
     toggleShowCb: () => toggleShowAct(idx)
   }));
-  return /* @__PURE__ */ jsx4(Table2, { className: classes.table, children: /* @__PURE__ */ jsx4(TableBody2, { children: rows.map((row) => /* @__PURE__ */ jsxs3(TableRow2, { className: classes.tRow, hover: true, children: [
-    /* @__PURE__ */ jsx4(
-      TableCell2,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Table, { className: classes.table, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: rows.map((row) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: classes.tRow, hover: true, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+      _material.TableCell,
       {
         align: "right",
-        className: classNames3(classes.tTxt, classes.square, "txt-sv-panel-txt"),
+        className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
         style: { backgroundColor: row.color },
         children: row.idx + 1
       }
     ),
-    /* @__PURE__ */ jsx4(TableCell2, { align: "right", className: classNames3(classes.tTxt, "txt-sv-panel-txt", row.isShow ? null : classes.tTxtHide), children: row.title }),
-    /* @__PURE__ */ jsxs3(TableCell2, { align: "right", className: classNames3(classes.tTxt, "txt-sv-panel-txt"), children: [
-      row.isShow ? /* @__PURE__ */ jsx4(
-        VisibilityOutlinedIcon,
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt", row.isShow ? null : classes.tTxtHide), children: row.title }),
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: [
+      row.isShow ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _VisibilityOutlined2.default,
         {
           onClick: row.toggleShowCb,
           className: classes.showBtn
         }
-      ) : /* @__PURE__ */ jsx4(
-        VisibilityOffOutlinedIcon,
+      ) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _VisibilityOffOutlined2.default,
         {
           onClick: row.toggleShowCb,
           className: classes.hideBtn
         }
       ),
-      /* @__PURE__ */ jsx4(HighlightOffIcon2, { onClick: row.rmCb, className: classes.rmBtn })
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { onClick: row.rmCb, className: classes.rmBtn })
     ] })
   ] }, row.idx)) }) });
 };
@@ -9744,7 +9732,7 @@ var ComparePanel = ({
   rmOthersOneAct,
   toggleShowAct
 }) => {
-  const inputRef = React2.useRef(null);
+  const inputRef = _react2.default.useRef(null);
   const { selectedIdx, jcamps } = jcampSt;
   const selectedJcamp = jcamps[selectedIdx];
   const { addOthersCb } = selectedJcamp;
@@ -9761,8 +9749,8 @@ var ComparePanel = ({
       inputRef.current.value = "";
     }
   };
-  return /* @__PURE__ */ jsxs3(
-    Accordion3,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Accordion,
     {
       expanded: expand,
       onChange: onExapnd,
@@ -9773,17 +9761,17 @@ var ComparePanel = ({
       },
       TransitionProps: { unmountOnExit: true },
       children: [
-        /* @__PURE__ */ jsx4(
-          AccordionSummary3,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.AccordionSummary,
           {
-            expandIcon: /* @__PURE__ */ jsx4(ExpandMoreIcon3, {}),
-            className: classNames3(classes.panelSummary),
-            children: /* @__PURE__ */ jsx4(Typography3, { className: "txt-panel-header", children: /* @__PURE__ */ jsx4("span", { className: classNames3(classes.txtBadge, "txt-sv-panel-title"), children: "Spectra Comparisons" }) })
+            expandIcon: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {}),
+            className: _classnames2.default.call(void 0, classes.panelSummary),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Typography, { className: "txt-panel-header", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Spectra Comparisons" }) })
           }
         ),
-        /* @__PURE__ */ jsx4(Divider3, {}),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
         inputOthers(classes, desc, onDropFiles, onFileChange, inputRef),
-        /* @__PURE__ */ jsx4("div", { className: classNames3(classes.panelDetail), children: compareList(classes, jcampSt, rmOthersOneAct, toggleShowAct) })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.panelDetail), children: compareList(classes, jcampSt, rmOthersOneAct, toggleShowAct) })
       ]
     }
   );
@@ -9791,35 +9779,35 @@ var ComparePanel = ({
 var mapStateToProps3 = (state) => ({
   jcampSt: state.jcamp
 });
-var mapDispatchToProps3 = (dispatch) => bindActionCreators3({
+var mapDispatchToProps3 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   rmOthersOneAct: rmOthersOne2,
   toggleShowAct: toggleShow2
 }, dispatch);
-var compare_default = connect3(
+var compare_default = _reactredux.connect.call(void 0, 
   mapStateToProps3,
   mapDispatchToProps3
 )(with_styles_default(styles3)(ComparePanel));
 
 // src/components/panel/multiplicity.tsx
-import classNames6 from "classnames";
-import { connect as connect6 } from "react-redux";
-import { bindActionCreators as bindActionCreators6 } from "redux";
-import {
-  Accordion as Accordion4,
-  AccordionSummary as AccordionSummary4,
-  Divider as Divider4,
-  Typography as Typography4,
-  Table as Table3,
-  TableBody as TableBody3,
-  TableCell as TableCell3,
-  TableRow as TableRow3,
-  Checkbox,
-  Button,
-  Tooltip as Tooltip2
-} from "@mui/material";
-import ExpandMoreIcon4 from "@mui/icons-material/ExpandMore";
-import HighlightOffIcon3 from "@mui/icons-material/HighlightOff";
-import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var _RefreshOutlined = require('@mui/icons-material/RefreshOutlined'); var _RefreshOutlined2 = _interopRequireDefault(_RefreshOutlined);
 
 // src/actions/multiplicity.ts
 var clickMpyOne2 = (payload) => ({
@@ -9848,14 +9836,14 @@ var updateMpyJ2 = (payload) => ({
 });
 
 // src/components/panel/multiplicity_select.tsx
-import classNames4 from "classnames";
-import { connect as connect4 } from "react-redux";
-import { bindActionCreators as bindActionCreators4 } from "redux";
-import {
-  FormControl,
-  TextField
-} from "@mui/material";
-import { jsx as jsx5 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
 var Styles = () => ({
   formControl: {
     minWidth: 50,
@@ -9885,20 +9873,20 @@ var MpySelect = ({
       selectMpyTypeAct({ xExtent, mpyType: e.target.value });
     }
   };
-  return /* @__PURE__ */ jsx5(
-    FormControl,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames4(classes.formControl),
+      className: _classnames2.default.call(void 0, classes.formControl),
       variant: "outlined",
-      children: /* @__PURE__ */ jsx5(
-        TextField,
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.TextField,
         {
-          className: classNames4(classes.txtField, "txt-cmd-field"),
+          className: _classnames2.default.call(void 0, classes.txtField, "txt-cmd-field"),
           value: mpyType,
           margin: "none",
           variant: "outlined",
           InputProps: {
-            className: classNames4(classes.txtInput, "txt-sv-input-label")
+            className: _classnames2.default.call(void 0, classes.txtInput, "txt-sv-input-label")
           },
           onChange,
           onBlur,
@@ -9909,24 +9897,24 @@ var MpySelect = ({
   );
 };
 var mapStateToProps4 = () => ({});
-var mapDispatchToProps4 = (dispatch) => bindActionCreators4({
+var mapDispatchToProps4 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   selectMpyTypeAct: selectMpyType2
 }, dispatch);
-var multiplicity_select_default = connect4(
+var multiplicity_select_default = _reactredux.connect.call(void 0, 
   mapStateToProps4,
   mapDispatchToProps4
 )(with_styles_default(Styles)(MpySelect));
 
 // src/components/panel/multiplicity_coupling.tsx
-import React3 from "react";
-import { connect as connect5 } from "react-redux";
-import { bindActionCreators as bindActionCreators5 } from "redux";
-import classNames5 from "classnames";
-import {
-  TextField as TextField2,
-  InputAdornment
-} from "@mui/material";
-import { jsx as jsx6 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
+
 var styles4 = () => ({
   jDiv: {
     height: 28
@@ -9950,9 +9938,9 @@ var styles4 = () => ({
     height: 24
   }
 });
-var txtJ = () => /* @__PURE__ */ jsx6(InputAdornment, { position: "start", children: /* @__PURE__ */ jsx6("span", { className: "txt-cmd-j", children: "J\xA0=" }) });
-var txtHz = () => /* @__PURE__ */ jsx6(InputAdornment, { position: "end", children: /* @__PURE__ */ jsx6("span", { className: "txt-cmd-hz", children: "Hz" }) });
-var MpyCoupling = class extends React3.Component {
+var txtJ = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputAdornment, { position: "start", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-cmd-j", children: "J\xA0=" }) });
+var txtHz = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputAdornment, { position: "end", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-cmd-hz", children: "Hz" }) });
+var MpyCoupling = class extends _react2.default.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -9980,17 +9968,17 @@ var MpyCoupling = class extends React3.Component {
     const { classes, row } = this.props;
     const { focus, tmpVal } = this.state;
     const value = focus && (tmpVal || tmpVal === "") ? tmpVal : row.jStr;
-    return /* @__PURE__ */ jsx6("div", { className: classNames5(classes.jDiv), children: /* @__PURE__ */ jsx6("span", { className: classNames5(classes.moExtTxt, classes.jTxt, "txt-sv-panel-head"), children: /* @__PURE__ */ jsx6(
-      TextField2,
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.jDiv), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.moExtTxt, classes.jTxt, "txt-sv-panel-head"), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+      _material.TextField,
       {
-        className: classNames5(classes.txtField, "txt-cmd-field"),
+        className: _classnames2.default.call(void 0, classes.txtField, "txt-cmd-field"),
         placeholder: "-",
         value,
         margin: "none",
         InputProps: {
           startAdornment: txtJ(),
           endAdornment: txtHz(),
-          className: classNames5(classes.txtInput, "txt-sv-input-label")
+          className: _classnames2.default.call(void 0, classes.txtInput, "txt-sv-input-label")
         },
         onChange: this.onChange,
         onFocus: this.onFocus,
@@ -10001,16 +9989,16 @@ var MpyCoupling = class extends React3.Component {
   }
 };
 var mapStateToProps5 = () => ({});
-var mapDispatchToProps5 = (dispatch) => bindActionCreators5({
+var mapDispatchToProps5 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateMpyJAct: updateMpyJ2
 }, dispatch);
-var multiplicity_coupling_default = connect5(
+var multiplicity_coupling_default = _reactredux.connect.call(void 0, 
   mapStateToProps5,
   mapDispatchToProps5
 )(with_styles_default(styles4)(MpyCoupling));
 
 // src/components/panel/multiplicity.tsx
-import { jsx as jsx7, jsxs as jsxs4 } from "react/jsx-runtime";
+
 var styles5 = (theme2) => ({
   panel: {
     backgroundColor: "#eee",
@@ -10107,7 +10095,7 @@ var cBoxStyle = () => ({
   checked: {}
 });
 var MUCheckbox = with_styles_default(cBoxStyle)(
-  Checkbox
+  _material.Checkbox
 );
 var createData2 = (idx, xExtent, peaks, shift, smExtext, mpyType, js, onClick, onRefresh) => ({
   idx: idx + 1,
@@ -10123,23 +10111,23 @@ var createData2 = (idx, xExtent, peaks, shift, smExtext, mpyType, js, onClick, o
 var pkList = (classes, row, shift, digits, rmMpyPeakByPanelAct) => row.peaks.map((pk) => {
   const { xExtent } = row;
   const cb = () => rmMpyPeakByPanelAct({ peak: pk, xExtent });
-  const rmBtn = /* @__PURE__ */ jsx7(HighlightOffIcon3, { onClick: cb, className: classes.rmBtn });
-  return /* @__PURE__ */ jsxs4(TableRow3, { className: classes.tRow, hover: true, children: [
-    /* @__PURE__ */ jsx7(TableCell3, { align: "right", className: classNames6(classes.tTxt, "txt-sv-panel-txt"), children: `(${(pk.x - shift).toFixed(digits)}, ${pk.y.toExponential(2)})` }),
-    /* @__PURE__ */ jsx7(TableCell3, { align: "right", className: classNames6(classes.tTxt, "txt-sv-panel-txt"), children: rmBtn })
+  const rmBtn = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { onClick: cb, className: classes.rmBtn });
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: classes.tRow, hover: true, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: `(${(pk.x - shift).toFixed(digits)}, ${pk.y.toExponential(2)})` }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: rmBtn })
   ] }, pk.x);
 });
-var refreshBtn = (classes, onRefresh) => /* @__PURE__ */ jsx7(
-  Tooltip2,
+var refreshBtn = (classes, onRefresh) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+  _material.Tooltip,
   {
     placement: "left",
-    title: /* @__PURE__ */ jsx7("span", { className: "txt-sv-tp", children: "Calculate Multiplicity" }),
-    children: /* @__PURE__ */ jsx7(
-      Button,
+    title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Calculate Multiplicity" }),
+    children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+      _material.Button,
       {
         className: classes.btnRf,
         onClick: onRefresh,
-        children: /* @__PURE__ */ jsx7(RefreshOutlinedIcon, {})
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _RefreshOutlined2.default, {})
       }
     )
   }
@@ -10183,10 +10171,10 @@ var mpyList = (classes, digits, multiplicitySt, curveSt, clickMpyOneAct, rmMpyPe
       onRefresh
     );
   });
-  return /* @__PURE__ */ jsx7("div", { children: rows.map((row) => /* @__PURE__ */ jsxs4("div", { className: classes.moCard, children: [
-    /* @__PURE__ */ jsxs4("div", { className: classes.moCardHead, children: [
-      /* @__PURE__ */ jsxs4("div", { children: [
-        /* @__PURE__ */ jsx7(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { children: rows.map((row) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.moCard, children: [
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.moCardHead, children: [
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
           MUCheckbox,
           {
             className: classes.moCBox,
@@ -10194,19 +10182,19 @@ var mpyList = (classes, digits, multiplicitySt, curveSt, clickMpyOneAct, rmMpyPe
             onChange: row.onClick
           }
         ),
-        /* @__PURE__ */ jsx7("span", { className: classNames6(classes.moExtTxt, classes.moExtId, "txt-sv-panel-head"), children: row.idx }),
-        /* @__PURE__ */ jsx7("span", { className: classNames6(classes.moExtTxt, "txt-sv-panel-head"), children: `${row.center.toFixed(3)} (ppm)` }),
-        /* @__PURE__ */ jsx7("span", { className: classNames6(classes.moSelect, "txt-sv-panel-head"), children: /* @__PURE__ */ jsx7(multiplicity_select_default, { target: row }) }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.moExtTxt, classes.moExtId, "txt-sv-panel-head"), children: row.idx }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.moExtTxt, "txt-sv-panel-head"), children: `${row.center.toFixed(3)} (ppm)` }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.moSelect, "txt-sv-panel-head"), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, multiplicity_select_default, { target: row }) }),
         refreshBtn(classes, row.onRefresh)
       ] }),
-      /* @__PURE__ */ jsx7(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         multiplicity_coupling_default,
         {
           row
         }
       )
     ] }),
-    /* @__PURE__ */ jsx7(Table3, { className: classes.table, children: /* @__PURE__ */ jsx7(TableBody3, { children: pkList(classes, row, shift, digits, rmMpyPeakByPanelAct) }) })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Table, { className: classes.table, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: pkList(classes, row, shift, digits, rmMpyPeakByPanelAct) }) })
   ] }, row.idx)) });
 };
 var MultiplicityPanel = ({
@@ -10220,8 +10208,8 @@ var MultiplicityPanel = ({
   resetMpyOneAct
 }) => {
   const digits = 4;
-  return /* @__PURE__ */ jsxs4(
-    Accordion4,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Accordion,
     {
       expanded: expand,
       onChange: onExapnd,
@@ -10232,16 +10220,16 @@ var MultiplicityPanel = ({
       },
       TransitionProps: { unmountOnExit: true },
       children: [
-        /* @__PURE__ */ jsx7(
-          AccordionSummary4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.AccordionSummary,
           {
-            expandIcon: /* @__PURE__ */ jsx7(ExpandMoreIcon4, {}),
-            className: classNames6(classes.panelSummary),
-            children: /* @__PURE__ */ jsx7(Typography4, { className: "txt-panel-header", children: /* @__PURE__ */ jsx7("span", { className: classNames6(classes.txtBadge, "txt-sv-panel-title"), children: "Multiplicity" }) })
+            expandIcon: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {}),
+            className: _classnames2.default.call(void 0, classes.panelSummary),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Typography, { className: "txt-panel-header", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Multiplicity" }) })
           }
         ),
-        /* @__PURE__ */ jsx7(Divider4, {}),
-        /* @__PURE__ */ jsx7("div", { className: classNames6(classes.panelDetail), children: mpyList(
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.panelDetail), children: mpyList(
           classes,
           digits,
           multiplicitySt,
@@ -10259,39 +10247,39 @@ var mapStateToProps6 = (state) => ({
   multiplicitySt: state.multiplicity.present,
   curveSt: state.curve
 });
-var mapDispatchToProps6 = (dispatch) => bindActionCreators6({
+var mapDispatchToProps6 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   clickMpyOneAct: clickMpyOne2,
   rmMpyPeakByPanelAct: rmMpyPeakByPanel,
   resetMpyOneAct: resetMpyOne
 }, dispatch);
-var multiplicity_default = connect6(
+var multiplicity_default = _reactredux.connect.call(void 0, 
   mapStateToProps6,
   mapDispatchToProps6
 )(with_styles_default(styles5)(MultiplicityPanel));
 
 // src/components/panel/cyclic_voltamery_data.tsx
-import React4, { useState } from "react";
-import classNames7 from "classnames";
-import { connect as connect7 } from "react-redux";
-import { bindActionCreators as bindActionCreators7 } from "redux";
-import ExpandLessIcon from "@mui/icons-material/ExpandLess";
-import ExpandMoreIcon5 from "@mui/icons-material/ExpandMore";
-import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline";
-import RemoveCircleIcon from "@mui/icons-material/RemoveCircle";
-import InfoIcon from "@mui/icons-material/Info";
-import HelpIcon from "@mui/icons-material/Help";
-import {
-  Table as Table4,
-  TableHead as TableHead2,
-  TableBody as TableBody4,
-  TableCell as TableCell4,
-  TableRow as TableRow4,
-  Tooltip as Tooltip3,
-  Divider as Divider5,
-  Typography as Typography5,
-  Checkbox as Checkbox2,
-  IconButton
-} from "@mui/material";
+
+
+
+
+var _ExpandLess = require('@mui/icons-material/ExpandLess'); var _ExpandLess2 = _interopRequireDefault(_ExpandLess);
+
+var _AddCircleOutline = require('@mui/icons-material/AddCircleOutline'); var _AddCircleOutline2 = _interopRequireDefault(_AddCircleOutline);
+var _RemoveCircle = require('@mui/icons-material/RemoveCircle'); var _RemoveCircle2 = _interopRequireDefault(_RemoveCircle);
+var _Info = require('@mui/icons-material/Info'); var _Info2 = _interopRequireDefault(_Info);
+var _Help = require('@mui/icons-material/Help'); var _Help2 = _interopRequireDefault(_Help);
+
+
+
+
+
+
+
+
+
+
+
+
 
 // src/actions/cyclic_voltammetry.ts
 var addNewCylicVoltaPairPeak = (payload) => ({
@@ -10415,9 +10403,9 @@ var clickUiTarget2 = (payload, onPeak, voltammetryPeakIdx, jcampIdx, onPecker, s
     type: UI.CLICK_TARGET,
     payload,
     onPeak,
-    voltammetryPeakIdx: voltammetryPeakIdx ?? 0,
-    onPecker: onPecker ?? false,
-    sourceHint: sourceHint ?? null
+    voltammetryPeakIdx: _nullishCoalesce(voltammetryPeakIdx, () => ( 0)),
+    onPecker: _nullishCoalesce(onPecker, () => ( false)),
+    sourceHint: _nullishCoalesce(sourceHint, () => ( null))
   };
   if (Number.isFinite(jcampIdx)) {
     action.jcampIdx = jcampIdx;
@@ -10435,7 +10423,7 @@ var seedLcmsUnionExtent = (xExtent) => ({
 });
 
 // src/components/panel/cyclic_voltamery_data.tsx
-import { jsx as jsx8, jsxs as jsxs5 } from "react/jsx-runtime";
+
 var MAX_VISIBLE_ROWS = 6;
 var ROW_HEIGHT_PX = 28;
 var HEADER_HEIGHT_PX = 24;
@@ -10564,7 +10552,7 @@ var CyclicVoltammetryPanel = ({
   jcampIdx = 0,
   userManualLink
 }) => {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [isExpanded, setIsExpanded] = _react.useState.call(void 0, false);
   const { spectraList } = cyclicVoltaState;
   const spectra = spectraList[jcampIdx];
   let list = [];
@@ -10575,7 +10563,7 @@ var CyclicVoltammetryPanel = ({
     const baseY = cvFeature && cvFeature.yUnit ? String(cvFeature.yUnit) : "A";
     const isMilli = /mA/i.test(baseY);
     const useDensity = cvState && cvState.useCurrentDensity;
-    const rawArea = (cvState && cvState.areaValue === "" ? 1 : cvState?.areaValue) || 1;
+    const rawArea = (cvState && cvState.areaValue === "" ? 1 : _optionalChain([cvState, 'optionalAccess', _349 => _349.areaValue])) || 1;
     const areaUnit = cvState && cvState.areaUnit ? cvState.areaUnit : "cm\xB2";
     const safeArea = rawArea > 0 ? rawArea : 1;
     const areaInCm2 = areaUnit === "mm\xB2" ? safeArea / 100 : safeArea;
@@ -10619,10 +10607,10 @@ var CyclicVoltammetryPanel = ({
     if (data.pecker) {
       yPecker = data.pecker.y;
     } else {
-      const featureData = cvFeature?.data?.[0];
-      const xs = featureData?.x;
-      const idx = Array.isArray(xs) ? xs.indexOf(cvFeature?.maxX) : -1;
-      yPecker = idx >= 0 ? featureData?.y?.[idx] : void 0;
+      const featureData = _optionalChain([cvFeature, 'optionalAccess', _350 => _350.data, 'optionalAccess', _351 => _351[0]]);
+      const xs = _optionalChain([featureData, 'optionalAccess', _352 => _352.x]);
+      const idx = Array.isArray(xs) ? xs.indexOf(_optionalChain([cvFeature, 'optionalAccess', _353 => _353.maxX])) : -1;
+      yPecker = idx >= 0 ? _optionalChain([featureData, 'optionalAccess', _354 => _354.y, 'optionalAccess', _355 => _355[idx]]) : void 0;
     }
     if (!Number.isFinite(yPecker)) return "nd";
     return format_default.strNumberFixedLength(
@@ -10646,8 +10634,8 @@ I: ${formatCurrent(o.min.y, feature, cyclicVoltaState)}` : "nd",
     remove: () => removePairPeakAct({ index: idx, jcampIdx }),
     onCheckRefChanged: (e) => changeCheckRefPeaks(idx, e)
   }));
-  return /* @__PURE__ */ jsxs5("div", { className: classes.panel, "data-testid": "PanelVoltammetry", children: [
-    /* @__PURE__ */ jsxs5(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.panel, "data-testid": "PanelVoltammetry", children: [
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       "div",
       {
         className: classes.panelHeader,
@@ -10662,28 +10650,28 @@ I: ${formatCurrent(o.min.y, feature, cyclicVoltaState)}` : "nd",
         },
         "aria-expanded": isExpanded,
         children: [
-          /* @__PURE__ */ jsxs5(Typography5, { className: "txt-panel-header", children: [
-            /* @__PURE__ */ jsx8("span", { className: classNames7(classes.txtBadge, "txt-sv-panel-title"), children: "Voltammetry data" }),
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Typography, { className: "txt-panel-header", children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Voltammetry data" }),
             " - ",
-            /* @__PURE__ */ jsxs5("span", { children: [
+            /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { children: [
               "Mode: ",
               cyclicVoltaState.useCurrentDensity ? "Current Density" : "Current"
             ] }),
-            /* @__PURE__ */ jsx8("span", { className: classes.cvModeWarning, children: "WE-ECSA must be set when switching to Current Density." })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.cvModeWarning, children: "WE-ECSA must be set when switching to Current Density." })
           ] }),
-          /* @__PURE__ */ jsxs5("div", { className: classes.panelActions, children: [
-            /* @__PURE__ */ jsx8(
-              Tooltip3,
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.panelActions, children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _material.Tooltip,
               {
-                title: /* @__PURE__ */ jsx8("span", { className: classNames7(classes.txtToolTip), children: "Click here to open the User manual document" }),
-                children: /* @__PURE__ */ jsxs5("span", { className: classes.howToWrap, children: [
-                  /* @__PURE__ */ jsx8("a", { target: "_blank", rel: "noopener noreferrer", href: userManualLink, children: "How-To" }),
-                  /* @__PURE__ */ jsx8(HelpIcon, { className: classNames7(classes.infoIcon) })
+                title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtToolTip), children: "Click here to open the User manual document" }),
+                children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.howToWrap, children: [
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "a", { target: "_blank", rel: "noopener noreferrer", href: userManualLink, children: "How-To" }),
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Help2.default, { className: _classnames2.default.call(void 0, classes.infoIcon) })
                 ] })
               }
             ),
-            /* @__PURE__ */ jsx8(
-              IconButton,
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _material.IconButton,
               {
                 size: "small",
                 className: classes.toggleBtn,
@@ -10692,194 +10680,194 @@ I: ${formatCurrent(o.min.y, feature, cyclicVoltaState)}` : "nd",
                   setIsExpanded((prev) => !prev);
                 },
                 "aria-label": isExpanded ? "Collapse table" : "Expand table",
-                children: isExpanded ? /* @__PURE__ */ jsx8(ExpandLessIcon, {}) : /* @__PURE__ */ jsx8(ExpandMoreIcon5, {})
+                children: isExpanded ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandLess2.default, {}) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {})
               }
             )
           ] })
         ]
       }
     ),
-    /* @__PURE__ */ jsx8(Divider5, {}),
-    /* @__PURE__ */ jsx8("div", { className: classNames7(classes.tableWrap, !isExpanded && classes.tableWrapCollapsed), children: /* @__PURE__ */ jsxs5(Table4, { className: classes.table, children: [
-      /* @__PURE__ */ jsx8(TableHead2, { children: /* @__PURE__ */ jsxs5(TableRow4, { className: classes.tableHeadRow, children: [
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.tableWrap, !isExpanded && classes.tableWrapCollapsed), children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Table, { className: classes.table, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableHead, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: classes.tableHeadRow, children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: "Ref"
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: "Anodic"
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: "Cathodic"
           }
         ),
-        /* @__PURE__ */ jsxs5(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: [
               "I ",
-              /* @__PURE__ */ jsx8("sub", { children: "\u03BB0" }),
-              /* @__PURE__ */ jsx8(
-                Tooltip3,
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sub", { children: "\u03BB0" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+                _material.Tooltip,
                 {
-                  title: /* @__PURE__ */ jsxs5("p", { className: classNames7(classes.txtToolTip), children: [
+                  title: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "p", { className: _classnames2.default.call(void 0, classes.txtToolTip), children: [
                     "Baseline correction value for I ratio ",
-                    /* @__PURE__ */ jsx8("br", {}),
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
                     "(a.k.a y value of pecker)"
                   ] }),
-                  children: /* @__PURE__ */ jsx8(InfoIcon, { className: classNames7(classes.infoIcon) })
+                  children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Info2.default, { className: _classnames2.default.call(void 0, classes.infoIcon) })
                 }
               )
             ]
           }
         ),
-        /* @__PURE__ */ jsxs5(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: [
               "I ratio",
-              /* @__PURE__ */ jsx8(
-                Tooltip3,
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+                _material.Tooltip,
                 {
-                  title: /* @__PURE__ */ jsxs5("div", { className: classNames7(classes.txtToolTip), children: [
-                    /* @__PURE__ */ jsx8("p", { children: "Nicholson's method" }),
-                    /* @__PURE__ */ jsx8("i", { children: "NICHOLSON, Rl S. Semiempirical Procedure for Measuring with Stationary Electrode Polarography Rates of Chemical Reactions Involving the Product of Electron Transfer. Analytical Chemistry, 1966, 38. Jg., Nr. 10, S. 1406-1406. https://doi.org/10.1021/ac60242a030" })
+                  title: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.txtToolTip), children: [
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { children: "Nicholson's method" }),
+                    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "i", { children: "NICHOLSON, Rl S. Semiempirical Procedure for Measuring with Stationary Electrode Polarography Rates of Chemical Reactions Involving the Product of Electron Transfer. Analytical Chemistry, 1966, 38. Jg., Nr. 10, S. 1406-1406. https://doi.org/10.1021/ac60242a030" })
                   ] }),
-                  children: /* @__PURE__ */ jsx8(InfoIcon, { className: classNames7(classes.infoIcon) })
+                  children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Info2.default, { className: _classnames2.default.call(void 0, classes.infoIcon) })
                 }
               )
             ]
           }
         ),
-        /* @__PURE__ */ jsxs5(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: [
               "E",
-              /* @__PURE__ */ jsx8("sub", { children: "1/2" })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sub", { children: "1/2" })
             ]
           }
         ),
-        /* @__PURE__ */ jsxs5(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
             children: [
               "\u0394E",
-              /* @__PURE__ */ jsx8("sub", { children: "p" }),
-              /* @__PURE__ */ jsx8(
-                Tooltip3,
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sub", { children: "p" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+                _material.Tooltip,
                 {
-                  title: /* @__PURE__ */ jsx8("span", { className: classNames7(classes.txtToolTip), children: "| Epa - Epc |" }),
-                  children: /* @__PURE__ */ jsx8(InfoIcon, { className: classNames7(classes.infoIcon) })
+                  title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtToolTip), children: "| Epa - Epc |" }),
+                  children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Info2.default, { className: _classnames2.default.call(void 0, classes.infoIcon) })
                 }
               )
             ]
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
-            children: /* @__PURE__ */ jsx8(AddCircleOutlineIcon, { onClick: () => addNewPairPeakAct(jcampIdx), className: classNames7(classes.btnAddRow) })
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.tableHeadCell, classes.square, "txt-sv-panel-txt"),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _AddCircleOutline2.default, { onClick: () => addNewPairPeakAct(jcampIdx), className: _classnames2.default.call(void 0, classes.btnAddRow) })
           }
         )
       ] }) }),
-      /* @__PURE__ */ jsx8(TableBody4, { children: rows.map((row) => /* @__PURE__ */ jsxs5(TableRow4, { className: classes.tableBodyRow, hover: true, children: [
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: rows.map((row) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { className: classes.tableBodyRow, hover: true, children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
-            children: /* @__PURE__ */ jsx8(Checkbox2, { size: "small", checked: row.isRef, onChange: row.onCheckRefChanged, sx: { padding: 0 } })
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Checkbox, { size: "small", checked: row.isRef, onChange: row.onCheckRefChanged, sx: { padding: 0 } })
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, spectra?.isWorkMaxPeak && spectra?.selectedIdx === row.idx ? classes.cellSelected : "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, _optionalChain([spectra, 'optionalAccess', _356 => _356.isWorkMaxPeak]) && _optionalChain([spectra, 'optionalAccess', _357 => _357.selectedIdx]) === row.idx ? classes.cellSelected : "txt-sv-panel-txt"),
             onClick: row.onClickMax,
-            children: row.max.split("\n").map((s, index) => /* @__PURE__ */ jsxs5(React4.Fragment, { children: [
+            children: row.max.split("\n").map((s, index) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _react2.default.Fragment, { children: [
               s,
-              /* @__PURE__ */ jsx8("br", {})
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {})
             ] }, index))
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, !spectra?.isWorkMaxPeak && spectra?.selectedIdx === row.idx ? classes.cellSelected : "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, !_optionalChain([spectra, 'optionalAccess', _358 => _358.isWorkMaxPeak]) && _optionalChain([spectra, 'optionalAccess', _359 => _359.selectedIdx]) === row.idx ? classes.cellSelected : "txt-sv-panel-txt"),
             onClick: row.onClickMin,
-            children: row.min.split("\n").map((s, index) => /* @__PURE__ */ jsxs5(React4.Fragment, { children: [
+            children: row.min.split("\n").map((s, index) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _react2.default.Fragment, { children: [
               s,
-              /* @__PURE__ */ jsx8("br", {})
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {})
             ] }, index))
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
             children: row.pecker
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
             children: row.ratio
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
             children: row.e12
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
             children: row.delta
           }
         ),
-        /* @__PURE__ */ jsx8(
-          TableCell4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.TableCell,
           {
             align: "left",
-            className: classNames7(classes.tTxt, classes.square, "txt-sv-panel-txt"),
-            children: /* @__PURE__ */ jsx8(
-              RemoveCircleIcon,
+            className: _classnames2.default.call(void 0, classes.tTxt, classes.square, "txt-sv-panel-txt"),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _RemoveCircle2.default,
               {
-                className: classNames7(classes.btnRemove),
+                className: _classnames2.default.call(void 0, classes.btnRemove),
                 onClick: row.remove
               }
             )
@@ -10893,7 +10881,7 @@ var mapStateToProps7 = (state) => ({
   cyclicVoltaState: state.cyclicvolta,
   sweepTypeSt: state.ui.sweepType
 });
-var mapDispatchToProps7 = (dispatch) => bindActionCreators7({
+var mapDispatchToProps7 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   addNewPairPeakAct: addNewCylicVoltaPairPeak,
   setWorkWithMaxPeakAct: setWorkWithMaxPeak2,
   selectPairPeakAct: selectPairPeak2,
@@ -10901,29 +10889,29 @@ var mapDispatchToProps7 = (dispatch) => bindActionCreators7({
   selectRefPeaksAct: selectRefPeaks2,
   setUiSweepTypeAct: setUiSweepType
 }, dispatch);
-var cyclic_voltamery_data_default = connect7(
+var cyclic_voltamery_data_default = _reactredux.connect.call(void 0, 
   mapStateToProps7,
   mapDispatchToProps7
 )(with_styles_default(styles6)(CyclicVoltammetryPanel));
 
 // src/components/panel/graph_selection.tsx
-import { useEffect, useState as useState2 } from "react";
-import classNames8 from "classnames";
-import { connect as connect8 } from "react-redux";
-import { bindActionCreators as bindActionCreators8 } from "redux";
-import ExpandMoreIcon6 from "@mui/icons-material/ExpandMore";
-import {
-  Accordion as Accordion5,
-  AccordionSummary as AccordionSummary5,
-  ListItem,
-  List,
-  Tabs,
-  Tab,
-  Switch,
-  FormControlLabel,
-  Divider as Divider6,
-  Typography as Typography6
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // src/actions/curve.ts
 var selectCurve = (payload) => ({
@@ -10951,11 +10939,11 @@ var fallbackName = (entityFileNames, idx) => {
   }
   return "";
 };
-var curveDisplayName = (spectra, idx, entityFileNames) => fallbackName(entityFileNames, idx) || spectra?.title || spectra?.feature?.title || spectra?.spectrum?.title || `Spectrum ${idx + 1}`;
+var curveDisplayName = (spectra, idx, entityFileNames) => fallbackName(entityFileNames, idx) || _optionalChain([spectra, 'optionalAccess', _360 => _360.title]) || _optionalChain([spectra, 'optionalAccess', _361 => _361.feature, 'optionalAccess', _362 => _362.title]) || _optionalChain([spectra, 'optionalAccess', _363 => _363.spectrum, 'optionalAccess', _364 => _364.title]) || `Spectrum ${idx + 1}`;
 var curve_name_default = curveDisplayName;
 
 // src/components/panel/graph_selection.tsx
-import { jsx as jsx9, jsxs as jsxs6 } from "react/jsx-runtime";
+
 var styles7 = () => ({
   panelSummary: {
     backgroundColor: "#eee",
@@ -10994,19 +10982,19 @@ var styles7 = () => ({
     alignSelf: "center"
   }
 });
-var renderCurveItem = (classes, item, curveIdx, onChange) => /* @__PURE__ */ jsxs6(
-  ListItem,
+var renderCurveItem = (classes, item, curveIdx, onChange) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+  _material.ListItem,
   {
     disablePadding: true,
     onClick: () => onChange(item.idx),
-    className: classNames8(
+    className: _classnames2.default.call(void 0, 
       classes.curveItem,
       item.idx === curveIdx ? classes.curveSelected : classes.curveDefault
     ),
     children: [
-      /* @__PURE__ */ jsx9("span", { className: classes.curveIndex, children: item.name }),
-      item.label !== "" ? /* @__PURE__ */ jsx9("span", { className: classes.curveLabel, children: item.label }) : null,
-      /* @__PURE__ */ jsx9(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.curveIndex, children: item.name }),
+      item.label !== "" ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.curveLabel, children: item.label }) : null,
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         "span",
         {
           className: classes.colorBar,
@@ -11033,19 +11021,19 @@ var GraphSelectionPanel = ({
     subLayoutValues = Object.keys(subLayoutsInfo);
   }
   const subLayoutKey = subLayoutValues.join("|");
-  const [selectedSubLayout, setSelectedSublayout] = useState2(
+  const [selectedSubLayout, setSelectedSublayout] = _react.useState.call(void 0, 
     subLayoutValues[0]
   );
   const resolvedSelectedSubLayout = selectedSubLayout && subLayoutValues.includes(selectedSubLayout) ? selectedSubLayout : subLayoutValues[0] || false;
-  useEffect(() => {
+  _react.useEffect.call(void 0, () => {
     setSelectedSublayout(subLayoutValues[0]);
   }, [subLayoutKey]);
   if (!curveSt) {
-    return /* @__PURE__ */ jsx9("span", {});
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", {});
   }
   const { curveIdx, listCurves, isShowAllCurve } = curveSt;
   if (!listCurves) {
-    return /* @__PURE__ */ jsx9("span", {});
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", {});
   }
   const onChange = (idx) => {
     selectCurveAct(idx);
@@ -11058,7 +11046,7 @@ var GraphSelectionPanel = ({
   };
   let itemsSubLayout = [];
   if (selectedSubLayout && subLayoutValues.length > 1) {
-    const subLayout = resolvedSelectedSubLayout ? subLayoutsInfo?.[resolvedSelectedSubLayout] : void 0;
+    const subLayout = resolvedSelectedSubLayout ? _optionalChain([subLayoutsInfo, 'optionalAccess', _365 => _365[resolvedSelectedSubLayout]]) : void 0;
     try {
       itemsSubLayout = Array.isArray(subLayout) ? subLayout.map((spectra, idx) => {
         const spectraIdx = spectra.curveIdx;
@@ -11083,8 +11071,8 @@ var GraphSelectionPanel = ({
       label: curve_name_default(spectra, idx, entityFileNames)
     };
   });
-  return /* @__PURE__ */ jsxs6(
-    Accordion5,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Accordion,
     {
       "data-testid": "GraphSelectionPanel",
       expanded: expand,
@@ -11095,24 +11083,24 @@ var GraphSelectionPanel = ({
         "&:before": { display: "none" }
       },
       children: [
-        /* @__PURE__ */ jsx9(
-          AccordionSummary5,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.AccordionSummary,
           {
-            expandIcon: /* @__PURE__ */ jsx9(ExpandMoreIcon6, {}),
-            className: classNames8(classes.panelSummary),
-            children: /* @__PURE__ */ jsx9(Typography6, { className: "txt-panel-header", children: /* @__PURE__ */ jsx9("span", { className: classNames8(classes.txtBadge, "txt-sv-panel-title"), children: "Graph selections" }) })
+            expandIcon: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ExpandMore2.default, {}),
+            className: _classnames2.default.call(void 0, classes.panelSummary),
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Typography, { className: "txt-panel-header", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtBadge, "txt-sv-panel-title"), children: "Graph selections" }) })
           }
         ),
-        /* @__PURE__ */ jsx9(Divider6, {}),
-        layoutSt === LIST_LAYOUT.AIF ? /* @__PURE__ */ jsx9(
-          FormControlLabel,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Divider, {}),
+        layoutSt === LIST_LAYOUT.AIF ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.FormControlLabel,
           {
-            control: /* @__PURE__ */ jsx9(Switch, { checked: Boolean(isShowAllCurve), onChange: onChangeSwitch }),
+            control: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Switch, { checked: Boolean(isShowAllCurve), onChange: onChangeSwitch }),
             label: "Show all curves"
           }
         ) : null,
-        subLayoutValues && subLayoutValues.length > 1 ? /* @__PURE__ */ jsxs6("div", { children: [
-          /* @__PURE__ */ jsx9(Tabs, { value: resolvedSelectedSubLayout, onChange: onChangeTabSubLayout, children: subLayoutValues.map((subLayout) => {
+        subLayoutValues && subLayoutValues.length > 1 ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tabs, { value: resolvedSelectedSubLayout, onChange: onChangeTabSubLayout, children: subLayoutValues.map((subLayout) => {
             let subLayoutName = "";
             switch (subLayout.toUpperCase()) {
               case "G/MOL":
@@ -11130,10 +11118,10 @@ var GraphSelectionPanel = ({
               default:
                 break;
             }
-            return /* @__PURE__ */ jsx9(Tab, { value: subLayout, label: subLayoutName }, subLayout);
+            return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tab, { value: subLayout, label: subLayoutName }, subLayout);
           }) }),
-          /* @__PURE__ */ jsx9(List, { children: itemsSubLayout.map((item) => renderCurveItem(classes, item, curveIdx, onChange)) })
-        ] }) : /* @__PURE__ */ jsx9(List, { children: items.map((item) => renderCurveItem(classes, item, curveIdx, onChange)) })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.List, { children: itemsSubLayout.map((item) => renderCurveItem(classes, item, curveIdx, onChange)) })
+        ] }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.List, { children: items.map((item) => renderCurveItem(classes, item, curveIdx, onChange)) })
       ]
     }
   );
@@ -11142,11 +11130,11 @@ var mapStateToProps8 = (state) => ({
   layoutSt: state.layout,
   curveSt: state.curve
 });
-var mapDispatchToProps8 = (dispatch) => bindActionCreators8({
+var mapDispatchToProps8 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   selectCurveAct: selectCurve,
   toggleShowAllCurveAct: toggleShowAllCurves
 }, dispatch);
-var graph_selection_default = connect8(
+var graph_selection_default = _reactredux.connect.call(void 0, 
   mapStateToProps8,
   mapDispatchToProps8
 )(with_styles_default(styles7)(GraphSelectionPanel));
@@ -11204,8 +11192,8 @@ var Config = {
 var cfg_default = Config;
 
 // src/components/panel/index.tsx
-import { jsx as jsx10, jsxs as jsxs7 } from "react/jsx-runtime";
-var theme = createTheme({
+
+var theme = _styles.createTheme.call(void 0, {
   typography: {
     useNextVariants: true
   },
@@ -11240,7 +11228,7 @@ var styles8 = () => ({
     width: "100%"
   }
 });
-var PanelViewer = class extends React6.Component {
+var PanelViewer = class extends _react2.default.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -11293,13 +11281,13 @@ var PanelViewer = class extends React6.Component {
     const { listCurves } = curveSt;
     const curveCount = Array.isArray(listCurves) ? listCurves.length : 0;
     const hideGraphSelection = curveCount <= 1 && !format_default.isCyclicVoltaLayout(layoutSt) || format_default.isLCMsLayout(layoutSt);
-    return /* @__PURE__ */ jsx10("div", { className: classNames9(classes.panels), children: /* @__PURE__ */ jsx10(StyledEngineProvider, { injectFirst: true, children: /* @__PURE__ */ jsxs7(
-      ThemeProvider,
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.panels), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _styles.StyledEngineProvider, { injectFirst: true, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+      _styles.ThemeProvider,
       {
         theme,
         children: [
-          hideGraphSelection ? null : /* @__PURE__ */ jsx10(graph_selection_default, { jcampIdx, entityFileNames, expand: isExpanded("graph"), onExapnd: onExpandGraphSelection, subLayoutsInfo }),
-          /* @__PURE__ */ jsx10(
+          hideGraphSelection ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, graph_selection_default, { jcampIdx, entityFileNames, expand: isExpanded("graph"), onExapnd: onExpandGraphSelection, subLayoutsInfo }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
             info_default,
             {
               entities,
@@ -11315,10 +11303,10 @@ var PanelViewer = class extends React6.Component {
               onDescriptionChanged: this.handleDescriptionChanged
             }
           ),
-          cfg_default.hidePanelPeak(layoutSt) ? null : /* @__PURE__ */ jsx10(peaks_default, { expand: isExpanded("peak"), onExapnd: onExpandPeak }),
-          cfg_default.hidePanelMpy(layoutSt) ? null : /* @__PURE__ */ jsx10(multiplicity_default, { expand: isExpanded("mpy"), onExapnd: onExpandMpy }),
-          cfg_default.hidePanelCompare(layoutSt) || !listCurves || listCurves.length > 1 ? null : /* @__PURE__ */ jsx10(compare_default, { expand: isExpanded("compare"), onExapnd: onExpandCompare }),
-          cfg_default.hidePanelCyclicVolta(layoutSt) || hideCyclicVolta ? null : /* @__PURE__ */ jsx10(
+          cfg_default.hidePanelPeak(layoutSt) ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, peaks_default, { expand: isExpanded("peak"), onExapnd: onExpandPeak }),
+          cfg_default.hidePanelMpy(layoutSt) ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, multiplicity_default, { expand: isExpanded("mpy"), onExapnd: onExpandMpy }),
+          cfg_default.hidePanelCompare(layoutSt) || !listCurves || listCurves.length > 1 ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, compare_default, { expand: isExpanded("compare"), onExapnd: onExpandCompare }),
+          cfg_default.hidePanelCyclicVolta(layoutSt) || hideCyclicVolta ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
             cyclic_voltamery_data_default,
             {
               jcampIdx,
@@ -11340,19 +11328,19 @@ var mapStateToProps9 = (state) => ({
 PanelViewer.defaultProps = {
   integration: {}
 };
-var panel_default = connect9(
+var panel_default = _reactredux.connect.call(void 0, 
   // eslint-disable-line
   mapStateToProps9,
   null
 )(with_styles_default(styles8)(PanelViewer));
 
 // src/components/cmd_bar/index.tsx
-import { connect as connect29 } from "react-redux";
+
 
 // src/components/cmd_bar/common.ts
-import { styled } from "@mui/material/styles";
-import Button2 from "@mui/material/Button";
-var MuButton = styled(Button2)({
+
+var _Button = require('@mui/material/Button'); var _Button2 = _interopRequireDefault(_Button);
+var MuButton = _styles.styled.call(void 0, (0, _Button2.default))({
   border: "1px solid #ccc",
   borderRadius: 4,
   fontFamily: "Helvetica",
@@ -11458,13 +11446,13 @@ var commonStyle = {
 var focusStyle = (criteria, cls) => criteria ? [cls.btnHt] : [];
 
 // src/components/cmd_bar/01_viewer.tsx
-import { connect as connect10 } from "react-redux";
-import { bindActionCreators as bindActionCreators9 } from "redux";
-import classNames10 from "classnames";
-import SpellcheckOutlinedIcon from "@mui/icons-material/SpellcheckOutlined";
-import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
-import Tooltip4 from "@mui/material/Tooltip";
-import { jsx as jsx11, jsxs as jsxs8 } from "react/jsx-runtime";
+
+
+
+var _SpellcheckOutlined = require('@mui/icons-material/SpellcheckOutlined'); var _SpellcheckOutlined2 = _interopRequireDefault(_SpellcheckOutlined);
+var _TimelineOutlined = require('@mui/icons-material/TimelineOutlined'); var _TimelineOutlined2 = _interopRequireDefault(_TimelineOutlined);
+var _Tooltip = require('@mui/material/Tooltip'); var _Tooltip2 = _interopRequireDefault(_Tooltip);
+
 var styles9 = () => Object.assign(
   {},
   commonStyle
@@ -11479,27 +11467,27 @@ var Viewer = ({
 }) => {
   const onViewSpectrum = () => setUiViewerTypeAct(LIST_UI_VIEWER_TYPE.SPECTRUM);
   const onViewAnalysis = () => setUiViewerTypeAct(LIST_UI_VIEWER_TYPE.ANALYSIS);
-  return /* @__PURE__ */ jsxs8("span", { className: classes.group, "data-testid": "Viewer", children: [
-    /* @__PURE__ */ jsx11(Tooltip4, { title: /* @__PURE__ */ jsx11("span", { className: "txt-sv-tp", children: "Spectrum Viewer" }), children: /* @__PURE__ */ jsx11("span", { children: /* @__PURE__ */ jsx11(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Viewer", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Spectrum Viewer" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames10(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isfocusSpectrumSt, classes),
           "btn-sv-bar-spctrum"
         ),
         onClick: onViewSpectrum,
-        children: /* @__PURE__ */ jsx11(TimelineOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _TimelineOutlined2.default, { className: classes.icon })
       }
     ) }) }),
-    hideCmdAnaViewerSt || disableCmdAnaViewerSt ? null : /* @__PURE__ */ jsx11(Tooltip4, { title: /* @__PURE__ */ jsx11("span", { className: "txt-sv-tp", children: "Analysis Viewer" }), children: /* @__PURE__ */ jsx11(
+    hideCmdAnaViewerSt || disableCmdAnaViewerSt ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Analysis Viewer" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames10(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isfocusAnalysisSt, classes),
           "btn-sv-bar-analysis"
         ),
         onClick: onViewAnalysis,
-        children: /* @__PURE__ */ jsx11(SpellcheckOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _SpellcheckOutlined2.default, { className: classes.icon })
       }
     ) })
   ] });
@@ -11510,23 +11498,23 @@ var mapStateToProps10 = (state, props) => ({
   hideCmdAnaViewerSt: cfg_default.hideCmdAnaViewer(state.layout) || Boolean(props.editorOnly),
   disableCmdAnaViewerSt: cfg_default.btnCmdAnaViewer(state.layout)
 });
-var mapDispatchToProps9 = (dispatch) => bindActionCreators9({
+var mapDispatchToProps9 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiViewerTypeAct: setUiViewerType
 }, dispatch);
-var viewer_default = connect10(
+var viewer_default = _reactredux.connect.call(void 0, 
   mapStateToProps10,
   mapDispatchToProps9
 )(with_styles_default(styles9)(Viewer));
 
 // src/components/cmd_bar/02_zoom.tsx
-import { connect as connect11 } from "react-redux";
-import { bindActionCreators as bindActionCreators10 } from "redux";
-import classNames11 from "classnames";
-import ZoomInOutlinedIcon from "@mui/icons-material/ZoomInOutlined";
-import FindReplaceOutlinedIcon from "@mui/icons-material/FindReplaceOutlined";
-import SwapVertOutlinedIcon from "@mui/icons-material/SwapVertOutlined";
-import Tooltip5 from "@mui/material/Tooltip";
-import { jsx as jsx12, jsxs as jsxs9 } from "react/jsx-runtime";
+
+
+
+var _ZoomInOutlined = require('@mui/icons-material/ZoomInOutlined'); var _ZoomInOutlined2 = _interopRequireDefault(_ZoomInOutlined);
+var _FindReplaceOutlined = require('@mui/icons-material/FindReplaceOutlined'); var _FindReplaceOutlined2 = _interopRequireDefault(_FindReplaceOutlined);
+var _SwapVertOutlined = require('@mui/icons-material/SwapVertOutlined'); var _SwapVertOutlined2 = _interopRequireDefault(_SwapVertOutlined);
+
+
 var styles10 = () => Object.assign(
   {},
   commonStyle
@@ -11541,37 +11529,37 @@ var Zoom = ({
 }) => {
   const onSweepZoomIn = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ZOOMIN);
   const onSweepZoomReset = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ZOOMRESET);
-  return /* @__PURE__ */ jsxs9("span", { className: classes.group, "data-testid": "Zoom", children: [
-    /* @__PURE__ */ jsx12(Tooltip5, { title: /* @__PURE__ */ jsx12("span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ jsx12("span", { children: /* @__PURE__ */ jsx12(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Zoom", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames11(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isfocusZoomSt, classes),
           "btn-sv-bar-zoomin"
         ),
         onClick: onSweepZoomIn,
-        children: /* @__PURE__ */ jsx12(ZoomInOutlinedIcon, { className: classNames11(classes.icon, classes.iconWp) })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ZoomInOutlined2.default, { className: _classnames2.default.call(void 0, classes.icon, classes.iconWp) })
       }
     ) }) }),
-    /* @__PURE__ */ jsx12(Tooltip5, { title: /* @__PURE__ */ jsx12("span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ jsx12("span", { children: /* @__PURE__ */ jsx12(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames11(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-zoomreset"
         ),
         onClick: onSweepZoomReset,
-        children: /* @__PURE__ */ jsx12(FindReplaceOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _FindReplaceOutlined2.default, { className: classes.icon })
       }
     ) }) }),
-    showInvertYSt ? /* @__PURE__ */ jsx12(Tooltip5, { title: /* @__PURE__ */ jsx12("span", { className: "txt-sv-tp", children: "Invert Y-Axis" }), children: /* @__PURE__ */ jsx12("span", { children: /* @__PURE__ */ jsx12(
+    showInvertYSt ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Invert Y-Axis" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames11(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isInvertedYSt, classes),
           "btn-sv-bar-invert-y"
         ),
         onClick: () => toggleInvertYAct(),
-        children: /* @__PURE__ */ jsx12(SwapVertOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _SwapVertOutlined2.default, { className: classes.icon })
       }
     ) }) }) : null
   ] });
@@ -11581,29 +11569,29 @@ var mapStateToProps11 = (state) => ({
   showInvertYSt: cfg_default.showInvertY(state.layout),
   isInvertedYSt: Boolean(state.yInverted)
 });
-var mapDispatchToProps10 = (dispatch) => bindActionCreators10({
+var mapDispatchToProps10 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType,
   toggleInvertYAct: toggleInvertY
 }, dispatch);
-var zoom_default = connect11(
+var zoom_default = _reactredux.connect.call(void 0, 
   mapStateToProps11,
   mapDispatchToProps10
 )(with_styles_default(styles10)(Zoom));
 
 // src/components/cmd_bar/03_peak.tsx
-import { connect as connect13 } from "react-redux";
-import { bindActionCreators as bindActionCreators12 } from "redux";
-import classNames13 from "classnames";
-import Tooltip7 from "@mui/material/Tooltip";
-import AddLocationOutlinedIcon from "@mui/icons-material/AddLocationOutlined";
+
+
+
+
+var _AddLocationOutlined = require('@mui/icons-material/AddLocationOutlined'); var _AddLocationOutlined2 = _interopRequireDefault(_AddLocationOutlined);
 
 // src/components/cmd_bar/tri_btn.tsx
-import React7 from "react";
-import { connect as connect12 } from "react-redux";
-import { bindActionCreators as bindActionCreators11 } from "redux";
-import classNames12 from "classnames";
-import Tooltip6 from "@mui/material/Tooltip";
-import { jsx as jsx13, jsxs as jsxs10 } from "react/jsx-runtime";
+
+
+
+
+
+
 var styles11 = () => Object.assign(
   {
     btnYes: {
@@ -11619,7 +11607,7 @@ var styles11 = () => Object.assign(
   },
   commonStyle
 );
-var TriBtn = class extends React7.Component {
+var TriBtn = class extends _react2.default.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -11643,11 +11631,11 @@ var TriBtn = class extends React7.Component {
       isClearAllDisabled
     } = this.props;
     const { tp } = content2;
-    const title = /* @__PURE__ */ jsx13("span", { className: "txt-sv-tp", children: tp });
-    return /* @__PURE__ */ jsx13(Tooltip6, { title, children: /* @__PURE__ */ jsx13("span", { children: /* @__PURE__ */ jsx13(
+    const title = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: tp });
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames12(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-one"
         ),
         disabled: isClearAllDisabled === false ? false : cfg_default.btnCmdMpy(layoutSt) && cfg_default.btnCmdIntg(layoutSt),
@@ -11668,26 +11656,26 @@ var TriBtn = class extends React7.Component {
     };
     return (
       // eslint-disable-next-line react/jsx-props-no-spreading
-      /* @__PURE__ */ jsxs10("span", { ...{ disabled: cfg_default.btnCmdMpy(layoutSt) && cfg_default.btnCmdIntg(layoutSt) }, children: [
-        /* @__PURE__ */ jsx13("span", { className: classNames12(classes.txtLabel, "txt-sv-bar-desc"), children: "Delete ALL?" }),
-        /* @__PURE__ */ jsx13(
+      /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { ...{ disabled: cfg_default.btnCmdMpy(layoutSt) && cfg_default.btnCmdIntg(layoutSt) }, children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtLabel, "txt-sv-bar-desc"), children: "Delete ALL?" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
           MuButton,
           {
-            className: classNames12(
+            className: _classnames2.default.call(void 0, 
               "btn-sv-bar-yes"
             ),
             onClick: onExec,
-            children: /* @__PURE__ */ jsx13("span", { className: classNames12(classes.txt, classes.btnYes, "txt-sv-bar-yes"), children: "Y" })
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.btnYes, "txt-sv-bar-yes"), children: "Y" })
           }
         ),
-        /* @__PURE__ */ jsx13(
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
           MuButton,
           {
-            className: classNames12(
+            className: _classnames2.default.call(void 0, 
               "btn-sv-bar-no"
             ),
             onClick: this.onToggle,
-            children: /* @__PURE__ */ jsx13("span", { className: classNames12(classes.txt, classes.btnNo, "txt-sv-bar-no"), children: "N" })
+            children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.btnNo, "txt-sv-bar-no"), children: "N" })
           }
         )
       ] })
@@ -11701,11 +11689,11 @@ var TriBtn = class extends React7.Component {
 var mapStateToProps12 = (state) => ({
   layoutSt: state.layout
 });
-var mapDispatchToProps11 = (dispatch) => bindActionCreators11({}, dispatch);
+var mapDispatchToProps11 = (dispatch) => _redux.bindActionCreators.call(void 0, {}, dispatch);
 TriBtn.defaultProps = {
   isClearAllDisabled: false
 };
-var tri_btn_default = connect12(
+var tri_btn_default = _reactredux.connect.call(void 0, 
   mapStateToProps12,
   mapDispatchToProps11
 )(with_styles_default(styles11)(TriBtn));
@@ -11746,25 +11734,25 @@ function formatLcmsIntegralsForBackend(hplcMsSt) {
   return allIntegrals;
 }
 function getLcmsMzPageData(hplcMsSt) {
-  const tic = hplcMsSt?.tic;
-  const ms = hplcMsSt?.ms;
+  const tic = _optionalChain([hplcMsSt, 'optionalAccess', _366 => _366.tic]);
+  const ms = _optionalChain([hplcMsSt, 'optionalAccess', _367 => _367.ms]);
   if (!tic || !ms) return null;
   const polarity = tic.polarity || "positive";
   let polarityKey = "neutral";
   if (polarity === "negative") polarityKey = "negative";
   else if (polarity === "positive") polarityKey = "positive";
-  const ticDataX = tic[polarityKey]?.data?.x;
+  const ticDataX = _optionalChain([tic, 'access', _368 => _368[polarityKey], 'optionalAccess', _369 => _369.data, 'optionalAccess', _370 => _370.x]);
   if (!Array.isArray(ticDataX) || !Number.isFinite(tic.currentPageValue)) return null;
-  let currentIndex = ms[polarityKey]?.pageValues?.findIndex(
+  let currentIndex = _optionalChain([ms, 'access', _371 => _371[polarityKey], 'optionalAccess', _372 => _372.pageValues, 'optionalAccess', _373 => _373.findIndex, 'call', _374 => _374(
     (value) => Number.isFinite(value) && Math.abs(value - tic.currentPageValue) < 1e-6
-  );
+  )]);
   if (!Number.isFinite(currentIndex) || currentIndex < 0) {
     currentIndex = ticDataX.findIndex(
       (x) => Math.abs(x - tic.currentPageValue) < 1e-6
     );
   }
   if (currentIndex < 0) return null;
-  const peaks = ms[polarityKey]?.peaks?.[currentIndex];
+  const peaks = _optionalChain([ms, 'access', _375 => _375[polarityKey], 'optionalAccess', _376 => _376.peaks, 'optionalAccess', _377 => _377[currentIndex]]);
   return Array.isArray(peaks) ? peaks : null;
 }
 
@@ -11797,7 +11785,7 @@ var selectWavelength = (payload) => ({
   payload
 });
 var changeTic = (payload) => {
-  const rawValue = payload?.target?.value ?? payload?.polarity ?? "positive";
+  const rawValue = _nullishCoalesce(_nullishCoalesce(_optionalChain([payload, 'optionalAccess', _378 => _378.target, 'optionalAccess', _379 => _379.value]), () => ( _optionalChain([payload, 'optionalAccess', _380 => _380.polarity]))), () => ( "positive"));
   const polarity = normalizeTicPolarity(rawValue);
   return {
     type: HPLC_MS.SELECT_TIC_CURVE,
@@ -11831,7 +11819,7 @@ var clearHplcMsState = () => ({
 });
 
 // src/components/cmd_bar/03_peak.tsx
-import { jsx as jsx14, jsxs as jsxs11 } from "react/jsx-runtime";
+
 var styles12 = () => Object.assign(
   {},
   commonStyle
@@ -11905,50 +11893,50 @@ var Peak = ({
       };
     }
   }
-  return /* @__PURE__ */ jsxs11("span", { className: classes.group, "data-testid": "Peak", children: [
-    showAddPeak ? /* @__PURE__ */ jsx14(Tooltip7, { title: /* @__PURE__ */ jsx14("span", { className: "txt-sv-tp", children: "Add Peak" }), children: /* @__PURE__ */ jsx14("span", { children: /* @__PURE__ */ jsx14(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Peak", children: [
+    showAddPeak ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Add Peak" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames13(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusAddPeakSt, classes),
           "btn-sv-bar-addpeak"
         ),
         onClick: onSweepPeakAdd,
-        children: /* @__PURE__ */ jsx14("span", { className: classNames13(classes.txt, "txt-sv-bar-addpeak"), children: "P+" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-addpeak"), children: "P+" })
       }
     ) }) }) : null,
-    showRmPeak ? /* @__PURE__ */ jsx14(Tooltip7, { title: /* @__PURE__ */ jsx14("span", { className: "txt-sv-tp", children: "Remove Peak" }), children: /* @__PURE__ */ jsx14("span", { children: /* @__PURE__ */ jsx14(
+    showRmPeak ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Remove Peak" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames13(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusRmPeakSt, classes),
           "btn-sv-bar-rmpeak"
         ),
         onClick: onSweepPeakDelete,
-        children: /* @__PURE__ */ jsx14("span", { className: classNames13(classes.txt, "txt-sv-bar-rmpeak"), children: "P-" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmpeak"), children: "P-" })
       }
     ) }) }) : null,
-    showClearAll ? /* @__PURE__ */ jsxs11(
+    showClearAll ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       tri_btn_default,
       {
         content: { tp: "Clear All Peaks" },
         cb: onClearAll,
         isClearAllDisabled: false,
         children: [
-          /* @__PURE__ */ jsx14("span", { className: classNames13(classes.txt, "txt-sv-bar-rmallpeaks"), children: "P" }),
-          /* @__PURE__ */ jsx14("span", { className: classNames13(classes.txt, classes.txtIcon, "txt-sv-bar-rmallpeaks"), children: "x" })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmallpeaks"), children: "P" }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-rmallpeaks"), children: "x" })
         ]
       }
     ) : null,
-    showSetRef ? /* @__PURE__ */ jsx14(Tooltip7, { title: /* @__PURE__ */ jsx14("span", { className: "txt-sv-tp", children: "Set Reference" }), children: /* @__PURE__ */ jsx14("span", { children: /* @__PURE__ */ jsx14(
+    showSetRef ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Set Reference" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames13(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusSetRefSt, classes),
           "btn-sv-bar-setref"
         ),
         onClick: onSweepAnchorShift,
-        children: /* @__PURE__ */ jsx14(AddLocationOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _AddLocationOutlined2.default, { className: classes.icon })
       }
     ) }) }) : null
   ] });
@@ -11968,24 +11956,24 @@ var mapStateToProps13 = (state) => ({
   layoutSt: state.layout,
   shiftSt: state.shift
 });
-var mapDispatchToProps12 = (dispatch) => bindActionCreators12({
+var mapDispatchToProps12 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType,
   clearAllPeaksAct: clearAllPeaks2,
   clearAllPeaksHplcMsAct: clearAllPeaksHplcMs2
 }, dispatch);
-var peak_default = connect13(
+var peak_default = _reactredux.connect.call(void 0, 
   mapStateToProps13,
   mapDispatchToProps12
 )(with_styles_default(styles12)(Peak));
 
 // src/components/cmd_bar/04_integration.tsx
-import { connect as connect14 } from "react-redux";
-import { bindActionCreators as bindActionCreators13 } from "redux";
-import classNames14 from "classnames";
-import Tooltip8 from "@mui/material/Tooltip";
-import TextField3 from "@mui/material/TextField";
-import Icon from "@mdi/react";
-import { mdiClose, mdiReflectVertical, mdiMathIntegral } from "@mdi/js";
+
+
+
+
+var _TextField = require('@mui/material/TextField'); var _TextField2 = _interopRequireDefault(_TextField);
+var _react5 = require('@mdi/react'); var _react6 = _interopRequireDefault(_react5);
+var _js = require('@mdi/js');
 
 // src/actions/integration.ts
 var setIntegrationFkr = (payload) => ({
@@ -12010,7 +11998,7 @@ var removeVisualSplitLine2 = (payload) => ({
 });
 
 // src/components/cmd_bar/04_integration.tsx
-import { Fragment as Fragment2, jsx as jsx15, jsxs as jsxs12 } from "react/jsx-runtime";
+
 var styles13 = () => Object.assign(
   {
     field: {
@@ -12050,8 +12038,8 @@ var setFactor = (classes, integrationSt, setIntegrationFkrAct, curveIdx) => {
     const selectedIntegration = integrations[curveIdx];
     refFactor = selectedIntegration.refFactor || 1;
   }
-  return /* @__PURE__ */ jsx15(
-    TextField3,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+    _TextField2.default,
     {
       className: classes.field,
       id: "intg-factor-name",
@@ -12059,9 +12047,9 @@ var setFactor = (classes, integrationSt, setIntegrationFkrAct, curveIdx) => {
       value: refFactor,
       margin: "none",
       InputProps: {
-        className: classNames14(classes.txtInput, "txtfield-sv-bar-input")
+        className: _classnames2.default.call(void 0, classes.txtInput, "txtfield-sv-bar-input")
       },
-      label: /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txtLabel, "txtfield-sv-bar-label"), children: "Ref Area" }),
+      label: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtLabel, "txtfield-sv-bar-label"), children: "Ref Area" }),
       onChange: onFactorChanged,
       onBlur: onFactorChanged,
       onKeyUp: onEnterPress,
@@ -12124,112 +12112,112 @@ var Integration = ({
   if (isDisableSt) {
     return null;
   }
-  return /* @__PURE__ */ jsxs12("span", { className: classes.group, children: [
-    /* @__PURE__ */ jsx15(Tooltip8, { title: /* @__PURE__ */ jsx15("span", { className: "txt-sv-tp", children: "Add Integration" }), children: /* @__PURE__ */ jsx15("span", { children: /* @__PURE__ */ jsxs12(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Add Integration" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       MuButton,
       {
-        className: classNames14(
+        className: _classnames2.default.call(void 0, 
           isFocusAddIntgSt ? classes.cancelBtn : focusStyle(false, classes),
           "btn-add-inter"
         ),
         onClick: onSweepIntegtAdd,
         children: [
-          /* @__PURE__ */ jsx15(
-            Icon,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+            _react6.default,
             {
-              path: isFocusAddIntgSt ? mdiClose : mdiMathIntegral,
+              path: isFocusAddIntgSt ? _js.mdiClose : _js.mdiMathIntegral,
               size: iconSize,
               color: isFocusAddIntgSt ? "#d32f2f" : iconColor(false),
-              className: classNames14(classes.iconMdi, "icon-sv-bar-addint")
+              className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-addint")
             }
           ),
-          isFocusAddIntgSt ? null : /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txt, classes.txtIcon, "txt-sv-bar-addint"), children: "+" })
+          isFocusAddIntgSt ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-addint"), children: "+" })
         ]
       }
     ) }) }),
-    /* @__PURE__ */ jsx15(Tooltip8, { title: /* @__PURE__ */ jsx15("span", { className: "txt-sv-tp", children: "Remove Integration" }), children: /* @__PURE__ */ jsx15("span", { children: /* @__PURE__ */ jsxs12(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Remove Integration" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       MuButton,
       {
-        className: classNames14(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusRmIntgSt, classes),
           "btn-remove-inter"
         ),
         onClick: onSweepIntegtRm,
         children: [
-          /* @__PURE__ */ jsx15(
-            Icon,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+            _react6.default,
             {
-              path: mdiMathIntegral,
+              path: _js.mdiMathIntegral,
               size: iconSize,
               color: iconColor(isFocusRmIntgSt),
-              className: classNames14(classes.iconMdi, "icon-sv-bar-rmint")
+              className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-rmint")
             }
           ),
-          /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txt, classes.txtIcon, "txt-sv-bar-rmint"), children: "-" })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-rmint"), children: "-" })
         ]
       }
     ) }) }),
-    ignoreRef ? null : /* @__PURE__ */ jsx15(Tooltip8, { title: /* @__PURE__ */ jsx15("span", { className: "txt-sv-tp", children: "Set Integration Reference" }), children: /* @__PURE__ */ jsx15("span", { children: /* @__PURE__ */ jsx15(
+    ignoreRef ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Set Integration Reference" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames14(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusSetRefSt, classes),
           "btn-set-inter-ref"
         ),
         onClick: onSweepIntegtSR,
-        children: /* @__PURE__ */ jsx15(
-          Icon,
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _react6.default,
           {
-            path: mdiReflectVertical,
+            path: _js.mdiReflectVertical,
             size: iconSize,
             color: iconColor(isFocusSetRefSt),
-            className: classNames14(classes.iconMdi, "icon-sv-bar-refint")
+            className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-refint")
           }
         )
       }
     ) }) }),
-    showIntegSplitToolsSt ? /* @__PURE__ */ jsxs12(Fragment2, { children: [
-      /* @__PURE__ */ jsx15(Tooltip8, { title: /* @__PURE__ */ jsx15("span", { className: "txt-sv-tp", children: "Split Integration" }), children: /* @__PURE__ */ jsx15("span", { children: /* @__PURE__ */ jsxs12(
+    showIntegSplitToolsSt ? /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Split Integration" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
         MuButton,
         {
-          className: classNames14(
+          className: _classnames2.default.call(void 0, 
             isFocusSplitIntgSt ? classes.cancelBtn : focusStyle(false, classes),
             "btn-split-inter"
           ),
           onClick: onSweepIntegtSplit,
           children: [
-            /* @__PURE__ */ jsx15(
-              Icon,
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _react6.default,
               {
-                path: isFocusSplitIntgSt ? mdiClose : mdiMathIntegral,
+                path: isFocusSplitIntgSt ? _js.mdiClose : _js.mdiMathIntegral,
                 size: iconSize,
                 color: isFocusSplitIntgSt ? "#d32f2f" : iconColor(false),
-                className: classNames14(classes.iconMdi, "icon-sv-bar-splitint")
+                className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-splitint")
               }
             ),
-            isFocusSplitIntgSt ? null : /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txt, classes.txtIcon, "txt-sv-bar-splitint"), children: "/" })
+            isFocusSplitIntgSt ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-splitint"), children: "/" })
           ]
         }
       ) }) }),
-      /* @__PURE__ */ jsx15(Tooltip8, { title: /* @__PURE__ */ jsx15("span", { className: "txt-sv-tp", children: "Visual Split Integration" }), children: /* @__PURE__ */ jsx15("span", { children: /* @__PURE__ */ jsxs12(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Visual Split Integration" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
         MuButton,
         {
-          className: classNames14(
+          className: _classnames2.default.call(void 0, 
             isFocusVisualSplitIntgSt ? classes.cancelBtn : focusStyle(false, classes),
             "btn-visual-split-inter"
           ),
           onClick: onSweepIntegtVisualSplit,
           children: [
-            /* @__PURE__ */ jsx15(
-              Icon,
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+              _react6.default,
               {
-                path: isFocusVisualSplitIntgSt ? mdiClose : mdiMathIntegral,
+                path: isFocusVisualSplitIntgSt ? _js.mdiClose : _js.mdiMathIntegral,
                 size: iconSize,
                 color: isFocusVisualSplitIntgSt ? "#d32f2f" : iconColor(false),
-                className: classNames14(classes.iconMdi, "icon-sv-bar-visualsplitint")
+                className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-visualsplitint")
               }
             ),
-            isFocusVisualSplitIntgSt ? null : /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txt, classes.txtIcon, "txt-sv-bar-visualsplitint"), children: "|" })
+            isFocusVisualSplitIntgSt ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-visualsplitint"), children: "|" })
           ]
         }
       ) }) })
@@ -12240,22 +12228,22 @@ var Integration = ({
       setIntegrationFkrAct,
       curveIdx
     ) : null,
-    /* @__PURE__ */ jsxs12(
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       tri_btn_default,
       {
         content: { tp: "Clear All Integration" },
         cb: onClearAll,
         children: [
-          /* @__PURE__ */ jsx15(
-            Icon,
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+            _react6.default,
             {
-              path: mdiMathIntegral,
+              path: _js.mdiMathIntegral,
               size: iconSize,
               color: iconColor(false),
-              className: classNames14(classes.iconMdi, "icon-sv-bar-rmallint")
+              className: _classnames2.default.call(void 0, classes.iconMdi, "icon-sv-bar-rmallint")
             }
           ),
-          /* @__PURE__ */ jsx15("span", { className: classNames14(classes.txt, classes.txtIcon, "txt-sv-bar-rmallint"), children: "x" })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, classes.txtIcon, "txt-sv-bar-rmallint"), children: "x" })
         ]
       }
     )
@@ -12274,23 +12262,23 @@ var mapStateToProps14 = (state) => ({
   integrationSt: state.integration.present,
   layoutSt: state.layout
 });
-var mapDispatchToProps13 = (dispatch) => bindActionCreators13({
+var mapDispatchToProps13 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType,
   setIntegrationFkrAct: setIntegrationFkr,
   clearIntegrationAllAct: clearIntegrationAll,
   clearIntegrationAllHplcMsAct: clearIntegrationAllHplcMs2
 }, dispatch);
-var integration_default = connect14(
+var integration_default = _reactredux.connect.call(void 0, 
   mapStateToProps14,
   mapDispatchToProps13
 )(with_styles_default(styles13)(Integration));
 
 // src/components/cmd_bar/05_multiplicity.tsx
-import { connect as connect15 } from "react-redux";
-import { bindActionCreators as bindActionCreators14 } from "redux";
-import classNames15 from "classnames";
-import Tooltip9 from "@mui/material/Tooltip";
-import { jsx as jsx16, jsxs as jsxs13 } from "react/jsx-runtime";
+
+
+
+
+
 var styles14 = () => Object.assign(
   {},
   commonStyle
@@ -12314,67 +12302,67 @@ var Multiplicity = ({
   const onPeakMutRm = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_RM);
   const { curveIdx } = curveSt;
   const onClearAll = () => {
-    const stack = multiplicitySt?.multiplicities?.[curveIdx]?.stack || [];
+    const stack = _optionalChain([multiplicitySt, 'optionalAccess', _381 => _381.multiplicities, 'optionalAccess', _382 => _382[curveIdx], 'optionalAccess', _383 => _383.stack]) || [];
     const xExtents = stack.map((m) => m.xExtent).filter(Boolean);
     clearMpyAllAct({ curveIdx, xExtents });
   };
   if (disableAddMpySt) {
     return null;
   }
-  return /* @__PURE__ */ jsxs13("span", { className: classes.group, children: [
-    /* @__PURE__ */ jsx16(Tooltip9, { title: /* @__PURE__ */ jsx16("span", { className: "txt-sv-tp", children: "Add Multiplicity" }), children: /* @__PURE__ */ jsx16("span", { children: /* @__PURE__ */ jsx16(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Add Multiplicity" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames15(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusAddMpySt, classes),
           "btn-sv-bar-addmpy"
         ),
         onClick: onSweepMutAdd,
-        children: /* @__PURE__ */ jsx16("span", { className: classNames15(classes.txt, "txt-sv-bar-addmpy"), children: "J+" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-addmpy"), children: "J+" })
       }
     ) }) }),
-    /* @__PURE__ */ jsx16(Tooltip9, { title: /* @__PURE__ */ jsx16("span", { className: "txt-sv-tp", children: "Remove Multiplicity" }), children: /* @__PURE__ */ jsx16("span", { children: /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Remove Multiplicity" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames15(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusRmMpySt, classes),
           "btn-sv-bar-rmmpy"
         ),
         onClick: onOneMutAdd,
-        children: /* @__PURE__ */ jsx16("span", { className: classNames15(classes.txt, "txt-sv-bar-rmmpy"), children: "J-" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmmpy"), children: "J-" })
       }
     ) }) }),
-    /* @__PURE__ */ jsx16(Tooltip9, { title: /* @__PURE__ */ jsx16("span", { className: "txt-sv-tp", children: "Add Peak for Multiplicity" }), children: /* @__PURE__ */ jsx16("span", { children: /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Add Peak for Multiplicity" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames15(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusAddPeakSt, classes),
           "btn-sv-bar-addpeakmpy"
         ),
         disabled: disableMpyPeakSt,
         onClick: onPeakMutAdd,
-        children: /* @__PURE__ */ jsx16("span", { className: classNames15(classes.txt, "txt-sv-bar-addpeakmpy"), children: "JP+" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-addpeakmpy"), children: "JP+" })
       }
     ) }) }),
-    /* @__PURE__ */ jsx16(Tooltip9, { title: /* @__PURE__ */ jsx16("span", { className: "txt-sv-tp", children: "Remove Peak for Multiplicity" }), children: /* @__PURE__ */ jsx16("span", { children: /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Remove Peak for Multiplicity" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames15(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusRmPeakSt, classes),
           "btn-sv-bar-rmpeakmpy"
         ),
         disabled: disableMpyPeakSt,
         onClick: onPeakMutRm,
-        children: /* @__PURE__ */ jsx16("span", { className: classNames15(classes.txt, "txt-sv-bar-rmpeakmpy"), children: "JP-" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmpeakmpy"), children: "JP-" })
       }
     ) }) }),
-    /* @__PURE__ */ jsx16(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       tri_btn_default,
       {
         content: { tp: "Clear All Multiplicity" },
         cb: onClearAll,
         isClearAllDisabled: false,
-        children: /* @__PURE__ */ jsx16("span", { className: classNames15(classes.txt, "txt-sv-bar-rmallmpy"), children: "Jx" })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmallmpy"), children: "Jx" })
       }
     )
   ] });
@@ -12390,23 +12378,23 @@ var mapStateToProps15 = (state) => ({
   curveSt: state.curve,
   multiplicitySt: state.multiplicity.present
 });
-var mapDispatchToProps14 = (dispatch) => bindActionCreators14({
+var mapDispatchToProps14 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType,
   clearMpyAllAct: clearMpyAll
 }, dispatch);
-var multiplicity_default2 = connect15(
+var multiplicity_default2 = _reactredux.connect.call(void 0, 
   mapStateToProps15,
   mapDispatchToProps14
 )(with_styles_default(styles14)(Multiplicity));
 
 // src/components/cmd_bar/06_undo_redo.tsx
-import { connect as connect16 } from "react-redux";
-import classNames16 from "classnames";
-import { ActionCreators as UndoActionCreators } from "redux-undo";
-import Tooltip10 from "@mui/material/Tooltip";
-import RedoOutlinedIcon from "@mui/icons-material/RedoOutlined";
-import UndoOutlinedIcon from "@mui/icons-material/UndoOutlined";
-import { jsx as jsx17, jsxs as jsxs14 } from "react/jsx-runtime";
+
+
+
+
+var _RedoOutlined = require('@mui/icons-material/RedoOutlined'); var _RedoOutlined2 = _interopRequireDefault(_RedoOutlined);
+var _UndoOutlined = require('@mui/icons-material/UndoOutlined'); var _UndoOutlined2 = _interopRequireDefault(_UndoOutlined);
+
 var styles15 = () => Object.assign(
   {},
   commonStyle
@@ -12417,27 +12405,27 @@ var UndoRedo = ({
   canRedo,
   onUndoAct,
   onRedoAct
-}) => /* @__PURE__ */ jsxs14("span", { className: classes.group, children: [
-  /* @__PURE__ */ jsx17(Tooltip10, { title: /* @__PURE__ */ jsx17("span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ jsx17("span", { children: /* @__PURE__ */ jsx17(
+}) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     MuButton,
     {
-      className: classNames16(
+      className: _classnames2.default.call(void 0, 
         "btn-sv-bar-undo"
       ),
       disabled: !canUndo,
       onClick: onUndoAct,
-      children: /* @__PURE__ */ jsx17(UndoOutlinedIcon, { className: classes.icon })
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _UndoOutlined2.default, { className: classes.icon })
     }
   ) }) }),
-  /* @__PURE__ */ jsx17(Tooltip10, { title: /* @__PURE__ */ jsx17("span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ jsx17("span", { children: /* @__PURE__ */ jsx17(
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     MuButton,
     {
-      className: classNames16(
+      className: _classnames2.default.call(void 0, 
         "btn-sv-bar-redo"
       ),
       disabled: !canRedo,
       onClick: onRedoAct,
-      children: /* @__PURE__ */ jsx17(RedoOutlinedIcon, { className: classes.icon })
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _RedoOutlined2.default, { className: classes.icon })
     }
   ) }) })
 ] });
@@ -12449,43 +12437,43 @@ var mapStateToProps16 = (state) => ({
 });
 var mapDispatchToProps15 = (dispatch) => ({
   onUndoAct: () => {
-    dispatch(UndoActionCreators.undo());
+    dispatch(_reduxundo.ActionCreators.undo());
   },
   onRedoAct: () => {
-    dispatch(UndoActionCreators.redo());
+    dispatch(_reduxundo.ActionCreators.redo());
   }
 });
-var undo_redo_default = connect16(
+var undo_redo_default = _reactredux.connect.call(void 0, 
   mapStateToProps16,
   mapDispatchToProps15
 )(with_styles_default(styles15)(UndoRedo));
 
 // src/components/cmd_bar/r01_layout.tsx
-import { useEffect as useEffect2 } from "react";
-import classNames18 from "classnames";
-import { connect as connect18 } from "react-redux";
-import { bindActionCreators as bindActionCreators16 } from "redux";
-import {
-  Select as Select2,
-  FormControl as FormControl3,
-  MenuItem as MenuItem2,
-  InputLabel as InputLabel2
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
+
 
 // src/components/cmd_bar/r02_scan.tsx
-import classNames17 from "classnames";
-import { connect as connect17 } from "react-redux";
-import { bindActionCreators as bindActionCreators15 } from "redux";
-import {
-  Select,
-  MenuItem,
-  FormControl as FormControl2,
-  InputLabel,
-  Tooltip as Tooltip11
-} from "@mui/material";
-import CloudDoneOutlinedIcon from "@mui/icons-material/CloudDoneOutlined";
-import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
-import RefreshOutlinedIcon2 from "@mui/icons-material/RefreshOutlined";
+
+
+
+
+
+
+
+
+
+
+var _CloudDoneOutlined = require('@mui/icons-material/CloudDoneOutlined'); var _CloudDoneOutlined2 = _interopRequireDefault(_CloudDoneOutlined);
+var _HowToRegOutlined = require('@mui/icons-material/HowToRegOutlined'); var _HowToRegOutlined2 = _interopRequireDefault(_HowToRegOutlined);
+
 
 // src/actions/scan.ts
 var setScanTarget = (payload) => ({
@@ -12502,7 +12490,7 @@ var toggleScanIsAuto = (payload) => ({
 });
 
 // src/components/cmd_bar/r02_scan.tsx
-import { jsx as jsx18, jsxs as jsxs15 } from "react/jsx-runtime";
+
 var styles16 = () => Object.assign(
   {
     fieldScan: {
@@ -12511,12 +12499,12 @@ var styles16 = () => Object.assign(
   },
   commonStyle
 );
-var restoreIcon = (classes, hasEdit, isEdit) => hasEdit && isEdit ? /* @__PURE__ */ jsx18(HowToRegOutlinedIcon, { className: classes.icon }) : /* @__PURE__ */ jsx18(CloudDoneOutlinedIcon, { className: classes.icon });
+var restoreIcon = (classes, hasEdit, isEdit) => hasEdit && isEdit ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HowToRegOutlined2.default, { className: classes.icon }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CloudDoneOutlined2.default, { className: classes.icon });
 var restoreTp = (hasEdit, isEdit) => hasEdit && isEdit ? "User Defined Scan" : "Auto Picked Scan";
-var btnRestore = (classes, hasEdit, isEdit, toggleEditAct) => /* @__PURE__ */ jsx18(Tooltip11, { title: /* @__PURE__ */ jsx18("span", { className: "txt-sv-tp", children: restoreTp(hasEdit, isEdit) }), children: /* @__PURE__ */ jsx18("span", { children: /* @__PURE__ */ jsx18(
+var btnRestore = (classes, hasEdit, isEdit, toggleEditAct) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: restoreTp(hasEdit, isEdit) }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
   MuButton,
   {
-    className: classNames17(
+    className: _classnames2.default.call(void 0, 
       "btn-sv-bar-scanrst"
     ),
     disabled: !hasEdit,
@@ -12524,39 +12512,39 @@ var btnRestore = (classes, hasEdit, isEdit, toggleEditAct) => /* @__PURE__ */ js
     children: restoreIcon(classes, hasEdit, isEdit)
   }
 ) }) });
-var btnRrfresh = (classes, disabled, refreshAct) => /* @__PURE__ */ jsx18(Tooltip11, { title: /* @__PURE__ */ jsx18("span", { className: "txt-sv-tp", children: "Refresh Scan" }), children: /* @__PURE__ */ jsx18("span", { children: /* @__PURE__ */ jsx18(
+var btnRrfresh = (classes, disabled, refreshAct) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Refresh Scan" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
   MuButton,
   {
-    className: classNames17(
+    className: _classnames2.default.call(void 0, 
       "btn-sv-bar-scanrfs"
     ),
     disabled,
     onClick: refreshAct,
-    children: /* @__PURE__ */ jsx18(RefreshOutlinedIcon2, { className: classes.icon })
+    children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _RefreshOutlined2.default, { className: classes.icon })
   }
 ) }) });
 var scanSelect = (classes, feature, scanSt, onChange) => {
   const { target, count } = scanSt;
   if (!count) return null;
   const range = [...Array(count + 1).keys()].slice(1);
-  const content2 = range.map((num) => /* @__PURE__ */ jsx18(MenuItem, { value: num, children: /* @__PURE__ */ jsx18("span", { className: classNames17(classes.txtOpt, "option-sv-bar-scan"), children: `scan ${num}` }) }, num));
+  const content2 = range.map((num) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: num, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-scan"), children: `scan ${num}` }) }, num));
   const defaultValue = scanSt.isAuto || !feature.scanEditTarget ? feature.scanAutoTarget : feature.scanEditTarget;
   const selValue = target || defaultValue || 1;
-  return /* @__PURE__ */ jsxs15(
-    FormControl2,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames17(classes.fieldScan),
+      className: _classnames2.default.call(void 0, classes.fieldScan),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx18(InputLabel, { id: "select-scan-label", className: classNames17(classes.selectLabel, "select-sv-bar-label"), children: "Current Scan" }),
-        /* @__PURE__ */ jsx18(
-          Select,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-scan-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Current Scan" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-scan-label",
             label: "Current Scan",
             value: selValue,
             onChange,
-            className: classNames17(classes.selectInput, "input-sv-bar-scan"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-scan"),
             children: content2
           }
         )
@@ -12577,7 +12565,7 @@ var Scan = ({
   const isMs = ["MS"].indexOf(layoutSt) >= 0;
   if (!isMs) return null;
   const onChange = (e) => setScanTargetAct(e.target.value);
-  return /* @__PURE__ */ jsxs15("span", { children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { children: [
     scanSelect(
       classes,
       feature,
@@ -12601,12 +12589,12 @@ var mapStateToProps17 = (state) => ({
   layoutSt: state.layout,
   scanSt: state.scan
 });
-var mapDispatchToProps16 = (dispatch) => bindActionCreators15({
+var mapDispatchToProps16 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setScanTargetAct: setScanTarget,
   resetScanTargetAct: resetScanTarget,
   toggleScanIsAutoAct: toggleScanIsAuto
 }, dispatch);
-var r02_scan_default = connect17(
+var r02_scan_default = _reactredux.connect.call(void 0, 
   mapStateToProps17,
   mapDispatchToProps16
 )(with_styles_default(styles16)(Scan));
@@ -12618,7 +12606,7 @@ var setShiftRef = (payload) => ({
 });
 
 // src/components/cmd_bar/r01_layout.tsx
-import { jsx as jsx19, jsxs as jsxs16 } from "react/jsx-runtime";
+
 var styles17 = () => Object.assign(
   {
     fieldShift: {
@@ -12650,7 +12638,7 @@ var renderReadableSubscript2 = (txt = "") => {
     if (at > cursor) parts.push(txt.slice(cursor, at));
     parts.push(prefix);
     parts.push(
-      /* @__PURE__ */ jsx19("span", { style: chemSubStyle2, children: digits }, `${at}-${digits}`)
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { style: chemSubStyle2, children: digits }, `${at}-${digits}`)
     );
     cursor = at + raw.length;
     match = regex.exec(txt);
@@ -12666,7 +12654,7 @@ var shiftSelect = (classes, layoutSt, setShiftRefAct, shiftSt, curveSt) => {
   const { shifts } = shiftSt;
   const selectedShift = shifts[curveIdx] || {};
   const listShift = getListShift(layoutSt) || [];
-  const shiftRefName = selectedShift?.ref?.name || "";
+  const shiftRefName = _optionalChain([selectedShift, 'optionalAccess', _384 => _384.ref, 'optionalAccess', _385 => _385.name]) || "";
   const isInList = listShift.some((r) => r.name === shiftRefName);
   const selectValue = isInList ? shiftRefName : "";
   const onChange = (e) => {
@@ -12676,17 +12664,17 @@ var shiftSelect = (classes, layoutSt, setShiftRefAct, shiftSt, curveSt) => {
       setShiftRefAct({ dataToSet: refObj, curveIdx });
     }
   };
-  return /* @__PURE__ */ jsxs16(FormControl3, { className: classNames18(classes.fieldShift), variant: "outlined", children: [
-    /* @__PURE__ */ jsx19(InputLabel2, { id: "select-solvent-label", className: classNames18(classes.selectLabel, "select-sv-bar-label"), children: "Reference" }),
-    /* @__PURE__ */ jsx19(
-      Select2,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.FormControl, { className: _classnames2.default.call(void 0, classes.fieldShift), variant: "outlined", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-solvent-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Reference" }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+      _material.Select,
       {
         value: selectValue,
         labelId: "select-solvent-label",
         label: "Solvent",
         onChange,
-        className: classNames18(classes.selectInput, "input-sv-bar-shift"),
-        children: listShift.map((ref) => /* @__PURE__ */ jsx19(MenuItem2, { value: ref.name, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-shift"), children: [
+        className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-shift"),
+        children: listShift.map((ref) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: ref.name, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-shift"), children: [
           renderReadableSubscript2(ref.name),
           `: ${format_default.strNumberFixedDecimal(ref.value, 2)} ppm`
         ] }) }, ref.name))
@@ -12696,63 +12684,63 @@ var shiftSelect = (classes, layoutSt, setShiftRefAct, shiftSt, curveSt) => {
 };
 var layoutSelect = (classes, layoutSt, updateLayoutAct) => {
   const onChange = (e) => updateLayoutAct(e.target.value);
-  return /* @__PURE__ */ jsxs16(
-    FormControl3,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames18(classes.fieldLayout),
+      className: _classnames2.default.call(void 0, classes.fieldLayout),
       children: [
-        /* @__PURE__ */ jsx19(InputLabel2, { id: "select-layout-label", className: classNames18(classes.selectLabel, "select-sv-bar-label"), children: "Layout" }),
-        /* @__PURE__ */ jsxs16(
-          Select2,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-layout-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Layout" }),
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.Select,
           {
             labelId: "select-layout-label",
             label: "Layout",
             value: layoutSt,
             onChange,
-            className: classNames18(classes.selectInput, "input-sv-bar-layout"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
             children: [
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.PLAIN, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "plain" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.IR, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "IR" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.RAMAN, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "RAMAN" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.UVVIS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "UV/VIS" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.HPLC_UVVIS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "HPLC UV/VIS" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.TGA, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "TGA (THERMOGRAVIMETRIC ANALYSIS)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.DSC, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "DSC (DIFFERENTIAL SCANNING CALORIMETRY)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.XRD, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "XRD (X-RAY DIFFRACTION)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.H1, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "1" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.PLAIN, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "plain" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.IR, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "IR" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.RAMAN, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "RAMAN" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.UVVIS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "UV/VIS" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.HPLC_UVVIS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "HPLC UV/VIS" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.TGA, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "TGA (THERMOGRAVIMETRIC ANALYSIS)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.DSC, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "DSC (DIFFERENTIAL SCANNING CALORIMETRY)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.XRD, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "XRD (X-RAY DIFFRACTION)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.H1, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "1" }),
                 "H"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.C13, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "13" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.C13, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "13" }),
                 "C"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.F19, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "19" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.F19, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "19" }),
                 "F"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.P31, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "31" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.P31, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "31" }),
                 "P"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.N15, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "15" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.N15, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "15" }),
                 "N"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.Si29, children: /* @__PURE__ */ jsxs16("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: [
-                /* @__PURE__ */ jsx19("sup", { children: "29" }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.Si29, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
+                /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "29" }),
                 "Si"
               ] }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.MS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "MS" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.LC_MS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "LC/MS" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.CYCLIC_VOLTAMMETRY, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "CV (CYCLIC VOLTAMMETRY)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.CDS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "CDS (CIRCULAR DICHROISM SPECTROSCOPY)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.SEC, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "SEC" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.GC, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "GC (GAS CHROMATOGRAPHY)" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.AIF, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "SORPTION-DESORPTION" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.EMISSIONS, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "EMISSIONS" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.DLS_ACF, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "DLS ACF" }) }),
-              /* @__PURE__ */ jsx19(MenuItem2, { value: LIST_LAYOUT.DLS_INTENSITY, children: /* @__PURE__ */ jsx19("span", { className: classNames18(classes.txtOpt, "option-sv-bar-layout"), children: "DLS INTENSITY" }) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.MS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "MS" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.LC_MS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "LC/MS" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.CYCLIC_VOLTAMMETRY, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "CV (CYCLIC VOLTAMMETRY)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.CDS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "CDS (CIRCULAR DICHROISM SPECTROSCOPY)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.SEC, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "SEC" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.GC, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "GC (GAS CHROMATOGRAPHY)" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.AIF, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "SORPTION-DESORPTION" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.EMISSIONS, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "EMISSIONS" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.DLS_ACF, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "DLS ACF" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: LIST_LAYOUT.DLS_INTENSITY, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: "DLS INTENSITY" }) })
             ]
           }
         )
@@ -12763,14 +12751,14 @@ var layoutSelect = (classes, layoutSt, updateLayoutAct) => {
 var PLACEHOLDER = "- - -";
 var norm = (s) => (s || "").toString().toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "");
 function solventKeyOf(feature) {
-  const r = feature?.metadata?.solventName ?? feature?.metadata?.solvent ?? feature?.meta?.solventName ?? feature?.meta?.solvent ?? feature?.solventName ?? feature?.solvent ?? null;
-  const a = feature?.metadata?.solvent_label ?? feature?.metadata?.solventLabel ?? null;
+  const r = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([feature, 'optionalAccess', _386 => _386.metadata, 'optionalAccess', _387 => _387.solventName]), () => ( _optionalChain([feature, 'optionalAccess', _388 => _388.metadata, 'optionalAccess', _389 => _389.solvent]))), () => ( _optionalChain([feature, 'optionalAccess', _390 => _390.meta, 'optionalAccess', _391 => _391.solventName]))), () => ( _optionalChain([feature, 'optionalAccess', _392 => _392.meta, 'optionalAccess', _393 => _393.solvent]))), () => ( _optionalChain([feature, 'optionalAccess', _394 => _394.solventName]))), () => ( _optionalChain([feature, 'optionalAccess', _395 => _395.solvent]))), () => ( null));
+  const a = _nullishCoalesce(_nullishCoalesce(_optionalChain([feature, 'optionalAccess', _396 => _396.metadata, 'optionalAccess', _397 => _397.solvent_label]), () => ( _optionalChain([feature, 'optionalAccess', _398 => _398.metadata, 'optionalAccess', _399 => _399.solventLabel]))), () => ( null));
   const raw = r && r !== PLACEHOLDER ? r : null;
   const alt = a && a !== PLACEHOLDER ? a : null;
   return norm(raw || alt || "");
 }
 function pickBestRef(list, key) {
-  if (!key || !list?.length) return null;
+  if (!key || !_optionalChain([list, 'optionalAccess', _400 => _400.length])) return null;
   const scored = [];
   list.forEach((r) => {
     const nLabel = norm(r.label);
@@ -12792,16 +12780,16 @@ function pickBestRef(list, key) {
     const vals = cand.map((c) => typeof c.value === "number" ? c.value : null).filter((v) => v != null).sort((a, b) => a - b);
     if (vals.length) {
       const m = vals[Math.floor(vals.length / 2)];
-      cand = cand.slice().sort((a, b) => Math.abs((a.value ?? m) - m) - Math.abs((b.value ?? m) - m));
+      cand = cand.slice().sort((a, b) => Math.abs((_nullishCoalesce(a.value, () => ( m))) - m) - Math.abs((_nullishCoalesce(b.value, () => ( m))) - m));
     }
     if (cand.length > 1) {
-      cand.sort((a, b) => (a.name?.length || 0) - (b.name?.length || 0));
+      cand.sort((a, b) => (_optionalChain([a, 'access', _401 => _401.name, 'optionalAccess', _402 => _402.length]) || 0) - (_optionalChain([b, 'access', _403 => _403.name, 'optionalAccess', _404 => _404.length]) || 0));
     }
   }
   return cand[0] || null;
 }
 function isRefUnset(shiftSt, curveIdx, list) {
-  const name = shiftSt?.shifts?.[curveIdx]?.ref?.name || "";
+  const name = _optionalChain([shiftSt, 'optionalAccess', _405 => _405.shifts, 'optionalAccess', _406 => _406[curveIdx], 'optionalAccess', _407 => _407.ref, 'optionalAccess', _408 => _408.name]) || "";
   if (!name || name === PLACEHOLDER) return true;
   return !(list || []).some((r) => r.name === name);
 }
@@ -12820,13 +12808,13 @@ var Layout = ({
   const unset = isRefUnset(shiftSt, curveIdx, list);
   const key = solventKeyOf(feature);
   const best = pickBestRef(list, key);
-  useEffect2(() => {
+  _react.useEffect.call(void 0, () => {
     if (unset && best) setShiftRefAct({ dataToSet: best, curveIdx });
   }, [unset, best, curveIdx, setShiftRefAct]);
-  return /* @__PURE__ */ jsxs16("span", { className: classes.groupRight, children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.groupRight, children: [
     layoutSelect(classes, layoutSt, updateLayoutAct),
     shiftSelect(classes, layoutSt, setShiftRefAct, shiftSt, curveSt),
-    /* @__PURE__ */ jsx19(r02_scan_default, { feature, hasEdit })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r02_scan_default, { feature, hasEdit })
   ] });
 };
 var mapStateToProps18 = (state) => ({
@@ -12834,29 +12822,29 @@ var mapStateToProps18 = (state) => ({
   curveSt: state.curve,
   shiftSt: state.shift
 });
-var mapDispatchToProps17 = (dispatch) => bindActionCreators16({
+var mapDispatchToProps17 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setShiftRefAct: setShiftRef,
   updateLayoutAct: updateLayout
 }, dispatch);
-var r01_layout_default = connect18(
+var r01_layout_default = _reactredux.connect.call(void 0, 
   mapStateToProps18,
   mapDispatchToProps17
 )(with_styles_default(styles17)(Layout));
 
 // src/components/cmd_bar/r03_threshold.tsx
-import classNames19 from "classnames";
-import { connect as connect19 } from "react-redux";
-import { bindActionCreators as bindActionCreators17 } from "redux";
-import {
-  TextField as TextField4,
-  InputAdornment as InputAdornment2,
-  Tooltip as Tooltip12,
-  FormControl as FormControl4,
-  InputLabel as InputLabel3
-} from "@mui/material";
-import CloudDoneOutlinedIcon2 from "@mui/icons-material/CloudDoneOutlined";
-import HowToRegOutlinedIcon2 from "@mui/icons-material/HowToRegOutlined";
-import RefreshOutlinedIcon3 from "@mui/icons-material/RefreshOutlined";
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // src/actions/threshold.ts
 var updateThresholdValue2 = (payload) => ({
@@ -12873,7 +12861,7 @@ var toggleThresholdIsEdit = (payload) => ({
 });
 
 // src/components/cmd_bar/r03_threshold.tsx
-import { jsx as jsx20, jsxs as jsxs17 } from "react/jsx-runtime";
+
 var styles18 = () => Object.assign(
   {
     field: {
@@ -12883,7 +12871,7 @@ var styles18 = () => Object.assign(
   },
   commonStyle
 );
-var txtPercent = () => /* @__PURE__ */ jsx20(InputAdornment2, { position: "end", children: /* @__PURE__ */ jsx20("span", { className: "txt-percent", children: "%" }) });
+var txtPercent = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputAdornment, { position: "end", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-percent", children: "%" }) });
 var setThreshold = (classes, thresVal, updateThresholdValueAct, curveSt) => {
   const { curveIdx } = curveSt;
   const onBlur = (e) => updateThresholdValueAct({ value: e.target.value, curveIdx });
@@ -12893,10 +12881,10 @@ var setThreshold = (classes, thresVal, updateThresholdValueAct, curveSt) => {
       updateThresholdValueAct({ value: e.target.value, curveIdx });
     }
   };
-  return /* @__PURE__ */ jsxs17(FormControl4, { variant: "outlined", children: [
-    /* @__PURE__ */ jsx20(InputLabel3, { className: classNames19(classes.txtLabelTopInput), children: "Threshold" }),
-    /* @__PURE__ */ jsx20(
-      TextField4,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.FormControl, { variant: "outlined", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { className: _classnames2.default.call(void 0, classes.txtLabelTopInput), children: "Threshold" }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+      _material.TextField,
       {
         className: classes.field,
         id: "outlined-name",
@@ -12906,7 +12894,7 @@ var setThreshold = (classes, thresVal, updateThresholdValueAct, curveSt) => {
         margin: "none",
         InputProps: {
           endAdornment: txtPercent(),
-          className: classNames19(classes.txtInput, "txtfield-sv-bar-input"),
+          className: _classnames2.default.call(void 0, classes.txtInput, "txtfield-sv-bar-input"),
           inputProps: { min: 0.01 }
         },
         onChange,
@@ -12917,7 +12905,7 @@ var setThreshold = (classes, thresVal, updateThresholdValueAct, curveSt) => {
     )
   ] });
 };
-var restoreIcon2 = (classes, hasEdit, isEdit) => hasEdit && isEdit ? /* @__PURE__ */ jsx20(HowToRegOutlinedIcon2, { className: classes.icon }) : /* @__PURE__ */ jsx20(CloudDoneOutlinedIcon2, { className: classes.icon });
+var restoreIcon2 = (classes, hasEdit, isEdit) => hasEdit && isEdit ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HowToRegOutlined2.default, { className: classes.icon }) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CloudDoneOutlined2.default, { className: classes.icon });
 var restoreTp2 = (hasEdit, isEdit) => hasEdit && isEdit ? "User Defined Threshold" : "Auto Picked Threshold";
 var Threshold = ({
   classes,
@@ -12936,30 +12924,30 @@ var Threshold = ({
   const isLcMs = format_default.isLCMsLayout(layoutSt);
   let thresVal;
   if (isLcMs) {
-    thresVal = hplcMsSt?.threshold?.value != null ? hplcMsSt.threshold.value : feature?.thresRef ?? thresValSt ?? 5;
+    thresVal = _optionalChain([hplcMsSt, 'optionalAccess', _409 => _409.threshold, 'optionalAccess', _410 => _410.value]) != null ? hplcMsSt.threshold.value : _nullishCoalesce(_nullishCoalesce(_optionalChain([feature, 'optionalAccess', _411 => _411.thresRef]), () => ( thresValSt)), () => ( 5));
   } else {
-    thresVal = thresValSt || (feature ? feature.thresRef : hplcMsSt?.threshold?.value);
+    thresVal = thresValSt || (feature ? feature.thresRef : _optionalChain([hplcMsSt, 'optionalAccess', _412 => _412.threshold, 'optionalAccess', _413 => _413.value]));
   }
   const { curveIdx } = curveSt;
   const onResetThreshold = () => resetThresholdValueAct({ value: false, curveIdx });
   const onToggleThresholdIsEdit = () => toggleThresholdIsEditAct({ curveIdx });
-  return /* @__PURE__ */ jsxs17("span", { className: classes.groupRight, children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.groupRight, children: [
     setThreshold(classes, thresVal, updateThresholdValueAct, curveSt),
-    /* @__PURE__ */ jsx20(Tooltip12, { title: /* @__PURE__ */ jsx20("span", { className: "txt-sv-tp", children: "Restore Threshold" }), children: /* @__PURE__ */ jsx20("span", { children: /* @__PURE__ */ jsx20(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Restore Threshold" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames19(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-thresref"
         ),
         disabled: cfg_default.btnCmdThres(thresVal),
         onClick: onResetThreshold,
-        children: /* @__PURE__ */ jsx20(RefreshOutlinedIcon3, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _RefreshOutlined2.default, { className: classes.icon })
       }
     ) }) }),
-    hideThresSt ? null : /* @__PURE__ */ jsx20(Tooltip12, { title: /* @__PURE__ */ jsx20("span", { className: "txt-sv-tp", children: restoreTp2(hasEdit, isEditSt) }), children: /* @__PURE__ */ jsx20("span", { children: /* @__PURE__ */ jsx20(
+    hideThresSt ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: restoreTp2(hasEdit, isEditSt) }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames19(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-thresrst"
         ),
         disabled: cfg_default.btnCmdThres(thresVal),
@@ -12977,32 +12965,32 @@ var mapStateToProps19 = (state) => ({
   hplcMsSt: state.hplcMs,
   layoutSt: state.layout
 });
-var mapDispatchToProps18 = (dispatch) => bindActionCreators17({
+var mapDispatchToProps18 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateThresholdValueAct: updateThresholdValue2,
   resetThresholdValueAct: resetThresholdValue2,
   toggleThresholdIsEditAct: toggleThresholdIsEdit
 }, dispatch);
-var r03_threshold_default = connect19(
+var r03_threshold_default = _reactredux.connect.call(void 0, 
   mapStateToProps19,
   mapDispatchToProps18
 )(with_styles_default(styles18)(Threshold));
 
 // src/components/cmd_bar/r04_submit.tsx
-import classNames22 from "classnames";
-import { connect as connect22 } from "react-redux";
-import { bindActionCreators as bindActionCreators19 } from "redux";
-import {
-  Select as Select3,
-  MenuItem as MenuItem3,
-  FormControl as FormControl5,
-  InputLabel as InputLabel4
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
 
 // src/components/cmd_bar/r05_submit_btn.tsx
-import { connect as connect20 } from "react-redux";
-import classNames20 from "classnames";
-import Tooltip13 from "@mui/material/Tooltip";
-import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
+
+
+
+var _PlayCircleOutline = require('@mui/icons-material/PlayCircleOutline'); var _PlayCircleOutline2 = _interopRequireDefault(_PlayCircleOutline);
 
 // src/helpers/forecast.ts
 var EMPTY_PREDICTIONS = { outline: {}, output: { result: [] } };
@@ -13019,13 +13007,13 @@ var submittedPredictions = (forecastSt, curveIdx, curveCount) => {
 };
 
 // src/components/cmd_bar/r05_submit_btn.tsx
-import { jsx as jsx21 } from "react/jsx-runtime";
+
 var styles19 = () => Object.assign(
   {},
   commonStyle
 );
 var getAxesSelection = (axesUnitsSt, curveIdx) => {
-  const axes = axesUnitsSt?.axes;
+  const axes = _optionalChain([axesUnitsSt, 'optionalAccess', _414 => _414.axes]);
   if (!Array.isArray(axes) || axes.length === 0) return { xUnit: "", yUnit: "" };
   const idx = Number.isFinite(curveIdx) ? curveIdx : 0;
   return axes[idx] || axes[0] || {
@@ -13043,14 +13031,14 @@ var resolveAxisLabels = (xLabel, yLabel, axesUnitsSt, curveIdx) => {
 var getBaseCurrentUnit = (label) => /mA/i.test(String(label)) ? "mA" : "A";
 var buildCvAxisYLabel = (yLabel, cyclicvoltaSt) => {
   const baseUnit = getBaseCurrentUnit(yLabel);
-  const areaUnit = cyclicvoltaSt?.areaUnit || "cm\xB2";
-  if (cyclicvoltaSt?.useCurrentDensity) {
+  const areaUnit = _optionalChain([cyclicvoltaSt, 'optionalAccess', _415 => _415.areaUnit]) || "cm\xB2";
+  if (_optionalChain([cyclicvoltaSt, 'optionalAccess', _416 => _416.useCurrentDensity])) {
     return `Current density in ${baseUnit}/${areaUnit}`;
   }
   return `Current in ${baseUnit}`;
 };
 var computeCvYScaleFactor = (feature, cyclicvoltaSt) => {
-  if (!cyclicvoltaSt?.useCurrentDensity) return 1;
+  if (!_optionalChain([cyclicvoltaSt, 'optionalAccess', _417 => _417.useCurrentDensity])) return 1;
   const rawArea = Number(cyclicvoltaSt.areaValue === "" ? 1 : cyclicvoltaSt.areaValue) || 1;
   const areaUnit = cyclicvoltaSt.areaUnit || "cm\xB2";
   const safeArea = rawArea > 0 ? rawArea : 1;
@@ -13071,13 +13059,13 @@ var defaultThreshold = {
 var LCMS_INTEGRATIONS_EXPORT_MODES = ["percent", "area", "both"];
 var isLcmsIntegrationsExportMode = (v) => typeof v === "string" && LCMS_INTEGRATIONS_EXPORT_MODES.includes(v);
 var resolveLcmsIntegrationsExportForSubmit = (analysis, hplcMsSt) => {
-  if (isLcmsIntegrationsExportMode(analysis?.lcmsIntegrationsExport)) {
+  if (isLcmsIntegrationsExportMode(_optionalChain([analysis, 'optionalAccess', _418 => _418.lcmsIntegrationsExport]))) {
     return analysis.lcmsIntegrationsExport;
   }
-  if (analysis?.lcmsIncludeIntegrationArea === true) {
+  if (_optionalChain([analysis, 'optionalAccess', _419 => _419.lcmsIncludeIntegrationArea]) === true) {
     return "both";
   }
-  if (isLcmsIntegrationsExportMode(hplcMsSt?.lcmsIntegrationsExport)) {
+  if (isLcmsIntegrationsExportMode(_optionalChain([hplcMsSt, 'optionalAccess', _420 => _420.lcmsIntegrationsExport]))) {
     return hplcMsSt.lcmsIntegrationsExport;
   }
   return "percent";
@@ -13098,8 +13086,8 @@ var emptyMultiplicity = {
 var hasBoolean = (value) => typeof value === "boolean";
 var resolveOptionalBooleanFlags = (analysis) => {
   const flags = {};
-  if (hasBoolean(analysis?.keepPred)) flags.keepPred = analysis.keepPred;
-  if (hasBoolean(analysis?.simulatenmr)) flags.simulatenmr = analysis.simulatenmr;
+  if (hasBoolean(_optionalChain([analysis, 'optionalAccess', _421 => _421.keepPred]))) flags.keepPred = analysis.keepPred;
+  if (hasBoolean(_optionalChain([analysis, 'optionalAccess', _422 => _422.simulatenmr]))) flags.simulatenmr = analysis.simulatenmr;
   return flags;
 };
 var buildSpectrumPayload = ({
@@ -13122,7 +13110,7 @@ var buildSpectrumPayload = ({
   analysis,
   decimalSt
 }) => {
-  const threshold = thresList?.[curveIdx] || thresList?.[0] || defaultThreshold;
+  const threshold = _optionalChain([thresList, 'optionalAccess', _423 => _423[curveIdx]]) || _optionalChain([thresList, 'optionalAccess', _424 => _424[0]]) || defaultThreshold;
   const editPeakAtIndex = Object.assign({}, editPeakSt, { selectedIdx: curveIdx });
   const peaksEdit = extractPeaksEdit(
     feature,
@@ -13136,18 +13124,18 @@ var buildSpectrumPayload = ({
   const thres = Convert2Thres(feature, threshold);
   const shift = shiftEntryAtIndex(shiftSt, curveIdx);
   const integration = listEntryAtIndex(
-    integrationSt?.integrations,
+    _optionalChain([integrationSt, 'optionalAccess', _425 => _425.integrations]),
     curveIdx,
     emptyIntegration
   );
   const multiplicity = listEntryAtIndex(
-    multiplicitySt?.multiplicities,
+    _optionalChain([multiplicitySt, 'optionalAccess', _426 => _426.multiplicities]),
     curveIdx,
     emptyMultiplicity
   );
   const { xLabel, yLabel } = resolveAxisLabels(
-    feature?.xUnit,
-    feature?.yUnit,
+    _optionalChain([feature, 'optionalAccess', _427 => _427.xUnit]),
+    _optionalChain([feature, 'optionalAccess', _428 => _428.yUnit]),
     axesUnitsSt,
     curveIdx
   );
@@ -13157,7 +13145,7 @@ var buildSpectrumPayload = ({
     yLabel: axisYLabel
   };
   const cvDisplay = format_default.isCyclicVoltaLayout(layoutSt) ? {
-    mode: cyclicvoltaSt?.useCurrentDensity ? "density" : "current",
+    mode: _optionalChain([cyclicvoltaSt, 'optionalAccess', _429 => _429.useCurrentDensity]) ? "density" : "current",
     yScaleFactor: computeCvYScaleFactor(feature, cyclicvoltaSt)
   } : null;
   const cyclicvoltaPayload = {
@@ -13197,7 +13185,7 @@ var onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, forec
     curves = curves.filter((c) => c.lcmsKind === "uvvis");
     if (curves.length === 0) curves = defaultCurves;
   }
-  const fallbackIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt?.curveIdx : 0;
+  const fallbackIdx = Number.isFinite(_optionalChain([curveSt, 'optionalAccess', _430 => _430.curveIdx])) ? _optionalChain([curveSt, 'optionalAccess', _431 => _431.curveIdx]) : 0;
   const indicesToSend = curves.length > 0 ? curves.map((_, index) => index) : [fallbackIdx];
   let lcmsGlobalFields = null;
   if (layoutSt === "LC/MS") {
@@ -13212,8 +13200,8 @@ var onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, forec
       lcms_peaks_text: format_default.formatedLCMS(hplcMsSt, isAscend, Number(decimalSt), {
         lcmsIntegrationsExport
       }),
-      lcms_uvvis_wavelength: hplcMsSt?.uvvis?.selectedWaveLength ?? null,
-      lcms_mz_page: hplcMsSt?.tic?.currentPageValue ?? null,
+      lcms_uvvis_wavelength: _nullishCoalesce(_optionalChain([hplcMsSt, 'optionalAccess', _432 => _432.uvvis, 'optionalAccess', _433 => _433.selectedWaveLength]), () => ( null)),
+      lcms_mz_page: _nullishCoalesce(_optionalChain([hplcMsSt, 'optionalAccess', _434 => _434.tic, 'optionalAccess', _435 => _435.currentPageValue]), () => ( null)),
       lcms_mz_page_data: getLcmsMzPageData(hplcMsSt)
     };
   }
@@ -13245,7 +13233,7 @@ var onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, forec
     }
     return spectrumPayload;
   });
-  const selectedIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt?.curveIdx : 0;
+  const selectedIdx = Number.isFinite(_optionalChain([curveSt, 'optionalAccess', _436 => _436.curveIdx])) ? _optionalChain([curveSt, 'optionalAccess', _437 => _437.curveIdx]) : 0;
   const selectedSpectrumPayload = spectraList[selectedIdx] || spectraList[0] || {};
   const payload = {
     ...selectedSpectrumPayload,
@@ -13254,10 +13242,10 @@ var onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, forec
   if (lcmsGlobalFields) {
     Object.assign(payload, lcmsGlobalFields);
   }
-  if (Number.isFinite(curveSt?.curveIdx)) {
-    payload.curveSt = { curveIdx: curveSt?.curveIdx };
+  if (Number.isFinite(_optionalChain([curveSt, 'optionalAccess', _438 => _438.curveIdx]))) {
+    payload.curveSt = { curveIdx: _optionalChain([curveSt, 'optionalAccess', _439 => _439.curveIdx]) };
   }
-  if (sweepExtentSt?.xExtent || sweepExtentSt?.yExtent) {
+  if (_optionalChain([sweepExtentSt, 'optionalAccess', _440 => _440.xExtent]) || _optionalChain([sweepExtentSt, 'optionalAccess', _441 => _441.yExtent])) {
     payload.sweepExtent = sweepExtentSt;
   }
   operationValue(payload);
@@ -13293,10 +13281,10 @@ var BtnSubmit = ({
   const { dscMetaData } = metaSt;
   const isCvLayout = format_default.isCyclicVoltaLayout(layoutSt);
   const { xLabel, yLabel } = resolveAxisLabels(
-    feature?.xUnit,
-    feature?.yUnit,
+    _optionalChain([feature, 'optionalAccess', _442 => _442.xUnit]),
+    _optionalChain([feature, 'optionalAccess', _443 => _443.yUnit]),
     axesUnitsSt,
-    curveSt?.curveIdx
+    _optionalChain([curveSt, 'optionalAccess', _444 => _444.curveIdx])
   );
   const axisYLabel = isCvLayout ? buildCvAxisYLabel(yLabel, cyclicvoltaSt) : yLabel;
   const axisDisplay = {
@@ -13304,7 +13292,7 @@ var BtnSubmit = ({
     yLabel: axisYLabel
   };
   const cvDisplay = isCvLayout ? {
-    mode: cyclicvoltaSt?.useCurrentDensity ? "density" : "current",
+    mode: _optionalChain([cyclicvoltaSt, 'optionalAccess', _445 => _445.useCurrentDensity]) ? "density" : "current",
     yScaleFactor: computeCvYScaleFactor(feature, cyclicvoltaSt)
   } : null;
   const cyclicvoltaPayload = {
@@ -13313,10 +13301,10 @@ var BtnSubmit = ({
     cvDisplay
   };
   if (!operation || typeof operation === "boolean") return null;
-  return /* @__PURE__ */ jsx21(Tooltip13, { title: /* @__PURE__ */ jsx21("span", { className: "txt-sv-tp", children: operation.name || "Submit" }), children: /* @__PURE__ */ jsx21(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: operation.name || "Submit" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     MuButton,
     {
-      className: classNames20(
+      className: _classnames2.default.call(void 0, 
         "btn-sv-bar-submit",
         className
       ),
@@ -13346,7 +13334,7 @@ var BtnSubmit = ({
         hplcMsSt,
         sweepExtentSt
       ),
-      children: children || /* @__PURE__ */ jsx21(PlayCircleOutlineIcon, { className: classes.icon })
+      children: children || /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _PlayCircleOutline2.default, { className: classes.icon })
     }
   ) });
 };
@@ -13370,20 +13358,20 @@ var mapStateToProps20 = (state) => ({
   hplcMsSt: state.hplcMs || {},
   sweepExtentSt: state.ui.sweepExtent
 });
-var r05_submit_btn_default = connect20(
+var r05_submit_btn_default = _reactredux.connect.call(void 0, 
   mapStateToProps20
 )(with_styles_default(styles19)(BtnSubmit));
 
 // src/components/cmd_bar/r06_predict_btn.tsx
-import { connect as connect21 } from "react-redux";
-import classNames21 from "classnames";
-import { bindActionCreators as bindActionCreators18 } from "redux";
-import {
-  Tooltip as Tooltip14,
-  Button as Button3
-} from "@mui/material";
-import GpsFixedOutlinedIcon from "@mui/icons-material/GpsFixedOutlined";
-import HelpOutlineOutlinedIcon from "@mui/icons-material/HelpOutlineOutlined";
+
+
+
+
+
+
+
+var _GpsFixedOutlined = require('@mui/icons-material/GpsFixedOutlined'); var _GpsFixedOutlined2 = _interopRequireDefault(_GpsFixedOutlined);
+var _HelpOutlineOutlined = require('@mui/icons-material/HelpOutlineOutlined'); var _HelpOutlineOutlined2 = _interopRequireDefault(_HelpOutlineOutlined);
 
 // src/helpers/carbonFeatures.ts
 var carbonFeatures = (peaksEdit, multiplicitySt) => {
@@ -13421,7 +13409,7 @@ var carbonFeatures = (peaksEdit, multiplicitySt) => {
 };
 
 // src/components/cmd_bar/r06_predict_btn.tsx
-import { jsx as jsx22, jsxs as jsxs18 } from "react/jsx-runtime";
+
 var styles20 = () => Object.assign(
   {},
   commonStyle,
@@ -13455,7 +13443,7 @@ var MuPredictButton = with_styles_default({
     lineHeight: "20px",
     padding: 0
   }
-})(Button3);
+})(_material.Button);
 var onClickFail = (layoutSt, simuCount, realCount) => {
   const feature = format_default.is13CLayout(layoutSt) ? "peak" : "multiplet";
   return () => alert(`Selected ${feature} count (${realCount}) must be larger than 0, and must be eqal or less than simulated count (${simuCount}).`);
@@ -13497,19 +13485,19 @@ var onClickUnknown = (forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analy
     curveSt
   });
 };
-var counterText = (classes, isIr, realCount, uniqCount, simuCount) => isIr ? null : /* @__PURE__ */ jsx22("span", { className: classNames21(classes.tTxt, "txt-sv-panel-txt"), children: `${realCount}/${uniqCount}/${simuCount}` });
-var renderBtnPredict = (classes, isIr, realCount, uniqCount, simuCount, color, btnWidthCls, onClick) => /* @__PURE__ */ jsx22(
-  Tooltip14,
+var counterText = (classes, isIr, realCount, uniqCount, simuCount) => isIr ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.tTxt, "txt-sv-panel-txt"), children: `${realCount}/${uniqCount}/${simuCount}` });
+var renderBtnPredict = (classes, isIr, realCount, uniqCount, simuCount, color, btnWidthCls, onClick) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+  _material.Tooltip,
   {
-    title: /* @__PURE__ */ jsxs18("div", { children: [
-      /* @__PURE__ */ jsx22("span", { className: "txt-sv-tp", children: "Predict" }),
-      /* @__PURE__ */ jsx22("br", {}),
-      /* @__PURE__ */ jsx22("span", { className: "txt-sv-tp", children: "- Selected features must be eqal or less than simulated features." })
+    title: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Predict" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "- Selected features must be eqal or less than simulated features." })
     ] }),
-    children: /* @__PURE__ */ jsxs18(
+    children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       MuPredictButton,
       {
-        className: classNames21(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-submit",
           btnWidthCls
         ),
@@ -13517,32 +13505,32 @@ var renderBtnPredict = (classes, isIr, realCount, uniqCount, simuCount, color, b
         onClick,
         children: [
           counterText(classes, isIr, realCount, uniqCount, simuCount),
-          /* @__PURE__ */ jsx22(GpsFixedOutlinedIcon, { className: classes.icon })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _GpsFixedOutlined2.default, { className: classes.icon })
         ]
       }
     )
   }
 );
-var renderBtnUnknown = (classes, onClick) => /* @__PURE__ */ jsx22(
-  Tooltip14,
+var renderBtnUnknown = (classes, onClick) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+  _material.Tooltip,
   {
-    title: /* @__PURE__ */ jsxs18("div", { children: [
-      /* @__PURE__ */ jsx22("span", { className: "txt-sv-tp", children: "Refresh Simulation" }),
-      /* @__PURE__ */ jsx22("br", {}),
-      /* @__PURE__ */ jsx22("span", { className: "txt-sv-tp", children: "- Simulation must be refreshed before making a prediction." }),
-      /* @__PURE__ */ jsx22("br", {}),
-      /* @__PURE__ */ jsx22("span", { className: "txt-sv-tp", children: "- If you continue to see this button after clicking it, the server is not ready. Please wait for a while." })
+    title: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Refresh Simulation" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "- Simulation must be refreshed before making a prediction." }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "- If you continue to see this button after clicking it, the server is not ready. Please wait for a while." })
     ] }),
-    children: /* @__PURE__ */ jsx22(
+    children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuPredictButton,
       {
-        className: classNames21(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-submit",
           classes.btnWidthUnknown
         ),
         style: { color: "orange" },
         onClick,
-        children: /* @__PURE__ */ jsx22(HelpOutlineOutlinedIcon, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HelpOutlineOutlined2.default, { className: classes.icon })
       }
     )
   }
@@ -13637,16 +13625,16 @@ var mapStateToProps21 = (state) => ({
   curveSt: state.curve,
   forecastSt: state.forecast
 });
-var mapDispatchToProps19 = (dispatch) => bindActionCreators18({
+var mapDispatchToProps19 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiViewerTypeAct: setUiViewerType
 }, dispatch);
-var r06_predict_btn_default = connect21(
+var r06_predict_btn_default = _reactredux.connect.call(void 0, 
   mapStateToProps21,
   mapDispatchToProps19
 )(with_styles_default(styles20)(BtnPredict));
 
 // src/components/cmd_bar/r04_submit.tsx
-import { jsx as jsx23, jsxs as jsxs19 } from "react/jsx-runtime";
+
 var styles21 = () => Object.assign(
   {
     fieldOrder: {
@@ -13670,24 +13658,24 @@ var styles21 = () => Object.assign(
 );
 var ascendSelect = (classes, hideSwitch, isAscendSt, toggleIsAscendAct) => {
   if (hideSwitch) return null;
-  return /* @__PURE__ */ jsxs19(
-    FormControl5,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames22(classes.fieldOrder),
+      className: _classnames2.default.call(void 0, classes.fieldOrder),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx23(InputLabel4, { id: "select-sort-peaks-label", className: classNames22(classes.selectLabel, "select-sv-bar-label"), children: "Write Peaks" }),
-        /* @__PURE__ */ jsxs19(
-          Select3,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-sort-peaks-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Write Peaks" }),
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.Select,
           {
             labelId: "select-sort-peaks-label",
             label: "Write Peaks",
             value: isAscendSt,
             onChange: toggleIsAscendAct,
-            className: classNames22(classes.selectInput, "input-sv-bar-order"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-order"),
             children: [
-              /* @__PURE__ */ jsx23(MenuItem3, { value: true, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-ascend"), children: "Ascend" }) }, "ascend"),
-              /* @__PURE__ */ jsx23(MenuItem3, { value: false, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-descend"), children: "Descend" }) }, "descend")
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-ascend"), children: "Ascend" }) }, "ascend"),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: false, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-descend"), children: "Descend" }) }, "descend")
             ]
           }
         )
@@ -13697,24 +13685,24 @@ var ascendSelect = (classes, hideSwitch, isAscendSt, toggleIsAscendAct) => {
 };
 var intensitySelect = (classes, hideSwitch, isIntensitySt, toggleIsIntensityAct) => {
   if (hideSwitch) return null;
-  return /* @__PURE__ */ jsxs19(
-    FormControl5,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames22(classes.fieldIntensity),
+      className: _classnames2.default.call(void 0, classes.fieldIntensity),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx23(InputLabel4, { id: "select-intensity-label", className: classNames22(classes.selectLabel, "select-sv-bar-label"), children: "Write Intensity" }),
-        /* @__PURE__ */ jsxs19(
-          Select3,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-intensity-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Write Intensity" }),
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.Select,
           {
             labelId: "select-intensity-label",
             label: "Write Intensity",
             value: isIntensitySt,
             onChange: toggleIsIntensityAct,
-            className: classNames22(classes.selectInput, "input-sv-bar-intensity"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-intensity"),
             children: [
-              /* @__PURE__ */ jsx23(MenuItem3, { value: true, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-show"), children: "Show" }) }, "ascend"),
-              /* @__PURE__ */ jsx23(MenuItem3, { value: false, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-hide"), children: "Hide" }) }, "descend")
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-show"), children: "Show" }) }, "ascend"),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: false, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-hide"), children: "Hide" }) }, "descend")
             ]
           }
         )
@@ -13725,22 +13713,22 @@ var intensitySelect = (classes, hideSwitch, isIntensitySt, toggleIsIntensityAct)
 var decimalSelect = (classes, hideSwitch, decimalSt, updateDecimalAct) => {
   if (hideSwitch) return null;
   const decimals = [0, 1, 2, 3, 4];
-  const options2 = decimals.map((d) => /* @__PURE__ */ jsx23(MenuItem3, { value: d, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-decimal"), children: d }) }, d));
-  return /* @__PURE__ */ jsxs19(
-    FormControl5,
+  const options2 = decimals.map((d) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: d, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-decimal"), children: d }) }, d));
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames22(classes.fieldDecimal),
+      className: _classnames2.default.call(void 0, classes.fieldDecimal),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx23(InputLabel4, { id: "select-decimal-label", className: classNames22(classes.selectLabel, "select-sv-bar-label"), children: "Decimal" }),
-        /* @__PURE__ */ jsx23(
-          Select3,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-decimal-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Decimal" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-decimal-label",
             label: "Decimal",
             value: decimalSt,
             onChange: updateDecimalAct,
-            className: classNames22(classes.selectInput, "input-sv-bar-decimal"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-decimal"),
             children: options2
           }
         )
@@ -13751,32 +13739,32 @@ var decimalSelect = (classes, hideSwitch, decimalSt, updateDecimalAct) => {
 var lcmsIntegrationsExportSelect = (classes, layoutSt, value, onChange) => {
   if (layoutSt !== LIST_LAYOUT.LC_MS) return null;
   const v = ["percent", "area", "both"].includes(value) ? value : "percent";
-  return /* @__PURE__ */ jsxs19(
-    FormControl5,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames22(classes.fieldLcmsIntegrationsExport),
+      className: _classnames2.default.call(void 0, classes.fieldLcmsIntegrationsExport),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx23(
-          InputLabel4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.InputLabel,
           {
             id: "select-lcms-intg-export-label",
-            className: classNames22(classes.selectLabel, "select-sv-bar-label"),
+            className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"),
             children: "Integrations text"
           }
         ),
-        /* @__PURE__ */ jsxs19(
-          Select3,
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.Select,
           {
             labelId: "select-lcms-intg-export-label",
             label: "Integrations text",
             value: v,
             onChange,
-            className: classNames22(classes.selectInput, "input-sv-bar-lcms-intg-export"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-lcms-intg-export"),
             children: [
-              /* @__PURE__ */ jsx23(MenuItem3, { value: "percent", children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt), children: "Percent only" }) }),
-              /* @__PURE__ */ jsx23(MenuItem3, { value: "area", children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt), children: "Area (AUC) only" }) }),
-              /* @__PURE__ */ jsx23(MenuItem3, { value: "both", children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt), children: "Percent and area" }) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "percent", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt), children: "Percent only" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "area", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt), children: "Area (AUC) only" }) }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "both", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt), children: "Percent and area" }) })
             ]
           }
         )
@@ -13785,24 +13773,24 @@ var lcmsIntegrationsExportSelect = (classes, layoutSt, value, onChange) => {
   );
 };
 var operationSelect = (classes, operations, operation, onChangeSelect) => {
-  const options2 = operations.map((o) => /* @__PURE__ */ jsx23(MenuItem3, { value: o.name, children: /* @__PURE__ */ jsx23("span", { className: classNames22(classes.txtOpt, "option-sv-bar-operation"), children: o.name }) }, o.name));
+  const options2 = operations.map((o) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: o.name, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-operation"), children: o.name }) }, o.name));
   const operationNames = operations.map((o) => o.name);
-  const selectedValue = operationNames.includes(operation?.name) ? operation.name : operations[0].name;
-  return /* @__PURE__ */ jsxs19(
-    FormControl5,
+  const selectedValue = operationNames.includes(_optionalChain([operation, 'optionalAccess', _446 => _446.name])) ? operation.name : operations[0].name;
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames22(classes.fieldOpertaion),
+      className: _classnames2.default.call(void 0, classes.fieldOpertaion),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx23(InputLabel4, { id: "select-submit-label", className: classNames22(classes.selectLabel, "select-sv-bar-label"), children: "Submit" }),
-        /* @__PURE__ */ jsx23(
-          Select3,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-submit-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Submit" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-submit-label",
             label: "Submit",
             value: selectedValue,
             onChange: onChangeSelect,
-            className: classNames22(classes.selectInput, "input-sv-bar-operation"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-operation"),
             children: options2
           }
         )
@@ -13843,7 +13831,7 @@ var Submit = ({
   const onChangeSelect = (e) => selectOperation(e.target.value, operations, updateOperationAct);
   const onLcmsIntegrationsExport = (e) => setLcmsIntegrationsExportAct(e.target.value);
   if (!operations || operations.length === 0) return null;
-  return /* @__PURE__ */ jsxs19("span", { className: classes.groupRightMost, children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.groupRightMost, children: [
     ascendSelect(
       classes,
       hideSwitch,
@@ -13868,7 +13856,7 @@ var Submit = ({
       lcmsIntegrationsExportSt,
       onLcmsIntegrationsExport
     ),
-    editorOnly ? null : /* @__PURE__ */ jsx23(
+    editorOnly ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       r06_predict_btn_default,
       {
         feature,
@@ -13881,7 +13869,7 @@ var Submit = ({
       operationSt,
       onChangeSelect
     ),
-    /* @__PURE__ */ jsx23(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       r05_submit_btn_default,
       {
         feature,
@@ -13900,30 +13888,30 @@ var mapStateToProps22 = (state) => ({
   isIntensitySt: state.submit.isIntensity,
   decimalSt: state.submit.decimal,
   operationSt: state.submit.operation,
-  lcmsIntegrationsExportSt: state.hplcMs?.lcmsIntegrationsExport || "percent"
+  lcmsIntegrationsExportSt: _optionalChain([state, 'access', _447 => _447.hplcMs, 'optionalAccess', _448 => _448.lcmsIntegrationsExport]) || "percent"
 });
-var mapDispatchToProps20 = (dispatch) => bindActionCreators19({
+var mapDispatchToProps20 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   toggleIsAscendAct: toggleIsAscend,
   toggleIsIntensityAct: toggleIsIntensity,
   updateOperationAct: updateOperation2,
   updateDecimalAct: updateDecimal,
   setLcmsIntegrationsExportAct: setLcmsIntegrationsExport
 }, dispatch);
-var r04_submit_default = connect22(
+var r04_submit_default = _reactredux.connect.call(void 0, 
   mapStateToProps22,
   mapDispatchToProps20
 )(with_styles_default(styles21)(Submit));
 
 // src/components/cmd_bar/r07_wavelength_btn.tsx
-import { connect as connect23 } from "react-redux";
-import classNames23 from "classnames";
-import { bindActionCreators as bindActionCreators20 } from "redux";
-import {
-  FormControl as FormControl6,
-  InputLabel as InputLabel5,
-  Select as Select4,
-  MenuItem as MenuItem4
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
 
 // src/actions/wavelength.ts
 var updateWaveLength = (payload) => ({
@@ -13932,7 +13920,7 @@ var updateWaveLength = (payload) => ({
 });
 
 // src/components/cmd_bar/r07_wavelength_btn.tsx
-import { jsx as jsx24, jsxs as jsxs20 } from "react/jsx-runtime";
+
 var styles22 = () => Object.assign(
   {
     fieldShift: {
@@ -13949,24 +13937,24 @@ var wavelengthSelect = (classes, waveLengthSt, layoutSt, updateWavelengthAct) =>
     return null;
   }
   const onChange = (e) => updateWavelengthAct(e.target.value);
-  return /* @__PURE__ */ jsxs20(
-    FormControl6,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames23(classes.fieldLayout),
+      className: _classnames2.default.call(void 0, classes.fieldLayout),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx24(InputLabel5, { id: "select-wavelength-label", className: classNames23(classes.selectLabel, "select-sv-bar-label"), children: "Wavelength (nm)" }),
-        /* @__PURE__ */ jsx24(
-          Select4,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-wavelength-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Wavelength (nm)" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-wavelength-label",
             label: "Wavelength",
             value: waveLengthSt,
             onChange,
-            className: classNames23(classes.selectInput, "input-sv-bar-layout"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
             children: LIST_WAVE_LENGTH.map((item, idx) => {
               const itemKey = `${item.label}-${item.value}-${item.unit}-${idx}`;
-              return /* @__PURE__ */ jsx24(MenuItem4, { value: item, children: /* @__PURE__ */ jsxs20("span", { className: classNames23(classes.txtOpt, "option-sv-bar-layout"), children: [
+              return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: item, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: [
                 item.label,
                 " (",
                 item.value,
@@ -13988,28 +13976,28 @@ var Wavelength = ({
   updateWavelengthAct
 }) => {
   if (!format_default.isXRDLayout(layoutSt)) return null;
-  return /* @__PURE__ */ jsx24("span", { className: classes.groupRight, children: wavelengthSelect(classes, waveLengthSt, layoutSt, updateWavelengthAct) });
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.groupRight, children: wavelengthSelect(classes, waveLengthSt, layoutSt, updateWavelengthAct) });
 };
 var mapStateToProps23 = (state) => ({
   waveLengthSt: state.wavelength,
   layoutSt: state.layout
 });
-var mapDispatchToProps21 = (dispatch) => bindActionCreators20({
+var mapDispatchToProps21 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateWavelengthAct: updateWaveLength
 }, dispatch);
-var r07_wavelength_btn_default = connect23(
+var r07_wavelength_btn_default = _reactredux.connect.call(void 0, 
   mapStateToProps23,
   mapDispatchToProps21
 )(with_styles_default(styles22)(Wavelength));
 
 // src/components/cmd_bar/07_pecker.tsx
-import { connect as connect24 } from "react-redux";
-import { bindActionCreators as bindActionCreators21 } from "redux";
-import classNames24 from "classnames";
-import Tooltip15 from "@mui/material/Tooltip";
-import { TextField as TextField5 } from "@mui/material";
-import AddLocationOutlinedIcon2 from "@mui/icons-material/AddLocationOutlined";
-import { jsx as jsx25, jsxs as jsxs21 } from "react/jsx-runtime";
+
+
+
+
+
+
+
 var styles23 = () => Object.assign(
   {
     field: {
@@ -14042,8 +14030,8 @@ var setRef4 = (classes, cyclicVotaSt, curveIdx, setCylicVoltaRefFactorAct) => {
       });
     }
   };
-  return /* @__PURE__ */ jsx25(
-    TextField5,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+    _material.TextField,
     {
       className: classes.field,
       id: "intg-factor-name",
@@ -14051,9 +14039,9 @@ var setRef4 = (classes, cyclicVotaSt, curveIdx, setCylicVoltaRefFactorAct) => {
       value: refFactor,
       margin: "none",
       InputProps: {
-        className: classNames24(classes.txtInput, "txtfield-sv-bar-input")
+        className: _classnames2.default.call(void 0, classes.txtInput, "txtfield-sv-bar-input")
       },
-      label: /* @__PURE__ */ jsx25("span", { className: classNames24(classes.txtLabel, "txtfield-sv-bar-label"), children: hasRefPeaks ? "Ref Value (V)" : "Shift" }),
+      label: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtLabel, "txtfield-sv-bar-label"), children: hasRefPeaks ? "Ref Value (V)" : "Shift" }),
       variant: "outlined",
       onChange: onFactorChanged,
       onBlur: onFactorChanged,
@@ -14087,47 +14075,47 @@ var Pecker = ({
   if (cfg_default.hidePanelCyclicVolta(layoutSt)) {
     return null;
   }
-  return /* @__PURE__ */ jsxs21("span", { className: classes.group, "data-testid": "Pecker", children: [
-    /* @__PURE__ */ jsx25(Tooltip15, { title: /* @__PURE__ */ jsx25("span", { className: "txt-sv-tp", children: "Add Pecker" }), children: /* @__PURE__ */ jsx25("span", { children: /* @__PURE__ */ jsx25(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Pecker", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Add Pecker" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames24(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusAddPeckerSt, classes),
           "btn-sv-bar-addpecker"
         ),
         onClick: onSweepPeckerAdd,
-        children: /* @__PURE__ */ jsxs21("span", { className: classNames24(classes.txt, "txt-sv-bar-addpeak"), children: [
+        children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-addpeak"), children: [
           "I",
-          /* @__PURE__ */ jsx25("sub", { children: "\u03BB0" }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sub", { children: "\u03BB0" }),
           "+"
         ] })
       }
     ) }) }),
-    /* @__PURE__ */ jsx25(Tooltip15, { title: /* @__PURE__ */ jsx25("span", { className: "txt-sv-tp", children: "Remove Pecker" }), children: /* @__PURE__ */ jsx25("span", { children: /* @__PURE__ */ jsx25(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Remove Pecker" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames24(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusRmPeckerSt, classes),
           "btn-sv-bar-rmpecker"
         ),
         onClick: onSweepPeckerDELETE,
-        children: /* @__PURE__ */ jsxs21("span", { className: classNames24(classes.txt, "txt-sv-bar-rmpeak"), children: [
+        children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txt, "txt-sv-bar-rmpeak"), children: [
           "I",
-          /* @__PURE__ */ jsx25("sub", { children: "\u03BB0" }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sub", { children: "\u03BB0" }),
           "-"
         ] })
       }
     ) }) }),
     setRef4(classes, cyclicVotaSt, curveIdx, setCylicVoltaRefFactorAct),
-    /* @__PURE__ */ jsx25(Tooltip15, { title: /* @__PURE__ */ jsx25("span", { className: "txt-sv-tp", children: hasRefPeaks ? "Set Reference" : "Set Shift" }), children: /* @__PURE__ */ jsx25("span", { children: /* @__PURE__ */ jsx25(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: hasRefPeaks ? "Set Reference" : "Set Shift" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames24(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isFocusSetRefSt, classes),
           "btn-sv-bar-setref"
         ),
         onClick: onConfirmSetRef,
-        children: /* @__PURE__ */ jsx25(AddLocationOutlinedIcon2, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _AddLocationOutlined2.default, { className: classes.icon })
       }
     ) }) })
   ] });
@@ -14140,27 +14128,27 @@ var mapStateToProps24 = (state) => ({
   cyclicVotaSt: state.cyclicvolta,
   curveSt: state.curve
 });
-var mapDispatchToProps22 = (dispatch) => bindActionCreators21({
+var mapDispatchToProps22 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType,
   setCylicVoltaRefFactorAct: setCylicVoltaRefFactor,
   setCylicVoltaRefAct: setCylicVoltaRef
 }, dispatch);
-var pecker_default = connect24(
+var pecker_default = _reactredux.connect.call(void 0, 
   mapStateToProps24,
   mapDispatchToProps22
 )(with_styles_default(styles23)(Pecker));
 
 // src/components/cmd_bar/r08_change_axes.tsx
-import { useEffect as useEffect3 } from "react";
-import { connect as connect25 } from "react-redux";
-import classNames25 from "classnames";
-import { bindActionCreators as bindActionCreators22 } from "redux";
-import {
-  FormControl as FormControl7,
-  InputLabel as InputLabel6,
-  Select as Select5,
-  MenuItem as MenuItem5
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
+
 
 // src/constants/list_axes.ts
 var optionsAxisX = {
@@ -14185,7 +14173,7 @@ var updateYAxis = (payload) => ({
 });
 
 // src/components/cmd_bar/r08_change_axes.tsx
-import { jsx as jsx26, jsxs as jsxs22 } from "react/jsx-runtime";
+
 var listLayoutToShow = [LIST_LAYOUT.CYCLIC_VOLTAMMETRY];
 var styles24 = () => Object.assign(
   {
@@ -14209,24 +14197,24 @@ var axisX = (classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt) => {
     selectedAxes = { xUnit: "", yUnit: "" };
   }
   const { xUnit } = selectedAxes;
-  return /* @__PURE__ */ jsxs22(
-    FormControl7,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames25(classes.fieldLayout),
+      className: _classnames2.default.call(void 0, classes.fieldLayout),
       variant: "outlined",
       children: [
-        /* @__PURE__ */ jsx26(
-          Select5,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-x-axis-label",
             label: "x-Axis",
             value: xUnit,
             onChange,
-            className: classNames25(classes.selectInput, "input-sv-bar-layout"),
-            children: options2.map((item) => /* @__PURE__ */ jsx26(MenuItem5, { value: item, children: /* @__PURE__ */ jsx26("span", { className: classNames25(classes.txtOpt, "option-sv-bar-layout"), children: item === "" ? "Default" : item }) }, item))
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
+            children: options2.map((item) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: item, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: item === "" ? "Default" : item }) }, item))
           }
         ),
-        /* @__PURE__ */ jsx26(InputLabel6, { id: "select-x-axis-label", className: classNames25(classes.txtLabelTopInput), children: "x-Axis" })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-x-axis-label", className: _classnames2.default.call(void 0, classes.txtLabelTopInput), children: "x-Axis" })
       ]
     }
   );
@@ -14242,26 +14230,26 @@ var axisY = (classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt) => {
     selectedAxes = { xUnit: "", yUnit: "" };
   }
   const yUnit = "";
-  return /* @__PURE__ */ jsxs22(
-    FormControl7,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames25(classes.fieldLayout),
+      className: _classnames2.default.call(void 0, classes.fieldLayout),
       variant: "outlined",
       disabled: true,
       children: [
-        /* @__PURE__ */ jsx26(
-          Select5,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-y-axis-label",
             label: "y-Axis",
             value: yUnit,
             onChange,
-            className: classNames25(classes.selectInput, "input-sv-bar-layout"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
             disabled: true,
-            children: options2.map((item) => /* @__PURE__ */ jsx26(MenuItem5, { value: item, children: /* @__PURE__ */ jsx26("span", { className: classNames25(classes.txtOpt, "option-sv-bar-layout"), children: item === "" ? "Default" : item }) }, item))
+            children: options2.map((item) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: item, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: item === "" ? "Default" : item }) }, item))
           }
         ),
-        /* @__PURE__ */ jsx26(InputLabel6, { id: "select-y-axis-label", className: classNames25(classes.txtLabelTopInput), children: "y-Axis" })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-y-axis-label", className: _classnames2.default.call(void 0, classes.txtLabelTopInput), children: "y-Axis" })
       ]
     }
   );
@@ -14270,7 +14258,7 @@ var showSelect = (classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updat
   if (!listLayoutToShow.includes(layoutSt)) {
     return null;
   }
-  return /* @__PURE__ */ jsxs22("span", { children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { children: [
     axisX(classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt),
     axisY(classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt)
   ] });
@@ -14284,8 +14272,8 @@ var ChangeAxes = ({
   updateYAxisAct
 }) => {
   const { curveIdx } = curveSt;
-  const axes = axesUnitsSt?.axes || [];
-  useEffect3(() => {
+  const axes = _optionalChain([axesUnitsSt, 'optionalAccess', _449 => _449.axes]) || [];
+  _react.useEffect.call(void 0, () => {
     if (layoutSt !== LIST_LAYOUT.CYCLIC_VOLTAMMETRY) return;
     const selectedAxes = axes[curveIdx] || { yUnit: "" };
     if (selectedAxes.yUnit !== "") {
@@ -14293,32 +14281,32 @@ var ChangeAxes = ({
     }
   }, [layoutSt, axes, curveIdx, updateYAxisAct]);
   if (!listLayoutToShow.includes(layoutSt)) return null;
-  return /* @__PURE__ */ jsx26("span", { className: classes.groupRight, "data-testid": "ChangeAxes", children: showSelect(classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct) });
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.groupRight, "data-testid": "ChangeAxes", children: showSelect(classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct) });
 };
 var mapStateToProps25 = (state) => ({
   layoutSt: state.layout,
   curveSt: state.curve,
   axesUnitsSt: state.axesUnits
 });
-var mapDispatchToProps23 = (dispatch) => bindActionCreators22({
+var mapDispatchToProps23 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateXAxisAct: updateXAxis,
   updateYAxisAct: updateYAxis
 }, dispatch);
-var r08_change_axes_default = connect25(
+var r08_change_axes_default = _reactredux.connect.call(void 0, 
   mapStateToProps25,
   mapDispatchToProps23
 )(with_styles_default(styles24)(ChangeAxes));
 
 // src/components/cmd_bar/r09_detector.tsx
-import { connect as connect26 } from "react-redux";
-import classNames26 from "classnames";
-import { bindActionCreators as bindActionCreators23 } from "redux";
-import {
-  FormControl as FormControl8,
-  InputLabel as InputLabel7,
-  Select as Select6,
-  MenuItem as MenuItem6
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
 
 // src/actions/detector.ts
 var updateDetector = (payload) => ({
@@ -14341,7 +14329,7 @@ var LIST_DETECTORS = [
 ];
 
 // src/components/cmd_bar/r09_detector.tsx
-import { jsx as jsx27, jsxs as jsxs23 } from "react/jsx-runtime";
+
 var styles25 = () => Object.assign(
   {
     fieldShift: {
@@ -14365,29 +14353,29 @@ var detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAct)
   };
   const selectedDetector = getSelectedDetectorForCurve(curveIdx);
   const onChange = (e) => updateDetectorAct({ curveIdx, selectedDetector: e.target.value });
-  return /* @__PURE__ */ jsxs23(
-    FormControl8,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames26(classes.fieldLayout),
+      className: _classnames2.default.call(void 0, classes.fieldLayout),
       children: [
-        /* @__PURE__ */ jsx27(InputLabel7, { id: "select-detector-label", className: classNames26(classes.selectLabel, "select-sv-bar-label"), children: "Detector" }),
-        /* @__PURE__ */ jsxs23(
-          Select6,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-detector-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Detector" }),
+        /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+          _material.Select,
           {
             labelId: "select-detector-label",
             label: "Detector",
             value: selectedDetector,
             onChange,
-            className: classNames26(classes.selectInput, "input-sv-bar-layout"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
             children: [
-              /* @__PURE__ */ jsx27(MenuItem6, { value: "", children: /* @__PURE__ */ jsx27("span", { className: classNames26(classes.txtOpt, "option-sv-bar-layout") }) }, "detector-empty"),
-              LIST_DETECTORS.map((item, idx) => /* @__PURE__ */ jsx27(
-                MenuItem6,
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout") }) }, "detector-empty"),
+              LIST_DETECTORS.map((item, idx) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+                _material.MenuItem,
                 {
                   value: item,
-                  children: /* @__PURE__ */ jsx27("span", { className: classNames26(classes.txtOpt, "option-sv-bar-layout"), children: item.name })
+                  children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: item.name })
                 },
-                item?.name || item?.id || `detector-${idx}`
+                _optionalChain([item, 'optionalAccess', _450 => _450.name]) || _optionalChain([item, 'optionalAccess', _451 => _451.id]) || `detector-${idx}`
               ))
             ]
           }
@@ -14404,35 +14392,35 @@ var Detector = ({
   updateDetectorAct
 }) => {
   if (!format_default.isSECLayout(layoutSt)) return null;
-  return /* @__PURE__ */ jsx27("span", { className: classes.groupRight, children: detectorSelect(classes, detectorSt, curveSt, layoutSt, updateDetectorAct) });
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.groupRight, children: detectorSelect(classes, detectorSt, curveSt, layoutSt, updateDetectorAct) });
 };
 var mapStateToProps26 = (state) => ({
   detectorSt: state.detector,
   curveSt: state.curve,
   layoutSt: state.layout
 });
-var mapDispatchToProps24 = (dispatch) => bindActionCreators23({
+var mapDispatchToProps24 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   updateDetectorAct: updateDetector
 }, dispatch);
-var r09_detector_default = connect26(
+var r09_detector_default = _reactredux.connect.call(void 0, 
   mapStateToProps26,
   mapDispatchToProps24
 )(with_styles_default(styles25)(Detector));
 
 // src/components/cmd_bar/r10_cv_density.tsx
-import { connect as connect27 } from "react-redux";
-import classNames27 from "classnames";
-import { bindActionCreators as bindActionCreators24 } from "redux";
-import {
-  FormControl as FormControl9,
-  InputLabel as InputLabel8,
-  OutlinedInput,
-  Select as Select7,
-  MenuItem as MenuItem7,
-  ToggleButton,
-  ToggleButtonGroup
-} from "@mui/material";
-import { jsx as jsx28, jsxs as jsxs24 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
+
+
+
+
+
 var styles26 = () => ({
   ...commonStyle,
   fieldArea: {
@@ -14505,11 +14493,11 @@ var CvDensityControls = ({
       toggleDensityAct();
     }
   };
-  return /* @__PURE__ */ jsxs24("span", { className: classes.group, children: [
-    /* @__PURE__ */ jsxs24(FormControl9, { className: classNames27(classes.fieldArea), variant: "outlined", disabled: !useCurrentDensity, children: [
-      /* @__PURE__ */ jsx28(InputLabel8, { htmlFor: "cv-area", className: classNames27(classes.selectLabel, "select-sv-bar-label"), children: "WE-ECSA" }),
-      /* @__PURE__ */ jsx28(
-        OutlinedInput,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, children: [
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.FormControl, { className: _classnames2.default.call(void 0, classes.fieldArea), variant: "outlined", disabled: !useCurrentDensity, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { htmlFor: "cv-area", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "WE-ECSA" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.OutlinedInput,
         {
           id: "cv-area",
           label: "WE-ECSA",
@@ -14518,37 +14506,37 @@ var CvDensityControls = ({
           value: areaValue,
           onChange: handleAreaChange,
           onBlur: handleAreaBlur,
-          className: classNames27(classes.txtInput, "input-sv-bar-layout"),
+          className: _classnames2.default.call(void 0, classes.txtInput, "input-sv-bar-layout"),
           disabled: !useCurrentDensity
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs24(FormControl9, { className: classNames27(classes.fieldUnit), variant: "outlined", disabled: !useCurrentDensity, children: [
-      /* @__PURE__ */ jsx28(InputLabel8, { id: "cv-area-unit", className: classNames27(classes.selectLabel, "select-sv-bar-label"), children: "Unit" }),
-      /* @__PURE__ */ jsx28(
-        Select7,
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.FormControl, { className: _classnames2.default.call(void 0, classes.fieldUnit), variant: "outlined", disabled: !useCurrentDensity, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "cv-area-unit", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Unit" }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Select,
         {
           value: areaUnit,
           onChange: handleUnitChange,
           labelId: "cv-area-unit",
           label: "Unit",
-          className: classNames27(classes.selectInput, "input-sv-bar-layout"),
+          className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-layout"),
           disabled: !useCurrentDensity,
-          children: units.map((u) => /* @__PURE__ */ jsx28(MenuItem7, { value: u, children: /* @__PURE__ */ jsx28("span", { className: classNames27(classes.txtOpt, "option-sv-bar-layout"), children: u }) }, u))
+          children: units.map((u) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: u, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-layout"), children: u }) }, u))
         }
       )
     ] }),
-    /* @__PURE__ */ jsxs24(
-      ToggleButtonGroup,
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+      _material.ToggleButtonGroup,
       {
         exclusive: true,
         size: "small",
         value: useCurrentDensity ? "density" : "current",
         onChange: handleToggle,
-        className: classNames27(classes.selectInput, classes.toggleGroup, "input-sv-bar-layout"),
+        className: _classnames2.default.call(void 0, classes.selectInput, classes.toggleGroup, "input-sv-bar-layout"),
         children: [
-          /* @__PURE__ */ jsx28(ToggleButton, { value: "current", className: classNames27(classes.txtOpt, classes.toggleBtn), children: "Current" }),
-          /* @__PURE__ */ jsx28(ToggleButton, { value: "density", className: classNames27(classes.txtOpt, classes.toggleBtn), children: "Current / Area" })
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.ToggleButton, { value: "current", className: _classnames2.default.call(void 0, classes.txtOpt, classes.toggleBtn), children: "Current" }),
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.ToggleButton, { value: "density", className: _classnames2.default.call(void 0, classes.txtOpt, classes.toggleBtn), children: "Current / Area" })
         ]
       }
     )
@@ -14560,20 +14548,20 @@ var mapStateToProps27 = (state) => ({
   areaUnit: state.cyclicvolta.areaUnit,
   useCurrentDensity: state.cyclicvolta.useCurrentDensity
 });
-var mapDispatchToProps25 = (dispatch) => bindActionCreators24({
+var mapDispatchToProps25 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setAreaValueAct: setCyclicVoltaAreaValue,
   setAreaUnitAct: setCyclicVoltaAreaUnit,
   toggleDensityAct: toggleCyclicVoltaDensity
 }, dispatch);
-var r10_cv_density_default = connect27(mapStateToProps27, mapDispatchToProps25)(with_styles_default(styles26)(CvDensityControls));
+var r10_cv_density_default = _reactredux.connect.call(void 0, mapStateToProps27, mapDispatchToProps25)(with_styles_default(styles26)(CvDensityControls));
 
 // src/components/cmd_bar/r11_normalize.tsx
-import { connect as connect28 } from "react-redux";
-import { bindActionCreators as bindActionCreators25 } from "redux";
-import classNames28 from "classnames";
-import HeightOutlinedIcon from "@mui/icons-material/HeightOutlined";
-import Tooltip16 from "@mui/material/Tooltip";
-import { jsx as jsx29 } from "react/jsx-runtime";
+
+
+
+var _HeightOutlined = require('@mui/icons-material/HeightOutlined'); var _HeightOutlined2 = _interopRequireDefault(_HeightOutlined);
+
+
 var styles27 = () => Object.assign(
   {},
   commonStyle
@@ -14585,31 +14573,31 @@ var Normalize = ({
 }) => {
   const onToggle = () => setCurvesNormalizedAct(!isNormalizedSt);
   const title = isNormalizedSt ? "Show original intensities" : "Normalize spectra (highest peaks = 100 %)";
-  return /* @__PURE__ */ jsx29("span", { className: classes.group, "data-testid": "Normalize", children: /* @__PURE__ */ jsx29(Tooltip16, { title: /* @__PURE__ */ jsx29("span", { className: "txt-sv-tp", children: title }), children: /* @__PURE__ */ jsx29("span", { children: /* @__PURE__ */ jsx29(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.group, "data-testid": "Normalize", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: title }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     MuButton,
     {
-      className: classNames28(
+      className: _classnames2.default.call(void 0, 
         focusStyle(isNormalizedSt, classes),
         "btn-sv-bar-normalize"
       ),
       onClick: onToggle,
-      children: /* @__PURE__ */ jsx29(HeightOutlinedIcon, { className: classes.icon })
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HeightOutlined2.default, { className: classes.icon })
     }
   ) }) }) });
 };
 var mapStateToProps28 = (state) => ({
   isNormalizedSt: !!state.curve.isNormalized
 });
-var mapDispatchToProps26 = (dispatch) => bindActionCreators25({
+var mapDispatchToProps26 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setCurvesNormalizedAct: setCurvesNormalized
 }, dispatch);
-var r11_normalize_default = connect28(
+var r11_normalize_default = _reactredux.connect.call(void 0, 
   mapStateToProps28,
   mapDispatchToProps26
 )(with_styles_default(styles27)(Normalize));
 
 // src/components/cmd_bar/index.tsx
-import { Fragment as Fragment3, jsx as jsx30, jsxs as jsxs25 } from "react/jsx-runtime";
+
 var styles28 = () => Object.assign(
   {},
   {
@@ -14689,15 +14677,15 @@ var CmdBar = ({
   const isCvLayout = format_default.isCyclicVoltaLayout(layoutSt);
   const hideIntegration = isCvLayout || cfg_default.btnCmdIntg(layoutSt);
   const hideMultiplicity = isCvLayout || cfg_default.btnCmdMpy(layoutSt);
-  const rightCluster = /* @__PURE__ */ jsxs25(Fragment3, { children: [
-    /* @__PURE__ */ jsx30(r01_layout_default, { feature, hasEdit }),
-    hideThreshold ? null : /* @__PURE__ */ jsx30(r03_threshold_default, { feature, hasEdit }),
-    /* @__PURE__ */ jsx30(r07_wavelength_btn_default, {}),
-    /* @__PURE__ */ jsx30(r10_cv_density_default, {}),
-    /* @__PURE__ */ jsx30(r08_change_axes_default, {}),
-    showNormalize ? /* @__PURE__ */ jsx30(r11_normalize_default, {}) : null,
-    /* @__PURE__ */ jsx30(r09_detector_default, {}),
-    /* @__PURE__ */ jsx30(
+  const rightCluster = /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r01_layout_default, { feature, hasEdit }),
+    hideThreshold ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r03_threshold_default, { feature, hasEdit }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r07_wavelength_btn_default, {}),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r10_cv_density_default, {}),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r08_change_axes_default, {}),
+    showNormalize ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r11_normalize_default, {}) : null,
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r09_detector_default, {}),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       r04_submit_default,
       {
         operations,
@@ -14710,46 +14698,46 @@ var CmdBar = ({
     )
   ] });
   if (prependLcMsToolbar) {
-    return /* @__PURE__ */ jsxs25("div", { className: `${LIST_HOST_HOOK_CLASS.CMD_BAR} ${classes.card} ${classes.cardFlex}`, children: [
-      /* @__PURE__ */ jsx30("div", { className: classes.lcMsToolbarLeft, children: prependLcMsToolbar }),
-      /* @__PURE__ */ jsx30("div", { className: classes.lcMsToolbarRight, children: /* @__PURE__ */ jsx30("div", { className: classes.lcMsToolbarRightCluster, children: rightCluster }) })
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: `${LIST_HOST_HOOK_CLASS.CMD_BAR} ${classes.card} ${classes.cardFlex}`, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarLeft, children: prependLcMsToolbar }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarRight, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarRightCluster, children: rightCluster }) })
     ] });
   }
-  return /* @__PURE__ */ jsxs25("div", { className: `${LIST_HOST_HOOK_CLASS.CMD_BAR} ${classes.card} ${classes.toolbarRow}`, children: [
-    /* @__PURE__ */ jsx30("div", { className: classes.toolbarLeft, children: hideMainEditTools ? null : /* @__PURE__ */ jsxs25(Fragment3, { children: [
-      /* @__PURE__ */ jsx30(viewer_default, { editorOnly }),
-      /* @__PURE__ */ jsx30(zoom_default, {}),
-      /* @__PURE__ */ jsx30(peak_default, { jcampIdx, feature }),
-      /* @__PURE__ */ jsx30(pecker_default, { jcampIdx }),
-      hideIntegration ? null : /* @__PURE__ */ jsx30(integration_default, {}),
-      hideMultiplicity ? null : /* @__PURE__ */ jsx30(multiplicity_default2, {}),
-      /* @__PURE__ */ jsx30(undo_redo_default, {})
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: `${LIST_HOST_HOOK_CLASS.CMD_BAR} ${classes.card} ${classes.toolbarRow}`, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.toolbarLeft, children: hideMainEditTools ? null : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, viewer_default, { editorOnly }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, zoom_default, {}),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, peak_default, { jcampIdx, feature }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, pecker_default, { jcampIdx }),
+      hideIntegration ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, integration_default, {}),
+      hideMultiplicity ? null : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, multiplicity_default2, {}),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, undo_redo_default, {})
     ] }) }),
-    /* @__PURE__ */ jsx30("div", { className: classes.toolbarRight, children: rightCluster })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.toolbarRight, children: rightCluster })
   ] });
 };
 var mapStateToProps29 = (state) => ({
   layoutSt: state.layout
 });
-var cmd_bar_default = connect29(
+var cmd_bar_default = _reactredux.connect.call(void 0, 
   mapStateToProps29
 )(with_styles_default(styles28)(CmdBar));
 
 // src/layer_content.tsx
-import { connect as connect38 } from "react-redux";
-import { bindActionCreators as bindActionCreators34 } from "redux";
+
+
 
 // src/components/d3_line/index.tsx
-import React9 from "react";
-import { connect as connect30 } from "react-redux";
-import { bindActionCreators as bindActionCreators26 } from "redux";
+
+
+
 
 // src/components/d3_line/line_focus.ts
-import * as d36 from "d3";
+var _d3 = require('d3'); var d36 = _interopRequireWildcard(_d3); var d3 = _interopRequireWildcard(_d3); var d33 = _interopRequireWildcard(_d3); var d32 = _interopRequireWildcard(_d3); var d34 = _interopRequireWildcard(_d3); var d35 = _interopRequireWildcard(_d3); var d37 = _interopRequireWildcard(_d3); var d38 = _interopRequireWildcard(_d3); var d39 = _interopRequireWildcard(_d3); var d314 = _interopRequireWildcard(_d3); var d311 = _interopRequireWildcard(_d3); var d310 = _interopRequireWildcard(_d3); var d312 = _interopRequireWildcard(_d3); var d313 = _interopRequireWildcard(_d3);
 
 // src/helpers/init.ts
-import d3Tip from "d3-tip";
-import * as d3 from "d3";
+var _d3tip = require('d3-tip'); var _d3tip2 = _interopRequireDefault(_d3tip);
+
 var InitScale = (target, reverse = true, reverseY = false) => {
   const xRange = reverse ? [target.w, 0] : [0, target.w];
   const x = d3.scaleLinear().range(xRange);
@@ -14812,12 +14800,12 @@ var peakTipHtml = ({
 };
 var InitTip = () => {
   d3.select(".peak-tp").remove();
-  const tip = d3Tip().attr("class", "d3-tip").html(peakTipHtml);
+  const tip = _d3tip2.default.call(void 0, ).attr("class", "d3-tip").html(peakTipHtml);
   return tip;
 };
 
 // src/helpers/compass.ts
-import * as d33 from "d3";
+
 
 // src/helpers/sweep.ts
 var resolveVisibleYExtent = (focus) => {
@@ -14840,7 +14828,7 @@ var buildSweepPayloadFromXBounds = (focus, xA, xB) => {
 };
 
 // src/helpers/integration_split.ts
-import * as d32 from "d3";
+
 var SPLIT_PREVIEW_CLASS = "integration-split-preview-line";
 var VISUAL_SPLIT_CLASS = "integration-visual-split-line";
 var VISUAL_SPLIT_STROKE = "red";
@@ -15218,7 +15206,7 @@ var ClickCompass = (event, focus) => {
     return;
   }
   const { layout, cyclicvoltaSt, jcampIdx } = focus;
-  const isPeakGroupSelect = focus.uiSt?.sweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT;
+  const isPeakGroupSelect = _optionalChain([focus, 'access', _452 => _452.uiSt, 'optionalAccess', _453 => _453.sweepType]) === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT;
   const isMsGraph = focus.graphIndex === 2;
   const isUvvisGraph = focus.graphIndex === 0;
   const isLcmsTicGraph = format_default.isLCMsLayout(layout) && focus.graphIndex === 1;
@@ -15227,7 +15215,7 @@ var ClickCompass = (event, focus) => {
   const { xt, yt } = TfRescale(focus);
   let pt = fetchPt(event, focus, xt);
   if (format_default.isCyclicVoltaLayout(layout)) {
-    pt = fetchFreePt(event, focus, xt, yt) ?? void 0;
+    pt = _nullishCoalesce(fetchFreePt(event, focus, xt, yt), () => ( void 0));
     const onPeak = false;
     if (cyclicvoltaSt) {
       const { spectraList } = cyclicvoltaSt;
@@ -15345,7 +15333,7 @@ var MountMainFrame = (target, name) => {
 };
 
 // src/helpers/brush.ts
-import * as d34 from "d3";
+
 var wheeled = (focus, event) => {
   const { currentExtent, scrollUiWheelAct, brushClass } = focus;
   const wheelEvent = focus.isFirefox ? -event.deltaY : event.wheelDelta;
@@ -15399,7 +15387,7 @@ var brushed = (focus, xOnly, event, brushedClass = ".d3Svg") => {
     dataPks
   });
   let svgSel = null;
-  if (focus?.svg && typeof focus.svg.selectAll === "function") {
+  if (_optionalChain([focus, 'optionalAccess', _454 => _454.svg]) && typeof focus.svg.selectAll === "function") {
     svgSel = focus.svg;
   } else if (typeof brushedClass === "string") {
     svgSel = d34.select(brushedClass);
@@ -15437,13 +15425,13 @@ var MountBrush = (focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass = ".d3Svg") 
   }
   if (!root || !svg || typeof svg.selectAll !== "function") return;
   svg.selectAll(".brush, .brushX").remove();
-  const isZoomInSubview = uiSt?.zoom?.sweepTypes?.[graphIndex] === LIST_UI_SWEEP_TYPE.ZOOMIN;
-  const isZoomInGlobal = uiSt?.sweepType === LIST_UI_SWEEP_TYPE.ZOOMIN;
-  const isIntegrationAdd = uiSt?.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD;
-  const isMultiplicitySweepAdd = uiSt?.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD;
+  const isZoomInSubview = _optionalChain([uiSt, 'optionalAccess', _455 => _455.zoom, 'optionalAccess', _456 => _456.sweepTypes, 'optionalAccess', _457 => _457[graphIndex]]) === LIST_UI_SWEEP_TYPE.ZOOMIN;
+  const isZoomInGlobal = _optionalChain([uiSt, 'optionalAccess', _458 => _458.sweepType]) === LIST_UI_SWEEP_TYPE.ZOOMIN;
+  const isIntegrationAdd = _optionalChain([uiSt, 'optionalAccess', _459 => _459.sweepType]) === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD;
+  const isMultiplicitySweepAdd = _optionalChain([uiSt, 'optionalAccess', _460 => _460.sweepType]) === LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD;
   const isZoomIn = isZoomInSubview || isZoomInGlobal;
   if (graphIndex !== void 0 && !(graphIndex === 0 && isIntegrationAdd) && !isZoomIn && !isMultiplicitySweepAdd) return;
-  const isXAxisOnly = focus?.xOnlyBrush === true;
+  const isXAxisOnly = _optionalChain([focus, 'optionalAccess', _461 => _461.xOnlyBrush]) === true;
   const xOnly = isUiAddIntgSt || isXAxisOnly && !isZoomIn;
   const brushedCb = (event) => brushed(focus, xOnly, event, brushedClass);
   const wheeledCb = (event) => wheeled(focus, event);
@@ -15458,7 +15446,7 @@ var MountBrush = (focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass = ".d3Svg") 
 var brush_default = MountBrush;
 
 // src/helpers/integration_focus.ts
-import * as d35 from "d3";
+
 
 // src/helpers/focus.ts
 var itgIdTag = (d) => `${Math.round(1e3 * d.xL)}-${Math.round(1e3 * d.xU)}`;
@@ -15589,51 +15577,51 @@ var drawIntegrationAUC = (focus, stack, shift = 0) => {
 
 // src/components/d3_line/line_focus.ts
 var LineFocus = class {
-  jcampIdx;
-  rootKlass;
-  margin;
-  uiSt;
-  graphIndex;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  splitIntegrationAct;
-  addVisualSplitLineAct;
-  removeVisualSplitLineAct;
-  brush;
-  brushX;
-  axis;
-  path;
-  thresLineUp;
-  thresLineDw;
-  grid;
-  tags;
-  ref;
-  ccPattern;
-  data;
-  dataPks;
-  tTrEndPts;
-  tSfPeaks;
-  root;
-  svg;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  shouldUpdate;
-  freq;
-  layout;
-  isUiAddIntgSt;
-  isUiSplitIntgSt;
-  isUiVisualSplitIntgSt;
-  integrationSplitTargets;
-  firstIntegrationPoint;
-  isFirefox;
-  wavelength;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     const {
       W: W5,
@@ -15655,7 +15643,7 @@ var LineFocus = class {
       r: 5
     };
     this.uiSt = uiSt;
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _462 => _462.zoom, 'optionalAccess', _463 => _463.graphIndex]);
     this.w = W5 - this.margin.l - this.margin.r;
     this.h = H5 - this.margin.t - this.margin.b;
     this.clickUiTargetAct = clickUiTargetAct;
@@ -15830,22 +15818,22 @@ var LineFocus = class {
     if (sameXY && sameRef && sameSfPk) return;
     const { xt, yt } = TfRescale(this);
     this.updatePathCall(xt, yt);
-    this.path?.attr("d", this.pathCall(this.data));
+    _optionalChain([this, 'access', _464 => _464.path, 'optionalAccess', _465 => _465.attr, 'call', _466 => _466("d", this.pathCall(this.data))]);
   }
   drawThres() {
     if (this.tTrEndPts && this.tTrEndPts.length > 0) {
-      this.thresLineUp?.attr("d", this.pathCall(this.tTrEndPts));
-      this.thresLineUp?.attr("visibility", "visible");
+      _optionalChain([this, 'access', _467 => _467.thresLineUp, 'optionalAccess', _468 => _468.attr, 'call', _469 => _469("d", this.pathCall(this.tTrEndPts))]);
+      _optionalChain([this, 'access', _470 => _470.thresLineUp, 'optionalAccess', _471 => _471.attr, 'call', _472 => _472("visibility", "visible")]);
       const [left, right] = this.tTrEndPts;
       const dwMirrorEndPts = [
         Object.assign({}, left, { y: -left.y }),
         Object.assign({}, right, { y: -right.y })
       ];
-      this.thresLineDw?.attr("d", this.pathCall(dwMirrorEndPts));
-      this.thresLineDw?.attr("visibility", "visible");
+      _optionalChain([this, 'access', _473 => _473.thresLineDw, 'optionalAccess', _474 => _474.attr, 'call', _475 => _475("d", this.pathCall(dwMirrorEndPts))]);
+      _optionalChain([this, 'access', _476 => _476.thresLineDw, 'optionalAccess', _477 => _477.attr, 'call', _478 => _478("visibility", "visible")]);
     } else {
-      this.thresLineUp?.attr("visibility", "hidden");
-      this.thresLineDw?.attr("visibility", "hidden");
+      _optionalChain([this, 'access', _479 => _479.thresLineUp, 'optionalAccess', _480 => _480.attr, 'call', _481 => _481("visibility", "hidden")]);
+      _optionalChain([this, 'access', _482 => _482.thresLineDw, 'optionalAccess', _483 => _483.attr, 'call', _484 => _484("visibility", "hidden")]);
     }
   }
   drawGrid() {
@@ -15909,12 +15897,12 @@ var LineFocus = class {
       d36.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d36.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "blue");
       const tipParams = { d, layout: this.layout };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _485 => _485.tip, 'optionalAccess', _486 => _486.show, 'call', _487 => _487(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d36.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "0.0");
       d36.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "red");
       const tipParams = { d, layout: this.layout };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _488 => _488.tip, 'optionalAccess', _489 => _489.hide, 'call', _490 => _490(tipParams, event.target)]);
     }).on("click", (event, d) => this.onClickTarget(event, d));
     const ignoreRef = format_default.isHplcUvVisLayout(this.layout);
     if (ignoreRef) {
@@ -16050,12 +16038,12 @@ var LineFocus = class {
     const { selectedIdx, multiplicities = [] } = mtplySt || {};
     const selectedMulti = multiplicities[selectedIdx] || {};
     const isDisable = cfg_default.btnCmdMpy(this.layout);
-    const hasMpy = !isDisable && selectedMulti?.stack?.length > 0;
+    const hasMpy = !isDisable && _optionalChain([selectedMulti, 'optionalAccess', _491 => _491.stack, 'optionalAccess', _492 => _492.length]) > 0;
     const stack = hasMpy ? selectedMulti.stack : [];
     const smExtext = hasMpy ? selectedMulti.smExtext : false;
     const shift = hasMpy ? selectedMulti.shift : 0;
     const hasValidExtent = (extent6) => !!extent6 && Number.isFinite(extent6.xL) && Number.isFinite(extent6.xU);
-    const mpys = stack.filter((m) => hasValidExtent(m?.xExtent));
+    const mpys = stack.filter((m) => hasValidExtent(_optionalChain([m, 'optionalAccess', _493 => _493.xExtent])));
     if (mpys.length === 0 || isDisable) {
       this.clearMtply();
       return;
@@ -16071,7 +16059,7 @@ var LineFocus = class {
     const nestedPeaks = mpys.map((m) => {
       const { peaks, xExtent } = m;
       const safePeaks = Array.isArray(peaks) ? peaks : [];
-      return safePeaks.filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)).map((p) => Object.assign({}, p, { xExtent }));
+      return safePeaks.filter((p) => Number.isFinite(_optionalChain([p, 'optionalAccess', _494 => _494.x])) && Number.isFinite(_optionalChain([p, 'optionalAccess', _495 => _495.y]))).map((p) => Object.assign({}, p, { xExtent }));
     });
     const mPeaks = [].concat(...nestedPeaks);
     const mpyp = this.tags.mpypPath.selectAll("path").data(mPeaks);
@@ -16195,7 +16183,7 @@ var LineFocus = class {
     yInvertedSt = false
   }) {
     this.uiSt = uiSt;
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _496 => _496.zoom, 'optionalAccess', _497 => _497.graphIndex]);
     this.svg = d36.select(".d3Svg");
     MountMainFrame(this, "focus");
     MountClip(this);
@@ -16249,7 +16237,7 @@ var LineFocus = class {
     yInvertedSt = false
   }) {
     this.uiSt = uiSt;
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _498 => _498.zoom, 'optionalAccess', _499 => _499.graphIndex]);
     this.root = d36.select(this.rootKlass).selectAll(".focus-main");
     this.scales = InitScale(this, this.reverseXAxis(layoutSt), yInvertedSt);
     this.setDataParams(filterSeed, filterPeak, tTrEndPts, tSfPeaks, freq, layoutSt, wavelength);
@@ -16275,13 +16263,13 @@ var line_focus_default = LineFocus;
 
 // src/helpers/container_size.ts
 var ContainerSize = class {
-  getNode;
-  fallback;
-  onResize;
-  current;
-  isHeightBounded;
-  observer;
-  frame;
+  
+  
+  
+  
+  
+  
+  
   // `getNode` returns the chart's root element (or null before mount); `fallback` is the
   // { width, height } drawn at before anything can be measured, and whose aspect an
   // unbounded container keeps; `onResize` is called when the container's box changes.
@@ -16356,7 +16344,7 @@ var ContainerSize = class {
 var container_size_default = ContainerSize;
 
 // src/components/common/draw.ts
-import * as d37 from "d3";
+
 var drawMain = (klass, w, h, d3svgClass = LIST_BRUSH_SVG_GRAPH.LINE) => {
   d37.select(klass).append("svg").attr("class", d3svgClass).attr("preserveAspectRatio", "xMinYMin meet").attr("viewBox", `0 0 ${w} ${h}`);
 };
@@ -16384,18 +16372,18 @@ var drawArrowOnCurve = (klass, isHidden) => {
 };
 
 // src/components/d3_line/index.tsx
-import { jsx as jsx31 } from "react/jsx-runtime";
+
 var W = Math.round(window.innerWidth * 0.9 * 9 / 12);
 var H = Math.round(window.innerHeight * 0.9 * 0.85);
-var ViewerLine = class extends React9.Component {
-  rootKlass;
-  containerRef;
-  focus;
-  size;
+var ViewerLine = class extends _react2.default.Component {
+  
+  
+  
+  
   constructor(props) {
     super(props);
     this.rootKlass = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
-    this.containerRef = React9.createRef();
+    this.containerRef = _react2.default.createRef();
     this.focus = this.createFocus({ width: W, height: H });
     this.normChange = this.normChange.bind(this);
     this.syncFocusActions = this.syncFocusActions.bind(this);
@@ -16596,7 +16584,7 @@ var ViewerLine = class extends React9.Component {
     }
   }
   render() {
-    return /* @__PURE__ */ jsx31("div", { className: LIST_ROOT_SVG_GRAPH.LINE, ref: this.containerRef });
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_ROOT_SVG_GRAPH.LINE, ref: this.containerRef });
   }
 };
 var mapStateToProps30 = (state, props) => ({
@@ -16620,7 +16608,7 @@ var mapStateToProps30 = (state, props) => ({
   axesUnitsSt: state.axesUnits,
   uiSt: state.ui
 });
-var mapDispatchToProps27 = (dispatch) => bindActionCreators26({
+var mapDispatchToProps27 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   resetAllAct: resetAll5,
   clickUiTargetAct: clickUiTarget2,
   selectUiSweepAct: selectUiSweep2,
@@ -16632,45 +16620,45 @@ var mapDispatchToProps27 = (dispatch) => bindActionCreators26({
   addCylicVoltaMaxPeakAct: addCylicVoltaMaxPeak,
   addCylicVoltaMinPeakAct: addCylicVoltaMinPeak
 }, dispatch);
-var d3_line_default = connect30(mapStateToProps30, mapDispatchToProps27)(ViewerLine);
+var d3_line_default = _reactredux.connect.call(void 0, mapStateToProps30, mapDispatchToProps27)(ViewerLine);
 
 // src/components/d3_rect/index.tsx
-import React10 from "react";
-import { connect as connect31 } from "react-redux";
-import { bindActionCreators as bindActionCreators27 } from "redux";
+
+
+
 
 // src/components/d3_rect/rect_focus.ts
-import * as d38 from "d3";
+
 var RectFocus = class {
-  rootKlass;
-  margin;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  brush;
-  axis;
-  thresLine;
-  grid;
-  ref;
-  ccPattern;
-  data;
-  dataPks;
-  tTrEndPts;
-  tSfPeaks;
-  root;
-  svg;
-  bars;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  layout;
-  decimal;
-  isFirefox;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     const {
       W: W5,
@@ -16784,7 +16772,7 @@ var RectFocus = class {
         msMaxY,
         xDigits: this.decimal
       };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _500 => _500.tip, 'optionalAccess', _501 => _501.show, 'call', _502 => _502(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d38.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d38.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "red");
@@ -16794,15 +16782,15 @@ var RectFocus = class {
         msMaxY,
         xDigits: this.decimal
       };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _503 => _503.tip, 'optionalAccess', _504 => _504.hide, 'call', _505 => _505(tipParams, event.target)]);
     });
   }
   drawThres() {
     if (this.tTrEndPts && this.tTrEndPts.length > 0) {
-      this.thresLine?.attr("d", this.pathCall(this.tTrEndPts));
-      this.thresLine?.attr("visibility", "visible");
+      _optionalChain([this, 'access', _506 => _506.thresLine, 'optionalAccess', _507 => _507.attr, 'call', _508 => _508("d", this.pathCall(this.tTrEndPts))]);
+      _optionalChain([this, 'access', _509 => _509.thresLine, 'optionalAccess', _510 => _510.attr, 'call', _511 => _511("visibility", "visible")]);
     } else {
-      this.thresLine?.attr("visibility", "hidden");
+      _optionalChain([this, 'access', _512 => _512.thresLine, 'optionalAccess', _513 => _513.attr, 'call', _514 => _514("visibility", "hidden")]);
     }
   }
   drawGrid() {
@@ -16870,18 +16858,18 @@ var RectFocus = class {
 var rect_focus_default = RectFocus;
 
 // src/components/d3_rect/index.tsx
-import { jsx as jsx32 } from "react/jsx-runtime";
+
 var W2 = Math.round(window.innerWidth * 0.9 * 9 / 12);
 var H2 = Math.round(window.innerHeight * 0.9 * 0.85);
-var ViewerRect = class extends React10.Component {
-  rootKlass;
-  containerRef;
-  focus;
-  size;
+var ViewerRect = class extends _react2.default.Component {
+  
+  
+  
+  
   constructor(props) {
     super(props);
     this.rootKlass = ".d3Rect";
-    this.containerRef = React10.createRef();
+    this.containerRef = _react2.default.createRef();
     this.focus = this.createFocus({ width: W2, height: H2 });
     this.normChange = this.normChange.bind(this);
     this.handleResize = this.handleResize.bind(this);
@@ -16988,7 +16976,7 @@ var ViewerRect = class extends React10.Component {
     }
   }
   render() {
-    return /* @__PURE__ */ jsx32("div", { className: "d3Rect", ref: this.containerRef });
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: "d3Rect", ref: this.containerRef });
   }
 };
 var mapStateToProps31 = (state, props) => ({
@@ -17001,26 +16989,26 @@ var mapStateToProps31 = (state, props) => ({
   isUiAddIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,
   isUiNoBrushSt: LIST_NON_BRUSH_TYPES.indexOf(state.ui.sweepType) < 0
 });
-var mapDispatchToProps28 = (dispatch) => bindActionCreators27({
+var mapDispatchToProps28 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   resetAllAct: resetAll5,
   clickUiTargetAct: clickUiTarget2,
   selectUiSweepAct: selectUiSweep2,
   scrollUiWheelAct: scrollUiWheel2
 }, dispatch);
-var d3_rect_default = connect31(mapStateToProps31, mapDispatchToProps28)(ViewerRect);
+var d3_rect_default = _reactredux.connect.call(void 0, mapStateToProps31, mapDispatchToProps28)(ViewerRect);
 
 // src/components/forecast_viewer.tsx
-import React13 from "react";
-import { connect as connect37 } from "react-redux";
-import { bindActionCreators as bindActionCreators33, compose as compose3 } from "redux";
+
+
+
 
 // src/components/d3_multi/index.tsx
-import React11 from "react";
-import { connect as connect32 } from "react-redux";
-import { bindActionCreators as bindActionCreators28 } from "redux";
+
+
+
 
 // src/components/d3_multi/multi_focus.ts
-import * as d39 from "d3";
+
 
 // src/helpers/normalize.ts
 var maxY = (data) => {
@@ -17041,57 +17029,57 @@ var toPercent = (y, refMax) => refMax > 0 ? y / refMax * 100 : y;
 
 // src/components/d3_multi/multi_focus.ts
 var MultiFocus = class {
-  uiSt;
-  graphIndex;
-  entities;
-  jcampIdx;
-  isShowAllCurves;
-  isNormalized;
-  normRefMax;
-  rootKlass;
-  margin;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  splitIntegrationAct;
-  addVisualSplitLineAct;
-  removeVisualSplitLineAct;
-  brush;
-  brushX;
-  axis;
-  path;
-  thresLineUp;
-  thresLineDw;
-  grid;
-  tags;
-  ref;
-  data;
-  otherLineData;
-  pathColor;
-  dataPks;
-  dataPeckers;
-  tTrEndPts;
-  tSfPeaks;
-  root;
-  svg;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  shouldUpdate;
-  layout;
-  isUiAddIntgSt;
-  isUiSplitIntgSt;
-  isUiVisualSplitIntgSt;
-  integrationSplitTargets;
-  firstIntegrationPoint;
-  isFirefox;
-  cyclicvoltaSt;
-  yTransformFactor;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     const {
       W: W5,
@@ -17106,7 +17094,7 @@ var MultiFocus = class {
       removeVisualSplitLineAct
     } = props;
     this.uiSt = uiSt;
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _515 => _515.zoom, 'optionalAccess', _516 => _516.graphIndex]);
     this.entities = entities;
     this.jcampIdx = 0;
     this.isShowAllCurves = false;
@@ -17375,28 +17363,28 @@ var MultiFocus = class {
   drawLine() {
     const { xt, yt } = TfRescale(this);
     this.updatePathCall(xt, yt);
-    this.path?.attr("d", this.pathCall(this.data));
-    this.path?.style("stroke", this.pathColor);
+    _optionalChain([this, 'access', _517 => _517.path, 'optionalAccess', _518 => _518.attr, 'call', _519 => _519("d", this.pathCall(this.data))]);
+    _optionalChain([this, 'access', _520 => _520.path, 'optionalAccess', _521 => _521.style, 'call', _522 => _522("stroke", this.pathColor)]);
     if (this.layout === LIST_LAYOUT.AIF) {
-      this.path?.attr("marker-mid", "url(#arrow-left)");
+      _optionalChain([this, 'access', _523 => _523.path, 'optionalAccess', _524 => _524.attr, 'call', _525 => _525("marker-mid", "url(#arrow-left)")]);
     } else {
-      this.path?.attr("marker-mid", null);
+      _optionalChain([this, 'access', _526 => _526.path, 'optionalAccess', _527 => _527.attr, 'call', _528 => _528("marker-mid", null)]);
     }
   }
   drawThres() {
     if (this.tTrEndPts && this.tTrEndPts.length > 0) {
-      this.thresLineUp?.attr("d", this.pathCall(this.tTrEndPts));
-      this.thresLineUp?.attr("visibility", "visible");
+      _optionalChain([this, 'access', _529 => _529.thresLineUp, 'optionalAccess', _530 => _530.attr, 'call', _531 => _531("d", this.pathCall(this.tTrEndPts))]);
+      _optionalChain([this, 'access', _532 => _532.thresLineUp, 'optionalAccess', _533 => _533.attr, 'call', _534 => _534("visibility", "visible")]);
       const [left, right] = this.tTrEndPts;
       const dwMirrorEndPts = [
         Object.assign({}, left, { y: -left.y }),
         Object.assign({}, right, { y: -right.y })
       ];
-      this.thresLineDw?.attr("d", this.pathCall(dwMirrorEndPts));
-      this.thresLineDw?.attr("visibility", "visible");
+      _optionalChain([this, 'access', _535 => _535.thresLineDw, 'optionalAccess', _536 => _536.attr, 'call', _537 => _537("d", this.pathCall(dwMirrorEndPts))]);
+      _optionalChain([this, 'access', _538 => _538.thresLineDw, 'optionalAccess', _539 => _539.attr, 'call', _540 => _540("visibility", "visible")]);
     } else {
-      this.thresLineUp?.attr("visibility", "hidden");
-      this.thresLineDw?.attr("visibility", "hidden");
+      _optionalChain([this, 'access', _541 => _541.thresLineUp, 'optionalAccess', _542 => _542.attr, 'call', _543 => _543("visibility", "hidden")]);
+      _optionalChain([this, 'access', _544 => _544.thresLineDw, 'optionalAccess', _545 => _545.attr, 'call', _546 => _546("visibility", "hidden")]);
     }
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -17534,12 +17522,12 @@ var MultiFocus = class {
       d39.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d39.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "blue");
       const tipParams = { d, layout: this.layout, yFactor: this.yTransformFactor };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _547 => _547.tip, 'optionalAccess', _548 => _548.show, 'call', _549 => _549(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d39.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "0.0");
       d39.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "red");
       const tipParams = { d, layout: this.layout, yFactor: this.yTransformFactor };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _550 => _550.tip, 'optionalAccess', _551 => _551.hide, 'call', _552 => _552(tipParams, event.target)]);
     }).on("click", (event, d) => this.onClickTarget(event, d));
     const ignoreRef = format_default.isHplcUvVisLayout(this.layout);
     if (ignoreRef) {
@@ -17580,12 +17568,12 @@ var MultiFocus = class {
       d39.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d39.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "blue");
       const tipParams = { d, layout: this.layout, yFactor: this.yTransformFactor };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _553 => _553.tip, 'optionalAccess', _554 => _554.show, 'call', _555 => _555(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d39.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "0.0");
       d39.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "#228B22");
       const tipParams = { d, layout: this.layout, yFactor: this.yTransformFactor };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _556 => _556.tip, 'optionalAccess', _557 => _557.hide, 'call', _558 => _558(tipParams, event.target)]);
     }).on("click", (event, d) => this.onClickPecker(event, d));
   }
   drawInteg(integrationState) {
@@ -17719,12 +17707,12 @@ var MultiFocus = class {
     const { multiplicities } = mtplySt;
     const selectedMulti = multiplicities[this.jcampIdx];
     const isDisable = cfg_default.btnCmdMpy(this.layout);
-    const hasMpy = !isDisable && selectedMulti?.stack?.length > 0;
+    const hasMpy = !isDisable && _optionalChain([selectedMulti, 'optionalAccess', _559 => _559.stack, 'optionalAccess', _560 => _560.length]) > 0;
     const stack = hasMpy ? selectedMulti.stack : [];
     const smExtext = hasMpy ? selectedMulti.smExtext : false;
     const shift = hasMpy ? selectedMulti.shift : 0;
     const hasValidExtent = (extent6) => !!extent6 && Number.isFinite(extent6.xL) && Number.isFinite(extent6.xU);
-    const mpys = stack.filter((m) => hasValidExtent(m?.xExtent));
+    const mpys = stack.filter((m) => hasValidExtent(_optionalChain([m, 'optionalAccess', _561 => _561.xExtent])));
     if (mpys.length === 0 || isDisable) {
       this.clearMtply();
       return;
@@ -17740,7 +17728,7 @@ var MultiFocus = class {
     const nestedPeaks = mpys.map((m) => {
       const { peaks, xExtent } = m;
       const safePeaks = Array.isArray(peaks) ? peaks : [];
-      return safePeaks.filter((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)).map((p) => Object.assign({}, p, { xExtent }));
+      return safePeaks.filter((p) => Number.isFinite(_optionalChain([p, 'optionalAccess', _562 => _562.x])) && Number.isFinite(_optionalChain([p, 'optionalAccess', _563 => _563.y]))).map((p) => Object.assign({}, p, { xExtent }));
     });
     const mPeaks = [].concat(...nestedPeaks);
     const mpyp = this.tags.mpypPath.selectAll("path").data(mPeaks);
@@ -17854,7 +17842,7 @@ var MultiFocus = class {
     yInvertedSt = false
   }) {
     this.uiSt = uiSt;
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _564 => _564.zoom, 'optionalAccess', _565 => _565.graphIndex]);
     this.svg = d39.select(this.rootKlass).select(".d3Svg");
     MountMainFrame(this, "focus");
     MountClip(this);
@@ -17915,7 +17903,7 @@ var MultiFocus = class {
     this.uiSt = uiSt;
     this.root = d39.select(this.rootKlass).selectAll(".focus-main");
     this.scales = InitScale(this, this.reverseXAxis(layoutSt), yInvertedSt);
-    this.graphIndex = uiSt?.zoom?.graphIndex;
+    this.graphIndex = _optionalChain([uiSt, 'optionalAccess', _566 => _566.zoom, 'optionalAccess', _567 => _567.graphIndex]);
     const { curveIdx, isShowAllCurve, isNormalized } = curveSt;
     const jcampIdx = curveIdx;
     this.isShowAllCurves = isShowAllCurve;
@@ -17944,19 +17932,19 @@ var MultiFocus = class {
 var multi_focus_default = MultiFocus;
 
 // src/components/d3_multi/index.tsx
-import { jsx as jsx33 } from "react/jsx-runtime";
+
 var W3 = Math.round(window.innerWidth * 0.9 * 9 / 12);
 var H3 = Math.round(window.innerHeight * 0.9 * 0.85);
 var hasActiveZoom = (sweepExtentSt) => {
   if (!sweepExtentSt) return false;
   return !!(sweepExtentSt.xExtent || sweepExtentSt.yExtent);
 };
-var canSkipReset = (sweepExtentSt, layoutSt, feature) => hasActiveZoom(sweepExtentSt) && layoutSt === feature?.operation?.layout;
-var ViewerMulti = class extends React11.Component {
-  rootKlass;
-  containerRef;
-  focus;
-  size;
+var canSkipReset = (sweepExtentSt, layoutSt, feature) => hasActiveZoom(sweepExtentSt) && layoutSt === _optionalChain([feature, 'optionalAccess', _568 => _568.operation, 'optionalAccess', _569 => _569.layout]);
+var ViewerMulti = class extends _react2.default.Component {
+  
+  
+  
+  
   constructor(props) {
     super(props);
     const {
@@ -17969,7 +17957,7 @@ var ViewerMulti = class extends React11.Component {
       removeVisualSplitLineAct
     } = this.props;
     this.rootKlass = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
-    this.containerRef = React11.createRef();
+    this.containerRef = _react2.default.createRef();
     this.focus = new multi_focus_default({
       W: W3,
       H: H3,
@@ -18101,7 +18089,7 @@ var ViewerMulti = class extends React11.Component {
       const baseUnit = /mA/i.test(String(yyLabel)) ? "mA" : "A";
       yyLabel = `Current density in ${baseUnit}/${areaUnit}`;
     }
-    if (curveSt && curveSt.isNormalized && !format_default.isCyclicVoltaLayout(props.layoutSt) && (maxY(props.seed) ?? 0) > 0) {
+    if (curveSt && curveSt.isNormalized && !format_default.isCyclicVoltaLayout(props.layoutSt) && (_nullishCoalesce(maxY(props.seed), () => ( 0))) > 0) {
       yyLabel = "Normalized intensity in %";
     }
     return { xxLabel, yyLabel };
@@ -18197,7 +18185,7 @@ var ViewerMulti = class extends React11.Component {
   render() {
     const { layoutSt } = this.props;
     const isCyclicVolta = format_default.isCyclicVoltaLayout(layoutSt);
-    return /* @__PURE__ */ jsx33(
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       "div",
       {
         className: LIST_ROOT_SVG_GRAPH.LINE,
@@ -18229,7 +18217,7 @@ var mapStateToProps32 = (state, props) => ({
   mtplySt: state.multiplicity.present,
   axesUnitsSt: state.axesUnits
 });
-var mapDispatchToProps29 = (dispatch) => bindActionCreators28({
+var mapDispatchToProps29 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   resetAllAct: resetAll5,
   clickUiTargetAct: clickUiTarget2,
   selectUiSweepAct: selectUiSweep2,
@@ -18241,47 +18229,47 @@ var mapDispatchToProps29 = (dispatch) => bindActionCreators28({
   addCylicVoltaMaxPeakAct: addCylicVoltaMaxPeak,
   addCylicVoltaMinPeakAct: addCylicVoltaMinPeak
 }, dispatch);
-var d3_multi_default = connect32(mapStateToProps32, mapDispatchToProps29)(ViewerMulti);
+var d3_multi_default = _reactredux.connect.call(void 0, mapStateToProps32, mapDispatchToProps29)(ViewerMulti);
 
 // src/components/forecast/nmr_viewer.tsx
-import classNames31 from "classnames";
-import { connect as connect34 } from "react-redux";
-import { bindActionCreators as bindActionCreators30, compose } from "redux";
-import {
-  Table as Table5,
-  TableBody as TableBody5,
-  Paper,
-  Grid as Grid2
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
 
 // src/components/forecast/comps.tsx
-import classNames29 from "classnames";
-import SvgFileZoomPan2 from "@complat/react-svg-file-zoom-pan";
-import CheckCircleOutline from "@mui/icons-material/CheckCircleOutline";
-import ErrorOutline2 from "@mui/icons-material/ErrorOutline";
-import HighlightOff from "@mui/icons-material/HighlightOff";
-import HelpOutline from "@mui/icons-material/HelpOutline";
-import Help from "@mui/icons-material/Help";
-import {
-  Grid,
-  Tooltip as Tooltip17,
-  TextField as TextField6,
-  CircularProgress as CircularProgress2
-} from "@mui/material";
-import CloudOff from "@mui/icons-material/CloudOff";
+
+
+var _CheckCircleOutline = require('@mui/icons-material/CheckCircleOutline'); var _CheckCircleOutline2 = _interopRequireDefault(_CheckCircleOutline);
+var _ErrorOutline = require('@mui/icons-material/ErrorOutline'); var _ErrorOutline2 = _interopRequireDefault(_ErrorOutline);
+
+var _HelpOutline = require('@mui/icons-material/HelpOutline'); var _HelpOutline2 = _interopRequireDefault(_HelpOutline);
+
+
+
+
+
+
+
+var _CloudOff = require('@mui/icons-material/CloudOff'); var _CloudOff2 = _interopRequireDefault(_CloudOff);
 
 // src/components/forecast/section_loading.tsx
-import React12 from "react";
-import CircularProgress from "@mui/material/CircularProgress";
-import ErrorOutline from "@mui/icons-material/ErrorOutline";
-import { jsx as jsx34, jsxs as jsxs26 } from "react/jsx-runtime";
+
+var _CircularProgress = require('@mui/material/CircularProgress'); var _CircularProgress2 = _interopRequireDefault(_CircularProgress);
+
+
 var styleLoading = {
   alignItems: "center",
   display: "flex",
   height: "100%",
   justifyContent: "center"
 };
-var SectionLoading = class extends React12.Component {
+var SectionLoading = class extends _react2.default.Component {
   constructor(props) {
     super(props);
     this.state = {
@@ -18292,12 +18280,12 @@ var SectionLoading = class extends React12.Component {
     setTimeout(() => this.setState({ loading: false }), 5e3);
   }
   renderLoading() {
-    return /* @__PURE__ */ jsx34("div", { style: styleLoading, children: /* @__PURE__ */ jsx34(CircularProgress, { style: { color: "blue", fontSize: 50 } }) });
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { style: styleLoading, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CircularProgress2.default, { style: { color: "blue", fontSize: 50 } }) });
   }
   renderNotFound() {
-    return /* @__PURE__ */ jsxs26("div", { style: styleLoading, children: [
-      /* @__PURE__ */ jsx34(ErrorOutline, { style: { color: "#ffc107", fontSize: 50, margin: 20 } }),
-      /* @__PURE__ */ jsx34("h3", { children: "Structure Not Found" })
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { style: styleLoading, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ErrorOutline2.default, { style: { color: "#ffc107", fontSize: 50, margin: 20 } }),
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "h3", { children: "Structure Not Found" })
     ] });
   }
   render() {
@@ -18308,7 +18296,7 @@ var SectionLoading = class extends React12.Component {
 var section_loading_default = SectionLoading;
 
 // src/components/forecast/comps.tsx
-import { jsx as jsx35, jsxs as jsxs27 } from "react/jsx-runtime";
+
 var titleStyle = {
   backgroundColor: "#f5f5f5",
   border: "2px solid #e3e3e3",
@@ -18323,58 +18311,58 @@ var titleStyle = {
 var txtStyle = {
   lineHeight: "20px"
 };
-var TxtLabel = (classes, label, extClsName = "txt-label") => /* @__PURE__ */ jsx35(
+var TxtLabel = (classes, label, extClsName = "txt-label") => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
   "span",
   {
-    className: classNames29(classes.txtLabel, extClsName),
+    className: _classnames2.default.call(void 0, classes.txtLabel, extClsName),
     children: label
   }
 );
 var StatusIcon = (status) => {
   switch (status) {
     case "accept":
-      return /* @__PURE__ */ jsx35(
-        Tooltip17,
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Tooltip,
         {
-          title: /* @__PURE__ */ jsx35("span", { className: "txt-sv-tp", children: "Accept" }),
+          title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Accept" }),
           placement: "left",
-          children: /* @__PURE__ */ jsx35(CheckCircleOutline, { style: { color: "#4caf50" } })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CheckCircleOutline2.default, { style: { color: "#4caf50" } })
         }
       );
     case "warning":
-      return /* @__PURE__ */ jsx35(
-        Tooltip17,
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Tooltip,
         {
-          title: /* @__PURE__ */ jsx35("span", { className: "txt-sv-tp", children: "Warning" }),
+          title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Warning" }),
           placement: "left",
-          children: /* @__PURE__ */ jsx35(ErrorOutline2, { style: { color: "#ffc107" } })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ErrorOutline2.default, { style: { color: "#ffc107" } })
         }
       );
     case "reject":
-      return /* @__PURE__ */ jsx35(
-        Tooltip17,
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Tooltip,
         {
-          title: /* @__PURE__ */ jsx35("span", { className: "txt-sv-tp", children: "Reject" }),
+          title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Reject" }),
           placement: "left",
-          children: /* @__PURE__ */ jsx35(HighlightOff, { style: { color: "#e91e63" } })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { style: { color: "#e91e63" } })
         }
       );
     case "missing":
-      return /* @__PURE__ */ jsx35(
-        Tooltip17,
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Tooltip,
         {
-          title: /* @__PURE__ */ jsx35("span", { className: "txt-sv-tp", children: "Missing" }),
+          title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Missing" }),
           placement: "left",
-          children: /* @__PURE__ */ jsx35(HelpOutline, { style: { color: "#5d4037" } })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HelpOutline2.default, { style: { color: "#5d4037" } })
         }
       );
     case "unknown":
-      return /* @__PURE__ */ jsx35(
-        Tooltip17,
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.Tooltip,
         {
-          title: /* @__PURE__ */ jsx35("span", { className: "txt-sv-tp", children: "Not Support" }),
+          title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Not Support" }),
           placement: "left",
-          children: /* @__PURE__ */ jsx35(Help, { style: { color: "#5d4037" } })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Help2.default, { style: { color: "#5d4037" } })
         }
       );
     default:
@@ -18382,26 +18370,26 @@ var StatusIcon = (status) => {
   }
 };
 var ConfidenceLabel = (classes, confidence, extClsName = "txt-label") => {
-  if (!confidence) return /* @__PURE__ */ jsx35("span", { children: " - - " });
+  if (!confidence) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: " - - " });
   const confidenceDp = parseFloat(
     String(Math.round(confidence * 100) / 100)
   ).toFixed(2);
-  return /* @__PURE__ */ jsx35(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     "span",
     {
-      className: classNames29(classes.txtLabel, extClsName),
+      className: _classnames2.default.call(void 0, classes.txtLabel, extClsName),
       children: `${confidenceDp} %`
     }
   );
 };
 var sectionInput = (classes, molecule, inputFuncCb) => {
   if (!inputFuncCb) return null;
-  return /* @__PURE__ */ jsx35(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     "div",
     {
-      className: classNames29(classes.inputRoot),
-      children: /* @__PURE__ */ jsx35(Grid, { container: true, children: /* @__PURE__ */ jsx35(Grid, { item: true, xs: 6, children: /* @__PURE__ */ jsx35(
-        TextField6,
+      className: _classnames2.default.call(void 0, classes.inputRoot),
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { container: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 6, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+        _material.TextField,
         {
           fullWidth: true,
           label: TxtLabel(classes, "Molfile", "txt-mol-label"),
@@ -18416,40 +18404,40 @@ var sectionInput = (classes, molecule, inputFuncCb) => {
     }
   );
 };
-var SectionRunning = () => /* @__PURE__ */ jsx35("div", { style: titleStyle, children: /* @__PURE__ */ jsxs27("h2", { style: txtStyle, children: [
-  /* @__PURE__ */ jsx35(CircularProgress2, { style: { color: "blue", fontSize: 50 } }),
-  /* @__PURE__ */ jsx35("br", {}),
-  /* @__PURE__ */ jsx35("br", {}),
-  /* @__PURE__ */ jsx35("p", { children: "The server is making predictions..." })
+var SectionRunning = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { style: titleStyle, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "h2", { style: txtStyle, children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.CircularProgress, { style: { color: "blue", fontSize: 50 } }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "br", {}),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { children: "The server is making predictions..." })
 ] }) });
-var SectionMissMatch = () => /* @__PURE__ */ jsx35("div", { style: titleStyle, children: /* @__PURE__ */ jsxs27("h2", { style: txtStyle, children: [
-  /* @__PURE__ */ jsx35(ErrorOutline2, { style: { color: "red", fontSize: 50 } }),
-  /* @__PURE__ */ jsx35("p", { className: "txt-predict-fail", children: "Peak & Element count mismatch!" }),
-  /* @__PURE__ */ jsxs27("p", { className: "txt-predict-fail", children: [
-    /* @__PURE__ */ jsx35("sup", { children: "1" }),
+var SectionMissMatch = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { style: titleStyle, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "h2", { style: txtStyle, children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ErrorOutline2.default, { style: { color: "red", fontSize: 50 } }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { className: "txt-predict-fail", children: "Peak & Element count mismatch!" }),
+  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "p", { className: "txt-predict-fail", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "1" }),
     "H multiplicity count should not be more than the proton group count. Multiplicity must be assigned manulally before predictions."
   ] }),
-  /* @__PURE__ */ jsxs27("p", { className: "txt-predict-fail", children: [
-    /* @__PURE__ */ jsx35("sup", { children: "13" }),
+  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "p", { className: "txt-predict-fail", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "sup", { children: "13" }),
     "C peak count should not be more than the carbon count, and solvent peaks should be excluded."
   ] })
 ] }) });
-var SectionNoService = () => /* @__PURE__ */ jsx35("div", { style: titleStyle, children: /* @__PURE__ */ jsxs27("h2", { style: txtStyle, children: [
-  /* @__PURE__ */ jsx35(CloudOff, { style: { color: "red", fontSize: 50 } }),
-  /* @__PURE__ */ jsx35("p", { children: "Service is not available." }),
-  /* @__PURE__ */ jsx35("p", { children: "Please try it again later." })
+var SectionNoService = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { style: titleStyle, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "h2", { style: txtStyle, children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CloudOff2.default, { style: { color: "red", fontSize: 50 } }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { children: "Service is not available." }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { children: "Please try it again later." })
 ] }) });
-var SectionUnknown = () => /* @__PURE__ */ jsx35("div", { style: titleStyle, children: /* @__PURE__ */ jsxs27("h2", { style: txtStyle, children: [
-  /* @__PURE__ */ jsx35(HelpOutline, { style: { color: "purple", fontSize: 50 } }),
-  /* @__PURE__ */ jsx35("p", { children: "Unknown state." })
+var SectionUnknown = () => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { style: titleStyle, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "h2", { style: txtStyle, children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HelpOutline2.default, { style: { color: "purple", fontSize: 50 } }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "p", { children: "Unknown state." })
 ] }) });
 var notToRenderAnalysis = (pds) => {
-  if (!pds) return /* @__PURE__ */ jsx35("div", {});
-  if (pds.running) return /* @__PURE__ */ jsx35(SectionRunning, {});
-  if (!pds.outline || !pds.outline.code) return /* @__PURE__ */ jsx35("div", {});
-  if (pds.outline.code >= 500) return /* @__PURE__ */ jsx35(SectionNoService, {});
-  if (pds.outline.code === 400) return /* @__PURE__ */ jsx35(SectionMissMatch, {});
-  if (pds.outline.code >= 300) return /* @__PURE__ */ jsx35(SectionUnknown, {});
+  if (!pds) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
+  if (pds.running) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SectionRunning, {});
+  if (!pds.outline || !pds.outline.code) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
+  if (pds.outline.code >= 500) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SectionNoService, {});
+  if (pds.outline.code === 400) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SectionMissMatch, {});
+  if (pds.outline.code >= 300) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, SectionUnknown, {});
   return false;
 };
 var sectionSvg = (classes, predictions) => {
@@ -18459,9 +18447,9 @@ var sectionSvg = (classes, predictions) => {
   const { result } = predictions.output;
   const firstResult = result && result[0];
   const targetSvg = firstResult && firstResult.svgs && firstResult.svgs[0];
-  if (!targetSvg) return /* @__PURE__ */ jsx35(section_loading_default, {});
-  return /* @__PURE__ */ jsx35(
-    SvgFileZoomPan2,
+  if (!targetSvg) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, section_loading_default, {});
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+    _reactsvgfilezoompan2.default,
     {
       svg: targetSvg,
       duration: 300,
@@ -18471,19 +18459,19 @@ var sectionSvg = (classes, predictions) => {
 };
 
 // src/components/forecast/nmr_comps.tsx
-import classNames30 from "classnames";
-import { connect as connect33 } from "react-redux";
-import { bindActionCreators as bindActionCreators29 } from "redux";
-import {
-  Select as Select8,
-  FormControl as FormControl10,
-  MenuItem as MenuItem8,
-  TableCell as TableCell5,
-  TableHead as TableHead3,
-  TableRow as TableRow5
-} from "@mui/material";
-import CheckCircleOutline2 from "@mui/icons-material/CheckCircleOutline";
-import HighlightOff2 from "@mui/icons-material/HighlightOff";
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // src/actions/forecast.ts
 var initForecastStatus = (payload) => ({
@@ -18500,7 +18488,7 @@ var setNmrStatus = (payload) => ({
 });
 
 // src/components/forecast/nmr_comps.tsx
-import { jsx as jsx36, jsxs as jsxs28 } from "react/jsx-runtime";
+
 var baseSelectNmrStatus = ({
   idx,
   atom,
@@ -18510,8 +18498,8 @@ var baseSelectNmrStatus = ({
   setNmrStatusAct
 }) => {
   const theStatus = ["accept", "reject"].includes(status) ? status : "";
-  return /* @__PURE__ */ jsx36(FormControl10, { children: /* @__PURE__ */ jsxs28(
-    Select8,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.FormControl, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Select,
     {
       value: theStatus,
       onChange: (e) => {
@@ -18527,9 +18515,9 @@ var baseSelectNmrStatus = ({
         });
       },
       children: [
-        /* @__PURE__ */ jsx36(MenuItem8, { value: "accept", children: /* @__PURE__ */ jsx36(CheckCircleOutline2, { style: { color: "#4caf50" } }) }),
-        /* @__PURE__ */ jsx36(MenuItem8, { value: "reject", children: /* @__PURE__ */ jsx36(HighlightOff2, { style: { color: "#e91e63" } }) }),
-        /* @__PURE__ */ jsx36(MenuItem8, { value: "", children: /* @__PURE__ */ jsx36("span", {}) })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "accept", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CheckCircleOutline2.default, { style: { color: "#4caf50" } }) }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "reject", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { style: { color: "#e91e63" } }) }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", {}) })
       ]
     }
   ) });
@@ -18537,10 +18525,10 @@ var baseSelectNmrStatus = ({
 var bssMapStateToProps = (state) => ({
   curveIdx: state.curve.curveIdx
 });
-var bssMapDispatchToProps = (dispatch) => bindActionCreators29({
+var bssMapDispatchToProps = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setNmrStatusAct: setNmrStatus
 }, dispatch);
-var SelectNmrStatus = connect33(bssMapStateToProps, bssMapDispatchToProps)(baseSelectNmrStatus);
+var SelectNmrStatus = _reactredux.connect.call(void 0, bssMapStateToProps, bssMapDispatchToProps)(baseSelectNmrStatus);
 var numFormat = (input) => parseFloat(String(input)).toFixed(2);
 var realFormat = (val, status) => {
   if (status === "missing") {
@@ -18548,29 +18536,29 @@ var realFormat = (val, status) => {
   }
   return numFormat(val);
 };
-var NmrTableHeader = (classes) => /* @__PURE__ */ jsx36(TableHead3, { children: /* @__PURE__ */ jsxs28(TableRow5, { children: [
-  /* @__PURE__ */ jsx36(TableCell5, { children: TxtLabel(classes, "Atom", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, "Prediction (ppm)", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, "Real (ppm)", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, "Diff (ppm)", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, "Machine", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, "Owner", "txt-prd-table-title") })
+var NmrTableHeader = (classes) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableHead, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { children: TxtLabel(classes, "Atom", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Prediction (ppm)", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Real (ppm)", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Diff (ppm)", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Machine", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Owner", "txt-prd-table-title") })
 ] }) });
-var NmrTableBodyRow = (classes, row, idx) => /* @__PURE__ */ jsxs28(TableRow5, { children: [
-  /* @__PURE__ */ jsx36(TableCell5, { component: "th", scope: "row", children: TxtLabel(classes, row.atom, "txt-prd-table-content") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(classes, numFormat(row.prediction), "txt-prd-table-content") }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(
+var NmrTableBodyRow = (classes, row, idx) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { component: "th", scope: "row", children: TxtLabel(classes, row.atom, "txt-prd-table-content") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, numFormat(row.prediction), "txt-prd-table-content") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(
     classes,
     realFormat(row.real, row.status),
     "txt-prd-table-content"
   ) }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: TxtLabel(
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(
     classes,
     realFormat(row.diff, row.status),
     "txt-prd-table-content"
   ) }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: StatusIcon(row.status) }),
-  /* @__PURE__ */ jsx36(TableCell5, { align: "right", children: /* @__PURE__ */ jsx36(
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: StatusIcon(row.status) }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     SelectNmrStatus,
     {
       idx,
@@ -18580,9 +18568,9 @@ var NmrTableBodyRow = (classes, row, idx) => /* @__PURE__ */ jsxs28(TableRow5, {
     }
   ) })
 ] }, `${idx}-${row.atom}`);
-var SectionReference = (classes) => /* @__PURE__ */ jsx36("div", { className: classNames30(classes.reference), children: /* @__PURE__ */ jsxs28("p", { children: [
-  /* @__PURE__ */ jsx36("span", { children: "NMR prediction source: " }),
-  /* @__PURE__ */ jsx36(
+var SectionReference = (classes) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.reference), children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "p", { children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { children: "NMR prediction source: " }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     "a",
     {
       href: "https://www.ncbi.nlm.nih.gov/pubmed/15464159",
@@ -18594,7 +18582,7 @@ var SectionReference = (classes) => /* @__PURE__ */ jsx36("div", { className: cl
 ] }) });
 
 // src/components/forecast/nmr_viewer.tsx
-import { jsx as jsx37, jsxs as jsxs29 } from "react/jsx-runtime";
+
 var Styles2 = () => ({
   root: {
     overflowX: "hidden",
@@ -18638,11 +18626,11 @@ var Styles2 = () => ({
 var sectionTable = (classes, pds) => {
   const renderMsg = notToRenderAnalysis(pds);
   if (renderMsg) return renderMsg;
-  const dict = pds?.output && pds.output.result && pds.output.result[0];
-  if (!dict) return /* @__PURE__ */ jsx37("div", {});
-  return /* @__PURE__ */ jsx37(Paper, { className: classes.tableRoot, children: /* @__PURE__ */ jsxs29(Table5, { className: classes.table, size: "small", children: [
+  const dict = _optionalChain([pds, 'optionalAccess', _570 => _570.output]) && pds.output.result && pds.output.result[0];
+  if (!dict) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Paper, { className: classes.tableRoot, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Table, { className: classes.table, size: "small", children: [
     NmrTableHeader(classes),
-    /* @__PURE__ */ jsx37(TableBody5, { children: dict.shifts.sort((a, b) => a.atom - b.atom).map((row, idx) => NmrTableBodyRow(classes, row, idx)) })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: dict.shifts.sort((a, b) => a.atom - b.atom).map((row, idx) => NmrTableBodyRow(classes, row, idx)) })
   ] }) });
 };
 var NmrViewer = ({
@@ -18651,10 +18639,10 @@ var NmrViewer = ({
   inputCb = false,
   forecastSt,
   curveIdx
-}) => /* @__PURE__ */ jsxs29("div", { className: classNames31(classes.root, "card-forecast-viewer"), children: [
-  /* @__PURE__ */ jsxs29(Grid2, { className: classNames31(classes.container), container: true, children: [
-    /* @__PURE__ */ jsx37(Grid2, { item: true, xs: 4, children: /* @__PURE__ */ jsx37(Paper, { className: classes.svgRoot, children: sectionSvg(classes, curvePredictions(forecastSt, curveIdx)) }) }),
-    /* @__PURE__ */ jsx37(Grid2, { item: true, xs: 8, children: sectionTable(classes, curvePredictions(forecastSt, curveIdx)) })
+}) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.root, "card-forecast-viewer"), children: [
+  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Grid, { className: _classnames2.default.call(void 0, classes.container), container: true, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 4, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Paper, { className: classes.svgRoot, children: sectionSvg(classes, curvePredictions(forecastSt, curveIdx)) }) }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 8, children: sectionTable(classes, curvePredictions(forecastSt, curveIdx)) })
   ] }),
   sectionInput(classes, molecule, inputCb),
   SectionReference(classes)
@@ -18663,38 +18651,38 @@ var mapStateToProps33 = (state) => ({
   forecastSt: state.forecast,
   curveIdx: state.curve.curveIdx
 });
-var mapDispatchToProps30 = (dispatch) => bindActionCreators30({}, dispatch);
-var nmr_viewer_default = compose(
-  connect34(mapStateToProps33, mapDispatchToProps30),
+var mapDispatchToProps30 = (dispatch) => _redux.bindActionCreators.call(void 0, {}, dispatch);
+var nmr_viewer_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps33, mapDispatchToProps30),
   with_styles_default(Styles2)
 )(NmrViewer);
 
 // src/components/forecast/ir_viewer.tsx
-import classNames33 from "classnames";
-import { connect as connect36 } from "react-redux";
-import { bindActionCreators as bindActionCreators32, compose as compose2 } from "redux";
-import {
-  Table as Table6,
-  TableBody as TableBody6,
-  Paper as Paper2,
-  Grid as Grid3
-} from "@mui/material";
+
+
+
+
+
+
+
+
+
 
 // src/components/forecast/ir_comps.tsx
-import { connect as connect35 } from "react-redux";
-import { bindActionCreators as bindActionCreators31 } from "redux";
-import classNames32 from "classnames";
-import {
-  Select as Select9,
-  FormControl as FormControl11,
-  MenuItem as MenuItem9,
-  TableCell as TableCell6,
-  TableHead as TableHead4,
-  TableRow as TableRow6
-} from "@mui/material";
-import CheckCircleOutline3 from "@mui/icons-material/CheckCircleOutline";
-import HighlightOff3 from "@mui/icons-material/HighlightOff";
-import { jsx as jsx38, jsxs as jsxs30 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 var baseSelectIrStatus = ({
   sma,
   status = "",
@@ -18703,8 +18691,8 @@ var baseSelectIrStatus = ({
   setIrStatusAct
 }) => {
   const theStatus = ["accept", "reject"].includes(status) ? status : "";
-  return /* @__PURE__ */ jsx38(FormControl11, { children: /* @__PURE__ */ jsxs30(
-    Select9,
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.FormControl, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.Select,
     {
       value: theStatus,
       onChange: (e) => {
@@ -18719,9 +18707,9 @@ var baseSelectIrStatus = ({
         });
       },
       children: [
-        /* @__PURE__ */ jsx38(MenuItem9, { value: "accept", children: /* @__PURE__ */ jsx38(CheckCircleOutline3, { style: { color: "#4caf50" } }) }),
-        /* @__PURE__ */ jsx38(MenuItem9, { value: "reject", children: /* @__PURE__ */ jsx38(HighlightOff3, { style: { color: "#e91e63" } }) }),
-        /* @__PURE__ */ jsx38(MenuItem9, { value: "", children: /* @__PURE__ */ jsx38("span", {}) })
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "accept", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _CheckCircleOutline2.default, { style: { color: "#4caf50" } }) }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "reject", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _HighlightOff2.default, { style: { color: "#e91e63" } }) }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: "", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", {}) })
       ]
     }
   ) });
@@ -18729,19 +18717,19 @@ var baseSelectIrStatus = ({
 var bssMapStateToProps2 = (state) => ({
   curveIdx: state.curve.curveIdx
 });
-var bssMapDispatchToProps2 = (dispatch) => bindActionCreators31({
+var bssMapDispatchToProps2 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setIrStatusAct: setIrStatus
 }, dispatch);
-var SelectIrStatus = connect35(
+var SelectIrStatus = _reactredux.connect.call(void 0, 
   bssMapStateToProps2,
   bssMapDispatchToProps2
 )(baseSelectIrStatus);
-var IrTableHeader = (classes) => /* @__PURE__ */ jsx38(TableHead4, { children: /* @__PURE__ */ jsxs30(TableRow6, { children: [
-  /* @__PURE__ */ jsx38(TableCell6, {}),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "left", children: TxtLabel(classes, "FG SMARTS", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: TxtLabel(classes, "Machine Confidence", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: TxtLabel(classes, "Machine", "txt-prd-table-title") }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: TxtLabel(classes, "Owner", "txt-prd-table-title") })
+var IrTableHeader = (classes) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableHead, { children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, {}),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "left", children: TxtLabel(classes, "FG SMARTS", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Machine Confidence", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Machine", "txt-prd-table-title") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: TxtLabel(classes, "Owner", "txt-prd-table-title") })
 ] }) });
 var colorStyles = [
   { backgroundColor: "#FFFF00" },
@@ -18760,30 +18748,30 @@ var colorLabel = (classes, idx, extClsName = "txt-label") => {
     borderRadius: 20,
     textAlign: "center"
   };
-  return /* @__PURE__ */ jsx38(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     "div",
     {
       style,
-      children: /* @__PURE__ */ jsx38(
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         "span",
         {
-          className: classNames32(classes.txtLabel, extClsName),
+          className: _classnames2.default.call(void 0, classes.txtLabel, extClsName),
           children: idx + 1
         }
       )
     }
   );
 };
-var IrTableBodyRow = (classes, idx, fg) => /* @__PURE__ */ jsxs30(TableRow6, { children: [
-  /* @__PURE__ */ jsx38(TableCell6, { component: "th", scope: "row", children: colorLabel(classes, idx) }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "left", children: TxtLabel(classes, fg.sma, "txt-prd-table-content") }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: ConfidenceLabel(
+var IrTableBodyRow = (classes, idx, fg) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.TableRow, { children: [
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { component: "th", scope: "row", children: colorLabel(classes, idx) }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "left", children: TxtLabel(classes, fg.sma, "txt-prd-table-content") }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: ConfidenceLabel(
     classes,
     fg.confidence,
     "txt-prd-table-content"
   ) }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: StatusIcon(fg.status) }),
-  /* @__PURE__ */ jsx38(TableCell6, { align: "right", children: /* @__PURE__ */ jsx38(
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: StatusIcon(fg.status) }),
+  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableCell, { align: "right", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     SelectIrStatus,
     {
       sma: fg.sma,
@@ -18794,7 +18782,7 @@ var IrTableBodyRow = (classes, idx, fg) => /* @__PURE__ */ jsxs30(TableRow6, { c
 ] }, `${idx}-${fg.name}`);
 
 // src/components/forecast/ir_viewer.tsx
-import { jsx as jsx39, jsxs as jsxs31 } from "react/jsx-runtime";
+
 var Styles3 = () => ({
   root: {
     overflowX: "hidden",
@@ -18841,9 +18829,9 @@ var sectionTable2 = (classes, pds) => {
   if (!pds || !pds.output || !pds.output.result || !pds.output.result[0]) return null;
   const { fgs } = pds.output.result[0];
   if (!fgs) return null;
-  return /* @__PURE__ */ jsx39(Paper2, { className: classes.tableRoot, children: /* @__PURE__ */ jsxs31(Table6, { className: classes.table, size: "small", children: [
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Paper, { className: classes.tableRoot, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Table, { className: classes.table, size: "small", children: [
     IrTableHeader(classes),
-    /* @__PURE__ */ jsx39(TableBody6, { children: fgs.sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0)).map((fg, idx) => IrTableBodyRow(classes, idx, fg)) })
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.TableBody, { children: fgs.sort((a, b) => (_nullishCoalesce(b.confidence, () => ( 0))) - (_nullishCoalesce(a.confidence, () => ( 0)))).map((fg, idx) => IrTableBodyRow(classes, idx, fg)) })
   ] }) });
 };
 var IrViewer = ({
@@ -18852,10 +18840,10 @@ var IrViewer = ({
   inputCb = false,
   forecastSt,
   curveIdx
-}) => /* @__PURE__ */ jsxs31("div", { className: classNames33(classes.root, "card-forecast-viewer"), children: [
-  /* @__PURE__ */ jsxs31(Grid3, { className: classNames33(classes.container), container: true, children: [
-    /* @__PURE__ */ jsx39(Grid3, { item: true, xs: 4, children: /* @__PURE__ */ jsx39(Paper2, { className: classes.svgRoot, children: sectionSvg(classes, curvePredictions(forecastSt, curveIdx)) }) }),
-    /* @__PURE__ */ jsx39(Grid3, { item: true, xs: 8, children: sectionTable2(classes, curvePredictions(forecastSt, curveIdx)) })
+}) => /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: _classnames2.default.call(void 0, classes.root, "card-forecast-viewer"), children: [
+  /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Grid, { className: _classnames2.default.call(void 0, classes.container), container: true, children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 4, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Paper, { className: classes.svgRoot, children: sectionSvg(classes, curvePredictions(forecastSt, curveIdx)) }) }),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 8, children: sectionTable2(classes, curvePredictions(forecastSt, curveIdx)) })
   ] }),
   sectionInput(classes, molecule, inputCb)
 ] });
@@ -18863,20 +18851,20 @@ var mapStateToProps34 = (state) => ({
   forecastSt: state.forecast,
   curveIdx: state.curve.curveIdx
 });
-var mapDispatchToProps31 = (dispatch) => bindActionCreators32({}, dispatch);
-var ir_viewer_default = compose2(
-  connect36(mapStateToProps34, mapDispatchToProps31),
+var mapDispatchToProps31 = (dispatch) => _redux.bindActionCreators.call(void 0, {}, dispatch);
+var ir_viewer_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps34, mapDispatchToProps31),
   with_styles_default(Styles3)
 )(IrViewer);
 
 // src/components/forecast_viewer.tsx
-import { jsx as jsx40, jsxs as jsxs32 } from "react/jsx-runtime";
+
 var forecastSignature = (forecast) => {
   if (!forecast || typeof forecast !== "object") return "none";
   const { predictions, molecule } = forecast;
   try {
     return JSON.stringify({ predictions, molecule });
-  } catch {
+  } catch (e7) {
     return null;
   }
 };
@@ -18892,8 +18880,8 @@ var styles29 = () => ({
     fontSize: "14px"
   }
 });
-var ForecastViewer = class extends React13.Component {
-  static defaultProps;
+var ForecastViewer = class extends _react2.default.Component {
+  
   constructor(props) {
     super(props);
     this.initForecastReducer = this.initForecastReducer.bind(this);
@@ -18943,7 +18931,7 @@ var ForecastViewer = class extends React13.Component {
     const isHidden = viewer !== LIST_UI_VIEWER_TYPE.SPECTRUM;
     let chart;
     if (entities) {
-      chart = /* @__PURE__ */ jsx40(
+      chart = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         d3_multi_default,
         {
           entities,
@@ -18958,7 +18946,7 @@ var ForecastViewer = class extends React13.Component {
       const { curveIdx } = curveSt;
       const { jcamps } = jcampSt;
       const comparisons = jcamps[curveIdx] && jcamps[curveIdx].others;
-      chart = /* @__PURE__ */ jsx40(
+      chart = /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         d3_line_default,
         {
           topic,
@@ -18971,16 +18959,16 @@ var ForecastViewer = class extends React13.Component {
         }
       );
     }
-    return /* @__PURE__ */ jsxs32("div", { className: classes.root, children: [
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.root, children: [
       chart,
-      viewer === LIST_UI_VIEWER_TYPE.ANALYSIS && isNmr && /* @__PURE__ */ jsx40(
+      viewer === LIST_UI_VIEWER_TYPE.ANALYSIS && isNmr && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         nmr_viewer_default,
         {
           molecule,
           inputCb
         }
       ),
-      viewer === LIST_UI_VIEWER_TYPE.ANALYSIS && isIr && /* @__PURE__ */ jsx40(
+      viewer === LIST_UI_VIEWER_TYPE.ANALYSIS && isIr && /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         ir_viewer_default,
         {
           molecule,
@@ -18999,17 +18987,17 @@ var mapStateToProps35 = (state) => ({
   wavelength: state.wavelength,
   curveSt: state.curve
 });
-var mapDispatchToProps32 = (dispatch) => bindActionCreators33({
+var mapDispatchToProps32 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   initForecastStatusAct: initForecastStatus,
   setUiViewerTypeAct: setUiViewerType
 }, dispatch);
-var forecast_viewer_default = compose3(
-  connect37(mapStateToProps35, mapDispatchToProps32),
+var forecast_viewer_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps35, mapDispatchToProps32),
   with_styles_default(styles29)
 )(ForecastViewer);
 
 // src/layer_content.tsx
-import { jsx as jsx41 } from "react/jsx-runtime";
+
 var extractLayout = (forecast, layoutSt) => {
   const safeForecast = forecast && typeof forecast === "object" ? forecast : {};
   const isEmpty = Object.keys(safeForecast).length === 0 && safeForecast.constructor === Object;
@@ -19050,7 +19038,7 @@ var Content = ({
     isLCMs
   } = extractLayout(forecast, layoutSt);
   if (showForecast) {
-    return /* @__PURE__ */ jsx41(
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       forecast_viewer_default,
       {
         topic,
@@ -19068,7 +19056,7 @@ var Content = ({
     );
   }
   if (isMs) {
-    return /* @__PURE__ */ jsx41(
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       d3_rect_default,
       {
         topic,
@@ -19081,7 +19069,7 @@ var Content = ({
     );
   }
   if (isLCMs) {
-    return /* @__PURE__ */ jsx41(
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       d3_rect_default,
       {
         topic,
@@ -19093,7 +19081,7 @@ var Content = ({
       }
     );
   }
-  return /* @__PURE__ */ jsx41(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     d3_line_default,
     {
       topic,
@@ -19108,8 +19096,8 @@ var Content = ({
 var mapStateToProps36 = (state) => ({
   layoutSt: state.layout
 });
-var mapDispatchToProps33 = (dispatch) => bindActionCreators34({}, dispatch);
-var layer_content_default = connect38(mapStateToProps36, mapDispatchToProps33)(Content);
+var mapDispatchToProps33 = (dispatch) => _redux.bindActionCreators.call(void 0, {}, dispatch);
+var layer_content_default = _reactredux.connect.call(void 0, mapStateToProps36, mapDispatchToProps33)(Content);
 
 // src/helpers/entity_signature.ts
 var dataBlockDigest = (data0) => {
@@ -19120,14 +19108,14 @@ var dataBlockDigest = (data0) => {
 };
 var entitySignature = (e) => {
   if (!e) return "none";
-  const id = e.idDt ?? e.id ?? e.datasetId;
-  const spectraDigest = Array.isArray(e.spectra) ? e.spectra.map((s) => dataBlockDigest(s?.data?.[0])).join(";") : "none";
+  const id = _nullishCoalesce(_nullishCoalesce(e.idDt, () => ( e.id)), () => ( e.datasetId));
+  const spectraDigest = Array.isArray(e.spectra) ? e.spectra.map((s) => dataBlockDigest(_optionalChain([s, 'optionalAccess', _571 => _571.data, 'optionalAccess', _572 => _572[0]]))).join(";") : "none";
   const features = e.features && typeof e.features === "object" && !Array.isArray(e.features) ? e.features : {};
-  const autoDigest = dataBlockDigest(features.autoPeak?.data?.[0]);
-  const editDigest = dataBlockDigest(features.editPeak?.data?.[0]);
-  const simPeaks = features.simulation?.nmrSimPeaks;
+  const autoDigest = dataBlockDigest(_optionalChain([features, 'access', _573 => _573.autoPeak, 'optionalAccess', _574 => _574.data, 'optionalAccess', _575 => _575[0]]));
+  const editDigest = dataBlockDigest(_optionalChain([features, 'access', _576 => _576.editPeak, 'optionalAccess', _577 => _577.data, 'optionalAccess', _578 => _578[0]]));
+  const simPeaks = _optionalChain([features, 'access', _579 => _579.simulation, 'optionalAccess', _580 => _580.nmrSimPeaks]);
   const simDigest = Array.isArray(simPeaks) ? `${simPeaks.length}:${simPeaks.join(",")}` : "none";
-  return `${e.layout || ""}|${e.title || ""}|id:${id ?? ""}|sp:${spectraDigest}|auto:${autoDigest}|edit:${editDigest}|sim:${simDigest}`;
+  return `${e.layout || ""}|${e.title || ""}|id:${_nullishCoalesce(id, () => ( ""))}|sp:${spectraDigest}|auto:${autoDigest}|edit:${editDigest}|sim:${simDigest}`;
 };
 var multiEntitiesSignature = (entities) => {
   if (!Array.isArray(entities)) return "none";
@@ -19135,19 +19123,19 @@ var multiEntitiesSignature = (entities) => {
 };
 
 // src/layer_prism.tsx
-import { jsx as jsx42, jsxs as jsxs33 } from "react/jsx-runtime";
+
 var ConnectedPanelViewer = panel_default;
 var styles30 = () => ({});
 var getThresholdState = (state) => {
-  const curveIdx = state?.curve?.curveIdx;
-  const thresholdList = state?.threshold?.list;
+  const curveIdx = _optionalChain([state, 'optionalAccess', _581 => _581.curve, 'optionalAccess', _582 => _582.curveIdx]);
+  const thresholdList = _optionalChain([state, 'optionalAccess', _583 => _583.threshold, 'optionalAccess', _584 => _584.list]);
   if (!Array.isArray(thresholdList)) return {};
   if (!Number.isInteger(curveIdx)) return thresholdList[0] || {};
   return thresholdList[curveIdx] || thresholdList[0] || {};
 };
 var useExtractedParams = (entity, thresSt, scanSt) => {
   const signature = `${entitySignature(entity)}|${JSON.stringify(thresSt)}|${JSON.stringify(scanSt)}`;
-  const cacheRef = useRef(null);
+  const cacheRef = _react.useRef.call(void 0, null);
   if (!cacheRef.current || cacheRef.current.signature !== signature) {
     cacheRef.current = { signature, result: extractParams(entity, thresSt, scanSt) };
   }
@@ -19188,8 +19176,8 @@ var LayerPrism = ({
   const integration = liveIntegration || initialIntegration;
   const { viewer } = uiSt;
   if (viewer === LIST_UI_VIEWER_TYPE.ANALYSIS) {
-    return /* @__PURE__ */ jsxs33("div", { children: [
-      /* @__PURE__ */ jsx42(
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         cmd_bar_default,
         {
           feature,
@@ -19199,7 +19187,7 @@ var LayerPrism = ({
           editorOnly
         }
       ),
-      /* @__PURE__ */ jsx42("div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ jsx42(Grid4, { container: true, children: /* @__PURE__ */ jsx42(Grid4, { item: true, xs: 12, children: /* @__PURE__ */ jsx42(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Grid2.default, { container: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Grid2.default, { item: true, xs: 12, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         layer_content_default,
         {
           topic,
@@ -19214,8 +19202,8 @@ var LayerPrism = ({
       ) }) }) })
     ] });
   }
-  return /* @__PURE__ */ jsxs33("div", { children: [
-    /* @__PURE__ */ jsx42(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       cmd_bar_default,
       {
         feature,
@@ -19225,8 +19213,8 @@ var LayerPrism = ({
         editorOnly
       }
     ),
-    /* @__PURE__ */ jsx42("div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ jsxs33(Grid4, { container: true, children: [
-      /* @__PURE__ */ jsx42(Grid4, { item: true, xs: 9, children: /* @__PURE__ */ jsx42(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _Grid2.default, { container: true, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Grid2.default, { item: true, xs: 9, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         layer_content_default,
         {
           topic,
@@ -19239,7 +19227,7 @@ var LayerPrism = ({
           operations
         }
       ) }),
-      /* @__PURE__ */ jsx42(Grid4, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ jsx42(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Grid2.default, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         ConnectedPanelViewer,
         {
           feature,
@@ -19264,8 +19252,8 @@ var mapStateToProps37 = (state) => ({
   curveSt: state.curve,
   integrationSt: state.integration.present
 });
-var mapDispatchToProps34 = (dispatch) => bindActionCreators35({}, dispatch);
-var layer_prism_default = connect39(mapStateToProps37, mapDispatchToProps34)(with_styles_default(styles30)(LayerPrism));
+var mapDispatchToProps34 = (dispatch) => _redux.bindActionCreators.call(void 0, {}, dispatch);
+var layer_prism_default = _reactredux.connect.call(void 0, mapStateToProps37, mapDispatchToProps34)(with_styles_default(styles30)(LayerPrism));
 
 // src/features/lc-ms/entities/timeAxis.ts
 var SECONDS_PER_MINUTE = 60;
@@ -19276,10 +19264,10 @@ var finite = (value) => {
   return Number.isFinite(num) ? num : null;
 };
 var maxTimeOf = (entity) => {
-  const blocks = [].concat(Array.isArray(entity?.features) ? entity.features : []).concat(Array.isArray(entity?.spectra) ? entity.spectra : []);
+  const blocks = [].concat(Array.isArray(_optionalChain([entity, 'optionalAccess', _585 => _585.features])) ? entity.features : []).concat(Array.isArray(_optionalChain([entity, 'optionalAccess', _586 => _586.spectra])) ? entity.spectra : []);
   let max7 = null;
   blocks.forEach((block) => {
-    const xs = block?.data?.[0]?.x;
+    const xs = _optionalChain([block, 'optionalAccess', _587 => _587.data, 'optionalAccess', _588 => _588[0], 'optionalAccess', _589 => _589.x]);
     if (!Array.isArray(xs)) return;
     xs.forEach((value) => {
       const num = finite(value);
@@ -19296,7 +19284,7 @@ var scaleBlock = (block, factor) => {
   };
   const next = { ...block };
   if (Array.isArray(block.data)) {
-    next.data = block.data.map((d) => Array.isArray(d?.x) ? { ...d, x: d.x.map(scale) } : d);
+    next.data = block.data.map((d) => Array.isArray(_optionalChain([d, 'optionalAccess', _590 => _590.x])) ? { ...d, x: d.x.map(scale) } : d);
   }
   if (Array.isArray(block.peaks)) {
     next.peaks = block.peaks.map((p) => ({ ...p, x: scale(p.x) }));
@@ -19345,12 +19333,12 @@ var reconcileLcMsTimeAxes = (entities = []) => {
 };
 
 // src/components/multi_jcamps_viewer.tsx
-import React15 from "react";
-import classNames34 from "classnames";
-import { connect as connect40 } from "react-redux";
-import { bindActionCreators as bindActionCreators36, compose as compose4 } from "redux";
-import Grid5 from "@mui/material/Grid";
-import { jsx as jsx43, jsxs as jsxs34 } from "react/jsx-runtime";
+
+
+
+
+
+
 var styles31 = () => ({
   root: {
     flexGrow: 1
@@ -19412,9 +19400,9 @@ var seperatingSubLayout = (entities, featureCondition, layoutSt) => {
   return Object.assign({}, storedDict);
 };
 var TypedPanelViewer = panel_default;
-var MultiJcampsViewer = class extends React15.Component {
+var MultiJcampsViewer = class extends _react2.default.Component {
   // eslint-disable-line
-  static defaultProps;
+  
   render() {
     const {
       classes = {},
@@ -19433,7 +19421,7 @@ var MultiJcampsViewer = class extends React15.Component {
       forecast,
       editorOnly = false
     } = this.props;
-    if (!entities || entities.length === 0) return /* @__PURE__ */ jsx43("div", {});
+    if (!entities || entities.length === 0) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
     const separateCondition = format_default.isGCLayout(layoutSt) ? "yUnit" : "xUnit";
     const seperatedSubLayouts = seperatingSubLayout(entities, separateCondition, layoutSt);
     const { curveIdx } = curveSt;
@@ -19441,15 +19429,15 @@ var MultiJcampsViewer = class extends React15.Component {
     const { feature, topic } = entity;
     const { integrations } = integrationSt;
     const currentIntegration = integrations[curveIdx];
-    const hasEdit = !!feature?.data?.[0]?.x?.length;
-    const xLabel = feature?.xUnit || "";
-    const yLabel = feature?.yUnit || "";
+    const hasEdit = !!_optionalChain([feature, 'optionalAccess', _591 => _591.data, 'optionalAccess', _592 => _592[0], 'optionalAccess', _593 => _593.x, 'optionalAccess', _594 => _594.length]);
+    const xLabel = _optionalChain([feature, 'optionalAccess', _595 => _595.xUnit]) || "";
+    const yLabel = _optionalChain([feature, 'optionalAccess', _596 => _596.yUnit]) || "";
     const isCyclicVolta = format_default.isCyclicVoltaLayout(layoutSt);
     const isNmr = format_default.isNmrLayout(layoutSt);
     const isIr = format_default.isIrLayout(layoutSt);
     const showForecast = !!forecast && Object.keys(forecast).length > 0 && (isNmr || isIr);
-    return /* @__PURE__ */ jsxs34("div", { className: classes.root, children: [
-      /* @__PURE__ */ jsx43(
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.root, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         cmd_bar_default,
         {
           feature,
@@ -19461,16 +19449,16 @@ var MultiJcampsViewer = class extends React15.Component {
           showNormalize: !isCyclicVolta && entities.length > 1
         }
       ),
-      /* @__PURE__ */ jsx43(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         "div",
         {
-          className: classNames34(
+          className: _classnames2.default.call(void 0, 
             LIST_HOST_HOOK_CLASS.EDITOR_ROOT,
             isCyclicVolta && classes.cvEditor
           ),
-          children: /* @__PURE__ */ jsxs34(Grid5, { container: true, className: isCyclicVolta ? classes.cvTopRow : void 0, children: [
-            /* @__PURE__ */ jsxs34(Grid5, { item: true, xs: 9, className: isCyclicVolta ? classes.cvViewerCol : void 0, children: [
-              /* @__PURE__ */ jsx43("div", { className: isCyclicVolta ? classes.cvViewerWrap : void 0, children: showForecast ? /* @__PURE__ */ jsx43(
+          children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _Grid2.default, { container: true, className: isCyclicVolta ? classes.cvTopRow : void 0, children: [
+            /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _Grid2.default, { item: true, xs: 9, className: isCyclicVolta ? classes.cvViewerCol : void 0, children: [
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: isCyclicVolta ? classes.cvViewerWrap : void 0, children: showForecast ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
                 forecast_viewer_default,
                 {
                   entities,
@@ -19485,7 +19473,7 @@ var MultiJcampsViewer = class extends React15.Component {
                   isUvvis: false,
                   isXRD: false
                 }
-              ) : /* @__PURE__ */ jsx43(
+              ) : /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
                 d3_multi_default,
                 {
                   entities,
@@ -19495,7 +19483,7 @@ var MultiJcampsViewer = class extends React15.Component {
                   feature
                 }
               ) }),
-              isCyclicVolta ? /* @__PURE__ */ jsx43("div", { className: classes.cvPanelBelow, children: /* @__PURE__ */ jsx43(
+              isCyclicVolta ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.cvPanelBelow, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
                 cyclic_voltamery_data_default,
                 {
                   jcampIdx: curveIdx,
@@ -19504,7 +19492,7 @@ var MultiJcampsViewer = class extends React15.Component {
                 }
               ) }) : null
             ] }),
-            /* @__PURE__ */ jsx43(Grid5, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ jsx43(
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Grid2.default, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
               TypedPanelViewer,
               {
                 jcampIdx: curveIdx,
@@ -19548,50 +19536,50 @@ var mapStateToProps38 = (state) => ({
   layoutSt: state.layout,
   integrationSt: state.integration.present
 });
-var mapDispatchToProps35 = (dispatch) => bindActionCreators36({
+var mapDispatchToProps35 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setAllCurvesAct: setAllCurves2,
   addNewCylicVoltaPairPeakAct: addNewCylicVoltaPairPeak,
   addCylicVoltaMaxPeakAct: addCylicVoltaMaxPeak,
   addCylicVoltaMinPeakAct: addCylicVoltaMinPeak,
   addCylicVoltaPeckerAct: addCylicVoltaPecker
 }, dispatch);
-var multi_jcamps_viewer_default = compose4(
-  connect40(mapStateToProps38, mapDispatchToProps35),
+var multi_jcamps_viewer_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps38, mapDispatchToProps35),
   with_styles_default(styles31)
 )(MultiJcampsViewer);
 
 // src/components/hplc_viewer.tsx
-import React17 from "react";
-import { connect as connect44 } from "react-redux";
-import { compose as compose7 } from "redux";
-import {
-  Grid as Grid6
-} from "@mui/material";
+
+
+
+
+
+
 
 // src/components/d3_line_rect/index.tsx
-import React16 from "react";
-import * as d314 from "d3";
-import { connect as connect42 } from "react-redux";
-import { bindActionCreators as bindActionCreators38, compose as compose5 } from "redux";
-import classNames37 from "classnames";
-import {
-  Select as Select11,
-  MenuItem as MenuItem11,
-  FormControl as FormControl13,
-  InputLabel as InputLabel10,
-  Tooltip as Tooltip19,
-  CircularProgress as CircularProgress3
-} from "@mui/material";
-import ZoomInOutlinedIcon2 from "@mui/icons-material/ZoomInOutlined";
-import FindReplaceOutlinedIcon2 from "@mui/icons-material/FindReplaceOutlined";
-import UndoIcon from "@mui/icons-material/Undo";
-import RedoIcon from "@mui/icons-material/Redo";
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var _Undo = require('@mui/icons-material/Undo'); var _Undo2 = _interopRequireDefault(_Undo);
+var _Redo = require('@mui/icons-material/Redo'); var _Redo2 = _interopRequireDefault(_Redo);
 
 // src/components/d3_line_rect/rect_focus.ts
-import * as d311 from "d3";
+
 
 // src/helpers/resolve_extent.ts
-import * as d310 from "d3";
+
 var resolveXExtent = (data, accessor) => {
   const [xL, xU] = d310.extent(data, accessor);
   return xL === void 0 || xU === void 0 ? { xL: 0, xU: 1 } : { xL, xU };
@@ -19606,39 +19594,39 @@ var resolveYExtent = (data, accessor, factor) => {
 
 // src/components/d3_line_rect/rect_focus.ts
 var RectFocus2 = class {
-  graphIndex;
-  uiSt;
-  rootKlass;
-  brushClass;
-  margin;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  brush;
-  brushX;
-  axis;
-  thresLine;
-  grid;
-  ref;
-  ccPattern;
-  data;
-  dataPks;
-  tTrEndPts;
-  tSfPeaks;
-  root;
-  svg;
-  bars;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  layout;
-  xOnlyBrush;
-  isFirefox;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     const {
       W: W5,
@@ -19759,12 +19747,12 @@ var RectFocus2 = class {
       d311.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d311.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "blue");
       const tipParams = { d, layout: this.layout };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _597 => _597.tip, 'optionalAccess', _598 => _598.show, 'call', _599 => _599(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d311.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       d311.select(`#bpt${Math.round(1e3 * d.x)}`).style("fill", "red");
       const tipParams = { d, layout: this.layout };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _600 => _600.tip, 'optionalAccess', _601 => _601.hide, 'call', _602 => _602(tipParams, event.target)]);
     });
   }
   drawThres() {
@@ -19844,7 +19832,7 @@ var RectFocus2 = class {
 var rect_focus_default2 = RectFocus2;
 
 // src/components/d3_line_rect/multi_focus.ts
-import * as d312 from "d3";
+
 var pickTicIndex = (ticEntities, curveIdx, polarity) => {
   if (!Array.isArray(ticEntities) || ticEntities.length === 0) return 0;
   if (polarity) {
@@ -19856,43 +19844,43 @@ var pickTicIndex = (ticEntities, curveIdx, polarity) => {
   }
   return 0;
 };
-var MultiFocus2 = class {
-  graphIndex;
-  uiSt;
-  ticEntities;
-  jcampIdx;
-  isShowAllCurves;
-  rootKlass;
-  brushClass;
-  margin;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  brush;
-  brushX;
-  axis;
-  path;
-  grid;
-  tags;
-  data;
-  otherLineData;
-  pathColor;
-  tTrEndPts;
-  root;
-  svg;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  shouldUpdate;
-  layout;
-  xOnlyBrush;
-  isFirefox;
-  constructor(props) {
+var MultiFocus2 = (_class = class {
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  constructor(props) {;_class.prototype.__init.call(this);_class.prototype.__init2.call(this);_class.prototype.__init3.call(this);
     const {
       W: W5,
       H: H5,
@@ -19954,14 +19942,14 @@ var MultiFocus2 = class {
     this.onClickTarget = this.onClickTarget.bind(this);
     this.isFirefox = typeof InstallTrigger !== "undefined";
   }
-  colorForPolarity = (polarity) => {
+  __init() {this.colorForPolarity = (polarity) => {
     if (polarity === "negative") return "#2980b9";
     if (polarity === "neutral") return "#2980b9";
     return "#d35400";
-  };
-  getTicLegendEntries = (ticEntities, hplcMsSt) => {
-    const available = hplcMsSt?.tic?.available;
-    const selected = hplcMsSt?.tic?.polarity;
+  }}
+  __init2() {this.getTicLegendEntries = (ticEntities, hplcMsSt) => {
+    const available = _optionalChain([hplcMsSt, 'optionalAccess', _607 => _607.tic, 'optionalAccess', _608 => _608.available]);
+    const selected = _optionalChain([hplcMsSt, 'optionalAccess', _609 => _609.tic, 'optionalAccess', _610 => _610.polarity]);
     const baseEntries = [
       { key: "positive", label: LIST_TIC_POLARITY_LABEL.positive },
       { key: "negative", label: LIST_TIC_POLARITY_LABEL.negative },
@@ -19988,8 +19976,8 @@ var MultiFocus2 = class {
       color: this.colorForPolarity(entry.key),
       selected: entry.key === selected
     }));
-  };
-  drawTicLegend = (ticEntities, hplcMsSt) => {
+  }}
+  __init3() {this.drawTicLegend = (ticEntities, hplcMsSt) => {
     if (!this.root) return;
     this.root.selectAll(".tic-legend").remove();
     const entries = this.getTicLegendEntries(ticEntities, hplcMsSt);
@@ -20006,7 +19994,7 @@ var MultiFocus2 = class {
       row.append("line").attr("x1", 0).attr("x2", lineLength).attr("y1", 0).attr("y2", 0).attr("stroke", entry.color).attr("stroke-width", entry.selected ? 2 : 1).attr("stroke-opacity", opacity).attr("stroke-linecap", "round");
       row.append("text").attr("x", -lineGap).attr("y", 0).attr("dy", "0.32em").attr("text-anchor", "end").attr("font-family", "Helvetica").style("font-size", "11px").style("fill", entry.color).style("opacity", opacity).text(entry.label);
     });
-  };
+  }}
   getShouldUpdate() {
     const {
       prevXt,
@@ -20152,7 +20140,7 @@ var MultiFocus2 = class {
   }
   drawPageMarker(hplcMsSt) {
     if (!this.root) return;
-    const currentPageValue = hplcMsSt?.tic?.currentPageValue;
+    const currentPageValue = _optionalChain([hplcMsSt, 'optionalAccess', _611 => _611.tic, 'optionalAccess', _612 => _612.currentPageValue]);
     const hasValue = Number.isFinite(currentPageValue);
     const marker = this.root.selectAll(".tic-page-marker").data(hasValue ? [currentPageValue] : []);
     marker.exit().remove();
@@ -20179,7 +20167,7 @@ var MultiFocus2 = class {
     MountMainFrame(this, "focus");
     MountClip(this);
     const { curveIdx, isShowAllCurve } = curveSt;
-    const selectedPolarity = hplcMsSt?.tic?.polarity;
+    const selectedPolarity = _optionalChain([hplcMsSt, 'optionalAccess', _613 => _613.tic, 'optionalAccess', _614 => _614.polarity]);
     const jcampIdx = pickTicIndex(ticEntities, curveIdx, selectedPolarity);
     this.isShowAllCurves = isShowAllCurve;
     this.ticEntities = Array.isArray(ticEntities) ? ticEntities : [];
@@ -20219,7 +20207,7 @@ var MultiFocus2 = class {
     this.root = d312.select(this.rootKlass).selectAll(".focus-main");
     this.scales = InitScale(this, false);
     const { curveIdx, isShowAllCurve } = curveSt;
-    const selectedPolarity = hplcMsSt?.tic?.polarity;
+    const selectedPolarity = _optionalChain([hplcMsSt, 'optionalAccess', _615 => _615.tic, 'optionalAccess', _616 => _616.polarity]);
     const jcampIdx = pickTicIndex(ticEntities, curveIdx, selectedPolarity);
     this.isShowAllCurves = isShowAllCurve;
     this.ticEntities = Array.isArray(ticEntities) ? ticEntities : [];
@@ -20237,42 +20225,42 @@ var MultiFocus2 = class {
     brush_default(this, false, isUiNoBrushSt, this.brushClass);
     this.resetShouldUpdate();
   }
-};
+}, _class);
 var multi_focus_default2 = MultiFocus2;
 
 // src/components/d3_line_rect/line_focus.ts
-import * as d313 from "d3";
+
 var LineFocus2 = class {
-  graphIndex;
-  uiSt;
-  rootKlass;
-  margin;
-  w;
-  h;
-  clickUiTargetAct;
-  selectUiSweepAct;
-  scrollUiWheelAct;
-  brush;
-  brushX;
-  axis;
-  path;
-  grid;
-  tags;
-  data;
-  tTrEndPts;
-  root;
-  svg;
-  scales;
-  axisCall;
-  pathCall;
-  tip;
-  factor;
-  currentExtent;
-  shouldUpdate;
-  layout;
-  editPeakSt;
-  xOnlyBrush;
-  isFirefox;
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     const {
       W: W5,
@@ -20344,19 +20332,19 @@ var LineFocus2 = class {
     const sameXY = xt(1.1) === prevXt && prevYt === yt(1.1);
     const sameLySt = prevLySt === this.layout;
     const sameTePt = prevTePt === (this.tTrEndPts || []).length;
-    const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
-    const sameItSt = prevItSt === currentSpectrum?.integrations?.length;
+    const currentSpectrum = _optionalChain([hplcMsSt, 'optionalAccess', _617 => _617.uvvis, 'optionalAccess', _618 => _618.currentSpectrum]);
+    const sameItSt = prevItSt === _optionalChain([currentSpectrum, 'optionalAccess', _619 => _619.integrations, 'optionalAccess', _620 => _620.length]);
     const sameData = prevData === this.data.length;
     const firstPt = this.data[0];
     const lastPt = this.data[this.data.length - 1];
-    const dataSig = `${this.data.length}-${firstPt?.y ?? ""}-${lastPt?.y ?? ""}`;
+    const dataSig = `${this.data.length}-${_nullishCoalesce(_optionalChain([firstPt, 'optionalAccess', _621 => _621.y]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastPt, 'optionalAccess', _622 => _622.y]), () => ( ""))}`;
     const sameDataSig = prevDataSig === dataSig;
-    const spectrumKey = currentSpectrum?.pageValue ?? hplcMsSt?.uvvis?.selectedWaveLength ?? "";
+    const spectrumKey = _nullishCoalesce(_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _623 => _623.pageValue]), () => ( _optionalChain([hplcMsSt, 'optionalAccess', _624 => _624.uvvis, 'optionalAccess', _625 => _625.selectedWaveLength]))), () => ( ""));
     const sameSpectrumKey = prevSpectrumKey === spectrumKey;
-    const integrations = currentSpectrum?.integrations || [];
+    const integrations = _optionalChain([currentSpectrum, 'optionalAccess', _626 => _626.integrations]) || [];
     const firstIntegration = integrations[0];
     const lastIntegration = integrations[integrations.length - 1];
-    const integrationSig = `${integrations.length}-${firstIntegration?.xL ?? ""}-${firstIntegration?.xU ?? ""}-${lastIntegration?.xL ?? ""}-${lastIntegration?.xU ?? ""}-${currentSpectrum?.refArea ?? ""}-${currentSpectrum?.refFactor ?? ""}`;
+    const integrationSig = `${integrations.length}-${_nullishCoalesce(_optionalChain([firstIntegration, 'optionalAccess', _627 => _627.xL]), () => ( ""))}-${_nullishCoalesce(_optionalChain([firstIntegration, 'optionalAccess', _628 => _628.xU]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastIntegration, 'optionalAccess', _629 => _629.xL]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastIntegration, 'optionalAccess', _630 => _630.xU]), () => ( ""))}-${_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _631 => _631.refArea]), () => ( ""))}-${_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _632 => _632.refFactor]), () => ( ""))}`;
     const sameIntegrationSig = prevIntegrationSig === integrationSig;
     this.shouldUpdate = Object.assign(
       {},
@@ -20386,16 +20374,16 @@ var LineFocus2 = class {
     const prevTePt = (this.tTrEndPts || []).length;
     const prevData = this.data.length;
     const prevLySt = this.layout;
-    const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
-    const prevItSt = currentSpectrum?.integrations?.length;
+    const currentSpectrum = _optionalChain([hplcMsSt, 'optionalAccess', _633 => _633.uvvis, 'optionalAccess', _634 => _634.currentSpectrum]);
+    const prevItSt = _optionalChain([currentSpectrum, 'optionalAccess', _635 => _635.integrations, 'optionalAccess', _636 => _636.length]);
     const firstPt = this.data[0];
     const lastPt = this.data[this.data.length - 1];
-    const prevDataSig = `${this.data.length}-${firstPt?.y ?? ""}-${lastPt?.y ?? ""}`;
-    const spectrumKey = currentSpectrum?.pageValue ?? hplcMsSt?.uvvis?.selectedWaveLength ?? "";
-    const integrations = currentSpectrum?.integrations || [];
+    const prevDataSig = `${this.data.length}-${_nullishCoalesce(_optionalChain([firstPt, 'optionalAccess', _637 => _637.y]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastPt, 'optionalAccess', _638 => _638.y]), () => ( ""))}`;
+    const spectrumKey = _nullishCoalesce(_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _639 => _639.pageValue]), () => ( _optionalChain([hplcMsSt, 'optionalAccess', _640 => _640.uvvis, 'optionalAccess', _641 => _641.selectedWaveLength]))), () => ( ""));
+    const integrations = _optionalChain([currentSpectrum, 'optionalAccess', _642 => _642.integrations]) || [];
     const firstIntegration = integrations[0];
     const lastIntegration = integrations[integrations.length - 1];
-    const prevIntegrationSig = `${integrations.length}-${firstIntegration?.xL ?? ""}-${firstIntegration?.xU ?? ""}-${lastIntegration?.xL ?? ""}-${lastIntegration?.xU ?? ""}-${currentSpectrum?.refArea ?? ""}-${currentSpectrum?.refFactor ?? ""}`;
+    const prevIntegrationSig = `${integrations.length}-${_nullishCoalesce(_optionalChain([firstIntegration, 'optionalAccess', _643 => _643.xL]), () => ( ""))}-${_nullishCoalesce(_optionalChain([firstIntegration, 'optionalAccess', _644 => _644.xU]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastIntegration, 'optionalAccess', _645 => _645.xL]), () => ( ""))}-${_nullishCoalesce(_optionalChain([lastIntegration, 'optionalAccess', _646 => _646.xU]), () => ( ""))}-${_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _647 => _647.refArea]), () => ( ""))}-${_nullishCoalesce(_optionalChain([currentSpectrum, 'optionalAccess', _648 => _648.refFactor]), () => ( ""))}`;
     this.shouldUpdate = Object.assign(
       {},
       this.shouldUpdate,
@@ -20465,7 +20453,7 @@ var LineFocus2 = class {
   }
   drawPageMarker(hplcMsSt) {
     if (!this.root || !format_default.isLCMsLayout(this.layout)) return;
-    const currentPageValue = hplcMsSt?.tic?.currentPageValue;
+    const currentPageValue = _optionalChain([hplcMsSt, 'optionalAccess', _649 => _649.tic, 'optionalAccess', _650 => _650.currentPageValue]);
     const hasValue = Number.isFinite(currentPageValue);
     const marker = this.root.selectAll(".uvvis-page-marker").data(hasValue ? [currentPageValue] : []);
     marker.exit().remove();
@@ -20476,7 +20464,7 @@ var LineFocus2 = class {
   onClickTarget(event, data) {
     event.stopPropagation();
     event.preventDefault();
-    if (format_default.isLCMsLayout(this.layout) && this.graphIndex === 0 && this.uiSt?.sweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT) {
+    if (format_default.isLCMsLayout(this.layout) && this.graphIndex === 0 && _optionalChain([this, 'access', _651 => _651.uiSt, 'optionalAccess', _652 => _652.sweepType]) === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT) {
       return;
     }
     const onPeak = true;
@@ -20523,10 +20511,10 @@ var LineFocus2 = class {
     if (sameXY && sameLySt && sameItSt && sameData && sameIntegrationSig && sameSpectrumKey) return;
     const isDisable = cfg_default.btnCmdIntg(this.layout);
     const ignoreRef = format_default.isLCMsLayout(this.layout);
-    const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
-    const currentIntegrations = currentSpectrum?.integrations || [];
-    const currentRefArea = currentSpectrum?.refArea || 0;
-    const currentRefFactor = currentSpectrum?.refFactor || 1;
+    const currentSpectrum = _optionalChain([hplcMsSt, 'optionalAccess', _653 => _653.uvvis, 'optionalAccess', _654 => _654.currentSpectrum]);
+    const currentIntegrations = _optionalChain([currentSpectrum, 'optionalAccess', _655 => _655.integrations]) || [];
+    const currentRefArea = _optionalChain([currentSpectrum, 'optionalAccess', _656 => _656.refArea]) || 0;
+    const currentRefFactor = _optionalChain([currentSpectrum, 'optionalAccess', _657 => _657.refFactor]) || 1;
     const igbp = this.tags.igbPath.selectAll("path").data(currentIntegrations, (d) => itgIdTag(d));
     igbp.exit().attr("class", "exit").remove();
     const igcp = this.tags.igcPath.selectAll("path").data(currentIntegrations, (d) => itgIdTag(d));
@@ -20600,7 +20588,7 @@ var LineFocus2 = class {
     }
   }
   mergedPeaks(hplcMsSt) {
-    const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
+    const currentSpectrum = _optionalChain([hplcMsSt, 'optionalAccess', _658 => _658.uvvis, 'optionalAccess', _659 => _659.currentSpectrum]);
     if (!currentSpectrum || !currentSpectrum.peaks) return [];
     return currentSpectrum.peaks;
   }
@@ -20627,11 +20615,11 @@ var LineFocus2 = class {
     mpp.enter().append("path").attr("d", lineSymbol).attr("class", "enter-peak").attr("fill", "red").attr("stroke", "pink").attr("stroke-width", 3).attr("stroke-opacity", 0).merge(mpp).attr("id", (d) => `mpp${Math.round(1e3 * d.x)}`).attr("transform", (d) => `translate(${xt(d.x)}, ${yt(d.y)})`).on("mouseover", (event, d) => {
       d313.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "1.0");
       const tipParams = { d, layout: this.layout };
-      this.tip?.show(tipParams, event.target);
+      _optionalChain([this, 'access', _660 => _660.tip, 'optionalAccess', _661 => _661.show, 'call', _662 => _662(tipParams, event.target)]);
     }).on("mouseout", (event, d) => {
       d313.select(`#mpp${Math.round(1e3 * d.x)}`).attr("stroke-opacity", "0.0");
       const tipParams = { d, layout: this.layout };
-      this.tip?.hide(tipParams, event.target);
+      _optionalChain([this, 'access', _663 => _663.tip, 'optionalAccess', _664 => _664.hide, 'call', _665 => _665(tipParams, event.target)]);
     }).on("click", (event, d) => this.onClickTarget(event, d));
     if (format_default.isLCMsLayout(this.layout)) {
       const bpTxt = this.tags.bpTxt.selectAll("text").data(dPks);
@@ -20723,14 +20711,14 @@ var LineFocus2 = class {
 var line_focus_default2 = LineFocus2;
 
 // src/features/lc-ms/ui/wavelengthSelect.tsx
-import classNames35 from "classnames";
-import {
-  Select as Select10,
-  MenuItem as MenuItem10,
-  FormControl as FormControl12,
-  InputLabel as InputLabel9
-} from "@mui/material";
-import { jsx as jsx44, jsxs as jsxs35 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
 var renderWavelengthSelect = (classes, hplcMsSt, updateWavelengthAct, options2 = {}) => {
   const {
     labelId = "select-decimal-label",
@@ -20739,25 +20727,25 @@ var renderWavelengthSelect = (classes, hplcMsSt, updateWavelengthAct, options2 =
   } = options2;
   const uvvis = hplcMsSt && hplcMsSt.uvvis || {};
   const { listWaveLength = null, selectedWaveLength } = uvvis;
-  const items = listWaveLength ? listWaveLength.map((d) => /* @__PURE__ */ jsx44(MenuItem10, { value: d, children: /* @__PURE__ */ jsx44("span", { className: classNames35(classes.txtOpt, "option-sv-bar-decimal"), children: d }) }, d)) : [];
+  const items = listWaveLength ? listWaveLength.map((d) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: d, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-decimal"), children: d }) }, d)) : [];
   const hasSelectedWaveLength = listWaveLength && listWaveLength.includes(selectedWaveLength);
   const resolvedSelectedWaveLength = hasSelectedWaveLength ? selectedWaveLength : listWaveLength && listWaveLength[0];
-  return /* @__PURE__ */ jsxs35(
-    FormControl12,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames35(classes.fieldDecimal),
+      className: _classnames2.default.call(void 0, classes.fieldDecimal),
       variant: "outlined",
       style: { width },
       children: [
-        /* @__PURE__ */ jsx44(InputLabel9, { id: labelId, className: classNames35(classes.selectLabel, "select-sv-bar-label"), children: "Wavelength (nm)" }),
-        /* @__PURE__ */ jsx44(
-          Select10,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: labelId, className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "Wavelength (nm)" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId,
             label,
             value: resolvedSelectedWaveLength,
             onChange: updateWavelengthAct,
-            className: classNames35(classes.selectInput, "input-sv-bar-decimal"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-decimal"),
             children: items
           }
         )
@@ -20768,12 +20756,12 @@ var renderWavelengthSelect = (classes, hplcMsSt, updateWavelengthAct, options2 =
 var wavelengthSelect_default = renderWavelengthSelect;
 
 // src/components/cmd_bar/08_peak_group.tsx
-import { connect as connect41 } from "react-redux";
-import { bindActionCreators as bindActionCreators37 } from "redux";
-import classNames36 from "classnames";
-import Tooltip18 from "@mui/material/Tooltip";
-import TroubleshootIcon from "@mui/icons-material/Troubleshoot";
-import { jsx as jsx45 } from "react/jsx-runtime";
+
+
+
+
+var _Troubleshoot = require('@mui/icons-material/Troubleshoot'); var _Troubleshoot2 = _interopRequireDefault(_Troubleshoot);
+
 var styles32 = () => Object.assign(
   {},
   commonStyle
@@ -20800,31 +20788,31 @@ var PeakGroup = ({
     };
     setUiSweepTypeAct(payload);
   };
-  return /* @__PURE__ */ jsx45("span", { className: classes.group, "data-testid": "Zoom", children: /* @__PURE__ */ jsx45(Tooltip18, { title: /* @__PURE__ */ jsx45("span", { className: "txt-sv-tp", children: "Select peak group" }), children: /* @__PURE__ */ jsx45(
+  return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: classes.group, "data-testid": "Zoom", children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Tooltip2.default, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Select peak group" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
     MuButton,
     {
-      className: classNames36(
+      className: _classnames2.default.call(void 0, 
         focusStyle(isSelectingGroupSt, classes),
         "btn-sv-bar-zoomin"
       ),
       onClick: onSelectPeakGroup,
-      children: /* @__PURE__ */ jsx45(TroubleshootIcon, { className: classNames36(classes.icon, classes.iconWp) })
+      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Troubleshoot2.default, { className: _classnames2.default.call(void 0, classes.icon, classes.iconWp) })
     }
   ) }) });
 };
 var mapStateToProps39 = (state) => ({
   isSelectingGroupSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT
 });
-var mapDispatchToProps36 = (dispatch) => bindActionCreators37({
+var mapDispatchToProps36 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   setUiSweepTypeAct: setUiSweepType
 }, dispatch);
-var peak_group_default = connect41(
+var peak_group_default = _reactredux.connect.call(void 0, 
   mapStateToProps39,
   mapDispatchToProps36
 )(with_styles_default(styles32)(PeakGroup));
 
 // src/components/d3_line_rect/index.tsx
-import { jsx as jsx46, jsxs as jsxs36 } from "react/jsx-runtime";
+
 var W4 = Math.round(window.innerWidth * 0.9 * 9 / 12);
 var H4 = Math.round(window.innerHeight * 0.9 * 0.8 / 3);
 var MIN_PANE_W = 240;
@@ -20861,10 +20849,10 @@ var computeLcmsUnionXExtent = (layoutSt, uvvisSeed = [], ticEntities = []) => {
 var sameXExtent = (a, b) => !!a && !!b && a.xL === b.xL && a.xU === b.xU;
 var withSeededExtent = (entry, seededXExtent) => seededXExtent ? { xExtent: seededXExtent, yExtent: false } : entry;
 var isLcmsMsPageLoading = (mzEntities = [], hplcMsSt = {}) => {
-  const currentPageValue = hplcMsSt?.tic?.currentPageValue;
+  const currentPageValue = _optionalChain([hplcMsSt, 'optionalAccess', _666 => _666.tic, 'optionalAccess', _667 => _667.currentPageValue]);
   if (!Number.isFinite(currentPageValue)) return false;
-  const polarity = hplcMsSt?.tic?.polarity;
-  const pickEntity = mzEntities?.find((ent) => getLcMsInfo(ent).polarity === polarity) || mzEntities?.[0];
+  const polarity = _optionalChain([hplcMsSt, 'optionalAccess', _668 => _668.tic, 'optionalAccess', _669 => _669.polarity]);
+  const pickEntity = _optionalChain([mzEntities, 'optionalAccess', _670 => _670.find, 'call', _671 => _671((ent) => getLcMsInfo(ent).polarity === polarity)]) || _optionalChain([mzEntities, 'optionalAccess', _672 => _672[0]]);
   if (!pickEntity) return true;
   const { features } = extractParams(pickEntity, null, null);
   let featuresArr = [];
@@ -20992,33 +20980,33 @@ var zoomView = (classes, graphIndex, uiSt, zoomInAct) => {
   const { zoom } = uiSt;
   const { sweepTypes } = zoom;
   const isZoomFocus = sweepTypes[graphIndex] === LIST_UI_SWEEP_TYPE.ZOOMIN;
-  return /* @__PURE__ */ jsxs36("span", { className: classes.group, "data-testid": "Zoom", children: [
-    /* @__PURE__ */ jsx46(Tooltip19, { title: /* @__PURE__ */ jsx46("span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ jsx46(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Zoom", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames37(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isZoomFocus, classes),
           "btn-sv-bar-zoomin"
         ),
         onClick: onSweepZoomIn,
-        children: /* @__PURE__ */ jsx46(ZoomInOutlinedIcon2, { className: classNames37(classes.icon, classes.iconWp) })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ZoomInOutlined2.default, { className: _classnames2.default.call(void 0, classes.icon, classes.iconWp) })
       }
     ) }),
-    /* @__PURE__ */ jsx46(Tooltip19, { title: /* @__PURE__ */ jsx46("span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ jsx46(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames37(
+        className: _classnames2.default.call(void 0, 
           "btn-sv-bar-zoomreset"
         ),
         onClick: onSweepZoomReset,
-        children: /* @__PURE__ */ jsx46(FindReplaceOutlinedIcon2, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _FindReplaceOutlined2.default, { className: classes.icon })
       }
     ) })
   ] });
 };
 var wavelengthSelect2 = (classes, hplcMsSt, updateWavelengthAct) => wavelengthSelect_default(classes, hplcMsSt, updateWavelengthAct);
 var countAvailableTicPolarities = (hplcMsSt) => {
-  const a = hplcMsSt?.tic?.available;
+  const a = _optionalChain([hplcMsSt, 'optionalAccess', _673 => _673.tic, 'optionalAccess', _674 => _674.available]);
   if (!a || typeof a !== "object") return 0;
   return ["positive", "negative", "neutral"].filter((k) => a[k]).length;
 };
@@ -21026,37 +21014,37 @@ var ticSelect = (classes, hplcMsSt, handleTicChanged) => {
   const { tic = {} } = hplcMsSt || {};
   const { polarity, available } = tic;
   const listTIC = [
-    { name: LIST_TIC_POLARITY_LABEL.positive, value: "positive", enabled: available?.positive },
-    { name: LIST_TIC_POLARITY_LABEL.negative, value: "negative", enabled: available?.negative },
-    { name: LIST_TIC_POLARITY_LABEL.neutral, value: "neutral", enabled: available?.neutral }
+    { name: LIST_TIC_POLARITY_LABEL.positive, value: "positive", enabled: _optionalChain([available, 'optionalAccess', _675 => _675.positive]) },
+    { name: LIST_TIC_POLARITY_LABEL.negative, value: "negative", enabled: _optionalChain([available, 'optionalAccess', _676 => _676.negative]) },
+    { name: LIST_TIC_POLARITY_LABEL.neutral, value: "neutral", enabled: _optionalChain([available, 'optionalAccess', _677 => _677.neutral]) }
   ];
   const filtered = listTIC.filter((d) => d.enabled);
   if (filtered.length <= 1) {
     return null;
   }
   const listOptions = filtered;
-  const options2 = listOptions.map((d) => /* @__PURE__ */ jsx46(MenuItem11, { value: d.value, children: /* @__PURE__ */ jsx46("span", { className: classNames37(classes.txtOpt, "option-sv-bar-decimal"), children: d.name }) }, d.value));
+  const options2 = listOptions.map((d) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.MenuItem, { value: d.value, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: _classnames2.default.call(void 0, classes.txtOpt, "option-sv-bar-decimal"), children: d.name }) }, d.value));
   const onTicChange = (event) => {
     handleTicChanged(event);
   };
   const optionValues = listOptions.map((d) => d.value);
   const resolvedPolarity = optionValues.includes(polarity) ? polarity : optionValues[0];
-  return /* @__PURE__ */ jsxs36(
-    FormControl13,
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
+    _material.FormControl,
     {
-      className: classNames37(classes.fieldDecimal),
+      className: _classnames2.default.call(void 0, classes.fieldDecimal),
       variant: "outlined",
       style: { width: "110px" },
       children: [
-        /* @__PURE__ */ jsx46(InputLabel10, { id: "select-decimal-label", className: classNames37(classes.selectLabel, "select-sv-bar-label"), children: "TIC" }),
-        /* @__PURE__ */ jsx46(
-          Select11,
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.InputLabel, { id: "select-decimal-label", className: _classnames2.default.call(void 0, classes.selectLabel, "select-sv-bar-label"), children: "TIC" }),
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
+          _material.Select,
           {
             labelId: "select-decimal-label",
             label: "Decimal",
             value: resolvedPolarity,
             onChange: onTicChange,
-            className: classNames37(classes.selectInput, "input-sv-bar-decimal"),
+            className: _classnames2.default.call(void 0, classes.selectInput, "input-sv-bar-decimal"),
             children: options2
           }
         )
@@ -21064,31 +21052,31 @@ var ticSelect = (classes, hplcMsSt, handleTicChanged) => {
     }
   );
 };
-var ViewerLineRect = class extends React16.Component {
-  static defaultProps;
-  rootKlassLine;
-  rootKlassMulti;
-  rootKlassRect;
-  lineRef;
-  multiRef;
-  rectRef;
-  currentSizes;
-  resizeFrame;
-  lineSize;
-  multiSize;
-  rectSize;
-  lineFocus;
-  multiFocus;
-  rectFocus;
-  lastSeededXExtent;
+var ViewerLineRect = class extends _react2.default.Component {
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   constructor(props) {
     super(props);
     this.rootKlassLine = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
     this.rootKlassMulti = `.${LIST_ROOT_SVG_GRAPH.MULTI}`;
     this.rootKlassRect = `.${LIST_ROOT_SVG_GRAPH.RECT}`;
-    this.lineRef = React16.createRef();
-    this.multiRef = React16.createRef();
-    this.rectRef = React16.createRef();
+    this.lineRef = _react2.default.createRef();
+    this.multiRef = _react2.default.createRef();
+    this.rectRef = _react2.default.createRef();
     this.handleResize = this.handleResize.bind(this);
     this.resizeFrame = null;
     const fallback = { width: W4, height: H4 };
@@ -21130,12 +21118,12 @@ var ViewerLineRect = class extends React16.Component {
     if (!Array.isArray(sweepExtent)) return;
     const uvvisViewFeature = this.extractUvvisView();
     let uvvisSeed = [];
-    if (uvvisViewFeature?.data?.[0]) {
+    if (_optionalChain([uvvisViewFeature, 'optionalAccess', _678 => _678.data, 'optionalAccess', _679 => _679[0]])) {
       const { x, y } = uvvisViewFeature.data[0];
       uvvisSeed = toSeed(x, y);
     }
     const seededXExtent = this.maybeSeedUnionXExtent(layoutSt, uvvisSeed, ticEntities);
-    if (uvvisViewFeature?.data?.[0]) {
+    if (_optionalChain([uvvisViewFeature, 'optionalAccess', _680 => _680.data, 'optionalAccess', _681 => _681[0]])) {
       const hasLineSvg = !!document.querySelector(
         `${this.rootKlassLine} .${LIST_BRUSH_SVG_GRAPH.LINE}`
       );
@@ -21216,7 +21204,7 @@ var ViewerLineRect = class extends React16.Component {
       const curTrEndPts = convertThresEndPts(subViewFeature, threshold.value);
       const { data } = subViewFeature;
       const pageValue = parseFeaturePageValue(subViewFeature);
-      const labelValue = Number.isFinite(pageValue) ? pageValue : subViewFeature?.pageValue ?? subViewFeature?.page ?? null;
+      const labelValue = Number.isFinite(pageValue) ? pageValue : _nullishCoalesce(_nullishCoalesce(_optionalChain([subViewFeature, 'optionalAccess', _682 => _682.pageValue]), () => ( _optionalChain([subViewFeature, 'optionalAccess', _683 => _683.page]))), () => ( null));
       const currentData = data[0];
       const { x, y } = currentData;
       const subSeed = toSeed(x, y);
@@ -21348,7 +21336,7 @@ var ViewerLineRect = class extends React16.Component {
     const { sweepExtent } = zoom;
     const uvvisViewFeature = this.extractUvvisView();
     let uvvisSeed = [];
-    if (uvvisViewFeature?.data?.[0]) {
+    if (_optionalChain([uvvisViewFeature, 'optionalAccess', _684 => _684.data, 'optionalAccess', _685 => _685[0]])) {
       const currentData = uvvisViewFeature.data[0];
       const { x, y } = currentData;
       uvvisSeed = toSeed(x, y);
@@ -21386,12 +21374,12 @@ var ViewerLineRect = class extends React16.Component {
     let subSeed = [];
     let subTrEndPts = tTrEndPts;
     let subLabel = null;
-    if (subViewFeature?.data?.[0]) {
+    if (_optionalChain([subViewFeature, 'optionalAccess', _686 => _686.data, 'optionalAccess', _687 => _687[0]])) {
       const { x, y } = subViewFeature.data[0];
       subSeed = toSeed(x, y);
-      subTrEndPts = convertThresEndPts(subViewFeature, hplcMsSt?.threshold?.value);
+      subTrEndPts = convertThresEndPts(subViewFeature, _optionalChain([hplcMsSt, 'optionalAccess', _688 => _688.threshold, 'optionalAccess', _689 => _689.value]));
       const pageValue = parseFeaturePageValue(subViewFeature);
-      subLabel = Number.isFinite(pageValue) ? pageValue : subViewFeature?.pageValue ?? subViewFeature?.page ?? null;
+      subLabel = Number.isFinite(pageValue) ? pageValue : _nullishCoalesce(_nullishCoalesce(_optionalChain([subViewFeature, 'optionalAccess', _690 => _690.pageValue]), () => ( _optionalChain([subViewFeature, 'optionalAccess', _691 => _691.page]))), () => ( null));
     }
     drawMain(this.rootKlassRect, sizes.rect.width, sizes.rect.height, LIST_BRUSH_SVG_GRAPH.RECT);
     this.rectFocus.create({
@@ -21427,9 +21415,9 @@ var ViewerLineRect = class extends React16.Component {
   // would auto-fit each pane to only its own data for one visible frame.
   maybeSeedUnionXExtent(layoutSt, uvvisSeed, ticEntities) {
     const { uiSt, seedLcmsUnionExtentAct } = this.props;
-    const sweepExtent = uiSt?.zoom?.sweepExtent;
+    const sweepExtent = _optionalChain([uiSt, 'optionalAccess', _692 => _692.zoom, 'optionalAccess', _693 => _693.sweepExtent]);
     if (!Array.isArray(sweepExtent)) return null;
-    const isOursOrUnset = (entry) => !entry?.xExtent || sameXExtent(entry.xExtent, this.lastSeededXExtent);
+    const isOursOrUnset = (entry) => !_optionalChain([entry, 'optionalAccess', _694 => _694.xExtent]) || sameXExtent(entry.xExtent, this.lastSeededXExtent);
     if (!isOursOrUnset(sweepExtent[0]) || !isOursOrUnset(sweepExtent[1])) return null;
     const unionXExtent = computeLcmsUnionXExtent(layoutSt, uvvisSeed, ticEntities);
     if (!unionXExtent || sameXExtent(unionXExtent, this.lastSeededXExtent)) return null;
@@ -21462,7 +21450,7 @@ var ViewerLineRect = class extends React16.Component {
   extractSubView() {
     const { uiSt, mzEntities, hplcMsSt } = this.props;
     const { polarity } = hplcMsSt.tic;
-    const pickEntity = mzEntities?.find((ent) => getLcMsInfo(ent).polarity === polarity) || mzEntities?.[0];
+    const pickEntity = _optionalChain([mzEntities, 'optionalAccess', _695 => _695.find, 'call', _696 => _696((ent) => getLcMsInfo(ent).polarity === polarity)]) || _optionalChain([mzEntities, 'optionalAccess', _697 => _697[0]]);
     if (!pickEntity || !pickEntity.layout) return null;
     const { features } = extractParams(pickEntity, null, null);
     let featuresArr = [];
@@ -21495,13 +21483,13 @@ var ViewerLineRect = class extends React16.Component {
       onLcmsPageRequest,
       updateCurrentPageValueAct
     } = this.props;
-    const subViewerAt = uiSt?.subViewerAt;
+    const subViewerAt = _optionalChain([uiSt, 'optionalAccess', _698 => _698.subViewerAt]);
     if (!subViewerAt || !Number.isFinite(subViewerAt.x)) return;
-    const prevSubViewerAt = prevProps?.uiSt?.subViewerAt;
-    const sameClickAsBefore = prevSubViewerAt && Number.isFinite(prevSubViewerAt.x) && Math.abs(subViewerAt.x - prevSubViewerAt.x) < 1e-9 && Math.abs((subViewerAt.y ?? 0) - (prevSubViewerAt.y ?? 0)) < 1e-9;
+    const prevSubViewerAt = _optionalChain([prevProps, 'optionalAccess', _699 => _699.uiSt, 'optionalAccess', _700 => _700.subViewerAt]);
+    const sameClickAsBefore = prevSubViewerAt && Number.isFinite(prevSubViewerAt.x) && Math.abs(subViewerAt.x - prevSubViewerAt.x) < 1e-9 && Math.abs((_nullishCoalesce(subViewerAt.y, () => ( 0))) - (_nullishCoalesce(prevSubViewerAt.y, () => ( 0)))) < 1e-9;
     if (sameClickAsBefore) return;
     const { polarity } = hplcMsSt.tic;
-    const pickEntity = mzEntities?.find((ent) => getLcMsInfo(ent).polarity === polarity) || mzEntities?.[0];
+    const pickEntity = _optionalChain([mzEntities, 'optionalAccess', _701 => _701.find, 'call', _702 => _702((ent) => getLcMsInfo(ent).polarity === polarity)]) || _optionalChain([mzEntities, 'optionalAccess', _703 => _703[0]]);
     if (!pickEntity || !pickEntity.layout) return;
     const { features } = extractParams(pickEntity, null, null);
     let featuresArr = [];
@@ -21515,7 +21503,7 @@ var ViewerLineRect = class extends React16.Component {
       const value = parseFeaturePageValue(fe);
       return Number.isFinite(value) && Math.abs(value - requestedRt) < 1e-9;
     });
-    const requestRetentionTime = exactFeature?.pageSymbol ?? exactFeature?.page ?? exactFeature?.pageValue ?? requestedRt;
+    const requestRetentionTime = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([exactFeature, 'optionalAccess', _704 => _704.pageSymbol]), () => ( _optionalChain([exactFeature, 'optionalAccess', _705 => _705.page]))), () => ( _optionalChain([exactFeature, 'optionalAccess', _706 => _706.pageValue]))), () => ( requestedRt));
     const persistedRt = needsRemoteFetch ? requestedRt : findClosest(pageValues, requestedRt);
     const prevPersistedRt = hplcMsSt.tic.currentPageValue;
     if (!Number.isFinite(prevPersistedRt) || Math.abs(persistedRt - prevPersistedRt) > 1e-5) {
@@ -21545,16 +21533,16 @@ var ViewerLineRect = class extends React16.Component {
       onLcmsPageRequest
     } = this.props;
     const resolvedFeature = feature || {};
-    const hasEdit = !!resolvedFeature?.data?.[0]?.x?.length;
+    const hasEdit = !!_optionalChain([resolvedFeature, 'optionalAccess', _707 => _707.data, 'optionalAccess', _708 => _708[0], 'optionalAccess', _709 => _709.x, 'optionalAccess', _710 => _710.length]);
     const isMsLoading = isLcmsMsPageLoading(mzEntities, hplcMsSt);
     const handleTicChanged = (event) => {
       const selectedPolarity = event.target.value;
       updateTicAct({ polarity: selectedPolarity });
-      const targetEntity = ticEntities?.find((ent) => getLcMsInfo(ent).polarity === selectedPolarity);
-      if (targetEntity?.curveIdx !== void 0) {
+      const targetEntity = _optionalChain([ticEntities, 'optionalAccess', _711 => _711.find, 'call', _712 => _712((ent) => getLcMsInfo(ent).polarity === selectedPolarity)]);
+      if (_optionalChain([targetEntity, 'optionalAccess', _713 => _713.curveIdx]) !== void 0) {
         selectCurveAct(targetEntity.curveIdx);
       }
-      const rt = hplcMsSt?.tic?.currentPageValue;
+      const rt = _optionalChain([hplcMsSt, 'optionalAccess', _714 => _714.tic, 'optionalAccess', _715 => _715.currentPageValue]);
       if (typeof onLcmsPageRequest === "function") {
         onLcmsPageRequest({
           retentionTime: Number.isFinite(rt) ? rt : void 0,
@@ -21566,71 +21554,71 @@ var ViewerLineRect = class extends React16.Component {
     const handleWavelengthChange = (event) => {
       selectWavelengthAct(event);
     };
-    return /* @__PURE__ */ jsxs36(
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, 
       "div",
       {
         className: `${LIST_HOST_HOOK_CLASS.LCMS_STACK} ${classes.lcMsStackRoot}`,
         children: [
-          omitUvvisToolbarRow ? null : /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarRow, children: [
-            /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarLeft, children: [
+          omitUvvisToolbarRow ? null : /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarRow, children: [
+            /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarLeft, children: [
               zoomView(classes, 0, uiSt, zoomInAct),
               wavelengthSelect2(classes, hplcMsSt, handleWavelengthChange),
-              /* @__PURE__ */ jsx46(integration_default, {}),
-              /* @__PURE__ */ jsx46(peak_default, { feature: resolvedFeature }),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, integration_default, {}),
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, peak_default, { feature: resolvedFeature }),
               (() => {
-                const hist = hplcMsSt?.uvvisEditHistory || { past: [], future: [] };
+                const hist = _optionalChain([hplcMsSt, 'optionalAccess', _716 => _716.uvvisEditHistory]) || { past: [], future: [] };
                 const canUndo = hist.past && hist.past.length > 0;
                 const canRedo = hist.future && hist.future.length > 0;
-                return /* @__PURE__ */ jsxs36("span", { className: classes.group, style: { display: "inline-flex", alignItems: "center" }, children: [
-                  /* @__PURE__ */ jsx46(Tooltip19, { title: /* @__PURE__ */ jsx46("span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ jsx46(
+                return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, style: { display: "inline-flex", alignItems: "center" }, children: [
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
                     MuButton,
                     {
                       className: "btn-sv-bar-uvvis-undo",
                       disabled: !canUndo,
                       onClick: this.handleUvvisUndo,
-                      children: /* @__PURE__ */ jsx46(UndoIcon, { className: classes.icon })
+                      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Undo2.default, { className: classes.icon })
                     }
                   ) }),
-                  /* @__PURE__ */ jsx46(Tooltip19, { title: /* @__PURE__ */ jsx46("span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ jsx46(
+                  /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
                     MuButton,
                     {
                       className: "btn-sv-bar-uvvis-redo",
                       disabled: !canRedo,
                       onClick: this.handleUvvisRedo,
-                      children: /* @__PURE__ */ jsx46(RedoIcon, { className: classes.icon })
+                      children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Redo2.default, { className: classes.icon })
                     }
                   ) })
                 ] });
               })()
             ] }),
-            /* @__PURE__ */ jsx46("div", { className: classes.lcMsToolbarRight })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarRight })
           ] }),
-          /* @__PURE__ */ jsx46("div", { className: LIST_ROOT_SVG_GRAPH.LINE, ref: this.lineRef }),
-          /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarRow, children: [
-            /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarLeft, children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_ROOT_SVG_GRAPH.LINE, ref: this.lineRef }),
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarRow, children: [
+            /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarLeft, children: [
               zoomView(classes, 1, uiSt, zoomInAct),
               ticSelect(classes, hplcMsSt, handleTicChanged),
-              /* @__PURE__ */ jsx46("span", { style: { display: "inline-flex" }, children: /* @__PURE__ */ jsx46(peak_group_default, { feature: resolvedFeature, graphIndex: 1 }) })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { style: { display: "inline-flex" }, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, peak_group_default, { feature: resolvedFeature, graphIndex: 1 }) })
             ] }),
-            /* @__PURE__ */ jsx46("div", { className: classes.lcMsToolbarRight })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarRight })
           ] }),
-          /* @__PURE__ */ jsx46("div", { className: LIST_ROOT_SVG_GRAPH.MULTI, ref: this.multiRef }),
-          /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarRow, children: [
-            /* @__PURE__ */ jsxs36("div", { className: classes.lcMsToolbarLeft, children: [
+          /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_ROOT_SVG_GRAPH.MULTI, ref: this.multiRef }),
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarRow, children: [
+            /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.lcMsToolbarLeft, children: [
               zoomView(classes, 2, uiSt, zoomInAct),
-              /* @__PURE__ */ jsx46(r03_threshold_default, { feature: resolvedFeature, hasEdit })
+              /* @__PURE__ */ _jsxruntime.jsx.call(void 0, r03_threshold_default, { feature: resolvedFeature, hasEdit })
             ] }),
-            /* @__PURE__ */ jsx46("div", { className: classes.lcMsToolbarRight })
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsToolbarRight })
           ] }),
-          /* @__PURE__ */ jsxs36("div", { className: `${LIST_HOST_HOOK_CLASS.LCMS_GRAPH_PANEL} ${classes.lcMsGraphPanel}`, children: [
-            /* @__PURE__ */ jsx46("div", { className: LIST_ROOT_SVG_GRAPH.RECT, ref: this.rectRef }),
-            isMsLoading ? /* @__PURE__ */ jsx46(
+          /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: `${LIST_HOST_HOOK_CLASS.LCMS_GRAPH_PANEL} ${classes.lcMsGraphPanel}`, children: [
+            /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_ROOT_SVG_GRAPH.RECT, ref: this.rectRef }),
+            isMsLoading ? /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
               "div",
               {
                 className: classes.lcMsLoadingOverlay,
                 "data-testid": "lcms-ms-loading",
                 "aria-label": "Loading MS spectrum",
-                children: /* @__PURE__ */ jsx46("div", { className: classes.lcMsLoadingIndicator, children: /* @__PURE__ */ jsx46(CircularProgress3, { size: 28 }) })
+                children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: classes.lcMsLoadingIndicator, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.CircularProgress, { size: 28 }) })
               }
             ) : null
           ] })
@@ -21657,7 +21645,7 @@ var mapStateToProps40 = (state, props) => ({
   integrationSt: state.integration.present,
   sweepExtentSt: state.ui.sweepExtent
 });
-var mapDispatchToProps37 = (dispatch) => bindActionCreators38({
+var mapDispatchToProps37 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   resetAllAct: resetAll5,
   clickUiTargetAct: clickUiTarget2,
   selectUiSweepAct: selectUiSweep2,
@@ -21671,23 +21659,23 @@ var mapDispatchToProps37 = (dispatch) => bindActionCreators38({
   uvvisRedoAct: uvvisRedo2,
   seedLcmsUnionExtentAct: seedLcmsUnionExtent
 }, dispatch);
-var d3_line_rect_default = compose5(
-  connect42(mapStateToProps40, mapDispatchToProps37),
+var d3_line_rect_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps40, mapDispatchToProps37),
   with_styles_default(styles33)
 )(ViewerLineRect);
 
 // src/components/lc_ms_uv_tools_bar.tsx
-import { connect as connect43 } from "react-redux";
-import { bindActionCreators as bindActionCreators39, compose as compose6 } from "redux";
-import classNames38 from "classnames";
-import {
-  Tooltip as Tooltip20
-} from "@mui/material";
-import ZoomInOutlinedIcon3 from "@mui/icons-material/ZoomInOutlined";
-import FindReplaceOutlinedIcon3 from "@mui/icons-material/FindReplaceOutlined";
-import UndoIcon2 from "@mui/icons-material/Undo";
-import RedoIcon2 from "@mui/icons-material/Redo";
-import { Fragment as Fragment4, jsx as jsx47, jsxs as jsxs37 } from "react/jsx-runtime";
+
+
+
+
+
+
+
+
+
+
+
 var styles34 = () => Object.assign(
   {},
   commonStyle
@@ -21712,24 +21700,24 @@ var zoomView2 = (classes, graphIndex, uiSt, zoomInAct) => {
   const { zoom } = uiSt;
   const { sweepTypes } = zoom;
   const isZoomFocus = sweepTypes[graphIndex] === LIST_UI_SWEEP_TYPE.ZOOMIN;
-  return /* @__PURE__ */ jsxs37("span", { className: classes.group, "data-testid": "Zoom", children: [
-    /* @__PURE__ */ jsx47(Tooltip20, { title: /* @__PURE__ */ jsx47("span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ jsx47(
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, "data-testid": "Zoom", children: [
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Zoom In" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
-        className: classNames38(
+        className: _classnames2.default.call(void 0, 
           focusStyle(isZoomFocus, classes),
           "btn-sv-bar-zoomin"
         ),
         onClick: onSweepZoomIn,
-        children: /* @__PURE__ */ jsx47(ZoomInOutlinedIcon3, { className: classNames38(classes.icon, classes.iconWp) })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _ZoomInOutlined2.default, { className: _classnames2.default.call(void 0, classes.icon, classes.iconWp) })
       }
     ) }),
-    /* @__PURE__ */ jsx47(Tooltip20, { title: /* @__PURE__ */ jsx47("span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ jsx47(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Reset Zoom" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       MuButton,
       {
         className: "btn-sv-bar-zoomreset",
         onClick: onSweepZoomReset,
-        children: /* @__PURE__ */ jsx47(FindReplaceOutlinedIcon3, { className: classes.icon })
+        children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _FindReplaceOutlined2.default, { className: classes.icon })
       }
     ) })
   ] });
@@ -21751,31 +21739,31 @@ var LcMsUvToolsBar = ({
   const handleWavelengthChange = (event) => {
     selectWavelengthAct(event);
   };
-  const hist = hplcMsSt?.uvvisEditHistory || { past: [], future: [] };
+  const hist = _optionalChain([hplcMsSt, 'optionalAccess', _717 => _717.uvvisEditHistory]) || { past: [], future: [] };
   const canUndo = hist.past && hist.past.length > 0;
   const canRedo = hist.future && hist.future.length > 0;
-  return /* @__PURE__ */ jsxs37(Fragment4, { children: [
+  return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _jsxruntime.Fragment, { children: [
     zoomView2(classes, 0, uiSt, zoomInAct),
     wavelengthSelect3(classes, hplcMsSt, handleWavelengthChange),
-    /* @__PURE__ */ jsx47(integration_default, {}),
-    /* @__PURE__ */ jsx47(peak_default, { feature: feature || {} }),
-    /* @__PURE__ */ jsxs37("span", { className: classes.group, style: { display: "inline-flex", alignItems: "center" }, children: [
-      /* @__PURE__ */ jsx47(Tooltip20, { title: /* @__PURE__ */ jsx47("span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ jsx47(
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, integration_default, {}),
+    /* @__PURE__ */ _jsxruntime.jsx.call(void 0, peak_default, { feature: feature || {} }),
+    /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "span", { className: classes.group, style: { display: "inline-flex", alignItems: "center" }, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Undo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         MuButton,
         {
           className: "btn-sv-bar-uvvis-undo",
           disabled: !canUndo,
           onClick: () => uvvisUndoAct(),
-          children: /* @__PURE__ */ jsx47(UndoIcon2, { className: classes.icon })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Undo2.default, { className: classes.icon })
         }
       ) }),
-      /* @__PURE__ */ jsx47(Tooltip20, { title: /* @__PURE__ */ jsx47("span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ jsx47(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Tooltip, { title: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "span", { className: "txt-sv-tp", children: "Redo" }), children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         MuButton,
         {
           className: "btn-sv-bar-uvvis-redo",
           disabled: !canRedo,
           onClick: () => uvvisRedoAct(),
-          children: /* @__PURE__ */ jsx47(RedoIcon2, { className: classes.icon })
+          children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _Redo2.default, { className: classes.icon })
         }
       ) })
     ] })
@@ -21784,26 +21772,26 @@ var LcMsUvToolsBar = ({
 var mapStateToProps41 = (state) => {
   const { curveIdx, listCurves } = state.curve;
   const entity = listCurves[curveIdx];
-  const displayFeature = entity?.feature || listCurves[0]?.feature || listCurves[0]?.features?.[0] || {};
+  const displayFeature = _optionalChain([entity, 'optionalAccess', _718 => _718.feature]) || _optionalChain([listCurves, 'access', _719 => _719[0], 'optionalAccess', _720 => _720.feature]) || _optionalChain([listCurves, 'access', _721 => _721[0], 'optionalAccess', _722 => _722.features, 'optionalAccess', _723 => _723[0]]) || {};
   return {
     uiSt: state.ui,
     hplcMsSt: state.hplcMs,
     feature: displayFeature
   };
 };
-var mapDispatchToProps38 = (dispatch) => bindActionCreators39({
+var mapDispatchToProps38 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   zoomInAct: setUiSweepType,
   selectWavelengthAct: selectWavelength,
   uvvisUndoAct: uvvisUndo2,
   uvvisRedoAct: uvvisRedo2
 }, dispatch);
-var lc_ms_uv_tools_bar_default = compose6(
-  connect43(mapStateToProps41, mapDispatchToProps38),
+var lc_ms_uv_tools_bar_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps41, mapDispatchToProps38),
   with_styles_default(styles34)
 )(LcMsUvToolsBar);
 
 // src/components/hplc_viewer.tsx
-import { jsx as jsx48, jsxs as jsxs38 } from "react/jsx-runtime";
+
 var styles35 = () => ({
   root: {
     flexGrow: 1
@@ -21817,9 +21805,9 @@ var styles35 = () => ({
   }
 });
 var TypedPanelViewer2 = panel_default;
-var HPLCViewer = class extends React17.Component {
+var HPLCViewer = class extends _react2.default.Component {
   // eslint-disable-line
-  static defaultProps;
+  
   render() {
     const {
       classes = {},
@@ -21839,18 +21827,18 @@ var HPLCViewer = class extends React17.Component {
       forecast,
       onLcmsPageRequest
     } = this.props;
-    if (!entities || entities.length === 0) return /* @__PURE__ */ jsx48("div", {});
+    if (!entities || entities.length === 0) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
     const { curveIdx } = curveState;
     const entity = entities[curveIdx];
-    if (!entity) return /* @__PURE__ */ jsx48("div", {});
+    if (!entity) return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", {});
     const { feature, topic } = entity || {};
     const { ticEntities, uvvisEntities, mzEntities } = splitAndReindexEntities(entities);
-    const displayFeature = feature || entities[0]?.feature || entities[0]?.features?.[0] || {};
-    const hasEdit = !!displayFeature?.data?.[0]?.x?.length;
+    const displayFeature = feature || _optionalChain([entities, 'access', _724 => _724[0], 'optionalAccess', _725 => _725.feature]) || _optionalChain([entities, 'access', _726 => _726[0], 'optionalAccess', _727 => _727.features, 'optionalAccess', _728 => _728[0]]) || {};
+    const hasEdit = !!_optionalChain([displayFeature, 'optionalAccess', _729 => _729.data, 'optionalAccess', _730 => _730[0], 'optionalAccess', _731 => _731.x, 'optionalAccess', _732 => _732.length]);
     const { integrations } = integrationState;
     const currentIntegration = integrations[curveIdx];
-    return /* @__PURE__ */ jsxs38("div", { className: classes.root, children: [
-      /* @__PURE__ */ jsx48(
+    return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { className: classes.root, children: [
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         cmd_bar_default,
         {
           feature: displayFeature,
@@ -21860,19 +21848,19 @@ var HPLCViewer = class extends React17.Component {
           editorOnly,
           hideThreshold: true,
           hideMainEditTools: true,
-          prependLcMsToolbar: /* @__PURE__ */ jsx48(lc_ms_uv_tools_bar_default, {})
+          prependLcMsToolbar: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, lc_ms_uv_tools_bar_default, {})
         }
       ),
-      /* @__PURE__ */ jsx48("div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ jsxs38(Grid6, { container: true, children: [
-        /* @__PURE__ */ jsx48(Grid6, { item: true, xs: 9, children: /* @__PURE__ */ jsx48(
+      /* @__PURE__ */ _jsxruntime.jsx.call(void 0, "div", { className: LIST_HOST_HOOK_CLASS.EDITOR_ROOT, children: /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, _material.Grid, { container: true, children: [
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 9, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
           d3_line_rect_default,
           {
             ticEntities,
             uvvisEntities,
             mzEntities,
             topic,
-            xLabel: displayFeature?.xUnit || "",
-            yLabel: displayFeature?.yUnit || "",
+            xLabel: _optionalChain([displayFeature, 'optionalAccess', _733 => _733.xUnit]) || "",
+            yLabel: _optionalChain([displayFeature, 'optionalAccess', _734 => _734.yUnit]) || "",
             feature: displayFeature,
             jcampIdx: curveIdx,
             hplcMsSt: hplcMsState,
@@ -21881,7 +21869,7 @@ var HPLCViewer = class extends React17.Component {
             onLcmsPageRequest
           }
         ) }),
-        /* @__PURE__ */ jsx48(Grid6, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ jsx48(
+        /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.Grid, { item: true, xs: 3, ...{ align: "center" }, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
           TypedPanelViewer2,
           {
             entities,
@@ -21920,20 +21908,20 @@ var mapStateToProps42 = (state) => ({
   integrationState: state.integration.present,
   hplcMsState: state.hplcMs
 });
-var hplc_viewer_default = compose7(
-  connect44(mapStateToProps42),
+var hplc_viewer_default = _redux.compose.call(void 0, 
+  _reactredux.connect.call(void 0, mapStateToProps42),
   with_styles_default(styles35)
 )(HPLCViewer);
 
 // src/layer_init.tsx
-import { jsx as jsx49 } from "react/jsx-runtime";
+
 var hasActiveZoom2 = (sweepExtent) => {
   if (!sweepExtent) return false;
   return !!(sweepExtent.xExtent || sweepExtent.yExtent);
 };
 var styles36 = () => ({});
-var isUnrecognized = (entity) => !entity?.layout || format_default.isPlainLayout(entity.layout);
-var datasetIdOf = (entity) => entity?.idDt ?? entity?.id ?? entity?.datasetId;
+var isUnrecognized = (entity) => !_optionalChain([entity, 'optionalAccess', _735 => _735.layout]) || format_default.isPlainLayout(entity.layout);
+var datasetIdOf = (entity) => _nullishCoalesce(_nullishCoalesce(_optionalChain([entity, 'optionalAccess', _736 => _736.idDt]), () => ( _optionalChain([entity, 'optionalAccess', _737 => _737.id]))), () => ( _optionalChain([entity, 'optionalAccess', _738 => _738.datasetId])));
 var sameDatasetAs = (prevEntity, entity) => {
   const prevId = datasetIdOf(prevEntity);
   const nextId = datasetIdOf(entity);
@@ -21941,10 +21929,10 @@ var sameDatasetAs = (prevEntity, entity) => {
 };
 var requestsInvertedY = (entity) => {
   const { features } = entity || {};
-  const list = Array.isArray(features) ? features : [features?.editPeak, features?.autoPeak, features?.[0]];
-  return list.some((feature) => feature?.invertedY === true);
+  const list = Array.isArray(features) ? features : [_optionalChain([features, 'optionalAccess', _739 => _739.editPeak]), _optionalChain([features, 'optionalAccess', _740 => _740.autoPeak]), _optionalChain([features, 'optionalAccess', _741 => _741[0]])];
+  return list.some((feature) => _optionalChain([feature, 'optionalAccess', _742 => _742.invertedY]) === true);
 };
-var LayerInit = class extends React18.Component {
+var LayerInit = class extends _react2.default.Component {
   constructor(props) {
     super(props);
     const { sweepExtent, restoreSweepExtentAct } = props;
@@ -21987,8 +21975,8 @@ var LayerInit = class extends React18.Component {
   normChange(prevProps, entityChanged) {
     const { entity, multiEntities, clearHplcMsStateAct } = this.props;
     if (entityChanged) {
-      const prevIsLcms = format_default.isLCMsLayout(prevProps.entity?.layout);
-      const nextIsLcms = format_default.isLCMsLayout(entity?.layout);
+      const prevIsLcms = format_default.isLCMsLayout(_optionalChain([prevProps, 'access', _743 => _743.entity, 'optionalAccess', _744 => _744.layout]));
+      const nextIsLcms = format_default.isLCMsLayout(_optionalChain([entity, 'optionalAccess', _745 => _745.layout]));
       const lcmsSessionActive = prevIsLcms && nextIsLcms && Array.isArray(multiEntities) && isLcMsGroup(multiEntities);
       if ((prevIsLcms || nextIsLcms) && !lcmsSessionActive) {
         const prevSig = entitySignature(prevProps.entity);
@@ -22091,11 +22079,11 @@ var LayerInit = class extends React18.Component {
     const lcmsCurveMeta = () => {
       const uvvisFromMulti = Array.isArray(multiEntities) ? multiEntities.find((e) => getLcMsInfo(e).kind === "uvvis") : null;
       const mzFromMulti = Array.isArray(multiEntities) ? multiEntities.find((e) => getLcMsInfo(e).kind === "mz") : null;
-      const idDt = uvvisFromMulti?.idDt ?? uvvisFromMulti?.id ?? uvvisFromMulti?.datasetId ?? entity?.idDt ?? entity?.id ?? entity?.datasetId ?? null;
-      const lcmsUvvisWavelength = entity?.lcms_uvvis_wavelength ?? entity?.lcmsUvvisWavelength ?? uvvisFromMulti?.lcms_uvvis_wavelength ?? uvvisFromMulti?.lcmsUvvisWavelength;
-      const lcmsMzPage = entity?.lcms_mz_page ?? entity?.lcmsMzPage ?? mzFromMulti?.lcms_mz_page ?? mzFromMulti?.lcmsMzPage ?? uvvisFromMulti?.lcms_mz_page ?? uvvisFromMulti?.lcmsMzPage;
+      const idDt = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([uvvisFromMulti, 'optionalAccess', _746 => _746.idDt]), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _747 => _747.id]))), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _748 => _748.datasetId]))), () => ( _optionalChain([entity, 'optionalAccess', _749 => _749.idDt]))), () => ( _optionalChain([entity, 'optionalAccess', _750 => _750.id]))), () => ( _optionalChain([entity, 'optionalAccess', _751 => _751.datasetId]))), () => ( null));
+      const lcmsUvvisWavelength = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([entity, 'optionalAccess', _752 => _752.lcms_uvvis_wavelength]), () => ( _optionalChain([entity, 'optionalAccess', _753 => _753.lcmsUvvisWavelength]))), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _754 => _754.lcms_uvvis_wavelength]))), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _755 => _755.lcmsUvvisWavelength])));
+      const lcmsMzPage = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([entity, 'optionalAccess', _756 => _756.lcms_mz_page]), () => ( _optionalChain([entity, 'optionalAccess', _757 => _757.lcmsMzPage]))), () => ( _optionalChain([mzFromMulti, 'optionalAccess', _758 => _758.lcms_mz_page]))), () => ( _optionalChain([mzFromMulti, 'optionalAccess', _759 => _759.lcmsMzPage]))), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _760 => _760.lcms_mz_page]))), () => ( _optionalChain([uvvisFromMulti, 'optionalAccess', _761 => _761.lcmsMzPage])));
       const mzInfo = mzFromMulti ? getLcMsInfo(mzFromMulti) : null;
-      const lcmsPolarity = entity?.lcms_polarity ?? entity?.lcmsPolarity ?? entity?.ticPolarity ?? mzFromMulti?.lcms_polarity ?? mzFromMulti?.lcmsPolarity ?? (mzInfo?.kind === "mz" ? mzInfo.polarity : null);
+      const lcmsPolarity = _nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_nullishCoalesce(_optionalChain([entity, 'optionalAccess', _762 => _762.lcms_polarity]), () => ( _optionalChain([entity, 'optionalAccess', _763 => _763.lcmsPolarity]))), () => ( _optionalChain([entity, 'optionalAccess', _764 => _764.ticPolarity]))), () => ( _optionalChain([mzFromMulti, 'optionalAccess', _765 => _765.lcms_polarity]))), () => ( _optionalChain([mzFromMulti, 'optionalAccess', _766 => _766.lcmsPolarity]))), () => ( (_optionalChain([mzInfo, 'optionalAccess', _767 => _767.kind]) === "mz" ? mzInfo.polarity : null)));
       const out = {};
       if (idDt != null) out.idDt = idDt;
       if (lcmsUvvisWavelength != null && lcmsUvvisWavelength !== "") {
@@ -22154,7 +22142,7 @@ var LayerInit = class extends React18.Component {
     } = this.props;
     const { layout } = entity;
     const hasMultiEntities = Array.isArray(multiEntities) && multiEntities.length > 0;
-    const hasLcmsEntity = hasMultiEntities && multiEntities.some((multiEntity) => format_default.isLCMsLayout(multiEntity?.layout));
+    const hasLcmsEntity = hasMultiEntities && multiEntities.some((multiEntity) => format_default.isLCMsLayout(_optionalChain([multiEntity, 'optionalAccess', _768 => _768.layout])));
     const isDetectedLcmsGroup = hasLcmsEntity && isLcMsGroup(multiEntities);
     const isLcms = hasMultiEntities ? isDetectedLcmsGroup : format_default.isLCMsLayout(layout);
     const target = isLcms ? null : entity.spectra && Array.isArray(entity.spectra) && entity.spectra[0] || null;
@@ -22162,7 +22150,7 @@ var LayerInit = class extends React18.Component {
     const yyLabel = !yLabel && yLabel === "" && target && target.yUnit ? `Y (${target.yUnit})` : yLabel;
     const isMultiSpectra = Array.isArray(multiEntities) && multiEntities.length > 1;
     if (isLcms) {
-      return /* @__PURE__ */ jsx49(
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         hplc_viewer_default,
         {
           entityFileNames,
@@ -22179,7 +22167,7 @@ var LayerInit = class extends React18.Component {
       );
     }
     if (isMultiSpectra) {
-      return /* @__PURE__ */ jsx49(
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         multi_jcamps_viewer_default,
         {
           multiEntities,
@@ -22197,7 +22185,7 @@ var LayerInit = class extends React18.Component {
       );
     }
     if (format_default.isCyclicVoltaLayout(layout)) {
-      return /* @__PURE__ */ jsx49(
+      return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
         multi_jcamps_viewer_default,
         {
           multiEntities: [entity],
@@ -22214,7 +22202,7 @@ var LayerInit = class extends React18.Component {
         }
       );
     }
-    return /* @__PURE__ */ jsx49(
+    return /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
       layer_prism_default,
       {
         entity,
@@ -22238,7 +22226,7 @@ var LayerInit = class extends React18.Component {
 var mapStateToProps43 = (state) => ({
   layoutSt: state.layout
 });
-var mapDispatchToProps39 = (dispatch) => bindActionCreators40({
+var mapDispatchToProps39 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   resetInitCommonAct: resetInitCommon2,
   resetInitNmrAct: resetInitNmr3,
   resetInitMsAct: resetInitMs,
@@ -22261,7 +22249,7 @@ LayerInit.defaultProps = {
   sweepExtent: void 0,
   onLcmsPageRequest: null
 };
-var layer_init_default = connect45(mapStateToProps43, mapDispatchToProps39)(with_styles_default(styles36)(LayerInit));
+var layer_init_default = _reactredux.connect.call(void 0, mapStateToProps43, mapDispatchToProps39)(with_styles_default(styles36)(LayerInit));
 
 // src/helpers/integration_jcamp.ts
 var formatNumber = (value) => {
@@ -22327,12 +22315,12 @@ var FN = Object.assign(
 var fn_default = FN;
 
 // src/app.tsx
-import { jsx as jsx50 } from "react/jsx-runtime";
-var sagaMiddleware = createSagaMiddleware();
+
+var sagaMiddleware = _reduxsaga2.default.call(void 0, );
 var middlewares = [sagaMiddleware];
-var store = compose8(
-  applyMiddleware(...middlewares)
-)(createStore)(reducers_default);
+var store = _redux.compose.call(void 0, 
+  _redux.applyMiddleware.call(void 0, ...middlewares)
+)((0, _redux.createStore))(reducers_default);
 try {
   sagaMiddleware.run(rootSaga);
 } catch (error2) {
@@ -22371,7 +22359,7 @@ var SpectraEditor = ({
   curveIdx,
   sweepExtent,
   onLcmsPageRequest = null
-}) => /* @__PURE__ */ jsx50(Provider, { store, children: /* @__PURE__ */ jsx50(StyledEngineProvider2, { injectFirst: true, children: /* @__PURE__ */ jsx50(
+}) => /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _reactredux.Provider, { store, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, _material.StyledEngineProvider, { injectFirst: true, children: /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
   layer_init_default,
   {
     entity,
@@ -22397,10 +22385,10 @@ var SpectraEditor = ({
   }
 ) }) });
 
-export {
-  LIST_HOST_HOOK_CLASS,
-  with_styles_default,
-  fn_default,
-  store,
-  SpectraEditor
-};
+
+
+
+
+
+
+exports.LIST_HOST_HOOK_CLASS = LIST_HOST_HOOK_CLASS; exports.with_styles_default = with_styles_default; exports.fn_default = fn_default; exports.store = store; exports.SpectraEditor = SpectraEditor;
