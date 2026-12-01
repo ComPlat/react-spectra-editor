@@ -8,55 +8,57 @@ under [`src/standalone/`](../src/standalone), and always uses this package's edi
 ## Using it
 
 ```js
-import { ChemSpectraClient } from '@complat/react-spectra-editor/dist/standalone';
+import { ChemSpectraClient } from '@complat/react-spectra-editor/standalone';
 
 <ChemSpectraClient />            // full page: molfile, spectrum and prediction inputs
 <ChemSpectraClient editorOnly /> // spectrum input only
 ```
 
-- It is a separate entry point. The main entry (`dist/app.js`) loads nothing from
+`@complat/react-spectra-editor/dist/standalone` is kept in `package.json` `"exports"` as a compatibility alias.
+
+- It is a separate entry point. The main entry (`dist/app.mjs` / `dist/app.cjs`) loads nothing from
   `standalone/`, so hosts that embed only the editor are unaffected.
 - It talks to a [chem-spectra-app](https://github.com/ComPlat/chem-spectra-app) backend on the
-  same origin: run it with `yarn start` (below), which proxies the backend calls.
+  same origin: run it with `pnpm start` (below), which proxies the backend calls.
 - It accepts files up to 200 MB.
-- It ships no CSS: nothing under `src/standalone/` may import a stylesheet, because babel does
-  not copy `.css` into `dist/` and the import would break a host's build.
+- It ships no CSS: nothing under `src/standalone/` may import a stylesheet, so the published
+  library bundle has no CSS side-effect imports that would break a host's build.
 
 ## Running it locally
 
-`yarn start` serves the page against the chem-spectra-app at `CHEM_SPECTRA_APP_URL`, and proxies
-the backend calls to it. The URL is required: without it, `yarn start` stops and says so.
+`pnpm start` serves the page against the chem-spectra-app at `CHEM_SPECTRA_APP_URL`, and proxies
+the backend calls to it. The URL is required: without it, `pnpm start` stops and says so.
 
 ```bash
-CHEM_SPECTRA_APP_URL=http://localhost:3007 yarn start
-CHEM_SPECTRA_APP_URL=https://your-backend PORT=4010 yarn start
-CHEM_SPECTRA_APP_URL=http://localhost:3007 CHEM_SPECTRA_EDITOR_ONLY=true yarn start
+CHEM_SPECTRA_APP_URL=http://localhost:3007 pnpm start
+CHEM_SPECTRA_APP_URL=https://your-backend PORT=4010 pnpm start
+CHEM_SPECTRA_APP_URL=http://localhost:3007 CHEM_SPECTRA_EDITOR_ONLY=true pnpm start
 ```
 
 The page is on port 4000 unless `PORT` is set (chem-spectra-app's `just serve` also uses 4000,
 so set `PORT` when running both that way). `CHEM_SPECTRA_EDITOR_ONLY=true` serves the
 `editorOnly` variant.
 
-`yarn start:dev` serves the editor dev page instead: the editor with the test fixtures as sample
+`pnpm start:dev` serves the editor dev page instead: the editor with the test fixtures as sample
 spectra and host callbacks that only log, for developing the editor and for the Cypress specs.
 
 How it fits together, all dev-server only and never compiled into `dist/`:
 
-- [`scripts/start.js`](../scripts/start.js) picks the page. react-scripts only passes `REACT_APP_*`
-  variables to the page, so it sets `REACT_APP_PAGE`.
-- [`src/index.js`](../src/index.js) loads [`src/standalone_page.js`](../src/standalone_page.js) or
-  [`src/dev/index.js`](../src/dev/index.js) with a dynamic `import()`, so each page's bundle holds only
-  its own code; the client's has none of the sample spectra.
-- [`src/setupProxy.js`](../src/setupProxy.js) forwards `/api/v1/chemspectra` to
-  `CHEM_SPECTRA_APP_URL`, for the client's start only.
+- [`scripts/start.js`](../scripts/start.js) picks the page and sets `VITE_PAGE` (Vite exposes
+  `VITE_*` variables to client code).
+- [`src/index.ts`](../src/index.ts) loads [`src/standalone_page.tsx`](../src/standalone_page.tsx) or
+  [`src/dev/index.tsx`](../src/dev/index.tsx) with a dynamic `import()`, so each page's bundle holds
+  only its own code; the client's has none of the sample spectra.
+- [`vite.config.mjs`](../vite.config.mjs) forwards `/api/v1/chemspectra` to
+  `CHEM_SPECTRA_APP_URL` with `requestTimeout = 0`, for the client's start only.
 
 ## How it is built
 
 | Part | Files | Role |
 |---|---|---|
-| Entry | `index.js`, `store.js` | `ChemSpectraClient` and `createClientStore()`. The store and its root saga are created on the first render, once per page, not on import. |
-| Page | `frame.js`, `components/input_*.js`, `notice.js`, `loading.js` | Dropzones for the spectrum, molfile and prediction JSON, the submit form, notices and the loading overlay. |
-| Editor host | `components/content.js` | Renders `SpectraEditor` with the converted file, builds its `operations`, `forecast` and `others`, and shows written peaks or multiplicities in a text area. |
+| Entry | `index.tsx`, `store.ts` | `ChemSpectraClient` and `createClientStore()`. The store and its root saga are created on the first render, once per page, not on import. |
+| Page | `frame.tsx`, `components/input_*.tsx`, `notice.tsx`, `loading.tsx` | Dropzones for the spectrum, molfile and prediction JSON, the submit form, notices and the loading overlay. |
+| Editor host | `components/content.tsx` | Renders `SpectraEditor` with the converted file, builds its `operations`, `forecast` and `others`, and shows written peaks or multiplicities in a text area. |
 | State | `reducers/` | `file`, `mol`, `predict`, `desc`, `jcamp` (comparison spectra), `notice`, `loading`, `form`. |
 | Effects | `sagas/`, `fetchers/` | Upload checks and every backend call. |
 
@@ -84,7 +86,7 @@ unit tests pin this list field by field.
 - **Operations** (write peaks, write multiplicity, save) receive the Submit payload
   `{ spectra_list: [perCurvePayload, ...], curveSt: { curveIdx } }`. In each per-curve payload
   the shift, integration and multiplicity are the selected entry, not whole lists.
-  `resolveOperationParams` in `content.js` picks the selected curve and rebuilds the index-keyed
+  `resolveOperationParams` in `content.tsx` picks the selected curve and rebuilds the index-keyed
   lists the formatting helpers expect.
 - **Save** posts the selected curve's own integration and multiplicity entry, which is what
   chem-spectra-app reads. A curve the editor holds no entry for is posted as `{}` (none), never

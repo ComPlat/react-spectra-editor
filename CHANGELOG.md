@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Breaking (planned for v2.0.0)
+- **Strict `package.json` `"exports"` map**: Only `.`, `./standalone`, `./dist/standalone` (compatibility alias), and `./package.json` are exported. Deep imports into internal `dist/*` files are blocked with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- **`chemotion_ELN` upgrade note**: When upgrading `chemotion_ELN` to v2.0.0, remove lines 44–51 of `chemotion_ELN/package_postinstall.sh` (which `require.resolve`d eight internal `dist/*.js` files to `sed`-patch `const d3 = require('d3');`). `d3` is now imported as native ESM throughout `src/`.
+- **Dual ESM + CJS library build**: Replaced per-file Babel transpilation with `tsup`, emitting bundled ESM (`.mjs`), CJS (`.cjs`), and TypeScript declarations (`.d.ts` / `.d.mts`) in `dist/`. Note: raw Node native ESM without a bundler should consume the CJS entry or bundle through Vite/Webpack/esbuild because `@mui/material@5` does not define package `"exports"`.
+- **Node 24 LTS & pnpm**: Bumped `.nvmrc` to Node `24.23.0` and switched repository development from Yarn 1 to Corepack-managed `pnpm@12.25.1`.
+
+### Added
+- **React 18 support alongside React 17**: Expanded `peerDependencies` to `"react": "^17.0.2 || ^18.0.0"` and `"react-dom": "^17.0.2 || ^18.0.0"` with zero React 18-only APIs in `dist/`. Unit tests run on React 18.3 + `@testing-library/react@16`, and `pnpm smoke:react17` verifies packed-tarball consumption on React 17.0.2.
+- **Full TypeScript migration**: Migrated all source and test files (`.ts` / `.tsx`, `strict: true`, `pnpm typecheck`) and published `.d.ts` / `.d.mts` declarations.
+- Implemented unit test coverage for `carbonFeatures`, `InitScale`, `MountZoom`, and `calcMpyComplat`.
+
+### Changed
+- Replaced Create React App (`react-scripts`) and Jest 27 with **Vite 8** and **Vitest 5**; removed unused Enzyme dependencies.
+- Replaced deprecated `@mui/styles` with an Emotion-backed `withStyles` helper (`src/helpers/with_styles.tsx`) and `@mui/material/styles` `styled()`.
+- Migrated ESLint 8 (`eslint-config-airbnb`) to **ESLint 9** flat config (`eslint.config.mjs`).
+- Upgraded GitHub Actions workflows to `ubuntu-26.04`, Node 24 LTS, `pnpm`, latest action majors (`actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, `cypress-io/github-action@v7`), and Cypress 14.5.4 with `browser: chrome` (Cypress 15+/16+ npm tarballs include non-UTF-8 PAX extended headers rejected by `pnpm@12`).
+
 ## [1.9.0] - 2026-12-02
 
 ### Added

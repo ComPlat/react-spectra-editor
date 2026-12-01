@@ -9,19 +9,19 @@ An editor to view and edit chemical spectra: NMR, IR, Raman, UV/VIS, MS, LC/MS, 
 ### Usage
 
 #### Installing from npm
-With yarn
+With pnpm
 ```
-$ yarn add @complat/react-spectra-editor
+$ pnpm add @complat/react-spectra-editor
 ```
 
-Or with npm
+Or with npm / yarn
 ```
 $ npm i @complat/react-spectra-editor
 ```
 
 #### Installing from github source
 ```
-$ yarn add https://github.com/ComPlat/react-spectra-editor
+$ pnpm add https://github.com/ComPlat/react-spectra-editor
 ```
 
 #### Allows users manual edit spectra's description
@@ -31,15 +31,15 @@ $ yarn add https://github.com/ComPlat/react-spectra-editor
 #### Editor dev page
 For developing the editor: the editor with built-in sample spectra, and host callbacks that only log. No backend needed. It is what the E2E tests open.
 ```
-$ yarn install
+$ pnpm install
 
-$ yarn start:dev                                          # http://localhost:3000
+$ pnpm start:dev                                          # http://localhost:3000
 ```
 
 #### Standalone ChemSpectra client
-The ChemSpectra upload page (spectrum, molfile and prediction-JSON inputs around the editor), formerly published as `@complat/chem-spectra-client`, ships with the editor as a separate entry point. The main entry does not load it.
+The ChemSpectra upload page (spectrum, molfile and prediction-JSON inputs around the editor), formerly published as `@complat/chem-spectra-client`, ships with the editor as a separate entry point (`@complat/react-spectra-editor/standalone`, with `@complat/react-spectra-editor/dist/standalone` kept as a compatibility alias). The main entry does not load it.
 ```
-import { ChemSpectraClient } from '@complat/react-spectra-editor/dist/standalone';
+import { ChemSpectraClient } from '@complat/react-spectra-editor/standalone';
 
 <ChemSpectraClient />            // full page: molfile, spectrum and prediction inputs
 <ChemSpectraClient editorOnly /> // spectrum input only
@@ -47,11 +47,11 @@ import { ChemSpectraClient } from '@complat/react-spectra-editor/dist/standalone
 It talks to a [chem-spectra-app](https://github.com/ComPlat/chem-spectra-app) backend, served from the same origin, with these calls:
 `POST /api/v1/chemspectra/file/convert`, `file/save` and `file/refresh`, `molfile/convert`, and `predict/nmr_peaks_form` and `predict/infrared`.
 
-To run it, `yarn start` serves it against the chem-spectra-app at `CHEM_SPECTRA_APP_URL` (local or remote; required), and proxies the backend calls above to it. The page is on port 4000 unless `PORT` is set; `CHEM_SPECTRA_EDITOR_ONLY=true` serves the `editorOnly` variant:
+To run it, `pnpm start` serves it against the chem-spectra-app at `CHEM_SPECTRA_APP_URL` (local or remote; required), and proxies the backend calls above to it. The page is on port 4000 unless `PORT` is set; `CHEM_SPECTRA_EDITOR_ONLY=true` serves the `editorOnly` variant:
 ```
-$ yarn install
+$ pnpm install
 
-$ CHEM_SPECTRA_APP_URL=http://localhost:3007 yarn start
+$ CHEM_SPECTRA_APP_URL=http://localhost:3007 pnpm start
 ```
 
 See [the standalone client docs](docs/standalone-client.md) for its backend calls, its contract with the editor, and its known limitations.
@@ -67,23 +67,33 @@ See [the standalone client docs](docs/standalone-client.md) for its backend call
 ### Testing
 #### Lint
 ```
-$ yarn lint
+$ pnpm lint
 ```
-Checks all of `src/`, tests included. CI runs it before the unit tests.
+Checks all of `src/`, tests included (ESLint 9 flat config). CI runs it alongside TypeScript typechecking before the unit tests.
+
+#### Typecheck
+```
+$ pnpm typecheck
+```
 
 #### Unit test
 ```
-$ yarn test
+$ pnpm test
+```
+
+#### React 17 consumer smoke test
+```
+$ pnpm smoke:react17
 ```
 
 #### E2E test
 ```
-$ yarn start:dev
+$ pnpm start:dev
 ```
 
 Open another terminal
 ```
-$ yarn e2e
+$ pnpm e2e
 ```
 
 

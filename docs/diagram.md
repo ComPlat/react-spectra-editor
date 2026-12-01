@@ -52,7 +52,7 @@ bash docs/diagrams/generate.sh
 Or:
 
 ```bash
-yarn docs:diagrams
+pnpm docs:diagrams
 ```
 
 This regenerates all SVG diagrams from every `.mmd` file in `docs/diagrams/src/`.
