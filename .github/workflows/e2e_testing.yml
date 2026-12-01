@@ -1,20 +1,25 @@
 name: E2E Testing
+
 on: push
 
 jobs:
   cypress-run:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-26.04
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+        uses: actions/checkout@v7
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+          cache: pnpm
       - name: Cypress run
         uses: cypress-io/github-action@v7
         with:
-          build: yarn build
-          start: yarn start:dev
+          build: pnpm build
+          start: pnpm start:dev
           wait-on: 'http://localhost:3000'
           wait-on-timeout: 300
-          browser: electron
+          browser: chrome
