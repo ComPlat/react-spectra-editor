@@ -2,7 +2,7 @@ import {
   SpectraEditor,
   fn_default,
   with_styles_default
-} from "../chunk-NU4W3QB6.mjs";
+} from "../chunk-32N4SZAT.mjs";
 
 // src/standalone/index.tsx
 import { Provider } from "react-redux";
@@ -456,7 +456,7 @@ var saveFile = (target) => {
   appendDefined(data, "filename", filename);
   appendDefined(data, "peaks_str", peakStr);
   if (shift) {
-    appendDefined(data, "shift_select_x", shift.peak && shift.peak.x);
+    appendDefined(data, "shift_select_x", shift.peak ? shift.peak.x : void 0);
     appendDefined(data, "shift_ref_name", shift.ref.name);
     appendDefined(data, "shift_ref_value", shift.ref.value);
   }
@@ -526,7 +526,7 @@ var refreshFile = (target) => {
   appendDefined(data, "molfile", mol);
   appendDefined(data, "filename", filename);
   appendDefined(data, "peaks_str", peakStr);
-  appendDefined(data, "shift_select_x", shift.peak && shift.peak.x);
+  appendDefined(data, "shift_select_x", shift.peak ? shift.peak.x : void 0);
   appendDefined(data, "shift_ref_name", shift.ref.name);
   appendDefined(data, "shift_ref_value", shift.ref.value);
   appendDefined(data, "mass", mass);
@@ -1051,7 +1051,7 @@ var renderTitle = (editorOnly) => /* @__PURE__ */ jsxs("div", { style: titleStyl
     {
       target: "_blank",
       rel: "noopener noreferrer",
-      href: "https://github.com/ComPlat/react-spectra-editor/blob/master/DEMO_MANUAL.md",
+      href: "https://github.com/ComPlat/react-spectra-editor/blob/master/docs/user-manual.md",
       children: "User manual"
     }
   )

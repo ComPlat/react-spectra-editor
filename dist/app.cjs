@@ -3,10 +3,10 @@
 
 
 
-var _chunkRPVUR4UFcjs = require('./chunk-RPVUR4UF.cjs');
+var _chunkBS3ISYHDcjs = require('./chunk-BS3ISYHD.cjs');
 
 
 
 
 
-exports.FN = _chunkRPVUR4UFcjs.fn_default; exports.LIST_HOST_HOOK_CLASS = _chunkRPVUR4UFcjs.LIST_HOST_HOOK_CLASS; exports.SpectraEditor = _chunkRPVUR4UFcjs.SpectraEditor; exports.store = _chunkRPVUR4UFcjs.store;
+exports.FN = _chunkBS3ISYHDcjs.fn_default; exports.LIST_HOST_HOOK_CLASS = _chunkBS3ISYHDcjs.LIST_HOST_HOOK_CLASS; exports.SpectraEditor = _chunkBS3ISYHDcjs.SpectraEditor; exports.store = _chunkBS3ISYHDcjs.store;

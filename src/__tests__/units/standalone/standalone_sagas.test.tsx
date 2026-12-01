@@ -240,4 +240,34 @@ describe('standalone client sagas', () => {
     await waitFor(() => expect(calls).toHaveLength(2));
     expect(calls[1].url).toBe('/api/v1/chemspectra/predict/infrared');
   });
+
+  it('omits shift_select_x on save when shift.peak is false instead of sending "false"', async () => {
+    const calls = installFetch(convertRoute(nmr1HJcamp));
+    (window.URL as any).createObjectURL = () => 'blob:zip';
+    (window.URL as any).revokeObjectURL = () => {};
+    const { click } = HTMLAnchorElement.prototype;
+    HTMLAnchorElement.prototype.click = () => {};
+    try {
+      const store = createClientStore();
+      await loadSpectrum(store);
+      calls.length = 0;
+
+      store.dispatch({
+        type: FILE.SAVE_INIT,
+        payload: {
+          peakStr: '1,2',
+          shift: { peak: false, ref: { name: 'CDCl3', value: 7.26 } },
+          scan: 1,
+          thres: 1,
+        },
+      });
+      await waitFor(() => expect(calls).toHaveLength(1));
+
+      const body = formEntries(calls[0].options.body) as AnyRecord;
+      expect(body.shift_select_x).toBeUndefined();
+      expect(body.shift_ref_name).toBe('CDCl3');
+    } finally {
+      HTMLAnchorElement.prototype.click = click;
+    }
+  });
 });

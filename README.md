@@ -24,6 +24,8 @@ $ npm i @complat/react-spectra-editor
 $ pnpm add https://github.com/ComPlat/react-spectra-editor
 ```
 
+> **Runtime & bundler notes (`v2.0.0+`):** Requires Node `^20.19.0 || >=22.12.0` when importing the CJS build (`require('d3')` loads ESM `d3@7`). Webpack 5 consumers importing the ESM build must set `resolve: { fullySpecified: false }` because `@mui/material@5` omits extensions in internal ESM imports.
+
 #### Allows users manual edit spectra's description
 1. Set *canChangeDescription* to be ***true***
 2. Handle changed value on function *onDescriptionChanged*. The content is formatted with [Delta Object](https://quilljs.com/docs/delta/)

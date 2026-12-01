@@ -107,7 +107,7 @@ const saveFile = (target: SaveFileTarget): Promise<SaveFileResult> => {
   appendDefined(data, 'filename', filename);
   appendDefined(data, 'peaks_str', peakStr);
   if (shift) {
-    appendDefined(data, 'shift_select_x', shift.peak && shift.peak.x);
+    appendDefined(data, 'shift_select_x', shift.peak ? shift.peak.x : undefined);
     appendDefined(data, 'shift_ref_name', shift.ref.name);
     appendDefined(data, 'shift_ref_value', shift.ref.value);
   }
@@ -172,7 +172,7 @@ const refreshFile = (target: RefreshFileTarget): Promise<AnyRecord | void> => {
   appendDefined(data, 'molfile', mol);
   appendDefined(data, 'filename', filename);
   appendDefined(data, 'peaks_str', peakStr);
-  appendDefined(data, 'shift_select_x', shift.peak && shift.peak.x);
+  appendDefined(data, 'shift_select_x', shift.peak ? shift.peak.x : undefined);
   appendDefined(data, 'shift_ref_name', shift.ref.name);
   appendDefined(data, 'shift_ref_value', shift.ref.value);
   appendDefined(data, 'mass', mass);

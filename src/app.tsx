@@ -89,6 +89,16 @@ const ensureQuillDelta = (descs: string | QuillDeltaOp[]): QuillDeltaOp[] => {
   return isArr ? descs : [{ insert: descs }];
 };
 
+// - - - stable default props - - -
+const DEFAULT_OTHERS: SpectraOthers = { others: [], addOthersCb: false };
+const DEFAULT_OPERATIONS: SpectraOperation[] = [];
+const DEFAULT_FORECAST: AnyRecord = {};
+const DEFAULT_DESCRIPTIONS: QuillDeltaOp[] = [];
+const DEFAULT_MULTI_ENTITIES: AnyRecord[] = [];
+const DEFAULT_MULTI_MOL_SVGS: string[] = [];
+const DEFAULT_ENTITY_FILE_NAMES: string[] = [];
+const DEFAULT_USER_MANUAL_LINK: Record<string, string> = {};
+
 // - - - React - - -
 // LC/MS: when `onLcmsPageRequest` is set, the host (e.g. ELN) must reload `multiEntities`
 // with MS data for the requested RT/polarity. Triggers include `user_click`, `initial`,
@@ -96,22 +106,22 @@ const ensureQuillDelta = (descs: string | QuillDeltaOp[]): QuillDeltaOp[] => {
 // implements a local mock via `buildLcmsStandaloneMultiEntities`.
 const SpectraEditor: React.FC<SpectraEditorProps> = ({
   entity,
-  others = { others: [], addOthersCb: false },
+  others = DEFAULT_OTHERS,
   cLabel = '',
   xLabel = '',
   yLabel = '',
-  operations = [],
-  forecast = {},
+  operations = DEFAULT_OPERATIONS,
+  forecast = DEFAULT_FORECAST,
   molSvg = '',
   editorOnly = false,
-  descriptions = [],
+  descriptions = DEFAULT_DESCRIPTIONS,
   exactMass = '',
   canChangeDescription = false,
   onDescriptionChanged,
-  multiEntities = [],
-  multiMolSvgs = [],
-  entityFileNames = [],
-  userManualLink = {},
+  multiEntities = DEFAULT_MULTI_ENTITIES,
+  multiMolSvgs = DEFAULT_MULTI_MOL_SVGS,
+  entityFileNames = DEFAULT_ENTITY_FILE_NAMES,
+  userManualLink = DEFAULT_USER_MANUAL_LINK,
   curveIdx,
   sweepExtent,
   onLcmsPageRequest = null,

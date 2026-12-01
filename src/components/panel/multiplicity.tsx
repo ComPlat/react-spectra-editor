@@ -119,7 +119,7 @@ const styles: StylesOrCreator = (theme) => ({
 const cBoxStyle = () => ({
   root: {
     color: 'white',
-    '&$checked': {
+    '&.Mui-checked': {
       color: 'white',
     },
   },

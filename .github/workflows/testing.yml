@@ -2,6 +2,9 @@ name: Units Testing
 
 on: push
 
+env:
+  CYPRESS_INSTALL_BINARY: '0'
+
 jobs:
   testing:
     runs-on: ubuntu-26.04
