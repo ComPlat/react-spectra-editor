@@ -717,7 +717,7 @@ class MultiFocus {
         d3.select(`#mpp${Math.round(1000 * d.x)}`)
           .attr('stroke-opacity', '0.0');
         d3.select(`#bpt${Math.round(1000 * d.x)}`)
-          .style('fill', 'red');
+          .style('fill', null);
         const tipParams = { d, layout: this.layout, yFactor: this.yTransformFactor };
         this.tip?.hide(tipParams, event.target);
       })
@@ -738,7 +738,7 @@ class MultiFocus {
         .attr('fill', '#228B22')
         .style('text-anchor', 'middle')
         .merge(bpTxt)
-        .attr('id', (d: Point2D) => `mpp${Math.round(1000 * d.x)}`)
+        .attr('id', (d: Point2D) => `bpt${Math.round(1000 * d.x)}`)
         .text((d: Point2D) => d.x.toFixed(2))
         .attr('transform', (d: Point2D) => `translate(${xt(d.x)}, ${yt(d.y) - 25})`)
         .on('click', (event: any, d: Point2D) => this.onClickTarget(event, d));
@@ -1338,8 +1338,8 @@ class MultiFocus {
     entities, curveSt,
     filterSeed, filterPeak, tTrEndPts, tSfPeaks,
     editPeakSt, layoutSt,
-    sweepExtentSt, isUiSplitIntgSt, isUiVisualSplitIntgSt, isUiNoBrushSt, cyclicvoltaSt, shiftSt,
-    integrationSt, mtplySt, uiSt, yInvertedSt = false,
+    sweepExtentSt, isUiAddIntgSt, isUiSplitIntgSt, isUiVisualSplitIntgSt, isUiNoBrushSt,
+    cyclicvoltaSt, shiftSt, integrationSt, mtplySt, uiSt, yInvertedSt = false,
   }: MultiFocusUpdateParams): void {
     this.uiSt = uiSt;
     this.root = d3.select(this.rootKlass).selectAll('.focus-main');
@@ -1369,9 +1369,7 @@ class MultiFocus {
       this.drawInteg(integrationSt);
       this.drawMtply(mtplySt);
     }
-    // Pre-existing call passes `(this, false, isUiNoBrushSt, this.uiSt, this.graphIndex)`
-    // instead of `MountBrush(focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass)`.
-    (MountBrush as (...args: any[]) => void)(this, false, isUiNoBrushSt, this.uiSt, this.graphIndex);
+    MountBrush(this, isUiAddIntgSt, isUiNoBrushSt);
     this.resetShouldUpdate(editPeakSt);
   }
 }
