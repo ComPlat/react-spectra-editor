@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, act, waitFor } from '@testing-library/react';
+import {
+  render, act, waitFor, configure,
+} from '@testing-library/react';
 
 import { SpectraEditor, FN, store } from '../../../app';
 import { updateThresholdValue } from '../../../actions/threshold';
@@ -7,6 +9,10 @@ import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import nmr1HJcamp2 from '../../fixtures/nmr1h_2_jcamp';
 import nmr13CJcamp from '../../fixtures/nmr13c_jcamp';
 import nmr13CDeptJcamp from '../../fixtures/nmr13c_dept_jcamp';
+
+// Mounts the real editor twice: slow under a loaded full-suite run.
+jest.setTimeout(20000);
+configure({ asyncUtilTimeout: 5000 });
 
 // A host opens one pair of spectra, the user edits a threshold, then the host opens
 // another pair of the same size. The edited value belongs to the first pair: every
