@@ -298,6 +298,25 @@ DSCData.propTypes = {
   dscMetaData: _propTypes.default.object,
   updateAction: _propTypes.default.func.isRequired
 };
+
+// LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store, not in
+// `integration`: one line per wavelength that has any.
+const lcmsAucLines = hplcMsSt => {
+  const spectraList = hplcMsSt?.uvvis?.spectraList || [];
+  const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
+  return spectraList.flatMap((spectrum, idx) => {
+    const integrations = spectrum?.integrations || [];
+    if (integrations.length === 0) return [];
+    const areaOf = integ => integ.absoluteArea ?? integ.area ?? 0;
+    const sumArea = integrations.reduce((sum, integ) => sum + areaOf(integ), 0);
+    const values = integrations.map(integ => {
+      const area = areaOf(integ);
+      const percent = sumArea > 0 ? (area * 100 / sumArea).toFixed(2) : '0.00';
+      return `${area.toFixed(2)} (${percent}%)`;
+    });
+    return [`[${listWaveLength[idx]} nm]: ${values.join(', ')}`];
+  });
+};
 const InfoPanel = ({
   classes,
   expand,
@@ -317,7 +336,8 @@ const InfoPanel = ({
   detectorSt,
   metaSt,
   updateDSCMetaDataAct,
-  entities
+  entities,
+  hplcMsSt
 }) => {
   if (!feature) return null;
   const msExactMass = _format.default.isMsLayout(layoutSt) && exactMass ? formatMsExactMass(exactMass) : null;
@@ -494,7 +514,7 @@ const InfoPanel = ({
           wordBreak: 'break-word',
           marginBottom: '100px'
         },
-        children: _format.default.formatHplcAucPanel(integration, feature).split('\n').map((line, idx) => /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
+        children: [_format.default.formatHplcAucPanel(integration, feature), ...lcmsAucLines(hplcMsSt)].filter(Boolean).map((line, idx) => /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
           children: line
         }, idx))
       })]
@@ -533,6 +553,7 @@ InfoPanel.propTypes = {
   exactMass: _propTypes.default.string,
   detectorSt: _propTypes.default.object.isRequired,
   metaSt: _propTypes.default.object.isRequired,
+  hplcMsSt: _propTypes.default.object,
   updateDSCMetaDataAct: _propTypes.default.func.isRequired,
   entities: _propTypes.default.array
 };

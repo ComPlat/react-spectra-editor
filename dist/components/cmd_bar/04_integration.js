@@ -162,7 +162,7 @@ const Integration = ({
           children: [/*#__PURE__*/(0, _jsxRuntime.jsx)(_react2.default, {
             path: isFocusAddIntgSt ? _js.mdiClose : _js.mdiMathIntegral,
             size: iconSize,
-            color: iconColor(isFocusAddIntgSt),
+            color: isFocusAddIntgSt ? '#d32f2f' : iconColor(false),
             className: (0, _classnames.default)(classes.iconMdi, 'icon-sv-bar-addint')
           }), isFocusAddIntgSt ? null : /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
             className: (0, _classnames.default)(classes.txt, classes.txtIcon, 'txt-sv-bar-addint'),
@@ -190,7 +190,7 @@ const Integration = ({
           })]
         })
       })
-    }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Tooltip.default, {
+    }), ignoreRef ? null : /*#__PURE__*/(0, _jsxRuntime.jsx)(_Tooltip.default, {
       title: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
         className: "txt-sv-tp",
         children: "Set Integration Reference"
