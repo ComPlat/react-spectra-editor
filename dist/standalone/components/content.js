@@ -67,7 +67,7 @@ const renderTitle = editorOnly => /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
   }), /*#__PURE__*/(0, _jsxRuntime.jsx)("a", {
     target: "_blank",
     rel: "noopener noreferrer",
-    href: "https://github.com/ComPlat/react-spectra-editor/blob/master/DEMO_MANUAL.md",
+    href: "https://github.com/ComPlat/react-spectra-editor/blob/master/docs/user-manual.md",
     children: "User manual"
   })]
 });
