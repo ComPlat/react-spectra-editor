@@ -67,7 +67,7 @@ The package provides these main technical responsibilities:
 | Vite 8 & Vitest 5 | [`vite.config.mjs`](../../vite.config.mjs), [`package.json`](../../package.json) | Runs the dev server (`pnpm start` for the standalone client, `pnpm start:dev` for the editor dev page), production app `build`, and unit/integration tests (`pnpm test`). |
 | `tsup` library build | [`tsup.config.ts`](../../tsup.config.ts), [`package.json`](../../package.json) | Emits dual ESM (`.mjs`) + CJS (`.cjs`) bundles and `.d.ts` / `.d.mts` declarations into `dist/` for `.` and `./standalone` (`./dist/standalone` compatibility alias), checked by `pnpm verify:dist`. Dev-server pages (`src/index.ts`, `src/dev/`, `src/standalone_page.tsx`) are not published. |
 | ESLint 9 flat config | [`eslint.config.mjs`](../../eslint.config.mjs) | `pnpm lint` checks all of `src/`, tests included (excluding `src/__tests__/fixtures/**`). CI runs it alongside `pnpm typecheck` before tests. |
-| Cypress 14 | [`cypress.config.ts`](../../cypress.config.ts) | End-to-end tests against the editor dev page (`pnpm start:dev`, then `pnpm e2e`; runs on `chrome` in CI). |
+| Cypress 16 | [`cypress.config.ts`](../../cypress.config.ts) | End-to-end tests against the editor dev page (`pnpm start:dev`, then `pnpm e2e`; runs on `chrome` in CI). |
 
 ## System Boundaries
 

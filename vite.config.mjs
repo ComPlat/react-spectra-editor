@@ -27,6 +27,9 @@ export default defineConfig({
   plugins: [react(), standaloneProxyTimeoutPlugin()],
   server: {
     port: Number(process.env.PORT) || defaultPort,
+    watch: {
+      ignored: ['**/cypress/**'],
+    },
     ...(standaloneTarget
       ? {
         proxy: {

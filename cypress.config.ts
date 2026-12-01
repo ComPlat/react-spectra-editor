@@ -12,7 +12,6 @@ export default defineConfig({
     setupNodeEvents(on, config) {
       // implement node event listeners here
     },
-    experimentalStudio: true,
     defaultCommandTimeout: 15000,
     pageLoadTimeout: 100000,
     requestTimeout: 100000,
