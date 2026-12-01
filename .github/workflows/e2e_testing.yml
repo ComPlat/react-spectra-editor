@@ -17,4 +17,4 @@ jobs:
           start: yarn start:dev
           wait-on: 'http://localhost:3000'
           wait-on-timeout: 300
-          browser: chrome
+          browser: electron
