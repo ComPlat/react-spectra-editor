@@ -86,7 +86,7 @@ function* addUiPeakToStack(action: AppAction): Generator<unknown, void, any> {
 
   const { shift, stack, smExtext } = selectedMulti;
   let { x, y } = action.payload; // eslint-disable-line
-  if (!x || !y) return;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
 
   x += shift;
   const newPeak = { x, y };
@@ -160,8 +160,9 @@ const rmPeakFromStack = (
 
   if (newStack.length === 0) {
     const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack, smExtext: false }); // eslint-disable-line
-    multiplicities[curveIdx] = newSelectedMulti;
-    return Object.assign({}, mpySt, { multiplicities }); // eslint-disable-line
+    const newMultiplicities = [...multiplicities];
+    newMultiplicities[curveIdx] = newSelectedMulti;
+    return Object.assign({}, mpySt, { multiplicities: newMultiplicities }); // eslint-disable-line
   }
   const noSmExtext = newStack.map((k: AnyRecord): number => (
     (k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU) ? 1 : 0

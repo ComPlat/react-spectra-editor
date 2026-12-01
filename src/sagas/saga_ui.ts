@@ -263,7 +263,7 @@ function* clickUiTarget(action: AppAction): Generator<unknown, void, any> {
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: xExtent, curveIdx: targetCurveIdx },
       });
-    } else if (xL && xU) {
+    } else if (Number.isFinite(xL) && Number.isFinite(xU)) {
       yield put({
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: { xL, xU }, curveIdx: targetCurveIdx },
