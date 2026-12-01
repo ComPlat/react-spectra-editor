@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   NMR_SPLIT_PREVIEW_EXTENT,
   drawIntegrationVisualSplitLines,
@@ -229,7 +231,7 @@ describe('Test helper for integration split preview', () => {
     const chain = () => {
       const link: any = {};
       ['attr', 'style', 'on', 'merge', 'append', 'remove'].forEach((method) => {
-        link[method] = jest.fn(() => link);
+        link[method] = vi.fn(() => link);
       });
       return link;
     };
@@ -262,7 +264,7 @@ describe('Test helper for integration split preview', () => {
       { xL: 0, xU: 3, visualSplitGroupId: 'g1' },
       { xL: 3, xU: 6, visualSplitGroupId: 'g1' },
     ];
-    const onClickLine = jest.fn();
+    const onClickLine = vi.fn();
 
     drawIntegrationVisualSplitLines(focus, stack, 0, true, true, onClickLine);
 

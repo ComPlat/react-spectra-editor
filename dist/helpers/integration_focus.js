@@ -5,12 +5,14 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.handleVisualSplitLineClick = exports.handleIntegrationMouseMove = exports.handleIntegrationClick = exports.drawVisualSplitLinesForFocus = exports.drawIntegrationAUC = exports.buildIntegrationGroups = exports.buildIntegrationBarData = exports.bindSplitMouseHandlers = void 0;
+var d3 = _interopRequireWildcard(require("d3"));
 var _integration = require("./integration");
 var _focus = require("./focus");
 var _compass = require("./compass");
 var _cfg = _interopRequireDefault(require("./cfg"));
 var _integration_split = require("./integration_split");
-const d3 = require('d3');
+var cache;
+function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
 const buildIntegrationGroups = (stack = []) => (0, _integration.getVisualSplitGroups)(stack).map(group => ({
   xL: group.xL,
   xU: group.xU,

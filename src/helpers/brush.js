@@ -1,11 +1,10 @@
 /* eslint-disable prefer-object-spread */
+import * as d3 from 'd3';
 import { clearIntegrationPreview, MouseMove } from './compass';
 import { clearPendingIntegrationDraft } from './integration_draft.js'; // eslint-disable-line import/extensions
 import { buildSweepPayloadFromXBounds } from './sweep.js'; // eslint-disable-line import/extensions
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
 import Cfg from './cfg';
-
-const d3 = require('d3');
 
 const wheeled = (focus, event) => {
   const { currentExtent, scrollUiWheelAct, brushClass } = focus;

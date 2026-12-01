@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { fireEvent, render } from '@testing-library/react';
@@ -7,7 +8,7 @@ import BtnSubmit, { computeCvYScaleFactor } from '../../../../components/cmd_bar
 import Format from '../../../../helpers/format';
 import { defaultEmptyShift } from '../../../../helpers/shift';
 
-jest.mock('../../../../helpers/extractPeaksEdit', () => ({
+vi.mock('../../../../helpers/extractPeaksEdit', () => ({
   extractPeaksEdit: () => [{ x: 1, y: 2 }],
   formatLcmsPeaksForBackend: () => [{ peakMock: true }],
   formatLcmsIntegralsForBackend: () => [{ integralMock: true }],
@@ -63,7 +64,7 @@ const renderBtnSubmit = (state, operationValue) => {
 
 describe('<BtnSubmit payload contract />', () => {
   it('sends a spectra_list with length 1 in single-spectrum mode', () => {
-    const operationValue = jest.fn();
+    const operationValue = vi.fn();
     const state = buildBaseState({
       curve: { curveIdx: 0, listCurves: [] },
     });
@@ -79,7 +80,7 @@ describe('<BtnSubmit payload contract />', () => {
   });
 
   it('sends a spectra_list with length N in multi-spectrum mode', () => {
-    const operationValue = jest.fn();
+    const operationValue = vi.fn();
     const state = buildBaseState({
       curve: {
         curveIdx: 1,
@@ -113,7 +114,7 @@ describe('<BtnSubmit payload contract />', () => {
   });
 
   it('sends a default shift entry when the curve index is missing', () => {
-    const operationValue = jest.fn();
+    const operationValue = vi.fn();
     const state = buildBaseState({
       layout: 'HPLC_UVVIS',
       shift: { shifts: [defaultEmptyShift] },
@@ -144,7 +145,7 @@ describe('<BtnSubmit payload contract />', () => {
   });
 
   it('sends each spectrum its own predictions when the host tagged them per curve', () => {
-    const operationValue = jest.fn();
+    const operationValue = vi.fn();
     const own = { outline: { code: 200 }, output: { result: [{ own: true }] }, curveIdx: 1 };
     const curveFeature = {
       xUnit: 'ppm', yUnit: 'intensity', scanAutoTarget: 1, thresRef: 3,
@@ -169,7 +170,7 @@ describe('<BtnSubmit payload contract />', () => {
   // A host saves each entry's analysis with that spectrum. Untagged predictions belong to
   // no particular one of several spectra, so none of them gets them.
   it('sends untagged predictions with no spectrum when there are several', () => {
-    const operationValue = jest.fn();
+    const operationValue = vi.fn();
     const shared = {
       outline: { code: 200 }, output: { result: [{ shared: true }] }, keepPred: true,
     };
@@ -196,8 +197,8 @@ describe('<BtnSubmit payload contract />', () => {
   });
 
   it('controls presence/absence of keepPred and simulatenmr', () => {
-    const withFlagsCb = jest.fn();
-    const noFlagsCb = jest.fn();
+    const withFlagsCb = vi.fn();
+    const noFlagsCb = vi.fn();
 
     const withFlagsState = buildBaseState({
       forecast: { predictions: { keepPred: true, simulatenmr: false } },
@@ -225,7 +226,7 @@ describe('<BtnSubmit payload contract />', () => {
     let formatedLcmsSpy;
 
     beforeEach(() => {
-      formatedLcmsSpy = jest.spyOn(Format, 'formatedLCMS').mockReturnValue('lcms_head_text');
+      formatedLcmsSpy = vi.spyOn(Format, 'formatedLCMS').mockReturnValue('lcms_head_text');
     });
 
     afterEach(() => {
@@ -233,7 +234,7 @@ describe('<BtnSubmit payload contract />', () => {
     });
 
     it('replicates lcms_* onto each UVVIS entry in spectra_list', () => {
-      const operationValue = jest.fn();
+      const operationValue = vi.fn();
       const state = buildBaseState({
         layout: 'LC/MS',
         curve: {
@@ -267,7 +268,7 @@ describe('<BtnSubmit payload contract />', () => {
     });
 
     it('with no UVVIS in listCurves (fallback to feature), no lcms_* on the spectrum item', () => {
-      const operationValue = jest.fn();
+      const operationValue = vi.fn();
       const state = buildBaseState({
         layout: 'LC/MS',
         curve: {

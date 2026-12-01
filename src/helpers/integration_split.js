@@ -1,11 +1,10 @@
+import * as d3 from 'd3';
 import {
   getIntegrationPoints,
   getLinearBaseline,
   getVisualSplitGroupBoundaries,
   getVisualSplitGroups,
 } from './integration';
-
-const d3 = require('d3');
 
 const SPLIT_PREVIEW_CLASS = 'integration-split-preview-line';
 const VISUAL_SPLIT_CLASS = 'integration-visual-split-line';

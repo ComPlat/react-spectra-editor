@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
@@ -48,7 +49,7 @@ const failedStore = mockStore({
   layout: LIST_LAYOUT.SEC,
 });
 const dispatchMock = () => Promise.resolve({});
-store.dispatch = jest.fn(dispatchMock);
+store.dispatch = vi.fn(dispatchMock);
 
 const theme = createTheme({
   typography: {

@@ -38,12 +38,12 @@
   "scripts": {
     "start": "node scripts/start.js",
     "start:dev": "node scripts/start.js --dev",
-    "build": "react-scripts --max_old_space_size=12288 build",
-    "compile": "rm -rf dist && NODE_ENV=production babel --ignore 'src/__tests__/**','src/index.js','src/dev/**','src/standalone_page.js','src/setupProxy.js' ./src --out-dir ./dist",
+    "build": "vite build",
+    "compile": "rm -rf dist && NODE_ENV=production babel --ignore 'src/__tests__/**','src/index.js','src/dev/**','src/standalone_page.js' ./src --out-dir ./dist",
     "verify:dist": "pnpm compile && (test -z \"$(git status --porcelain -- dist)\" || (git status --short -- dist && echo 'dist/ is out of date with src/ - run \"pnpm compile\" and commit the result' && exit 1))",
-    "test": "react-scripts test --env=jsdom --verbose --testPathIgnorePatterns=./src/__tests__/fixtures/",
-    "test:coverage": "CI=true react-scripts test --env=jsdom --verbose --testPathIgnorePatterns=./src/__tests__/fixtures/ --coverage",
-    "eject": "react-scripts eject",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "e2e": "cypress open",
     "docs:diagrams": "bash docs/diagrams/generate.sh",
     "lint": "eslint --ext .js,.jsx,.ts,.tsx src --ignore-pattern 'src/__tests__/fixtures/**'"
@@ -58,14 +58,15 @@
     "@babel/plugin-transform-runtime": "^7.28.0",
     "@babel/preset-env": "^7.21.5",
     "@babel/preset-react": "^7.18.6",
-    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "12.1.5",
-    "@types/jest": "^29.5.0",
-    "@types/node": "^18.15.11",
+    "@types/node": "^24.0.0",
     "@types/react": "^18.0.34",
     "@types/react-dom": "^18.0.11",
     "@typescript-eslint/eslint-plugin": "^8",
     "@typescript-eslint/parser": "^8",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "browserslist": "^4.21.5",
     "cypress": "^13.6.2",
     "eslint": "^8.57.0",
@@ -74,13 +75,14 @@
     "eslint-plugin-jsx-a11y": "^6.5.1",
     "eslint-plugin-react": "^7.28.0",
     "eslint-plugin-react-hooks": "^4.3.0",
-    "http-proxy-middleware": "^2.0.6",
+    "jsdom": "^31.0.1",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
-    "react-scripts": "5.0.1",
     "redux-logger": "^3.0.6",
     "redux-mock-store": "^1.5.4",
-    "typescript": "^5.0.4"
+    "typescript": "^5.0.4",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
   "main": "dist/app.js",
   "module": "dist/app.js",
@@ -93,11 +95,6 @@
   ],
   "publishConfig": {
     "access": "public"
-  },
-  "jest": {
-    "transformIgnorePatterns": [
-      "/node_modules/(?!(\\.pnpm/(d3|internmap|delaunator|robust-predicates)|d3|d3-array|internmap|delaunator|robust-predicates))"
-    ]
   },
   "babel": {
     "presets": [

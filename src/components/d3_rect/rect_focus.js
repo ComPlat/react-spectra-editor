@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -10,8 +11,6 @@ import { TfRescale, MountCompass } from '../../helpers/compass';
 import { PksEdit } from '../../helpers/converter';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import Format from '../../helpers/format';
-
-const d3 = require('d3');
 
 class RectFocus {
   constructor(props) {

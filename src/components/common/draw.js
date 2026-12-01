@@ -1,5 +1,5 @@
-const d3 = require('d3');
-const { LIST_BRUSH_SVG_GRAPH } = require('../../constants/list_graph');
+import * as d3 from 'd3';
+import { LIST_BRUSH_SVG_GRAPH } from '../../constants/list_graph';
 
 const drawMain = (klass, w, h, d3svgClass = LIST_BRUSH_SVG_GRAPH.LINE) => {
   d3.select(klass).append('svg')

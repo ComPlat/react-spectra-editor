@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars, prefer-object-spread, no-mixed-operators,
 no-unneeded-ternary, arrow-body-style, max-len */
+import * as d3 from 'd3';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -19,8 +20,6 @@ import {
 } from '../../helpers/chem';
 import { getLcMsInfo } from '../../helpers/extractEntityLCMS';
 import { resolveXExtent, resolveYExtent } from '../../helpers/resolve_extent';
-
-const d3 = require('d3');
 
 export const pickTicIndex = (ticEntities, curveIdx, polarity) => {
   if (!Array.isArray(ticEntities) || ticEntities.length === 0) return 0;

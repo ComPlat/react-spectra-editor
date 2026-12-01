@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react';
@@ -9,7 +10,7 @@ import BtnPredict from '../../../components/cmd_bar/r06_predict_btn';
 import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
 
-jest.mock('../../../helpers/extractPeaksEdit', () => ({
+vi.mock('../../../helpers/extractPeaksEdit', () => ({
   extractPeaksEdit: () => [],
 }));
 

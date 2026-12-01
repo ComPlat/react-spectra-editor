@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { createStore, applyMiddleware } from 'redux';
 import createSagaMiddleware from 'redux-saga';
+import { vi } from 'vitest';
 
 import rootReducer from '../../reducers/index';
 import rootSaga from '../../sagas/index';
@@ -20,28 +21,27 @@ import hplcUvVisJcamp from '../fixtures/hplc_uvvis_jcamp';
 
 // Real reducers, sagas and LayerInit; only the SVG painting is stubbed. InitScale is
 // wrapped, not replaced, so each test can read the y range the focus actually drew with
-// (a plain wrapper, since CRA's jest config resets jest.fn implementations per test).
-jest.mock('../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+// (a plain wrapper, since Vitest's mockReset resets vi.fn implementations per test).
+const scaleCalls = vi.hoisted(() => [] as any[]);
+
+vi.mock('../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
-jest.mock('../../helpers/init', () => {
-  const actual = jest.requireActual('../../helpers/init');
-  const scaleCalls = [];
+vi.mock('../../helpers/init', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../helpers/init')>();
   return {
     ...actual,
-    scaleCalls,
-    InitScale: (...args) => {
+    InitScale: (...args: any[]) => {
       const scales = actual.InitScale(...args);
       scaleCalls.push(scales);
       return scales;
     },
   };
 });
-const { scaleCalls } = jest.requireMock('../../helpers/init');
 
 const baseProps = {
   others: { others: [], addOthersCb: false },

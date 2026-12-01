@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -11,8 +12,6 @@ import { PksEdit } from '../../helpers/converter';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { LIST_ROOT_SVG_GRAPH, LIST_BRUSH_SVG_GRAPH } from '../../constants/list_graph';
 import { resolveXExtent } from '../../helpers/resolve_extent';
-
-const d3 = require('d3');
 
 class RectFocus {
   constructor(props) {

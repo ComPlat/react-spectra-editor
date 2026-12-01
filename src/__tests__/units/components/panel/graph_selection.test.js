@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
@@ -15,8 +16,8 @@ const store = mockStore({
   layout: 'CYCLIC VOLTAMMETRY',
 });
 const dispatchMock = () => Promise.resolve({});
-emptyStore.dispatch = jest.fn(dispatchMock);
-store.dispatch = jest.fn(dispatchMock);
+emptyStore.dispatch = vi.fn(dispatchMock);
+store.dispatch = vi.fn(dispatchMock);
 
 /*
   Charaterization Tests

@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 import {
   getIntegrationPoints,
   getLinearBaseline,
@@ -16,8 +17,6 @@ import {
   isAlreadyVisuallySplit,
   isMergedVisualSplitGroup,
 } from './integration_split';
-
-const d3 = require('d3');
 
 const buildIntegrationGroups = (stack = []) => (
   getVisualSplitGroups(stack).map((group) => ({

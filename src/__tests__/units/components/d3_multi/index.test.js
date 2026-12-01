@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
@@ -11,14 +12,14 @@ import ViewerMulti from '../../../../components/d3_multi/index';
 
 // Only the sizing is under test: the drawing itself is stubbed out, and drawMain's
 // viewBox is what the chart is laid out at.
-// A plain class, not jest.fn(): CRA's `resetMocks` would strip a mock implementation.
-jest.mock('../../../../components/d3_multi/multi_focus', () => (
-  class MultiFocusStub {
+// A plain class, not vi.fn(): Vitest's `mockReset` would strip a mock implementation.
+vi.mock('../../../../components/d3_multi/multi_focus', () => ({
+  default: class MultiFocusStub {
     create() {} // eslint-disable-line class-methods-use-this
 
     update() {} // eslint-disable-line class-methods-use-this
-  }
-));
+  },
+}));
 
 // jsdom has no layout, so give the chart container a box. `bounded` models a host that
 // fixes the container's height (the ELN pane, the CV column): it keeps that height while
@@ -32,10 +33,10 @@ const stubLayout = ({ width, bounded }) => {
     const [, , w, h] = vb.split(' ').map(Number);
     return Math.round((width * h) / w) + 4;
   };
-  jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
     return isChartRoot(this) ? width : 0;
   });
-  jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
     if (!isChartRoot(this)) return 0;
     return bounded || svgHeight(this);
   });
@@ -59,7 +60,7 @@ describe('<ViewerMulti /> chart size', () => {
     </Provider>,
   );
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('draws at the height a bounded host gives it', () => {
     stubLayout({ width: 1000, bounded: 500 });

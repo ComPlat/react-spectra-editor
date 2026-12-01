@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react';
@@ -13,7 +14,7 @@ const store = mockStore({
 });
 
 const dispatchMock = () => Promise.resolve({});
-store.dispatch = jest.fn(dispatchMock);
+store.dispatch = vi.fn(dispatchMock);
 
 describe('<Viewer />', () => {
   let AppWrapper;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
@@ -8,9 +9,11 @@ import NmrViewer from '../../../../components/forecast/nmr_viewer';
 import IrViewer from '../../../../components/forecast/ir_viewer';
 import ForecastViewer from '../../../../components/forecast_viewer';
 
-jest.mock('../../../../components/d3_line/index', () => function MockD3Line() {
-  return <div data-testid="viewer-line" />;
-});
+vi.mock('../../../../components/d3_line/index', () => ({
+  default: function MockD3Line() {
+    return <div data-testid="viewer-line" />;
+  },
+}));
 
 const mockStore = configureStore([]);
 

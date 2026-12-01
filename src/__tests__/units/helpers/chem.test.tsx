@@ -597,7 +597,7 @@ describe('Test for chem helper', () => {
       });
     });
 
-    describe('Get the frequency', () => {
+    it('Get the frequency', () => {
       const props = { feature: { observeFrequency: 10.5 } };
       listNMRLayout.forEach((layout) => {
         const state = { layout };

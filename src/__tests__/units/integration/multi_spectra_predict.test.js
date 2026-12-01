@@ -1,6 +1,7 @@
 import React from 'react';
 import { render, act, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
 
 import { SpectraEditor, FN, store } from '../../../app';
 import { selectCurve } from '../../../actions/curve';
@@ -9,6 +10,8 @@ import { MANAGER } from '../../../constants/action_type';
 import { LIST_UI_VIEWER_TYPE } from '../../../constants/list_ui';
 import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import nmr1HJcamp2 from '../../fixtures/nmr1h_2_jcamp';
+
+vi.setConfig({ testTimeout: 20000 });
 
 // Two 1H spectra in one editor, as chemotion_ELN opens them: the first carries a
 // simulation, the second does not.

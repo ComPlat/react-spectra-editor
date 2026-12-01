@@ -1,4 +1,4 @@
-const d3 = require('d3');
+import * as d3 from 'd3';
 
 // d3.extent already returns [min, max] in sorted order, so re-sorting it is
 // dead work. It also masks the degenerate case: an empty data array (or one

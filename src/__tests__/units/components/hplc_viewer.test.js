@@ -1,4 +1,5 @@
 import React from 'react';
+import { vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import configureStore from 'redux-mock-store';
@@ -9,36 +10,42 @@ import { ThemeProvider } from '@mui/styles';
 import HPLCViewer from '../../../components/hplc_viewer';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
 
-jest.mock('../../../components/cmd_bar/index', () => function MockCmdBar({ editorOnly, hideThreshold }) {
-  return (
-    <div data-testid="cmd-bar">
-      {editorOnly ? 'editorOnly' : 'editable'}
-      -
-      {hideThreshold ? 'hideThreshold' : 'showThreshold'}
-    </div>
-  );
-});
+vi.mock('../../../components/cmd_bar/index', () => ({
+  default: function MockCmdBar({ editorOnly, hideThreshold }) {
+    return (
+      <div data-testid="cmd-bar">
+        {editorOnly ? 'editorOnly' : 'editable'}
+        -
+        {hideThreshold ? 'hideThreshold' : 'showThreshold'}
+      </div>
+    );
+  },
+}));
 
-jest.mock('../../../components/d3_line_rect/index', () => function MockD3LineRect({ ticEntities, uvvisEntities, mzEntities }) {
-  return (
-    <div data-testid="viewer-line-rect">
-      tic:
-      {ticEntities?.length || 0}
-      -uvvis:
-      {uvvisEntities?.length || 0}
-      -mz:
-      {mzEntities?.length || 0}
-    </div>
-  );
-});
+vi.mock('../../../components/d3_line_rect/index', () => ({
+  default: function MockD3LineRect({ ticEntities, uvvisEntities, mzEntities }) {
+    return (
+      <div data-testid="viewer-line-rect">
+        tic:
+        {ticEntities?.length || 0}
+        -uvvis:
+        {uvvisEntities?.length || 0}
+        -mz:
+        {mzEntities?.length || 0}
+      </div>
+    );
+  },
+}));
 
-jest.mock('../../../components/panel/index', () => function MockPanel({ integration }) {
-  return (
-    <div data-testid="panel-viewer">
-      {integration ? 'hasIntegration' : 'noIntegration'}
-    </div>
-  );
-});
+vi.mock('../../../components/panel/index', () => ({
+  default: function MockPanel({ integration }) {
+    return (
+      <div data-testid="panel-viewer">
+        {integration ? 'hasIntegration' : 'noIntegration'}
+      </div>
+    );
+  },
+}));
 
 const mockStore = configureStore([]);
 const theme = createTheme();

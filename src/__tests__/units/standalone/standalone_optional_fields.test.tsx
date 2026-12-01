@@ -1,4 +1,5 @@
 import { waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import { FILE, FORM } from '../../../standalone/constants/action_type';
@@ -25,10 +26,10 @@ describe('standalone client: optional fields', () => {
   beforeEach(() => {
     (window.URL as any).createObjectURL = () => 'blob:x';
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 

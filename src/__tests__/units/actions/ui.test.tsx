@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   clickUiTarget,
   scrollUiWheel,
@@ -11,13 +13,13 @@ import { LIST_UI_SWEEP_TYPE } from '../../../constants/list_ui';
 
 import { confirmCancelPendingIntegration } from '../../../helpers/integration_draft';
 
-jest.mock('../../../helpers/integration_draft.js', () => ({
-  confirmCancelPendingIntegration: jest.fn(),
+vi.mock('../../../helpers/integration_draft.js', () => ({
+  confirmCancelPendingIntegration: vi.fn(),
 }));
 
 describe('Test redux action for ui', () => {
   const payloadToBeSent = 'Just a randomly payload';
-  const mockedConfirm = confirmCancelPendingIntegration as jest.Mock;
+  const mockedConfirm = confirmCancelPendingIntegration as ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     mockedConfirm.mockReset();

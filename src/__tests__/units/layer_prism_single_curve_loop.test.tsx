@@ -4,6 +4,7 @@ import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { createStore, applyMiddleware } from 'redux';
 import createSagaMiddleware from 'redux-saga';
+import { vi } from 'vitest';
 
 import rootReducer from '../../reducers/index';
 import rootSaga from '../../sagas/index';
@@ -21,12 +22,12 @@ import nmr13cJcamp from '../fixtures/nmr13c_jcamp';
 // LineFocus away entirely, which was harmless here - LineFocus never
 // dispatches outside of click handlers - but keeping it real removes any
 // doubt for a case this precise.)
-jest.mock('../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const baseProps = {

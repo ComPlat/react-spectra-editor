@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars, prefer-object-spread, no-mixed-operators,
 no-unneeded-ternary, arrow-body-style, max-len */
+import * as d3 from 'd3';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -32,8 +33,6 @@ import {
 } from '../../helpers/integration';
 import { calcMpyCenter } from '../../helpers/multiplicity_calc';
 import { maxY, scaleToReference, toPercent } from '../../helpers/normalize';
-
-const d3 = require('d3');
 
 class MultiFocus {
   constructor(props) {

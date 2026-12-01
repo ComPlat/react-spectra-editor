@@ -2,6 +2,7 @@ import React from 'react';
 import {
   render, act, waitFor, configure,
 } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import { SpectraEditor, FN, store } from '../../../app';
 import { updateThresholdValue } from '../../../actions/threshold';
@@ -11,7 +12,7 @@ import nmr13CJcamp from '../../fixtures/nmr13c_jcamp';
 import nmr13CDeptJcamp from '../../fixtures/nmr13c_dept_jcamp';
 
 // Mounts the real editor twice: slow under a loaded full-suite run.
-jest.setTimeout(20000);
+vi.setConfig({ testTimeout: 20000 });
 configure({ asyncUtilTimeout: 5000 });
 
 // A host opens one pair of spectra, the user edits a threshold, then the host opens

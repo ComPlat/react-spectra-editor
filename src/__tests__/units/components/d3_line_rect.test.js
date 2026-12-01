@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import * as d3 from 'd3';
 import {
   isLcmsMsPageLoading,
@@ -20,11 +21,11 @@ import lcMsUvvisChemstationJcamp from '../../fixtures/lc_ms_jcamp_uvvis_chemstat
 // (not a hand-built stand-in) without needing a mounted SVG tree — only
 // index.js imports from this module (rect_focus.js does not), so it doesn't
 // affect the RectFocus.drawBar test below.
-jest.mock('../../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
+vi.mock('../../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
 }));
 
 describe('isLcmsMsPageLoading', () => {
@@ -197,10 +198,10 @@ describe('LineFocus/MultiFocus.setConfig with empty data (N2 regression)', () =>
     lineFocus.data = [];
     lineFocus.factor = 0.125;
     lineFocus.scales = {
-      x: { domain: jest.fn() },
-      y: { domain: jest.fn() },
+      x: { domain: vi.fn() },
+      y: { domain: vi.fn() },
     };
-    lineFocus.axisCall = { x: { scale: jest.fn() }, y: { scale: jest.fn() } };
+    lineFocus.axisCall = { x: { scale: vi.fn() }, y: { scale: vi.fn() } };
 
     lineFocus.setConfig(false);
 
@@ -216,10 +217,10 @@ describe('LineFocus/MultiFocus.setConfig with empty data (N2 regression)', () =>
     multiFocus.otherLineData = [];
     multiFocus.factor = 0.125;
     multiFocus.scales = {
-      x: { domain: jest.fn() },
-      y: { domain: jest.fn() },
+      x: { domain: vi.fn() },
+      y: { domain: vi.fn() },
     };
-    multiFocus.axisCall = { x: { scale: jest.fn() }, y: { scale: jest.fn() } };
+    multiFocus.axisCall = { x: { scale: vi.fn() }, y: { scale: vi.fn() } };
 
     multiFocus.setConfig(false);
 
@@ -239,10 +240,10 @@ describe('LineFocus/MultiFocus.setConfig with empty data (N2 regression)', () =>
     rectFocus.data = [];
     rectFocus.factor = 0.125;
     rectFocus.scales = {
-      x: { domain: jest.fn() },
-      y: { domain: jest.fn() },
+      x: { domain: vi.fn() },
+      y: { domain: vi.fn() },
     };
-    rectFocus.axisCall = { x: { scale: jest.fn() }, y: { scale: jest.fn() } };
+    rectFocus.axisCall = { x: { scale: vi.fn() }, y: { scale: vi.fn() } };
 
     rectFocus.setConfig(false);
 
@@ -253,7 +254,7 @@ describe('LineFocus/MultiFocus.setConfig with empty data (N2 regression)', () =>
   it('RectFocus.setDataParams falls back to a placeholder x domain instead of NaN when data is empty', () => {
     const rectFocus = Object.create(RectFocus.prototype);
     rectFocus.layout = null;
-    rectFocus.scales = { x: { domain: jest.fn() } };
+    rectFocus.scales = { x: { domain: vi.fn() } };
 
     rectFocus.setDataParams([], [], [], []);
 
@@ -379,7 +380,7 @@ describe('ViewerLineRect.maybeSeedUnionXExtent', () => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
     instance.props = {
       uiSt: { zoom: { sweepExtent } },
-      seedLcmsUnionExtentAct: jest.fn(),
+      seedLcmsUnionExtentAct: vi.fn(),
     };
     instance.lastSeededXExtent = lastSeededXExtent;
     return instance;
@@ -538,8 +539,8 @@ describe('ViewerLineRect componentDidMount/componentDidUpdate wiring (S5)', () =
     integrationSt: {},
     isHidden: false,
     editPeakSt: {},
-    resetAllAct: jest.fn(),
-    seedLcmsUnionExtentAct: jest.fn(),
+    resetAllAct: vi.fn(),
+    seedLcmsUnionExtentAct: vi.fn(),
     uiSt: {
       zoom: { sweepExtent },
       subViewerAt: null,
@@ -564,9 +565,9 @@ describe('ViewerLineRect componentDidMount/componentDidUpdate wiring (S5)', () =
     instance.multiSize = new ContainerSize(nullGetNode, fallback, () => {});
     instance.rectSize = new ContainerSize(nullGetNode, fallback, () => {});
     const stubFocuses = () => {
-      instance.lineFocus = { create: jest.fn(), update: jest.fn() };
-      instance.multiFocus = { create: jest.fn(), update: jest.fn() };
-      instance.rectFocus = { create: jest.fn(), update: jest.fn() };
+      instance.lineFocus = { create: vi.fn(), update: vi.fn() };
+      instance.multiFocus = { create: vi.fn(), update: vi.fn() };
+      instance.rectFocus = { create: vi.fn(), update: vi.fn() };
     };
     stubFocuses();
     // mountCharts rebuilds the three focus objects every time it runs (it has to - a
@@ -678,8 +679,8 @@ describe('ViewerLineRect pane sizing (S7)', () => {
       integrationSt: {},
       isHidden: false,
       editPeakSt: {},
-      resetAllAct: jest.fn(),
-      seedLcmsUnionExtentAct: jest.fn(),
+      resetAllAct: vi.fn(),
+      seedLcmsUnionExtentAct: vi.fn(),
       uiSt: { zoom: { sweepExtent: [{ xExtent: false }, { xExtent: false }, { xExtent: false }] } },
     };
     instance.rootKlassLine = '.d3Line';
@@ -708,9 +709,9 @@ describe('ViewerLineRect pane sizing (S7)', () => {
       instance.handleResize,
     );
     instance.createFocuses = () => {
-      instance.lineFocus = { create: jest.fn(), update: jest.fn() };
-      instance.multiFocus = { create: jest.fn(), update: jest.fn() };
-      instance.rectFocus = { create: jest.fn(), update: jest.fn() };
+      instance.lineFocus = { create: vi.fn(), update: vi.fn() };
+      instance.multiFocus = { create: vi.fn(), update: vi.fn() };
+      instance.rectFocus = { create: vi.fn(), update: vi.fn() };
     };
     return instance;
   };
@@ -752,9 +753,9 @@ describe('ViewerLineRect.handleResize', () => {
   let frames;
   beforeEach(() => {
     frames = [];
-    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
   });
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   const buildInstance = (changed) => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
@@ -762,7 +763,7 @@ describe('ViewerLineRect.handleResize', () => {
     instance.lineSize = { hasChanged: () => changed };
     instance.multiSize = { hasChanged: () => false };
     instance.rectSize = { hasChanged: () => false };
-    instance.mountCharts = jest.fn();
+    instance.mountCharts = vi.fn();
     return instance;
   };
 

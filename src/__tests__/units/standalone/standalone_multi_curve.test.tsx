@@ -4,6 +4,7 @@ import {
 } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import Content from '../../../standalone/components/content';
@@ -17,16 +18,16 @@ import cv2 from '../../fixtures/cyclic_voltammetry_2';
 // A multi-spectrum upload with the second curve selected: the adapter must use the
 // selected curve's entries (index 1), not the first curve's.
 // These tests mount the real editor. Under a loaded full-suite run a single test can take
-// several seconds, so give them room rather than fail on Jest's and waitFor's defaults.
-jest.setTimeout(20000);
+// several seconds, so give them room rather than fail on Vitest's and waitFor's defaults.
+vi.setConfig({ testTimeout: 20000 });
 configure({ asyncUtilTimeout: 5000 });
 
-jest.mock('../../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const mountCv = async () => {
@@ -63,10 +64,10 @@ describe('standalone Content with the second of two curves selected', () => {
   beforeEach(() => {
     (window.URL as any).createObjectURL = () => 'blob:zip';
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 

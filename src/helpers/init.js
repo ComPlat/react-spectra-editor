@@ -1,7 +1,6 @@
 import d3Tip from 'd3-tip';
+import * as d3 from 'd3';
 import FN from './format';
-
-const d3 = require('d3');
 
 const InitScale = (target, reverse = true, reverseY = false) => {
   const xRange = reverse ? [target.w, 0] : [0, target.w];

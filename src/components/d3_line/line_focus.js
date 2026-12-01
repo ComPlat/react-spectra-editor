@@ -1,4 +1,5 @@
 /* eslint-disable prefer-object-spread, no-mixed-operators */
+import * as d3 from 'd3';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -25,8 +26,6 @@ import { calcMpyCenter } from '../../helpers/multiplicity_calc';
 import Format from '../../helpers/format';
 import Cfg from '../../helpers/cfg';
 import { LIST_LAYOUT } from '../../constants/list_layout';
-
-const d3 = require('d3');
 
 class LineFocus {
   constructor(props) {

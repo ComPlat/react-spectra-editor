@@ -1,3 +1,4 @@
+import * as d3 from 'd3';
 import Format from './format';
 import { Convert2DValue } from './chem';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
@@ -14,8 +15,6 @@ import {
   getVisualSplitLineAtX,
   isAlreadyVisuallySplit,
 } from './integration_split';
-
-const d3 = require('d3');
 
 const TfRescale = (focus) => {
   const xt = focus.scales.x;

@@ -3,22 +3,29 @@ import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
+import { vi } from 'vitest';
 
 import LayerInit from '../../layer_init';
 import { CURVE } from '../../constants/action_type';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 
-jest.mock('../../components/hplc_viewer', () => function MockHplcViewer() {
-  return <div data-testid="hplc-viewer" />;
-});
+vi.mock('../../components/hplc_viewer', () => ({
+  default: function MockHplcViewer() {
+    return <div data-testid="hplc-viewer" />;
+  },
+}));
 
-jest.mock('../../components/multi_jcamps_viewer', () => function MockMultiJcampsViewer() {
-  return <div data-testid="multi-jcamps-viewer" />;
-});
+vi.mock('../../components/multi_jcamps_viewer', () => ({
+  default: function MockMultiJcampsViewer() {
+    return <div data-testid="multi-jcamps-viewer" />;
+  },
+}));
 
-jest.mock('../../layer_prism', () => function MockLayerPrism() {
-  return <div data-testid="layer-prism" />;
-});
+vi.mock('../../layer_prism', () => ({
+  default: function MockLayerPrism() {
+    return <div data-testid="layer-prism" />;
+  },
+}));
 
 const mockStore = configureStore([]);
 

@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react';
@@ -13,7 +14,7 @@ const buildStore = (layout) => {
     layout,
     yInverted: false,
   });
-  store.dispatch = jest.fn(() => Promise.resolve({}));
+  store.dispatch = vi.fn(() => Promise.resolve({}));
   return store;
 };
 

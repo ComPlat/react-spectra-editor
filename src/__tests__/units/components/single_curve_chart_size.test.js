@@ -1,5 +1,6 @@
 /* eslint-disable max-classes-per-file */
 import React from 'react';
+import { vi } from 'vitest';
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
@@ -14,21 +15,21 @@ import ViewerRect from '../../../components/d3_rect/index';
 
 // Only the sizing is under test: the drawing itself is stubbed out, and drawMain's
 // viewBox is what the chart is laid out at.
-// Plain classes, not jest.fn(): CRA's `resetMocks` would strip a mock implementation.
-jest.mock('../../../components/d3_line/line_focus', () => (
-  class LineFocusStub {
+// Plain classes, not vi.fn(): Vitest's `mockReset` would strip a mock implementation.
+vi.mock('../../../components/d3_line/line_focus', () => ({
+  default: class LineFocusStub {
     create() {} // eslint-disable-line class-methods-use-this
 
     update() {} // eslint-disable-line class-methods-use-this
-  }
-));
-jest.mock('../../../components/d3_rect/rect_focus', () => (
-  class RectFocusStub {
+  },
+}));
+vi.mock('../../../components/d3_rect/rect_focus', () => ({
+  default: class RectFocusStub {
     create() {} // eslint-disable-line class-methods-use-this
 
     update() {} // eslint-disable-line class-methods-use-this
-  }
-));
+  },
+}));
 
 // jsdom has no layout, so give the chart container a box. `bounded` models a host that
 // fixes the container's height (the ELN pane): it keeps that height while empty.
@@ -42,10 +43,10 @@ const stubLayout = (rootClass, { width, bounded }) => {
     const [, , w, h] = vb.split(' ').map(Number);
     return Math.round((width * h) / w) + 4;
   };
-  jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
     return isChartRoot(this) ? width : 0;
   });
-  jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
     if (!isChartRoot(this)) return 0;
     return bounded || svgHeight(this);
   });
@@ -76,7 +77,7 @@ describe.each([
     </Provider>
   );
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('draws at the size of a bounded host', () => {
     stubLayout(rootClass, { width: 1000, bounded: 500 });

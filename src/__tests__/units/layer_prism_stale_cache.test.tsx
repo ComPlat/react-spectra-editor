@@ -3,6 +3,7 @@ import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
+import { vi } from 'vitest';
 
 import LayerPrism from '../../layer_prism';
 import { LIST_LAYOUT } from '../../constants/list_layout';
@@ -10,17 +11,23 @@ import { LIST_UI_VIEWER_TYPE } from '../../constants/list_ui';
 
 // Capture whatever `feature`/`topic` LayerPrism actually hands down, without
 // exercising the real D3/panel rendering machinery.
-const captured: any[] = [];
-jest.mock('../../layer_content', () => function MockLayerContent({ topic, feature }: any) {
-  captured.push({ topic, feature });
-  return <div data-testid="layer-content" />;
-});
-jest.mock('../../components/cmd_bar/index', () => function MockCmdBar() {
-  return <div />;
-});
-jest.mock('../../components/panel/index', () => function MockPanel() {
-  return <div />;
-});
+const captured = vi.hoisted(() => [] as any[]);
+vi.mock('../../layer_content', () => ({
+  default: function MockLayerContent({ topic, feature }: any) {
+    captured.push({ topic, feature });
+    return <div data-testid="layer-content" />;
+  },
+}));
+vi.mock('../../components/cmd_bar/index', () => ({
+  default: function MockCmdBar() {
+    return <div />;
+  },
+}));
+vi.mock('../../components/panel/index', () => ({
+  default: function MockPanel() {
+    return <div />;
+  },
+}));
 
 const mockStore = configureStore([]);
 

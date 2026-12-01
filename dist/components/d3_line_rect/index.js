@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.toSeed = exports.sameXExtent = exports.isLcmsMsPageLoading = exports.default = exports.computeLcmsUnionXExtent = exports.UnconnectedViewerLineRect = void 0;
 var _react = _interopRequireDefault(require("react"));
+var d3 = _interopRequireWildcard(require("d3"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _propTypes = _interopRequireDefault(require("prop-types"));
@@ -39,9 +40,9 @@ var _peak = _interopRequireDefault(require("../cmd_bar/03_peak"));
 var _extractEntityLCMS = require("../../helpers/extractEntityLCMS");
 var _container_size = _interopRequireDefault(require("../../helpers/container_size"));
 var _jsxRuntime = require("react/jsx-runtime");
+var cache;
+function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
 /* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
-
-const d3 = require('d3');
 
 // Fallback viewBox, used only until the panes can be measured (and in jsdom, where
 // clientWidth/clientHeight are 0).

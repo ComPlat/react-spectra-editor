@@ -1,20 +1,23 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import { vi } from 'vitest';
+
+import { ChemSpectraClient } from '../../../standalone/index';
 
 // The factory runs when the module is first required, so this counts real calls. The
 // counter lives on global because imports are hoisted above any module-level const.
 const storeCalls = () => (global as any).mockStoreCalls || 0;
-jest.mock('../../../standalone/store', () => ({
-  __esModule: true,
-  default: () => {
-    (global as any).mockStoreCalls = ((global as any).mockStoreCalls || 0) + 1;
-    return jest.requireActual('../../../standalone/store').default();
-  },
-}));
-
-// eslint-disable-next-line import/first
-import { ChemSpectraClient } from '../../../standalone/index';
+vi.mock('../../../standalone/store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../standalone/store')>();
+  return {
+    __esModule: true,
+    default: () => {
+      (global as any).mockStoreCalls = ((global as any).mockStoreCalls || 0) + 1;
+      return actual.default();
+    },
+  };
+});
 
 describe('standalone ChemSpectraClient', () => {
   it('creates no store and starts no saga on import', () => {

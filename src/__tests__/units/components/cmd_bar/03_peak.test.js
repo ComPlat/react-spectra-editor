@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render, fireEvent } from '@testing-library/react';
@@ -7,8 +8,8 @@ import { LIST_UI_SWEEP_TYPE } from '../../../../constants/list_ui';
 import { LIST_LAYOUT } from '../../../../constants/list_layout';
 import { extractAutoPeaks } from '../../../../helpers/extractPeaksEdit';
 
-jest.mock('../../../../helpers/extractPeaksEdit', () => ({
-  extractAutoPeaks: jest.fn(() => []),
+vi.mock('../../../../helpers/extractPeaksEdit', () => ({
+  extractAutoPeaks: vi.fn(() => []),
 }));
 
 const mockStore = configureStore([]);
@@ -74,8 +75,8 @@ const nmrStore = mockStore({
 });
 
 const dispatchMock = () => Promise.resolve({});
-store.dispatch = jest.fn(dispatchMock);
-nmrStore.dispatch = jest.fn(dispatchMock);
+store.dispatch = vi.fn(dispatchMock);
+nmrStore.dispatch = vi.fn(dispatchMock);
 
 describe('<Peak />', () => {
   let AppWrapper;
@@ -145,7 +146,7 @@ describe('<Peak />', () => {
       shift: { shifts: [] },
       cyclicvolta: {},
     });
-    nonZeroCurveStore.dispatch = jest.fn(dispatchMock);
+    nonZeroCurveStore.dispatch = vi.fn(dispatchMock);
 
     const { container } = render(
       <AppWrapper store={nonZeroCurveStore}>

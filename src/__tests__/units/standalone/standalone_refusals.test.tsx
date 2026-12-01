@@ -1,4 +1,5 @@
 import { waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import {
@@ -29,10 +30,10 @@ describe('standalone client: refusals from the backend', () => {
     objectUrls = 0;
     (window.URL as any).createObjectURL = () => { objectUrls += 1; return 'blob:x'; };
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => { clicks += 1; });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => { clicks += 1; });
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 
@@ -113,7 +114,7 @@ describe('standalone client: refusals from the backend', () => {
     await loadSpectrum(store);
     await waitFor(() => expect(store.getState().file.jcamp).toBeTruthy());
     global.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
     store.dispatch({ type: FILE.SAVE_INIT, payload: { peakStr: '', scan: 1, thres: 1 } });
     await waitFor(() => expect(store.getState().notice.status).toBe('error'));
     expect(store.getState().notice.message).toBe('Save error!');

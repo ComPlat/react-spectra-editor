@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render } from '@testing-library/react';
@@ -12,7 +13,7 @@ const store = mockStore({
   layout: LIST_LAYOUT.CYCLIC_VOLTAMMETRY,
 });
 const dispatchMock = () => Promise.resolve({});
-store.dispatch = jest.fn(dispatchMock);
+store.dispatch = vi.fn(dispatchMock);
 
 const options = [
   'Voltage in V',

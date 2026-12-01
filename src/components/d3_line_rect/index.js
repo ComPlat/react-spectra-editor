@@ -1,5 +1,6 @@
 /* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
 import React from 'react';
+import * as d3 from 'd3';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 import PropTypes from 'prop-types';
@@ -46,8 +47,6 @@ import Integration from '../cmd_bar/04_integration';
 import Peak from '../cmd_bar/03_peak';
 import { getLcMsInfo } from '../../helpers/extractEntityLCMS';
 import ContainerSize from '../../helpers/container_size';
-
-const d3 = require('d3');
 
 // Fallback viewBox, used only until the panes can be measured (and in jsdom, where
 // clientWidth/clientHeight are 0).
