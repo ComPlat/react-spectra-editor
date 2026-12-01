@@ -11,11 +11,11 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
-import { withStyles } from '@mui/styles';
 import { Convert2Peak } from '../../helpers/chem';
 
 import { rmFromPosList, rmFromNegList } from '../../actions/edit_peak';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 
 const styles = (theme) => ({
   chip: {

@@ -15,9 +15,9 @@ var _ExpandMore = _interopRequireDefault(require("@mui/icons-material/ExpandMore
 var _HighlightOff = _interopRequireDefault(require("@mui/icons-material/HighlightOff"));
 var _VisibilityOutlined = _interopRequireDefault(require("@mui/icons-material/VisibilityOutlined"));
 var _VisibilityOffOutlined = _interopRequireDefault(require("@mui/icons-material/VisibilityOffOutlined"));
-var _styles = require("@mui/styles");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _jcamp = require("../../actions/jcamp");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable function-paren-newline, react/jsx-props-no-spreading,
 react/function-component-definition */
@@ -290,4 +290,4 @@ ComparePanel.propTypes = {
   rmOthersOneAct: _propTypes.default.func.isRequired,
   toggleShowAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(ComparePanel));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(ComparePanel));

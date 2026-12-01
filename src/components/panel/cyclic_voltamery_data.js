@@ -14,7 +14,6 @@ import AddCircleOutlineIcon from '@mui/icons-material/AddCircleOutline';
 import RemoveCircleIcon from '@mui/icons-material/RemoveCircle';
 import InfoIcon from '@mui/icons-material/Info';
 import HelpIcon from '@mui/icons-material/Help';
-import { withStyles } from '@mui/styles';
 import {
   Table, TableHead, TableBody, TableCell, TableRow,
   Tooltip, Divider, Typography, Checkbox, IconButton,
@@ -26,6 +25,7 @@ import { setUiSweepType } from '../../actions/ui';
 import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 import { GetCyclicVoltaRatio, GetCyclicVoltaPeakSeparate } from '../../helpers/chem';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 
 const MAX_VISIBLE_ROWS = 6;
 const ROW_HEIGHT_PX = 28;

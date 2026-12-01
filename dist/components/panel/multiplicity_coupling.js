@@ -10,9 +10,9 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _styles = require("@mui/styles");
 var _material = require("@mui/material");
 var _multiplicity = require("../../actions/multiplicity");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 const styles = () => ({
   jDiv: {
@@ -136,4 +136,4 @@ MpyCoupling.propTypes = {
   row: _propTypes.default.object.isRequired,
   updateMpyJAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(MpyCoupling));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(MpyCoupling));

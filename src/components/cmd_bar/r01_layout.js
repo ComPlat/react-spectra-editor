@@ -9,7 +9,6 @@ import { bindActionCreators } from 'redux';
 import {
   Select, FormControl, MenuItem, InputLabel,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
 
 import Scan from './r02_scan';
 import { updateLayout } from '../../actions/layout';
@@ -17,6 +16,7 @@ import { setShiftRef } from '../../actions/shift';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { getListShift } from '../../constants/list_shift';
 import Cfg from '../../helpers/cfg';
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
 

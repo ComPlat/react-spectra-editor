@@ -9,11 +9,11 @@ import { compose } from 'redux';
 
 import Tooltip from '@mui/material/Tooltip';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
-import { withStyles } from '@mui/styles';
 
 import {
   Convert2Scan, Convert2Thres,
 } from '../../helpers/chem';
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
 import {
   extractPeaksEdit,

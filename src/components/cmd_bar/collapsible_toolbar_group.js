@@ -6,8 +6,8 @@ import classNames from 'classnames';
 
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import Tooltip from '@mui/material/Tooltip';
-import { withStyles } from '@mui/styles';
 
+import withStyles from '../../helpers/with_styles';
 import { MuButton, TOOLBAR_GROUP_GAP } from './common';
 
 const COLLAPSE_THRESHOLD = 4;

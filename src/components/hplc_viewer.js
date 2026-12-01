@@ -5,7 +5,6 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
-import { withStyles } from '@mui/styles';
 import {
   Grid,
 } from '@mui/material';
@@ -16,6 +15,7 @@ import ViewerLineRect from './d3_line_rect/index';
 import LcMsUvToolsBar from './lc_ms_uv_tools_bar';
 import { splitAndReindexEntities } from '../helpers/extractEntityLCMS';
 import { LIST_HOST_HOOK_CLASS } from '../constants/list_graph';
+import withStyles from '../helpers/with_styles';
 
 const styles = () => ({
   root: {

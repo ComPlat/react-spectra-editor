@@ -16,13 +16,13 @@ var _AddCircleOutline = _interopRequireDefault(require("@mui/icons-material/AddC
 var _RemoveCircle = _interopRequireDefault(require("@mui/icons-material/RemoveCircle"));
 var _Info = _interopRequireDefault(require("@mui/icons-material/Info"));
 var _Help = _interopRequireDefault(require("@mui/icons-material/Help"));
-var _styles = require("@mui/styles");
 var _material = require("@mui/material");
 var _cyclic_voltammetry = require("../../actions/cyclic_voltammetry");
 var _ui = require("../../actions/ui");
 var _list_ui = require("../../constants/list_ui");
 var _chem = require("../../helpers/chem");
 var _format = _interopRequireDefault(require("../../helpers/format"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
@@ -484,4 +484,4 @@ CyclicVoltammetryPanel.propTypes = {
 CyclicVoltammetryPanel.defaultProps = {
   jcampIdx: 0
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(CyclicVoltammetryPanel));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(CyclicVoltammetryPanel));

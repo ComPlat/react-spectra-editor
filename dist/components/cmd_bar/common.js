@@ -6,37 +6,21 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.focusStyle = exports.commonStyle = exports.TOOLBAR_GROUP_GAP = exports.MuButton = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _styles = require("@mui/styles");
+var _styles = require("@mui/material/styles");
 var _Button = _interopRequireDefault(require("@mui/material/Button"));
-var _classnames = _interopRequireDefault(require("classnames"));
-var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable no-unused-vars, max-len, indent, react/function-component-definition, react/self-closing-comp, react/prop-types, react/jsx-props-no-spreading */
 
-const useStyles = (0, _styles.makeStyles)(theme => ({
-  muiBtn: {
-    border: '1px solid #ccc',
-    borderRadius: 4,
-    fontFamily: 'Helvetica',
-    fontSize: 20,
-    height: 30,
-    lineHeight: '20px',
-    minWidth: 30,
-    padding: 0,
-    width: 30,
-    color: 'black'
-  }
-}));
-const MuButton = exports.MuButton = /*#__PURE__*/_react.default.forwardRef((props, ref) => {
-  const classes = useStyles();
-  const {
-    className,
-    ...other
-  } = props;
-  return /*#__PURE__*/(0, _jsxRuntime.jsx)(_Button.default, {
-    ref: ref,
-    className: (0, _classnames.default)(classes.muiBtn, className),
-    ...other
-  });
+const MuButton = exports.MuButton = (0, _styles.styled)(_Button.default)({
+  border: '1px solid #ccc',
+  borderRadius: 4,
+  fontFamily: 'Helvetica',
+  fontSize: 20,
+  height: 30,
+  lineHeight: '20px',
+  minWidth: 30,
+  padding: 0,
+  width: 30,
+  color: 'black'
 });
 MuButton.displayName = 'MuButton';
 const commonStyle = exports.commonStyle = {

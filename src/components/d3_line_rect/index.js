@@ -5,7 +5,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
-import withStyles from '@mui/styles/withStyles';
 import {
   Select, MenuItem, FormControl, InputLabel,
   Tooltip, CircularProgress,
@@ -16,6 +15,7 @@ import UndoIcon from '@mui/icons-material/Undo';
 import RedoIcon from '@mui/icons-material/Redo';
 import { MuButton, commonStyle, focusStyle } from '../cmd_bar/common';
 
+import withStyles from '../../helpers/with_styles';
 import {
   ToThresEndPts, convertThresEndPts, convertTopic,
 } from '../../helpers/chem';

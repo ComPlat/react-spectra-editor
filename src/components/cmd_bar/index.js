@@ -5,8 +5,7 @@ import { connect } from 'react-redux';
 import { compose } from 'redux';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
-
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Viewer from './01_viewer';
 import Zoom from './02_zoom';

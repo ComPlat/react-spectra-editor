@@ -11,13 +11,13 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _material = require("@mui/material");
 var _ZoomInOutlined = _interopRequireDefault(require("@mui/icons-material/ZoomInOutlined"));
 var _FindReplaceOutlined = _interopRequireDefault(require("@mui/icons-material/FindReplaceOutlined"));
 var _Undo = _interopRequireDefault(require("@mui/icons-material/Undo"));
 var _Redo = _interopRequireDefault(require("@mui/icons-material/Redo"));
 var _common = require("../cmd_bar/common");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _chem = require("../../helpers/chem");
 var _manager = require("../../actions/manager");
 var _ui = require("../../actions/ui");
@@ -1091,4 +1091,4 @@ ViewerLineRect.defaultProps = {
 // Unconnected class, exported for direct unit testing (e.g. maybeSeedUnionXExtent)
 // without mounting the full redux-connected component.
 // export default connect(mapStateToProps, mapDispatchToProps)(ViewerLineRect);
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _withStyles.default)(styles))(ViewerLineRect);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(ViewerLineRect);

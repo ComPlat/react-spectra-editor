@@ -9,7 +9,6 @@ import { bindActionCreators, compose } from 'redux';
 import {
   Select, MenuItem, FormControl, InputLabel, Tooltip,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
 import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
 import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
@@ -17,6 +16,7 @@ import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import {
   setScanTarget, resetScanTarget, toggleScanIsAuto,
 } from '../../actions/scan';
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
 
 const styles = () => (

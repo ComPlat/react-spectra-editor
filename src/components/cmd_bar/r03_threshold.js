@@ -9,13 +9,13 @@ import { bindActionCreators } from 'redux';
 import {
   TextField, InputAdornment, Tooltip, FormControl, InputLabel,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
 import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
 import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 
 import Cfg from '../../helpers/cfg';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 import {
   updateThresholdValue, resetThresholdValue, toggleThresholdIsEdit,
 } from '../../actions/threshold';

@@ -6,12 +6,12 @@ import { bindActionCreators } from 'redux';
 import Dropzone from 'react-dropzone';
 import classNames from 'classnames';
 
-import withStyles from '@mui/styles/withStyles';
 import Tooltip from '@mui/material/Tooltip';
 
-import { dropBox, hint } from './styles';
-
+import withStyles from '../../helpers/with_styles';
 import { addMolInit } from '../actions/action_mol';
+
+import { dropBox, hint } from './styles';
 
 const styles = () => ({
   baseDD: dropBox,

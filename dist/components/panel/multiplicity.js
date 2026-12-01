@@ -13,12 +13,12 @@ var _redux = require("redux");
 var _material = require("@mui/material");
 var _ExpandMore = _interopRequireDefault(require("@mui/icons-material/ExpandMore"));
 var _HighlightOff = _interopRequireDefault(require("@mui/icons-material/HighlightOff"));
-var _styles = require("@mui/styles");
 var _RefreshOutlined = _interopRequireDefault(require("@mui/icons-material/RefreshOutlined"));
 var _multiplicity = require("../../actions/multiplicity");
 var _multiplicity_select = _interopRequireDefault(require("./multiplicity_select"));
 var _multiplicity_coupling = _interopRequireDefault(require("./multiplicity_coupling"));
 var _multiplicity_calc = require("../../helpers/multiplicity_calc");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable function-paren-newline,
 function-call-argument-newline, react/function-component-definition */
@@ -118,7 +118,7 @@ const cBoxStyle = () => ({
   },
   checked: {}
 });
-const MUCheckbox = (0, _styles.withStyles)(cBoxStyle)(_material.Checkbox);
+const MUCheckbox = (0, _with_styles.default)(cBoxStyle)(_material.Checkbox);
 const createData = (idx, xExtent, peaks, shift, smExtext, mpyType, js, onClick, onRefresh) => ({
   idx: idx + 1,
   xExtent,
@@ -307,4 +307,4 @@ MultiplicityPanel.propTypes = {
   resetMpyOneAct: _propTypes.default.func.isRequired,
   curveSt: _propTypes.default.object.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(MultiplicityPanel));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(MultiplicityPanel));

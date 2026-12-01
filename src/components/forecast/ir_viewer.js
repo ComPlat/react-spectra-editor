@@ -4,7 +4,6 @@ import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 
-import { withStyles } from '@mui/styles';
 import {
   Table, TableBody, Paper, Grid,
 } from '@mui/material';
@@ -15,6 +14,7 @@ import {
 } from './comps';
 import { IrTableHeader, IrTableBodyRow } from './ir_comps';
 import { curvePredictions } from '../../helpers/forecast';
+import withStyles from '../../helpers/with_styles';
 
 const Styles = () => ({
   root: {

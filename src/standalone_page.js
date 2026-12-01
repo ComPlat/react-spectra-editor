@@ -2,12 +2,11 @@
 // at CHEM_SPECTRA_APP_URL (see scripts/start.js and vite.config.mjs). Dev server only; never
 // compiled into dist.
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 
 import { ChemSpectraClient } from './standalone/index';
 import './__tests__/style/svg.css';
 
-ReactDOM.render(
+createRoot(document.getElementById('root')).render(
   <ChemSpectraClient editorOnly={import.meta.env.VITE_STANDALONE_EDITOR_ONLY === 'true'} />,
-  document.getElementById('root'),
 );

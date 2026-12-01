@@ -11,13 +11,13 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _r02_scan = _interopRequireDefault(require("./r02_scan"));
 var _layout = require("../../actions/layout");
 var _shift = require("../../actions/shift");
 var _list_layout = require("../../constants/list_layout");
 var _list_shift = require("../../constants/list_shift");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _jsxRuntime = require("react/jsx-runtime");
@@ -385,4 +385,4 @@ Layout.propTypes = {
   curveSt: _propTypes.default.object.isRequired,
   shiftSt: _propTypes.default.object.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(Layout));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Layout));

@@ -10,7 +10,6 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _TextField = _interopRequireDefault(require("@mui/material/TextField"));
 var _react2 = _interopRequireDefault(require("@mdi/react"));
@@ -21,6 +20,7 @@ var _ui = require("../../actions/ui");
 var _list_ui = require("../../constants/list_ui");
 var _integration_draft = require("../../helpers/integration_draft.js");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _tri_btn = _interopRequireDefault(require("./tri_btn"));
 var _common = require("./common");
 var _format = _interopRequireDefault(require("../../helpers/format"));
@@ -305,4 +305,4 @@ Integration.propTypes = {
   integrationSt: _propTypes.default.object.isRequired,
   layoutSt: _propTypes.default.string.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(Integration));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Integration));

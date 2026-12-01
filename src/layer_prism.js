@@ -7,7 +7,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import Grid from '@mui/material/Grid';
-import { withStyles } from '@mui/styles';
 
 import PanelViewer from './components/panel/index';
 import CmdBar from './components/cmd_bar/index';
@@ -16,6 +15,7 @@ import { LIST_UI_VIEWER_TYPE } from './constants/list_ui';
 import { extractParams } from './helpers/extractParams';
 import { entitySignature } from './helpers/entity_signature';
 import { LIST_HOST_HOOK_CLASS } from './constants/list_graph';
+import withStyles from './helpers/with_styles';
 
 const styles = () => ({
 });

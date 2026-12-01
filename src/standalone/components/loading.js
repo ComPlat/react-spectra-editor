@@ -2,8 +2,9 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import withStyles from '@mui/styles/withStyles';
 import { Dialog, CircularProgress, Typography } from '@mui/material';
+
+import withStyles from '../../helpers/with_styles';
 
 const styles = () => ({
   card: {

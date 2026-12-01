@@ -11,7 +11,6 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _Grid = _interopRequireDefault(require("@mui/material/Grid"));
-var _styles = require("@mui/styles");
 var _index = _interopRequireDefault(require("./panel/index"));
 var _cyclic_voltamery_data = _interopRequireDefault(require("./panel/cyclic_voltamery_data"));
 var _index2 = _interopRequireDefault(require("./cmd_bar/index"));
@@ -21,6 +20,7 @@ var _curve = require("../actions/curve");
 var _cyclic_voltammetry = require("../actions/cyclic_voltammetry");
 var _format = _interopRequireDefault(require("../helpers/format"));
 var _list_graph = require("../constants/list_graph");
+var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/default-props-match-prop-types,
 react/require-default-props, react/no-unused-prop-types, react/jsx-boolean-value,
@@ -259,4 +259,4 @@ MultiJcampsViewer.defaultProps = {
   descriptions: [],
   canChangeDescription: false
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _styles.withStyles)(styles))(MultiJcampsViewer);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(MultiJcampsViewer);

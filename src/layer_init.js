@@ -4,8 +4,6 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
-import { withStyles } from '@mui/styles';
-
 import { updateOperation } from './actions/submit';
 import { updateLayout } from './actions/layout';
 import { seedInvertY } from './actions/invert_y';
@@ -26,6 +24,7 @@ import { setAllCurves } from './actions/curve';
 import { clearHplcMsState } from './actions/hplc_ms';
 import { LIST_LAYOUT } from './constants/list_layout';
 import { restoreSweepExtent } from './actions/ui';
+import withStyles from './helpers/with_styles';
 
 const hasActiveZoom = (sweepExtent) => {
   if (!sweepExtent) return false;

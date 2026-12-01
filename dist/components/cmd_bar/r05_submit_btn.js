@@ -12,8 +12,8 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _PlayCircleOutline = _interopRequireDefault(require("@mui/icons-material/PlayCircleOutline"));
-var _styles = require("@mui/styles");
 var _chem = require("../../helpers/chem");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _extractPeaksEdit = require("../../helpers/extractPeaksEdit");
 var _format = _interopRequireDefault(require("../../helpers/format"));
@@ -383,4 +383,4 @@ BtnSubmit.propTypes = {
 BtnSubmit.defaultProps = {
   hplcMsSt: {}
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _styles.withStyles)(styles))(BtnSubmit);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _with_styles.default)(styles))(BtnSubmit);

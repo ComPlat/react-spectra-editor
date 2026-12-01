@@ -1,30 +1,19 @@
 /* eslint-disable no-unused-vars, max-len, indent, react/function-component-definition, react/self-closing-comp, react/prop-types, react/jsx-props-no-spreading */
 import React from 'react';
-import { makeStyles } from '@mui/styles';
+import { styled } from '@mui/material/styles';
 import Button from '@mui/material/Button';
-import classNames from 'classnames';
 
-const useStyles = makeStyles((theme) => ({
-  muiBtn: {
-    border: '1px solid #ccc',
-    borderRadius: 4,
-    fontFamily: 'Helvetica',
-    fontSize: 20,
-    height: 30,
-    lineHeight: '20px',
-    minWidth: 30,
-    padding: 0,
-    width: 30,
-    color: 'black',
-  },
-}));
-
-const MuButton = React.forwardRef((props, ref) => {
-  const classes = useStyles();
-  const { className, ...other } = props;
-  return (
-    <Button ref={ref} className={classNames(classes.muiBtn, className)} {...other} />
-  );
+const MuButton = styled(Button)({
+  border: '1px solid #ccc',
+  borderRadius: 4,
+  fontFamily: 'Helvetica',
+  fontSize: 20,
+  height: 30,
+  lineHeight: '20px',
+  minWidth: 30,
+  padding: 0,
+  width: 30,
+  color: 'black',
 });
 
 MuButton.displayName = 'MuButton';

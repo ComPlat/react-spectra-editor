@@ -10,7 +10,7 @@ var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _ChevronRight = _interopRequireDefault(require("@mui/icons-material/ChevronRight"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
-var _styles = require("@mui/styles");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
 var cache;
@@ -99,4 +99,4 @@ CollapsibleToolbarGroup.propTypes = {
 CollapsibleToolbarGroup.defaultProps = {
   collapseThreshold: COLLAPSE_THRESHOLD
 };
-var _default = exports.default = (0, _styles.withStyles)(styles)(CollapsibleToolbarGroup);
+var _default = exports.default = (0, _with_styles.default)(styles)(CollapsibleToolbarGroup);

@@ -8,10 +8,11 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { ActionCreators as UndoActionCreators } from 'redux-undo';
 
-import withStyles from '@mui/styles/withStyles';
 import Tooltip from '@mui/material/Tooltip';
 import RedoOutlinedIcon from '@mui/icons-material/RedoOutlined';
 import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
+
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
 
 const styles = () => (

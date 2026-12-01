@@ -3,7 +3,7 @@
 // that only log. A development and CI tool (the Cypress specs open it), served by
 // `yarn start:dev`; never compiled into dist.
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 
 import {
   InputBase, Grid, Button,
@@ -1094,10 +1094,7 @@ class DemoWriteIr extends React.Component {
 
 // - - - DOM - - -
 document.title = 'Spectra editor (dev page)';
-ReactDOM.render(
-  <DemoWriteIr />,
-  document.getElementById('root'),
-);
+createRoot(document.getElementById('root')).render(<DemoWriteIr />);
 
 if (typeof window !== 'undefined') {
   window.__spectraStore = store;

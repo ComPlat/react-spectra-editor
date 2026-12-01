@@ -4,8 +4,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
-import { createTheme } from '@mui/material';
-import { ThemeProvider } from '@mui/styles';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import HPLCViewer from '../../../components/hplc_viewer';
 import { LIST_LAYOUT } from '../../../constants/list_layout';

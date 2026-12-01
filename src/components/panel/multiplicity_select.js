@@ -8,9 +8,9 @@ import { bindActionCreators } from 'redux';
 import {
   FormControl, TextField,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
 
 import { selectMpyType } from '../../actions/multiplicity';
+import withStyles from '../../helpers/with_styles';
 
 const Styles = () => ({
   formControl: {

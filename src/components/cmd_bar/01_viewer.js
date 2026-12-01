@@ -5,13 +5,13 @@ import { bindActionCreators, compose } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
 import SpellcheckOutlinedIcon from '@mui/icons-material/SpellcheckOutlined';
 import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
 import Tooltip from '@mui/material/Tooltip';
 
 import { setUiViewerType } from '../../actions/ui';
 import Cfg from '../../helpers/cfg';
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_VIEWER_TYPE } from '../../constants/list_ui';
 

@@ -10,7 +10,6 @@ var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _styles = require("@mui/material/styles");
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _info = _interopRequireDefault(require("./info"));
 var _peaks = _interopRequireDefault(require("./peaks"));
 var _compare = _interopRequireDefault(require("./compare"));
@@ -19,6 +18,7 @@ var _cyclic_voltamery_data = _interopRequireDefault(require("./cyclic_voltamery_
 var _graph_selection = _interopRequireDefault(require("./graph_selection"));
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _format = _interopRequireDefault(require("../../helpers/format"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/prop-types, react/require-default-props, max-len */
 
@@ -189,4 +189,4 @@ PanelViewer.defaultProps = {
 };
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
-mapStateToProps, null)((0, _withStyles.default)(styles)(PanelViewer)); // eslint-disable-line
+mapStateToProps, null)((0, _with_styles.default)(styles)(PanelViewer)); // eslint-disable-line

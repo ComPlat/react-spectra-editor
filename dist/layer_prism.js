@@ -10,7 +10,6 @@ var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _Grid = _interopRequireDefault(require("@mui/material/Grid"));
-var _styles = require("@mui/styles");
 var _index = _interopRequireDefault(require("./components/panel/index"));
 var _index2 = _interopRequireDefault(require("./components/cmd_bar/index"));
 var _layer_content = _interopRequireDefault(require("./layer_content"));
@@ -18,6 +17,7 @@ var _list_ui = require("./constants/list_ui");
 var _extractParams = require("./helpers/extractParams");
 var _entity_signature = require("./helpers/entity_signature");
 var _list_graph = require("./constants/list_graph");
+var _with_styles = _interopRequireDefault(require("./helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
@@ -201,4 +201,4 @@ LayerPrism.propTypes = {
 };
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(LayerPrism)); // eslint-disable-line
+mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerPrism)); // eslint-disable-line

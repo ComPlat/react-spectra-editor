@@ -5,7 +5,6 @@ import { compose, bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 
-import { withStyles } from '@mui/styles';
 import {
   Snackbar, SnackbarContent, IconButton,
 } from '@mui/material';
@@ -19,6 +18,7 @@ import WarningIcon from '@mui/icons-material/Warning';
 import ErrorIcon from '@mui/icons-material/Error';
 import InfoIcon from '@mui/icons-material/Info';
 
+import withStyles from '../../helpers/with_styles';
 import { manualClear } from '../actions/action_notice';
 
 const stylesBar = (theme) => ({

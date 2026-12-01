@@ -9,7 +9,6 @@ import { bindActionCreators, compose } from 'redux';
 import {
   Select, MenuItem, FormControl, InputLabel,
 } from '@mui/material';
-import { withStyles } from '@mui/styles';
 
 import {
   toggleIsAscend, toggleIsIntensity,
@@ -18,6 +17,7 @@ import {
 import { setLcmsIntegrationsExport } from '../../actions/hplc_ms';
 import BtnSubmit from './r05_submit_btn';
 import BtnPredict from './r06_predict_btn';
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
 import { LIST_LAYOUT } from '../../constants/list_layout';

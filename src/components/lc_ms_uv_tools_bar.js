@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 import classNames from 'classnames';
-import withStyles from '@mui/styles/withStyles';
 import {
   Tooltip,
 } from '@mui/material';
@@ -20,6 +19,7 @@ import { setUiSweepType } from '../actions/ui';
 import { selectWavelength, uvvisUndo, uvvisRedo } from '../actions/hplc_ms';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
 import renderWavelengthSelect from '../features/lc-ms/ui/wavelengthSelect';
+import withStyles from '../helpers/with_styles';
 
 const styles = () => (
   Object.assign(

@@ -13,7 +13,6 @@ import {
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
-import { withStyles } from '@mui/styles';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 
 import {
@@ -22,6 +21,7 @@ import {
 import MpySelect from './multiplicity_select';
 import MpyCoupling from './multiplicity_coupling';
 import { calcMpyCenter, calcMpyJStr } from '../../helpers/multiplicity_calc';
+import withStyles from '../../helpers/with_styles';
 
 const styles = (theme) => ({
   panel: {

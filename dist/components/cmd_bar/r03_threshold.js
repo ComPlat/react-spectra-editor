@@ -11,12 +11,12 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _styles = require("@mui/styles");
 var _CloudDoneOutlined = _interopRequireDefault(require("@mui/icons-material/CloudDoneOutlined"));
 var _HowToRegOutlined = _interopRequireDefault(require("@mui/icons-material/HowToRegOutlined"));
 var _RefreshOutlined = _interopRequireDefault(require("@mui/icons-material/RefreshOutlined"));
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _format = _interopRequireDefault(require("../../helpers/format"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _threshold = require("../../actions/threshold");
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
@@ -185,4 +185,4 @@ Threshold.propTypes = {
 Threshold.defaultProps = {
   layoutSt: undefined
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(Threshold));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Threshold));

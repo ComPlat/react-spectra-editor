@@ -10,7 +10,8 @@ import { bindActionCreators } from 'redux';
 import {
   FormControl, InputLabel, Select, MenuItem,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { LIST_AXES } from '../../constants/list_axes';

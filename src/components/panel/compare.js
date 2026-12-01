@@ -14,10 +14,10 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import { withStyles } from '@mui/styles';
 
 import Format from '../../helpers/format';
 import { rmOthersOne, toggleShow } from '../../actions/jcamp';
+import withStyles from '../../helpers/with_styles';
 
 const styles = (theme) => ({
   panel: {

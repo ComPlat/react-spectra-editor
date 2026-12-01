@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _styles = require("@mui/styles");
 var _submit = require("./actions/submit");
 var _layout = require("./actions/layout");
 var _invert_y = require("./actions/invert_y");
@@ -27,6 +26,7 @@ var _curve = require("./actions/curve");
 var _hplc_ms = require("./actions/hplc_ms");
 var _list_layout = require("./constants/list_layout");
 var _ui = require("./actions/ui");
+var _with_styles = _interopRequireDefault(require("./helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, default-param-last */
 
@@ -455,4 +455,4 @@ LayerInit.defaultProps = {
 };
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(LayerInit)); // eslint-disable-line
+mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerInit)); // eslint-disable-line

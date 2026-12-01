@@ -14,9 +14,9 @@ var _reactSvgFileZoomPan = _interopRequireDefault(require("@complat/react-svg-fi
 var _reactQuill = _interopRequireDefault(require("react-quill"));
 var _material = require("@mui/material");
 var _ExpandMore = _interopRequireDefault(require("@mui/icons-material/ExpandMore"));
-var _styles = require("@mui/styles");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _meta = require("../../actions/meta");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable no-mixed-operators, react/function-component-definition,
 react/require-default-props, max-len */
@@ -559,4 +559,4 @@ InfoPanel.propTypes = {
 };
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(InfoPanel)); // eslint-disable-line
+mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InfoPanel)); // eslint-disable-line

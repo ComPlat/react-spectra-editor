@@ -11,9 +11,9 @@ var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _detector = require("../../actions/detector");
 var _format = _interopRequireDefault(require("../../helpers/format"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _list_detectors = require("../../constants/list_detectors");
 var _jsxRuntime = require("react/jsx-runtime");
@@ -104,4 +104,4 @@ Detector.propTypes = {
   updateDetectorAct: _propTypes.default.func.isRequired,
   detectorSt: _propTypes.default.object.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(Detector));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Detector));

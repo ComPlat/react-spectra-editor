@@ -10,10 +10,10 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _HeightOutlined = _interopRequireDefault(require("@mui/icons-material/HeightOutlined"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _curve = require("../../actions/curve");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, react/function-component-definition */
@@ -59,4 +59,4 @@ Normalize.propTypes = {
   isNormalizedSt: _propTypes.default.bool.isRequired,
   setCurvesNormalizedAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _withStyles.default)(styles))(Normalize);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Normalize);

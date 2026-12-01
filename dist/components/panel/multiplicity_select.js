@@ -11,8 +11,8 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _styles = require("@mui/styles");
 var _multiplicity = require("../../actions/multiplicity");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/function-component-definition */
 
@@ -85,4 +85,4 @@ MpySelect.propTypes = {
   target: _propTypes.default.object.isRequired,
   selectMpyTypeAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(Styles)(MpySelect));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(Styles)(MpySelect));

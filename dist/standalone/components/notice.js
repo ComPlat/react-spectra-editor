@@ -10,7 +10,6 @@ var _propTypes = _interopRequireDefault(require("prop-types"));
 var _redux = require("redux");
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _styles = require("@mui/styles");
 var _material = require("@mui/material");
 var _Close = _interopRequireDefault(require("@mui/icons-material/Close"));
 var _colors = require("@mui/material/colors");
@@ -18,6 +17,7 @@ var _CheckCircle = _interopRequireDefault(require("@mui/icons-material/CheckCirc
 var _Warning = _interopRequireDefault(require("@mui/icons-material/Warning"));
 var _Error = _interopRequireDefault(require("@mui/icons-material/Error"));
 var _Info = _interopRequireDefault(require("@mui/icons-material/Info"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _action_notice = require("../actions/action_notice");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/jsx-props-no-spreading */
@@ -104,7 +104,7 @@ BarContent.propTypes = {
   open: _propTypes.default.bool.isRequired,
   variant: _propTypes.default.oneOf(['success', 'warning', 'error', 'info']).isRequired
 };
-const BarContentWrapper = (0, _styles.withStyles)(stylesBar)(BarContent);
+const BarContentWrapper = (0, _with_styles.default)(stylesBar)(BarContent);
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - -
 //
@@ -149,4 +149,4 @@ Notice.propTypes = {
   noticeSt: _propTypes.default.object.isRequired,
   manualClearAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _redux.compose)((0, _styles.withStyles)(stylesNotice), (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps))(Notice);
+var _default = exports.default = (0, _redux.compose)((0, _with_styles.default)(stylesNotice), (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps))(Notice);

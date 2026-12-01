@@ -6,13 +6,13 @@ import { bindActionCreators } from 'redux';
 import Dropzone from 'react-dropzone';
 import classNames from 'classnames';
 
-import withStyles from '@mui/styles/withStyles';
 import Tooltip from '@mui/material/Tooltip';
 
-import { dropBox, dropBoxMuted, hint } from './styles';
-
+import withStyles from '../../helpers/with_styles';
 import { addPredJsonInit, addPredJsonFail } from '../actions/action_predict';
 import { parsePredictionJson } from '../utils/util_predict';
+
+import { dropBox, dropBoxMuted, hint } from './styles';
 
 const styles = () => ({
   baseDD: { ...dropBox, ...dropBoxMuted },

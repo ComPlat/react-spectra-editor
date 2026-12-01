@@ -10,12 +10,12 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _ui = require("../../actions/ui");
 var _multiplicity = require("../../actions/multiplicity");
 var _list_ui = require("../../constants/list_ui");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _tri_btn = _interopRequireDefault(require("./tri_btn"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
@@ -165,4 +165,4 @@ Multiplicity.propTypes = {
   curveSt: _propTypes.default.object.isRequired,
   multiplicitySt: _propTypes.default.object.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(Multiplicity));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Multiplicity));

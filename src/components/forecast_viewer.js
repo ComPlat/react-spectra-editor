@@ -4,8 +4,6 @@ import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 
-import { withStyles } from '@mui/styles';
-
 import ViewerLine from './d3_line/index';
 import ViewerMulti from './d3_multi/index';
 import NmrViewer from './forecast/nmr_viewer';
@@ -13,6 +11,7 @@ import IrViewer from './forecast/ir_viewer';
 import { initForecastStatus } from '../actions/forecast';
 import { setUiViewerType } from '../actions/ui';
 import { LIST_UI_VIEWER_TYPE } from '../constants/list_ui';
+import withStyles from '../helpers/with_styles';
 
 // A host that rebuilds `forecast` as a fresh object literal on every render
 // (no memoization on its side) must not make ForecastViewer re-dispatch

@@ -10,7 +10,6 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _material = require("@mui/material");
 var _AddLocationOutlined = _interopRequireDefault(require("@mui/icons-material/AddLocationOutlined"));
@@ -18,6 +17,7 @@ var _ui = require("../../actions/ui");
 var _common = require("./common");
 var _list_ui = require("../../constants/list_ui");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _cyclic_voltammetry = require("../../actions/cyclic_voltammetry");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
@@ -194,4 +194,4 @@ Pecker.propTypes = {
   setCylicVoltaRefFactorAct: _propTypes.default.func.isRequired,
   setCylicVoltaRefAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _withStyles.default)(styles))(Pecker);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Pecker);

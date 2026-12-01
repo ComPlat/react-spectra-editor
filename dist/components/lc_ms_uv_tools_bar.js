@@ -10,7 +10,6 @@ var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _material = require("@mui/material");
 var _ZoomInOutlined = _interopRequireDefault(require("@mui/icons-material/ZoomInOutlined"));
 var _FindReplaceOutlined = _interopRequireDefault(require("@mui/icons-material/FindReplaceOutlined"));
@@ -23,6 +22,7 @@ var _ui = require("../actions/ui");
 var _hplc_ms = require("../actions/hplc_ms");
 var _list_ui = require("../constants/list_ui");
 var _wavelengthSelect = _interopRequireDefault(require("../features/lc-ms/ui/wavelengthSelect"));
+var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
 
@@ -172,4 +172,4 @@ LcMsUvToolsBar.propTypes = {
   uvvisUndoAct: _propTypes.default.func.isRequired,
   uvvisRedoAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _withStyles.default)(styles))(LcMsUvToolsBar);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(LcMsUvToolsBar);

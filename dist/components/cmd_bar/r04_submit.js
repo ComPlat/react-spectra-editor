@@ -11,11 +11,11 @@ var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _styles = require("@mui/styles");
 var _submit = require("../../actions/submit");
 var _hplc_ms = require("../../actions/hplc_ms");
 var _r05_submit_btn = _interopRequireDefault(require("./r05_submit_btn"));
 var _r06_predict_btn = _interopRequireDefault(require("./r06_predict_btn"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _list_layout = require("../../constants/list_layout");
@@ -308,4 +308,4 @@ Submit.propTypes = {
   lcmsIntegrationsExportSt: _propTypes.default.string.isRequired,
   setLcmsIntegrationsExportAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _styles.withStyles)(styles))(Submit);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Submit);

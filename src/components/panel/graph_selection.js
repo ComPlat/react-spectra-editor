@@ -7,7 +7,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { withStyles } from '@mui/styles';
 import {
   Accordion, AccordionSummary, ListItem, List, Tabs, Tab, Switch, FormControlLabel,
   Divider, Typography,
@@ -15,6 +14,7 @@ import {
 import { selectCurve, toggleShowAllCurves } from '../../actions/curve';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import curveDisplayName from '../../helpers/curve_name';
+import withStyles from '../../helpers/with_styles';
 
 const styles = () => ({
   panelSummary: {

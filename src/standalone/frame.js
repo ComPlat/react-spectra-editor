@@ -4,10 +4,11 @@ import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
-import withStyles from '@mui/styles/withStyles';
 import {
   createTheme, ThemeProvider,
 } from '@mui/material/styles';
+
+import withStyles from '../helpers/with_styles';
 
 import Content from './components/content';
 import InputMol from './components/input_mol';

@@ -8,8 +8,6 @@ import {
   createTheme, ThemeProvider, StyledEngineProvider,
 } from '@mui/material/styles';
 
-import withStyles from '@mui/styles/withStyles';
-
 import InfoPanel from './info';
 import PeakPanel from './peaks';
 import ComparePanel from './compare';
@@ -18,6 +16,7 @@ import CyclicVoltammetryPanel from './cyclic_voltamery_data';
 import GraphSelectionPanel from './graph_selection';
 import Cfg from '../../helpers/cfg';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 
 const theme = createTheme({
   typography: {

@@ -4,12 +4,12 @@ import { bindActionCreators } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import { withStyles } from '@mui/styles';
 import {
   TextField, InputAdornment,
 } from '@mui/material';
 
 import { updateMpyJ } from '../../actions/multiplicity';
+import withStyles from '../../helpers/with_styles';
 
 const styles = () => ({
   jDiv: {

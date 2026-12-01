@@ -13,7 +13,7 @@ var _redux = require("redux");
 var _material = require("@mui/material");
 var _GpsFixedOutlined = _interopRequireDefault(require("@mui/icons-material/GpsFixedOutlined"));
 var _HelpOutlineOutlined = _interopRequireDefault(require("@mui/icons-material/HelpOutlineOutlined"));
-var _styles = require("@mui/styles");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _carbonFeatures = require("../../helpers/carbonFeatures");
@@ -46,7 +46,7 @@ const styles = () => Object.assign({}, _common.commonStyle, {
     width: 80
   }
 });
-const MuPredictButton = (0, _styles.withStyles)({
+const MuPredictButton = (0, _with_styles.default)({
   root: {
     border: '1px solid #ccc',
     borderRadius: 4,
@@ -236,4 +236,4 @@ BtnPredict.propTypes = {
   setUiViewerTypeAct: _propTypes.default.func.isRequired,
   curveSt: _propTypes.default.object
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _styles.withStyles)(styles))(BtnPredict);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(BtnPredict);

@@ -9,8 +9,8 @@ var _react = _interopRequireDefault(require("react"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _ScopedCssBaseline = _interopRequireDefault(require("@mui/material/ScopedCssBaseline"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _styles = require("@mui/material/styles");
+var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _content = _interopRequireDefault(require("./components/content"));
 var _input_mol = _interopRequireDefault(require("./components/input_mol"));
 var _input_file = _interopRequireDefault(require("./components/input_file"));
@@ -116,4 +116,4 @@ Frame.propTypes = {
   classes: _propTypes.default.object.isRequired,
   editorOnly: _propTypes.default.bool.isRequired
 };
-var _default = exports.default = (0, _withStyles.default)(styles)(Frame);
+var _default = exports.default = (0, _with_styles.default)(styles)(Frame);

@@ -11,8 +11,8 @@ var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
 var _material = require("@mui/material");
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _list_layout = require("../../constants/list_layout");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _cyclic_voltammetry = require("../../actions/cyclic_voltammetry");
 var _jsxRuntime = require("react/jsx-runtime");
@@ -177,4 +177,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setAreaUnitAct: _cyclic_voltammetry.setCyclicVoltaAreaUnit,
   toggleDensityAct: _cyclic_voltammetry.toggleCyclicVoltaDensity
 }, dispatch);
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(CvDensityControls));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(CvDensityControls));

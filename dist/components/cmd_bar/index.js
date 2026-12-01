@@ -9,7 +9,7 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _viewer = _interopRequireDefault(require("./01_viewer"));
 var _zoom = _interopRequireDefault(require("./02_zoom"));
@@ -184,4 +184,4 @@ CmdBar.defaultProps = {
   showNormalize: false,
   prependLcMsToolbar: null
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _withStyles.default)(styles))(CmdBar);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _with_styles.default)(styles))(CmdBar);

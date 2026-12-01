@@ -12,8 +12,8 @@ import {
 } from '@mui/material';
 import GpsFixedOutlinedIcon from '@mui/icons-material/GpsFixedOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
-import { withStyles } from '@mui/styles';
 
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
 import { carbonFeatures } from '../../helpers/carbonFeatures';

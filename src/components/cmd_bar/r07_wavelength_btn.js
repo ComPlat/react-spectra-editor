@@ -9,9 +9,10 @@ import { bindActionCreators } from 'redux';
 import {
   FormControl, InputLabel, Select, MenuItem,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+
 import { updateWaveLength as updateWavelength } from '../../actions/wavelength';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { LIST_WAVE_LENGTH } from '../../constants/list_wavelength';
 

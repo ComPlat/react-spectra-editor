@@ -2,3 +2,7 @@ allowBuilds:
   cypress: true
   core-js: false
   core-js-pure: false
+peerDependencyRules:
+  allowedVersions:
+    "@complat/react-svg-file-zoom-pan>react": "18"
+    "@complat/react-svg-file-zoom-pan>react-dom": "18"

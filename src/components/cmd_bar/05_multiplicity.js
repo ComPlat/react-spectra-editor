@@ -7,7 +7,6 @@ import { bindActionCreators } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
 import Tooltip from '@mui/material/Tooltip';
 
 import { setUiSweepType } from '../../actions/ui';
@@ -16,6 +15,7 @@ import {
   LIST_UI_SWEEP_TYPE,
 } from '../../constants/list_ui';
 import Cfg from '../../helpers/cfg';
+import withStyles from '../../helpers/with_styles';
 import TriBtn from './tri_btn';
 import { MuButton, commonStyle, focusStyle } from './common';
 

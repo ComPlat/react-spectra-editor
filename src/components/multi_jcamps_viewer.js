@@ -8,7 +8,6 @@ import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
 
 import Grid from '@mui/material/Grid';
-import { withStyles } from '@mui/styles';
 
 import PanelViewer from './panel/index';
 import CyclicVoltammetryPanel from './panel/cyclic_voltamery_data';
@@ -22,6 +21,7 @@ import {
 } from '../actions/cyclic_voltammetry';
 import Format from '../helpers/format';
 import { LIST_HOST_HOOK_CLASS } from '../constants/list_graph';
+import withStyles from '../helpers/with_styles';
 
 const styles = () => ({
   root: {

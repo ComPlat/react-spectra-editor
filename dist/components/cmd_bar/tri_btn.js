@@ -10,9 +10,9 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
-var _styles = require("@mui/styles");
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread */
@@ -131,4 +131,4 @@ TriBtn.propTypes = {
 TriBtn.defaultProps = {
   isClearAllDisabled: false
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(TriBtn));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(TriBtn));

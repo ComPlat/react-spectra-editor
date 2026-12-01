@@ -12,10 +12,10 @@ import {
   Accordion, AccordionSummary, Divider, Typography,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { withStyles } from '@mui/styles';
 
 import Format from '../../helpers/format';
 import { updateDSCMetaData } from '../../actions/meta';
+import withStyles from '../../helpers/with_styles';
 
 const ELECTRON_MASS = 0.000548579909065;
 

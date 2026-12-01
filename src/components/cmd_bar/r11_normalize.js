@@ -5,11 +5,11 @@ import { bindActionCreators, compose } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
 import HeightOutlinedIcon from '@mui/icons-material/HeightOutlined';
 import Tooltip from '@mui/material/Tooltip';
 
 import { setCurvesNormalized } from '../../actions/curve';
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle, focusStyle } from './common';
 
 const styles = () => (

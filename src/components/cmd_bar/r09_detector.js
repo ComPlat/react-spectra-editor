@@ -9,9 +9,10 @@ import { bindActionCreators } from 'redux';
 import {
   FormControl, InputLabel, Select, MenuItem,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+
 import { updateDetector } from '../../actions/detector';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { LIST_DETECTORS } from '../../constants/list_detectors';
 

@@ -11,11 +11,11 @@ var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _reactDropzone = _interopRequireDefault(require("react-dropzone"));
 var _classnames = _interopRequireDefault(require("classnames"));
-var _withStyles = _interopRequireDefault(require("@mui/styles/withStyles"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
-var _styles = require("./styles");
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _action_predict = require("../actions/action_predict");
 var _util_predict = require("../utils/util_predict");
+var _styles = require("./styles");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/jsx-props-no-spreading */
 
@@ -97,4 +97,4 @@ InputPredJson.propTypes = {
   addPredJsonInitAct: _propTypes.default.func.isRequired,
   addPredJsonFailAct: _propTypes.default.func.isRequired
 };
-var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _withStyles.default)(styles)(InputPredJson));
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InputPredJson));

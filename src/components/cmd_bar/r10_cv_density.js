@@ -9,8 +9,9 @@ import { bindActionCreators } from 'redux';
 import {
   FormControl, InputLabel, OutlinedInput, Select, MenuItem, ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
-import withStyles from '@mui/styles/withStyles';
+
 import { LIST_LAYOUT } from '../../constants/list_layout';
+import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { setCyclicVoltaAreaValue, setCyclicVoltaAreaUnit, toggleCyclicVoltaDensity } from '../../actions/cyclic_voltammetry';
 

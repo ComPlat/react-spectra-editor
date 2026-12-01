@@ -5,7 +5,6 @@ import { bindActionCreators, compose } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
 import FindReplaceOutlinedIcon from '@mui/icons-material/FindReplaceOutlined';
 import SwapVertOutlinedIcon from '@mui/icons-material/SwapVertOutlined';
@@ -14,6 +13,7 @@ import Tooltip from '@mui/material/Tooltip';
 import { setUiSweepType } from '../../actions/ui';
 import { toggleInvertY } from '../../actions/invert_y';
 import Cfg from '../../helpers/cfg';
+import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 

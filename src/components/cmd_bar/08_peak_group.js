@@ -5,7 +5,6 @@ import { bindActionCreators, compose } from 'redux';
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
 
-import withStyles from '@mui/styles/withStyles';
 import Tooltip from '@mui/material/Tooltip';
 import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
 
@@ -13,6 +12,7 @@ import { setUiSweepType } from '../../actions/ui';
 import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 import Format from '../../helpers/format';
+import withStyles from '../../helpers/with_styles';
 
 const styles = () => (
   Object.assign(

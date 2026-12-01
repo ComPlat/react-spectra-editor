@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _styles = require("@mui/styles");
 var _material = require("@mui/material");
 var _index = _interopRequireDefault(require("./panel/index"));
 var _index2 = _interopRequireDefault(require("./cmd_bar/index"));
@@ -17,6 +16,7 @@ var _index3 = _interopRequireDefault(require("./d3_line_rect/index"));
 var _lc_ms_uv_tools_bar = _interopRequireDefault(require("./lc_ms_uv_tools_bar"));
 var _extractEntityLCMS = require("../helpers/extractEntityLCMS");
 var _list_graph = require("../constants/list_graph");
+var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/default-props-match-prop-types,
 react/require-default-props, react/no-unused-prop-types, react/jsx-boolean-value,
@@ -167,4 +167,4 @@ HPLCViewer.defaultProps = {
   onDescriptionChanged: () => {},
   onLcmsPageRequest: null
 };
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps), (0, _styles.withStyles)(styles))(HPLCViewer);
+var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps), (0, _with_styles.default)(styles))(HPLCViewer);

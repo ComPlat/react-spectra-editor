@@ -13,10 +13,10 @@ var _redux = require("redux");
 var _material = require("@mui/material");
 var _ExpandMore = _interopRequireDefault(require("@mui/icons-material/ExpandMore"));
 var _HighlightOff = _interopRequireDefault(require("@mui/icons-material/HighlightOff"));
-var _styles = require("@mui/styles");
 var _chem = require("../../helpers/chem");
 var _edit_peak = require("../../actions/edit_peak");
 var _format = _interopRequireDefault(require("../../helpers/format"));
+var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/function-component-definition, no-unused-vars */
 
@@ -236,4 +236,4 @@ PeakPanel.propTypes = {
 };
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _styles.withStyles)(styles)(PeakPanel)); // eslint-disable-line
+mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(PeakPanel)); // eslint-disable-line
