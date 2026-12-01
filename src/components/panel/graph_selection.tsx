@@ -109,24 +109,22 @@ const GraphSelectionPanel = ({
   entityFileNames = [], subLayoutsInfo, layoutSt,
   selectCurveAct, toggleShowAllCurveAct, expand, onExapnd,
 }: GraphSelectionPanelProps) => {
-  let subLayoutValues: string[] = [];
-  if (subLayoutsInfo) {
-    subLayoutValues = Object.keys(subLayoutsInfo);
-  }
+  const subLayoutValues = subLayoutsInfo ? Object.keys(subLayoutsInfo) : [];
+  const firstSubLayout = subLayoutValues[0];
   const subLayoutKey = subLayoutValues.join('|');
 
   const [selectedSubLayout, setSelectedSublayout] = useState<string | undefined | false>(
-    subLayoutValues[0],
+    firstSubLayout,
   );
   const resolvedSelectedSubLayout: string | false = (
     selectedSubLayout && subLayoutValues.includes(selectedSubLayout)
   )
     ? selectedSubLayout
-    : (subLayoutValues[0] || false);
+    : (firstSubLayout || false);
 
   useEffect(() => {
-    setSelectedSublayout(subLayoutValues[0]);
-  }, [subLayoutKey]);
+    setSelectedSublayout(firstSubLayout);
+  }, [subLayoutKey, firstSubLayout]);
 
   if (!curveSt) {
     return (<span />);

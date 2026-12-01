@@ -50,12 +50,22 @@ describe('UI component bug regressions', () => {
     expect(screen.getByText('Spectrum loaded')).toBeInTheDocument();
     const closeBtn = screen.getByRole('button', { name: 'Close' });
     expect(closeBtn.className).not.toContain('undefined');
+    const rseCss = Array.from(document.head.querySelectorAll('style[data-emotion="rse"]'))
+      .flatMap((el) => {
+        const styleEl = el as HTMLStyleElement;
+        return styleEl.sheet?.cssRules
+          ? Array.from(styleEl.sheet.cssRules).map((r) => r.cssText)
+          : [styleEl.textContent || ''];
+      })
+      .join('\n');
+    expect(rseCss).toContain('margin: 8px');
+    expect(rseCss).toContain('margin-right: 8px');
     fireEvent.click(closeBtn);
     expect(store.dispatch).toHaveBeenCalled();
   });
 
   it('TriBtn stage two does not render a disabled attribute on span', () => {
-    const store = mockStore({ layout: LIST_LAYOUT.H1 });
+    const store = mockStore({ layout: LIST_LAYOUT.IR });
     const onConfirm = vi.fn();
     const { container } = render(
       <Provider store={store}>

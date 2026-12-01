@@ -1,6 +1,6 @@
 import React from 'react';
 import { vi } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, screen } from '@testing-library/react';
 import configureStore, { MockStoreEnhanced } from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import GraphSelectionPanel from '../../../../components/panel/graph_selection';
@@ -62,5 +62,39 @@ describe('GraphSelectionPanel', () => {
     );
     const { queryByTestId } = render(renderer);
     expect(queryByTestId('GraphSelectionPanel')).toBeInTheDocument();
+  });
+
+  test('Resets selected sub-layout tab to the first sub-layout when subLayoutsInfo changes', () => {
+    const firstInfo = {
+      'G/MOL': [{ curveIdx: 0, color: '#000' }],
+      MILLILITERS: [{ curveIdx: 1, color: '#111' }],
+    };
+    const nextInfo = {
+      INTENSITY: [{ curveIdx: 0, color: '#222' }],
+      'DEGREES CELSIUS': [{ curveIdx: 1, color: '#333' }],
+    };
+    const { rerender } = render(
+      <AppWrapper store={store}>
+        <GraphSelectionPanel
+          expand
+          onExapnd={() => {}}
+          entityFileNames={[]}
+          subLayoutsInfo={firstInfo}
+        />
+      </AppWrapper>,
+    );
+    expect(screen.getByRole('tab', { name: 'MWD' })).toHaveAttribute('aria-selected', 'true');
+
+    rerender(
+      <AppWrapper store={store}>
+        <GraphSelectionPanel
+          expand
+          onExapnd={() => {}}
+          entityFileNames={[]}
+          subLayoutsInfo={nextInfo}
+        />
+      </AppWrapper>,
+    );
+    expect(screen.getByRole('tab', { name: 'Chromatogram' })).toHaveAttribute('aria-selected', 'true');
   });
 });
