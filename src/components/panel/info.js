@@ -263,11 +263,30 @@ DSCData.propTypes = {
   updateAction: PropTypes.func.isRequired,
 };
 
+// LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store, not in
+// `integration`: one line per wavelength that has any.
+const lcmsAucLines = (hplcMsSt) => {
+  const spectraList = hplcMsSt?.uvvis?.spectraList || [];
+  const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
+  return spectraList.flatMap((spectrum, idx) => {
+    const integrations = spectrum?.integrations || [];
+    if (integrations.length === 0) return [];
+    const areaOf = (integ) => integ.absoluteArea ?? integ.area ?? 0;
+    const sumArea = integrations.reduce((sum, integ) => sum + areaOf(integ), 0);
+    const values = integrations.map((integ) => {
+      const area = areaOf(integ);
+      const percent = sumArea > 0 ? ((area * 100) / sumArea).toFixed(2) : '0.00';
+      return `${area.toFixed(2)} (${percent}%)`;
+    });
+    return [`[${listWaveLength[idx]} nm]: ${values.join(', ')}`];
+  });
+};
+
 const InfoPanel = ({
   classes, expand, feature, integration, editorOnly, molSvg, descriptions,
   layoutSt, simulationSt, shiftSt, curveSt, exactMass,
   onExpand, canChangeDescription, onDescriptionChanged, detectorSt,
-  metaSt, updateDSCMetaDataAct, entities,
+  metaSt, updateDSCMetaDataAct, entities, hplcMsSt,
 }) => {
   if (!feature) return null;
   const msExactMass = Format.isMsLayout(layoutSt) && exactMass
@@ -459,8 +478,8 @@ const InfoPanel = ({
                 marginBottom: '100px',
               }}
             >
-              {Format.formatHplcAucPanel(integration, feature)
-                .split('\n')
+              {[Format.formatHplcAucPanel(integration, feature), ...lcmsAucLines(hplcMsSt)]
+                .filter(Boolean)
                 .map((line, idx) => (
                   <div key={idx}>{line}</div>
                 ))}
@@ -511,6 +530,7 @@ InfoPanel.propTypes = {
   exactMass: PropTypes.string,
   detectorSt: PropTypes.object.isRequired,
   metaSt: PropTypes.object.isRequired,
+  hplcMsSt: PropTypes.object,
   updateDSCMetaDataAct: PropTypes.func.isRequired,
   entities: PropTypes.array,
 };

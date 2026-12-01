@@ -135,4 +135,30 @@ describe('<InfoPanel />', () => {
     );
     expect(screen.getByText('1.23, 7.26, 7.26')).toBeInTheDocument();
   });
+
+  // LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store.
+  test('Shows the AUC of each LC/MS wavelength', () => {
+    const lcmsStore = mockStore({
+      ...store.getState(),
+      layout: LIST_LAYOUT.LC_MS,
+      hplcMs: {
+        uvvis: {
+          listWaveLength: [254, 280],
+          spectraList: [
+            { integrations: [{ absoluteArea: 3 }, { absoluteArea: 1 }] },
+            { integrations: [] },
+          ],
+        },
+      },
+    });
+    render(
+      <AppWrapper store={lcmsStore}>
+        <ThemeProvider theme={theme}>
+          <InfoPanel expand onExpand={() => {}} {...baseProps} />
+        </ThemeProvider>
+      </AppWrapper>,
+    );
+    expect(screen.getByText('[254 nm]: 3.00 (75.00%), 1.00 (25.00%)')).toBeInTheDocument();
+    expect(screen.queryByText(/280 nm/)).not.toBeInTheDocument();
+  });
 });
