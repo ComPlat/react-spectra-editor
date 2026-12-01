@@ -11,10 +11,10 @@ const parsePredictionJson = str => {
   let json;
   try {
     json = JSON.parse(str);
-  } catch (e) {
+  } catch {
     return null;
   }
-  const result = json && json.output && json.output.result;
+  const result = json?.output?.result;
   return Array.isArray(result) ? json : null;
 };
 

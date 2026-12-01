@@ -1,8 +1,7 @@
-/* eslint-disable prefer-object-spread, default-param-last */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import { updateOperation } from './actions/submit';
 import { updateLayout } from './actions/layout';
@@ -25,8 +24,56 @@ import { clearHplcMsState } from './actions/hplc_ms';
 import { LIST_LAYOUT } from './constants/list_layout';
 import { restoreSweepExtent } from './actions/ui';
 import withStyles from './helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from './types/index';
 
-const hasActiveZoom = (sweepExtent) => {
+export interface LayerInitOwnProps extends WithStylesProps {
+  entity: AnyRecord;
+  multiEntities?: AnyRecord[];
+  curveIdx?: number;
+  sweepExtent?: AnyRecord;
+  entityFileNames?: string[];
+  others: AnyRecord;
+  cLabel: string;
+  xLabel: string;
+  yLabel: string;
+  molSvg: string;
+  multiMolSvgs?: string[]; // eslint-disable-line react/no-unused-prop-types
+  editorOnly: boolean;
+  exactMass: string;
+  forecast: AnyRecord;
+  operations: AnyRecord[];
+  descriptions: AnyRecord[];
+  canChangeDescription: boolean;
+  onDescriptionChanged?: (...args: any[]) => void;
+  onLcmsPageRequest?: ((request: AnyRecord) => void) | null;
+  userManualLink?: Record<string, string>;
+}
+
+interface LayerInitStateProps {
+  layoutSt: string;
+}
+
+interface LayerInitDispatchProps {
+  resetInitCommonAct: typeof resetInitCommon;
+  resetInitNmrAct: typeof resetInitNmr;
+  resetInitMsAct: typeof resetInitMs;
+  resetInitCommonWithIntergationAct: typeof resetInitCommonWithIntergation;
+  resetDetectorAct: typeof resetDetector;
+  resetMultiplicityAct: typeof resetMultiplicity;
+  updateOperationAct: typeof updateOperation;
+  updateLayoutAct: typeof updateLayout;
+  seedInvertYAct: typeof seedInvertY;
+  updateMetaPeaksAct: typeof updateMetaPeaks;
+  addOthersAct: typeof addOthers;
+  setAllCurvesAct: typeof setAllCurves;
+  updateDSCMetaDataAct: typeof updateDSCMetaData;
+  clearHplcMsStateAct: typeof clearHplcMsState;
+  restoreSweepExtentAct: typeof restoreSweepExtent;
+}
+
+type LayerInitProps = LayerInitOwnProps & LayerInitStateProps & LayerInitDispatchProps;
+
+const hasActiveZoom = (sweepExtent?: AnyRecord | null): boolean => {
   if (!sweepExtent) return false;
   return !!(sweepExtent.xExtent || sweepExtent.yExtent);
 };
@@ -34,24 +81,32 @@ const hasActiveZoom = (sweepExtent) => {
 const styles = () => ({
 });
 
-const isUnrecognized = (entity) => !entity?.layout || Format.isPlainLayout(entity.layout);
-const datasetIdOf = (entity) => entity?.idDt ?? entity?.id ?? entity?.datasetId;
-const sameDatasetAs = (prevEntity, entity) => {
+const isUnrecognized = (entity?: AnyRecord | null): boolean => (
+  !entity?.layout || Format.isPlainLayout(entity.layout)
+);
+
+const datasetIdOf = (entity?: AnyRecord | null): unknown => (
+  entity?.idDt ?? entity?.id ?? entity?.datasetId
+);
+
+const sameDatasetAs = (prevEntity?: AnyRecord | null, entity?: AnyRecord | null): boolean => {
   const prevId = datasetIdOf(prevEntity);
   const nextId = datasetIdOf(entity);
   return prevId == null || nextId == null || prevId === nextId;
 };
+
 // Whether the file asks for y to be drawn inverted (##$CSINVERTY), in either feature
 // shape: { editPeak, autoPeak } or the array the CV/SEC/AIF/CDS/GC extractors return.
-const requestsInvertedY = (entity) => {
+const requestsInvertedY = (entity?: AnyRecord | null): boolean => {
   const { features } = entity || {};
   const list = Array.isArray(features)
-    ? features : [features?.editPeak, features?.autoPeak, features?.[0]];
-  return list.some((feature) => feature?.invertedY === true);
+    ? features
+    : [features?.editPeak, features?.autoPeak, features?.[0]];
+  return list.some((feature: AnyRecord | undefined) => feature?.invertedY === true);
 };
 
-class LayerInit extends React.Component {
-  constructor(props) {
+class LayerInit extends React.Component<LayerInitProps> {
+  constructor(props: LayerInitProps) {
     super(props);
 
     const { sweepExtent, restoreSweepExtentAct } = props;
@@ -77,7 +132,7 @@ class LayerInit extends React.Component {
     this.updateMultiEntities(true);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: LayerInitProps) {
     const {
       others, multiEntities, entity, operations,
     } = this.props;
@@ -97,7 +152,7 @@ class LayerInit extends React.Component {
     }
   }
 
-  normChange(prevProps, entityChanged) {
+  normChange(prevProps: LayerInitProps, entityChanged: boolean) {
     const { entity, multiEntities, clearHplcMsStateAct } = this.props;
     if (entityChanged) {
       const prevIsLcms = Format.isLCMsLayout(prevProps.entity?.layout);
@@ -116,7 +171,7 @@ class LayerInit extends React.Component {
     }
   }
 
-  execReset(prevEntity = null) {
+  execReset(prevEntity: AnyRecord | null = null) {
     const {
       entity, layoutSt, updateMetaPeaksAct,
       resetInitCommonAct, resetInitMsAct, resetInitNmrAct, resetInitCommonWithIntergationAct,
@@ -198,9 +253,9 @@ class LayerInit extends React.Component {
 
   // SET_ALL_CURVES's payload is always the array of entities: several reducers read it as
   // one. On mount, the host's `curveIdx` prop rides along in `meta`, next to the LC/MS hints.
-  buildSetAllCurvesMeta(isInitial, extraMeta) {
+  buildSetAllCurvesMeta(isInitial: boolean, extraMeta?: AnyRecord): AnyRecord | undefined {
     const { curveIdx } = this.props;
-    const meta = { ...(extraMeta || {}) };
+    const meta: AnyRecord = { ...(extraMeta || {}) };
     if (isInitial && Number.isFinite(curveIdx)) meta.curveIdx = curveIdx;
     return Object.keys(meta).length ? meta : undefined;
   }
@@ -208,7 +263,7 @@ class LayerInit extends React.Component {
   updateMultiEntities(isInitial = false) {
     const { multiEntities, setAllCurvesAct, entity } = this.props;
     if (!entity) return;
-    const lcmsCurveMeta = () => {
+    const lcmsCurveMeta = (): AnyRecord | undefined => {
       const uvvisFromMulti = Array.isArray(multiEntities)
         ? multiEntities.find((e) => getLcMsInfo(e).kind === 'uvvis')
         : null;
@@ -226,7 +281,7 @@ class LayerInit extends React.Component {
       const lcmsPolarity = entity?.lcms_polarity ?? entity?.lcmsPolarity ?? entity?.ticPolarity
         ?? mzFromMulti?.lcms_polarity ?? mzFromMulti?.lcmsPolarity
         ?? (mzInfo?.kind === 'mz' ? mzInfo.polarity : null);
-      const out = {};
+      const out: AnyRecord = {};
       if (idDt != null) out.idDt = idDt;
       if (lcmsUvvisWavelength != null && lcmsUvvisWavelength !== '') {
         out.lcmsUvvisWavelength = lcmsUvvisWavelength;
@@ -297,7 +352,7 @@ class LayerInit extends React.Component {
     if (isLcms) {
       return (
         <HPLCViewer
-          entityFileNames={entityFileNames}
+          entityFileNames={entityFileNames as any}
           userManualLink={userManualLink}
           molSvg={molSvg}
           forecast={forecast}
@@ -314,7 +369,7 @@ class LayerInit extends React.Component {
       return (
         <MultiJcampsViewer
           multiEntities={multiEntities}
-          entityFileNames={entityFileNames}
+          entityFileNames={entityFileNames as any}
           userManualLink={userManualLink}
           molSvg={molSvg}
           exactMass={exactMass}
@@ -326,11 +381,12 @@ class LayerInit extends React.Component {
           onDescriptionChanged={onDescriptionChanged}
         />
       );
-    } else if (Format.isCyclicVoltaLayout(layout)) {  // eslint-disable-line
+    }
+    if (Format.isCyclicVoltaLayout(layout)) {
       return (
         <MultiJcampsViewer
           multiEntities={[entity]}
-          entityFileNames={entityFileNames}
+          entityFileNames={entityFileNames as any}
           userManualLink={userManualLink}
           molSvg={molSvg}
           exactMass={exactMass}
@@ -365,13 +421,11 @@ class LayerInit extends React.Component {
   }
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-  }
-);
+const mapStateToProps = (state: RootState): LayerInitStateProps => ({
+  layoutSt: state.layout,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     resetInitCommonAct: resetInitCommon,
     resetInitNmrAct: resetInitNmr,
@@ -391,54 +445,13 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-LayerInit.defaultProps = {
-  multiEntities: undefined,
-  curveIdx: undefined,
-  sweepExtent: undefined,
-};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+(LayerInit as React.ComponentType<LayerInitProps> & { defaultProps?: Partial<LayerInitProps> })
+  .defaultProps = {
+    multiEntities: undefined,
+    curveIdx: undefined,
+    sweepExtent: undefined,
+    onLcmsPageRequest: null,
+  };
 
-LayerInit.propTypes = {
-  entity: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  multiEntities: PropTypes.array, // eslint-disable-line
-  curveIdx: PropTypes.number,
-  sweepExtent: PropTypes.object,
-  entityFileNames: PropTypes.array, // eslint-disable-line
-  restoreSweepExtentAct: PropTypes.func.isRequired,
-  others: PropTypes.object.isRequired,
-  cLabel: PropTypes.string.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  molSvg: PropTypes.string.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-  exactMass: PropTypes.string.isRequired,
-  forecast: PropTypes.object.isRequired,
-  operations: PropTypes.array.isRequired,
-  descriptions: PropTypes.array.isRequired,
-  resetInitCommonAct: PropTypes.func.isRequired,
-  resetInitNmrAct: PropTypes.func.isRequired,
-  resetInitMsAct: PropTypes.func.isRequired,
-  resetInitCommonWithIntergationAct: PropTypes.func.isRequired,
-  updateOperationAct: PropTypes.func.isRequired,
-  updateLayoutAct: PropTypes.func.isRequired,
-  seedInvertYAct: PropTypes.func.isRequired,
-  updateMetaPeaksAct: PropTypes.func.isRequired,
-  addOthersAct: PropTypes.func.isRequired,
-  canChangeDescription: PropTypes.bool.isRequired,
-  onDescriptionChanged: PropTypes.func, // eslint-disable-line
-  onLcmsPageRequest: PropTypes.func,
-  setAllCurvesAct: PropTypes.func.isRequired,
-  userManualLink: PropTypes.object, // eslint-disable-line
-  resetDetectorAct: PropTypes.func.isRequired,
-  resetMultiplicityAct: PropTypes.func.isRequired,
-  updateDSCMetaDataAct: PropTypes.func.isRequired,
-  clearHplcMsStateAct: PropTypes.func.isRequired,
-};
-
-LayerInit.defaultProps = {
-  onLcmsPageRequest: null,
-};
-
-export default connect( // eslint-disable-line
-  mapStateToProps, mapDispatchToProps,
-)(withStyles(styles)(LayerInit)); // eslint-disable-line
+export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(LayerInit));

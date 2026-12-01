@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
@@ -20,7 +19,6 @@ const styles = () => ({
     padding: '20px 28px'
   }
 });
-
 // A steady spinner: the default one grows and shrinks its arc, which reads as starting over
 // during a long conversion.
 function Loading({
@@ -46,14 +44,8 @@ function Loading({
     })
   });
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   loadingSt: state.loading
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({}, dispatch);
-Loading.propTypes = {
-  loadingSt: _propTypes.default.bool.isRequired,
-  classes: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Loading));

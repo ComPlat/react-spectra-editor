@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _redux = require("redux");
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
@@ -96,14 +95,6 @@ function BarContent(props) {
     })
   });
 }
-BarContent.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  className: _propTypes.default.string.isRequired,
-  message: _propTypes.default.node.isRequired,
-  onClose: _propTypes.default.func.isRequired,
-  open: _propTypes.default.bool.isRequired,
-  variant: _propTypes.default.oneOf(['success', 'warning', 'error', 'info']).isRequired
-};
 const BarContentWrapper = (0, _with_styles.default)(stylesBar)(BarContent);
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -144,9 +135,4 @@ const mapStateToProps = state => ({
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   manualClearAct: _action_notice.manualClear
 }, dispatch);
-Notice.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  noticeSt: _propTypes.default.object.isRequired,
-  manualClearAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _redux.compose)((0, _with_styles.default)(stylesNotice), (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps))(Notice);

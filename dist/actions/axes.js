@@ -14,6 +14,4 @@ const updateYAxis = payload => ({
   type: _action_type.AXES.UPDATE_Y_AXIS,
   payload
 });
-
-// eslint-disable-line
 exports.updateYAxis = updateYAxis;

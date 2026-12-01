@@ -9,7 +9,7 @@ var _list_layout = require("../constants/list_layout");
 var _multiplicity_calc = require("./multiplicity_calc");
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-mixed-operators, prefer-object-spread,
-function-paren-newline, no-unused-vars, default-param-last */
+function-paren-newline, no-unused-vars, @typescript-eslint/no-unused-vars, default-param-last */
 
 const spectraDigit = layout => {
   switch (layout) {
@@ -197,7 +197,7 @@ const rmRef = (peaks, shift, atIndex = 0) => {
 };
 const isValidLcmsWavelengthLabel = wl => Number.isFinite(wl) && wl > 0;
 const LCMS_INTEGRATION_EXPORT_MODES = ['percent', 'area', 'both'];
-const isLcmsIntegrationExportMode = v => LCMS_INTEGRATION_EXPORT_MODES.includes(v);
+const isLcmsIntegrationExportMode = v => typeof v === 'string' && LCMS_INTEGRATION_EXPORT_MODES.includes(v);
 const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
   if (!hplcMsSt?.uvvis) {
     return '';
@@ -215,7 +215,7 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
   }
   let result = '\n';
   const sections = [];
-  const parsedDecimal = Number.isFinite(decimal) ? decimal : Number.parseInt(decimal, 10);
+  const parsedDecimal = Number.isFinite(decimal) ? decimal : Number.parseInt(String(decimal), 10);
   const resolvedDecimal = Number.isFinite(parsedDecimal) ? parsedDecimal : 3;
   const {
     listWaveLength = [],
@@ -340,21 +340,21 @@ const formatedMS = (peaks, maxY, decimal = 2, isAscend = true) => {
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > orderedMap[x];
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: p.y
       });
     }
   });
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
-  return ordered.map(o => `${o.x} (${parseInt(100 * o.y / maxY, 10)})`).join(', ');
+  return ordered.map(o => `${o.x} (${parseInt(String(100 * o.y / maxY), 10)})`).join(', ');
 };
 const emLevel = (boundary, val, lowerIsStronger) => {
   const {
@@ -372,19 +372,19 @@ const formatedEm = (peaks, maxY, decimal = 2, isAscend = true, isIntensity = fal
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > orderedMap[x];
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: p.y
       });
     }
   });
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
   if (isIntensity) {
     return ordered.map(o => `${o.x} (${emLevel(boundary, o.y, lowerIsStronger)})`).join(', ');
@@ -395,19 +395,19 @@ const formatedUvVis = (peaks, maxY, decimal = 2, isAscend = true, isIntensity = 
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > orderedMap[x];
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: p.y
       });
     }
   });
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
 
   // return ordered.map(o => `${o.x} (${o.y.toFixed(2)})`)
@@ -418,19 +418,19 @@ const formatedEmissions = (peaks, maxY, decimal = 2, isAscend = true, isIntensit
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > orderedMap[x];
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: p.y
       });
     }
   });
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
   return ordered.map(o => `${o.x} nm (${fixDigit(o.y, 2)} a.u.)`).join(', ');
 };
@@ -438,19 +438,19 @@ const formatedDLSIntensity = (peaks, maxY, decimal = 2, isAscend = true, isInten
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > Number(orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: fixDigit(p.y, 2)
       });
     }
   });
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
   return ordered.map(o => `${o.x} nm (${o.y} %)`).join(', ');
 };
@@ -489,7 +489,7 @@ const integrationApexRt = (inte, feature, peaks) => {
 };
 const findIntegrationForPeak = (peakX, stack, peaks, feature) => {
   if (!Array.isArray(stack)) return null;
-  const x = parseFloat(peakX);
+  const x = parseFloat(String(peakX));
   return stack.find(s => {
     if (s.xL > x || x > s.xU) return false;
     const apexRt = integrationApexRt(s, feature, peaks);
@@ -530,7 +530,7 @@ const formatedHplcUvVis = (peaks, decimal = 2, integration, feature, isAscend = 
   const sortFunc = isAscend ? (a, b) => a.x - b.x : (a, b) => b.x - a.x;
   const ordered = Object.keys(bestByX).map(k => ({
     x: parseFloat(k),
-    y: bestByX[k]
+    y: bestByX[Number(k)]
   })).sort(sortFunc);
   const arrResult = [];
   ordered.forEach(o => {
@@ -546,21 +546,21 @@ const formatedXRD = (peaks, isAscend = true, waveLength, temperature) => {
   const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
   const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap = {};
   peaks.forEach(p => {
     const x = fixDigit(p.x, 1);
-    const better = !ordered[x] || p.y > ordered[x];
+    const better = !orderedMap[x] || p.y > orderedMap[x];
     if (better) {
-      ordered = Object.assign({}, ordered, {
+      orderedMap = Object.assign({}, orderedMap, {
         [x]: p.y
       });
     }
   });
   const XRDSource = waveLength.label;
   const XRDWavelength = `${waveLength.value} ${waveLength.unit}`;
-  ordered = Object.keys(ordered).sort(sortFunc).map(k => ({
+  const ordered = Object.keys(orderedMap).sort(sortFunc).map(k => ({
     x: k,
-    y: ordered[k]
+    y: orderedMap[k]
   }));
   return `(${XRDSource}, ${XRDWavelength}, ${temperature} °C), 2θ [°] (d [nm]): ${ordered.map(o => `${o.x} (${fixDigit(o.y, 2)})`).join(', ')}`;
 };
@@ -570,10 +570,10 @@ const rmShiftFromPeaks = (peaks, shift, atIndex = 0) => {
   const rmShiftX = shiftAnchorX(shift.shifts[atIndex]);
   if (rmShiftX == null) return peaks;
   const result = peaksXY.map(p => {
-    const srcX = parseFloat(p[0]);
+    const srcX = parseFloat(String(p[0]));
     const x = (0, _converter.IsSame)(srcX, rmShiftX) ? null : srcX;
     if (!x) return null;
-    const y = parseFloat(p[1]);
+    const y = parseFloat(String(p[1]));
     return {
       x,
       y

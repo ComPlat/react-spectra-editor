@@ -1,8 +1,8 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import {
   TextField, InputAdornment,
@@ -10,6 +10,7 @@ import {
 
 import { updateMpyJ } from '../../actions/multiplicity';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, WithStylesProps } from '../../types/index';
 
 const styles = () => ({
   jDiv: {
@@ -51,8 +52,22 @@ const txtHz = () => (
   </InputAdornment>
 );
 
-class MpyCoupling extends React.Component {
-  constructor(props) {
+export interface MpyCouplingOwnProps extends WithStylesProps {
+  row: AnyRecord;
+}
+
+interface MpyCouplingProps extends MpyCouplingOwnProps {
+  classes: Record<string, string>;
+  updateMpyJAct: typeof updateMpyJ;
+}
+
+interface MpyCouplingState {
+  focus: boolean;
+  tmpVal: string | false;
+}
+
+class MpyCoupling extends React.Component<MpyCouplingProps, MpyCouplingState> {
+  constructor(props: MpyCouplingProps) {
     super(props);
 
     this.state = {
@@ -77,7 +92,7 @@ class MpyCoupling extends React.Component {
     updateMpyJAct({ xExtent, value: tmpVal });
   }
 
-  onChange(e) {
+  onChange(e: React.ChangeEvent<HTMLInputElement>) {
     this.setState({ tmpVal: e.target.value });
   }
 
@@ -110,22 +125,16 @@ class MpyCoupling extends React.Component {
   }
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = () => (
   {
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     updateMpyJAct: updateMpyJ,
   }, dispatch)
 );
-
-MpyCoupling.propTypes = {
-  classes: PropTypes.object.isRequired,
-  row: PropTypes.object.isRequired,
-  updateMpyJAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

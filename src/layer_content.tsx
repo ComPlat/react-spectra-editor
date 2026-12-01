@@ -1,15 +1,46 @@
-/* eslint-disable prefer-object-spread, default-param-last, react/function-component-definition */
+/* eslint-disable react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import ViewerLine from './components/d3_line/index';
 import ViewerRect from './components/d3_rect/index';
 import ForecastViewer from './components/forecast_viewer';
 import Format from './helpers/format';
+import type { AnyRecord, RootState } from './types/index';
 
-const extractLayout = (forecast, layoutSt) => {
+export interface LayerContentOwnProps {
+  topic: AnyRecord;
+  feature: AnyRecord;
+  features?: AnyRecord[]; // eslint-disable-line react/no-unused-prop-types
+  cLabel: string;
+  xLabel: string;
+  yLabel: string;
+  forecast: AnyRecord;
+  operations: AnyRecord[];
+}
+
+interface LayerContentStateProps {
+  layoutSt: string;
+}
+
+type LayerContentProps = LayerContentOwnProps & LayerContentStateProps;
+
+interface LayoutFlags {
+  showForecast: boolean;
+  isNmr: boolean;
+  isIr: boolean;
+  isMs: boolean;
+  isUvvis: boolean;
+  isXRD: boolean;
+  isLCMs: boolean;
+}
+
+const extractLayout = (
+  forecast: AnyRecord | null | undefined,
+  layoutSt: string,
+): LayoutFlags => {
   const safeForecast = forecast && typeof forecast === 'object' ? forecast : {};
   const isEmpty = Object.keys(safeForecast).length === 0
     && safeForecast.constructor === Object;
@@ -25,7 +56,7 @@ const extractLayout = (forecast, layoutSt) => {
   };
 };
 
-const Content = ({
+const Content: React.FC<LayerContentProps> = ({
   topic, feature, cLabel, xLabel, yLabel, forecast, operations, layoutSt,
 }) => {
   const {
@@ -88,28 +119,12 @@ const Content = ({
   );
 };
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-  }
+const mapStateToProps = (state: RootState): LayerContentStateProps => ({
+  layoutSt: state.layout,
+});
+
+const mapDispatchToProps = (dispatch: Dispatch) => (
+  bindActionCreators({}, dispatch)
 );
 
-const mapDispatchToProps = (dispatch) => (
-  bindActionCreators({
-  }, dispatch)
-);
-
-Content.propTypes = {
-  topic: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  cLabel: PropTypes.string.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  forecast: PropTypes.object.isRequired,
-  operations: PropTypes.array.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-)(Content);
+export default connect(mapStateToProps, mapDispatchToProps)(Content);

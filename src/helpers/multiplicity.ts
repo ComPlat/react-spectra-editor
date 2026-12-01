@@ -1,7 +1,17 @@
+export interface PeakX {
+  x: number;
+  [key: string]: any;
+}
+
+export interface GroupedInterval {
+  c: number;
+  es: number[];
+}
+
 const mpyBasicPatterns = ['s', 'd', 't', 'q', 'quint', 'h', 'sept', 'o', 'n'];
 
-const getInterval = (peaks) => {
-  let itvs = [];
+const getInterval = (peaks: PeakX[]): number[] => {
+  let itvs: number[] = [];
   for (let idx = 0; idx < peaks.length - 1; idx += 1) {
     const itv = Math.abs(peaks[idx + 1].x - peaks[idx].x);
     itvs = [...itvs, itv];
@@ -9,8 +19,8 @@ const getInterval = (peaks) => {
   return itvs;
 };
 
-const groupInterval = (itvs) => {
-  let gitvs = [];
+const groupInterval = (itvs: number[]): GroupedInterval[] => {
+  let gitvs: GroupedInterval[] = [];
   itvs.forEach((vv) => {
     let applied = false;
     gitvs.forEach((gv, idx) => {

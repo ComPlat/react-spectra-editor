@@ -2,13 +2,13 @@ const LIST_ROOT_SVG_GRAPH = {
   LINE: 'd3Line',
   RECT: 'd3Rect',
   MULTI: 'd3Multi',
-};
+} as const;
 
 const LIST_BRUSH_SVG_GRAPH = {
   LINE: 'd3Svg',
   RECT: 'd3SvgRect',
   MULTI: 'd3SvgMulti',
-};
+} as const;
 
 // Stable, non-JSS class names a host application (chemotion_ELN) styles against. The
 // classes withStyles generates around these nodes are opaque (`jss8 jss4`) and change
@@ -28,14 +28,14 @@ const LIST_HOST_HOOK_CLASS = {
   CMD_BAR: 'rse-cmd-bar',
   LCMS_STACK: 'rse-lcms-stack',
   LCMS_GRAPH_PANEL: 'rse-lcms-graph-panel',
-};
+} as const;
 
 // Display names of the LC/MS TIC polarities (TIC select, chart label, legend).
 const LIST_TIC_POLARITY_LABEL = {
   positive: 'Positive',
   negative: 'Negative',
   neutral: 'Neutral',
-};
+} as const;
 
 export {
   LIST_ROOT_SVG_GRAPH, LIST_BRUSH_SVG_GRAPH, LIST_HOST_HOOK_CLASS, LIST_TIC_POLARITY_LABEL,

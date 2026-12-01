@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireWildcard(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
@@ -20,8 +19,7 @@ var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
 /* eslint-disable prefer-object-spread, react/jsx-one-expression-per-line,
-react/function-component-definition,
-max-len, no-unused-vars, no-multiple-empty-lines */
+react/function-component-definition, max-len */
 
 const listLayoutToShow = [_list_layout.LIST_LAYOUT.CYCLIC_VOLTAMMETRY];
 const styles = () => Object.assign({
@@ -64,16 +62,13 @@ const axisX = (classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt) => {
       value: xUnit,
       onChange: onChange,
       className: (0, _classnames.default)(classes.selectInput, 'input-sv-bar-layout'),
-      children: options.map(item => {
-        // eslint-disable-line
-        return /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.MenuItem, {
-          value: item,
-          children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-            className: (0, _classnames.default)(classes.txtOpt, 'option-sv-bar-layout'),
-            children: item === '' ? 'Default' : item
-          })
-        }, item);
-      })
+      children: options.map(item => /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.MenuItem, {
+        value: item,
+        children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          className: (0, _classnames.default)(classes.txtOpt, 'option-sv-bar-layout'),
+          children: item === '' ? 'Default' : item
+        })
+      }, item))
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.InputLabel, {
       id: "select-x-axis-label",
       className: (0, _classnames.default)(classes.txtLabelTopInput),
@@ -113,16 +108,13 @@ const axisY = (classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt) => {
       onChange: onChange,
       className: (0, _classnames.default)(classes.selectInput, 'input-sv-bar-layout'),
       disabled: true,
-      children: options.map(item => {
-        // eslint-disable-line
-        return /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.MenuItem, {
-          value: item,
-          children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-            className: (0, _classnames.default)(classes.txtOpt, 'option-sv-bar-layout'),
-            children: item === '' ? 'Default' : item
-          })
-        }, item);
-      })
+      children: options.map(item => /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.MenuItem, {
+        value: item,
+        children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          className: (0, _classnames.default)(classes.txtOpt, 'option-sv-bar-layout'),
+          children: item === '' ? 'Default' : item
+        })
+      }, item))
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.InputLabel, {
       id: "select-y-axis-label",
       className: (0, _classnames.default)(classes.txtLabelTopInput),
@@ -169,9 +161,7 @@ const ChangeAxes = ({
     children: showSelect(classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct)
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   curveSt: state.curve,
   axesUnitsSt: state.axesUnits
@@ -180,12 +170,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateXAxisAct: _axes.updateXAxis,
   updateYAxisAct: _axes.updateYAxis
 }, dispatch);
-ChangeAxes.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  axesUnitsSt: _propTypes.default.object.isRequired,
-  updateXAxisAct: _propTypes.default.func.isRequired,
-  updateYAxisAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(ChangeAxes));

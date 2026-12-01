@@ -1,12 +1,15 @@
 import React from 'react';
 import { vi } from 'vitest';
 import { render, cleanup } from '@testing-library/react';
-import configureStore from 'redux-mock-store';
+import configureStore, { MockStoreEnhanced } from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import GraphSelectionPanel from '../../../../components/panel/graph_selection';
 import '@testing-library/jest-dom';
+import type { AnyRecord } from '../../../../types/index';
 
-const mockStore = configureStore([]);
+type MockAppStore = MockStoreEnhanced<AnyRecord, any>;
+
+const mockStore = configureStore<AnyRecord, any>([]);
 const emptyStore = mockStore({ curve: {}, layout: '' });
 const store = mockStore({
   curve: {
@@ -24,7 +27,7 @@ store.dispatch = vi.fn(dispatchMock);
 */
 
 describe('GraphSelectionPanel', () => {
-  let AppWrapper;
+  let AppWrapper: React.ComponentType<{ store: MockAppStore; children: React.ReactNode }>;
   beforeEach(() => {
     AppWrapper = function ProviderWrapper({ store: providerStore, children }) {
       return (

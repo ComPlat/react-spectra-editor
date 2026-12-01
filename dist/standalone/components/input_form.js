@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _Button = _interopRequireDefault(require("@mui/material/Button"));
@@ -43,16 +42,10 @@ function InputForm({
   const isValidExt = isValidMsExt || isValidJcampExt;
   return btnSubmit(isValidExt, submitFormAct);
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   fileSt: state.file
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   submitFormAct: _action_form.submitForm
 }, dispatch);
-InputForm.propTypes = {
-  fileSt: _propTypes.default.object.isRequired,
-  submitFormAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)(InputForm);

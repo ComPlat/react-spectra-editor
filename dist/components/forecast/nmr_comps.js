@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.SectionReference = exports.NmrTableHeader = exports.NmrTableBodyRow = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -19,10 +18,9 @@ var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable react/function-component-definition, react/destructuring-assignment */
 
 const baseSelectNmrStatus = ({
-  // eslint-disable-line
   idx,
   atom,
-  status,
+  status = '',
   identity,
   curveIdx,
   setNmrStatusAct
@@ -64,30 +62,14 @@ const baseSelectNmrStatus = ({
     })
   });
 };
-const bssMapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const bssMapStateToProps = state => ({
   curveIdx: state.curve.curveIdx
 });
 const bssMapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setNmrStatusAct: _forecast.setNmrStatus
 }, dispatch);
-baseSelectNmrStatus.propTypes = {
-  idx: _propTypes.default.number.isRequired,
-  atom: _propTypes.default.number.isRequired,
-  status: _propTypes.default.string,
-  identity: _propTypes.default.string.isRequired,
-  curveIdx: _propTypes.default.number.isRequired,
-  setNmrStatusAct: _propTypes.default.func.isRequired
-};
-baseSelectNmrStatus.defaultProps = {
-  status: ''
-};
-const SelectNmrStatus = (0, _reactRedux.connect)(
-// eslint-disable-line
-bssMapStateToProps, bssMapDispatchToProps)(baseSelectNmrStatus); // eslint-disable-line
-
-const numFormat = input => parseFloat(input).toFixed(2);
+const SelectNmrStatus = (0, _reactRedux.connect)(bssMapStateToProps, bssMapDispatchToProps)(baseSelectNmrStatus);
+const numFormat = input => parseFloat(String(input)).toFixed(2);
 const realFormat = (val, status) => {
   if (status === 'missing') {
     return '- - -';

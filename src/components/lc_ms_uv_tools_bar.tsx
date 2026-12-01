@@ -1,12 +1,13 @@
 /* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
 import {
   Tooltip,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
 import FindReplaceOutlinedIcon from '@mui/icons-material/FindReplaceOutlined';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -20,6 +21,7 @@ import { selectWavelength, uvvisUndo, uvvisRedo } from '../actions/hplc_ms';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
 import renderWavelengthSelect from '../features/lc-ms/ui/wavelengthSelect';
 import withStyles from '../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../types/index';
 
 const styles = () => (
   Object.assign(
@@ -28,7 +30,12 @@ const styles = () => (
   )
 );
 
-const zoomView = (classes, graphIndex, uiSt, zoomInAct) => {
+const zoomView = (
+  classes: Record<string, string>,
+  graphIndex: number,
+  uiSt: AnyRecord,
+  zoomInAct: typeof setUiSweepType,
+): React.ReactElement => {
   const onSweepZoomIn = () => {
     zoomInAct({
       graphIndex,
@@ -78,18 +85,41 @@ const zoomView = (classes, graphIndex, uiSt, zoomInAct) => {
   );
 };
 
-const wavelengthSelect = (classes, hplcMsSt, updateWavelengthAct) => (
+const wavelengthSelect = (
+  classes: Record<string, string>,
+  hplcMsSt: AnyRecord,
+  updateWavelengthAct: (event: SelectChangeEvent<any>) => void,
+): React.ReactElement => (
   renderWavelengthSelect(classes, hplcMsSt, updateWavelengthAct, {
     labelId: 'lcms-select-wavelength-label',
     label: 'Wavelength (nm)',
   })
 );
 
-const LcMsUvToolsBar = ({
-  classes, uiSt, hplcMsSt, feature, zoomInAct, selectWavelengthAct,
+export type LcMsUvToolsBarOwnProps = WithStylesProps;
+
+interface LcMsUvToolsBarStateProps {
+  uiSt: AnyRecord;
+  hplcMsSt: AnyRecord;
+  feature: AnyRecord;
+}
+
+interface LcMsUvToolsBarDispatchProps {
+  zoomInAct: typeof setUiSweepType;
+  selectWavelengthAct: typeof selectWavelength;
+  uvvisUndoAct: typeof uvvisUndo;
+  uvvisRedoAct: typeof uvvisRedo;
+}
+
+type LcMsUvToolsBarProps = LcMsUvToolsBarOwnProps
+  & LcMsUvToolsBarStateProps
+  & LcMsUvToolsBarDispatchProps;
+
+const LcMsUvToolsBar: React.FC<LcMsUvToolsBarProps> = ({
+  classes = {}, uiSt, hplcMsSt, feature, zoomInAct, selectWavelengthAct,
   uvvisUndoAct, uvvisRedoAct,
 }) => {
-  const handleWavelengthChange = (event) => {
+  const handleWavelengthChange = (event: SelectChangeEvent<any>) => {
     selectWavelengthAct(event);
   };
   const hist = hplcMsSt?.uvvisEditHistory || { past: [], future: [] };
@@ -126,7 +156,7 @@ const LcMsUvToolsBar = ({
   );
 };
 
-const mapStateToProps = (state) => {
+const mapStateToProps = (state: RootState): LcMsUvToolsBarStateProps => {
   const { curveIdx, listCurves } = state.curve;
   const entity = listCurves[curveIdx];
   const displayFeature = entity?.feature
@@ -140,7 +170,7 @@ const mapStateToProps = (state) => {
   };
 };
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch): LcMsUvToolsBarDispatchProps => (
   bindActionCreators({
     zoomInAct: setUiSweepType,
     selectWavelengthAct: selectWavelength,
@@ -149,18 +179,7 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-LcMsUvToolsBar.propTypes = {
-  classes: PropTypes.object.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  hplcMsSt: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  zoomInAct: PropTypes.func.isRequired,
-  selectWavelengthAct: PropTypes.func.isRequired,
-  uvvisUndoAct: PropTypes.func.isRequired,
-  uvvisRedoAct: PropTypes.func.isRequired,
-};
-
-export default compose(
+export default compose<React.ComponentType<LcMsUvToolsBarOwnProps>>(
   connect(mapStateToProps, mapDispatchToProps),
   withStyles(styles),
 )(LcMsUvToolsBar);

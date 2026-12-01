@@ -1,10 +1,32 @@
+import type { AnyRecord } from '../../types/index';
+
+export interface PredictNmrParams {
+  molfile: File | Blob | false;
+  peaks: AnyRecord[];
+  layout: string;
+  shift: AnyRecord;
+}
+
+export interface PredictIrParams {
+  molfile: File | Blob | false;
+  spectrum: File | Blob | false;
+  layout: string;
+}
+
+export type PredictPayload = PredictNmrParams & PredictIrParams;
+
+interface RequestParams {
+  url: string;
+  data: FormData;
+}
+
 const getParamsNmr = ({
   molfile, peaks, layout, shift,
-}) => {
+}: PredictNmrParams): RequestParams => {
   const jsonPeaks = JSON.stringify(peaks);
   const jsonShift = JSON.stringify(shift);
   const data = new FormData();
-  data.append('molfile', molfile);
+  data.append('molfile', molfile instanceof Blob ? molfile : String(molfile));
   data.append('layout', layout);
   data.append('peaks', jsonPeaks);
   data.append('shift', jsonShift);
@@ -14,17 +36,17 @@ const getParamsNmr = ({
   return { url, data };
 };
 
-const getParamsIr = ({ molfile, spectrum }) => {
+const getParamsIr = ({ molfile, spectrum }: PredictIrParams): RequestParams => {
   const data = new FormData();
-  data.append('molfile', molfile);
-  data.append('spectrum', spectrum);
+  data.append('molfile', molfile instanceof Blob ? molfile : String(molfile));
+  data.append('spectrum', spectrum instanceof Blob ? spectrum : String(spectrum));
 
   const url = '/api/v1/chemspectra/predict/infrared';
 
   return { url, data };
 };
 
-const predict = (payload) => {
+const predict = (payload: PredictPayload): Promise<AnyRecord | void> => {
   const { layout } = payload;
   const params = layout === 'IR'
     ? getParamsIr(payload)
@@ -39,7 +61,7 @@ const predict = (payload) => {
       body: data,
     },
   ).then((response) => response.json())
-    .then((json) => json)
+    .then((json: AnyRecord) => json)
     .catch((err) => {
       console.log(err); // eslint-disable-line
     });

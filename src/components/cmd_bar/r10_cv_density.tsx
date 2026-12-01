@@ -1,21 +1,23 @@
 /* eslint-disable react/function-component-definition, react/jsx-one-expression-per-line,
 react/jsx-boolean-value */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   FormControl, InputLabel, OutlinedInput, Select, MenuItem, ToggleButton, ToggleButtonGroup,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { setCyclicVoltaAreaValue, setCyclicVoltaAreaUnit, toggleCyclicVoltaDensity } from '../../actions/cyclic_voltammetry';
+import type { RootState, StylesMap } from '../../types/index';
 
-const styles = () => ({
+const styles = (): StylesMap => ({
   ...commonStyle,
   fieldArea: {
     width: 100,
@@ -39,13 +41,24 @@ const styles = () => ({
 
 const units = ['cm²', 'mm²'];
 
+interface CvDensityControlsProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  areaValue: number | string;
+  areaUnit: string;
+  useCurrentDensity: boolean;
+  setAreaValueAct: typeof setCyclicVoltaAreaValue;
+  setAreaUnitAct: typeof setCyclicVoltaAreaUnit;
+  toggleDensityAct: typeof toggleCyclicVoltaDensity;
+}
+
 const CvDensityControls = ({
   classes, layoutSt, areaValue, areaUnit, useCurrentDensity,
   setAreaValueAct, setAreaUnitAct, toggleDensityAct,
-}) => {
+}: CvDensityControlsProps) => {
   if (layoutSt !== LIST_LAYOUT.CYCLIC_VOLTAMMETRY) return null;
 
-  const handleAreaChange = (e) => {
+  const handleAreaChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     if (raw === '') {
       setAreaValueAct('');
@@ -56,14 +69,14 @@ const CvDensityControls = ({
     if (val < 0) return;
     setAreaValueAct(val);
   };
-  const handleAreaBlur = (e) => {
+  const handleAreaBlur = (e: React.FocusEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     const val = parseFloat(raw);
     if (raw === '' || Number.isNaN(val) || val <= 0) {
       setAreaValueAct(1.0);
     }
   };
-  const handleUnitChange = (e) => {
+  const handleUnitChange = (e: SelectChangeEvent<string>) => {
     const newUnit = e.target.value;
     const currVal = areaValue;
     if (currVal !== '' && Number.isFinite(Number(currVal))) {
@@ -77,7 +90,10 @@ const CvDensityControls = ({
     }
     setAreaUnitAct(newUnit);
   };
-  const handleToggle = (_, val) => {
+  const handleToggle = (
+    _: React.MouseEvent<HTMLElement>, // eslint-disable-line @typescript-eslint/no-unused-vars
+    val: string | null,
+  ) => {
     if (val === null) return;
     const shouldBeDensity = (val === 'density');
     if (shouldBeDensity !== useCurrentDensity) {
@@ -140,25 +156,14 @@ const CvDensityControls = ({
   );
 };
 
-CvDensityControls.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  areaValue: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-  areaUnit: PropTypes.string.isRequired,
-  useCurrentDensity: PropTypes.bool.isRequired,
-  setAreaValueAct: PropTypes.func.isRequired,
-  setAreaUnitAct: PropTypes.func.isRequired,
-  toggleDensityAct: PropTypes.func.isRequired,
-};
-
-const mapStateToProps = (state) => ({
-  layoutSt: state.layout,
-  areaValue: state.cyclicvolta.areaValue,
-  areaUnit: state.cyclicvolta.areaUnit,
-  useCurrentDensity: state.cyclicvolta.useCurrentDensity,
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  areaValue: state.cyclicvolta.areaValue as number | string,
+  areaUnit: state.cyclicvolta.areaUnit as string,
+  useCurrentDensity: state.cyclicvolta.useCurrentDensity as boolean,
 });
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setAreaValueAct: setCyclicVoltaAreaValue,
     setAreaUnitAct: setCyclicVoltaAreaUnit,

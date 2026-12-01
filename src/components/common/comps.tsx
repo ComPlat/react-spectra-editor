@@ -1,7 +1,11 @@
 import React from 'react';
 import classNames from 'classnames';
 
-function TabLabel(classes, label, extClsName = 'txt-tab-label') {
+function TabLabel(
+  classes: Record<string, string | undefined>,
+  label: React.ReactNode,
+  extClsName = 'txt-tab-label',
+): React.ReactElement {
   const { tabLabel } = classes;
   return (
     <span

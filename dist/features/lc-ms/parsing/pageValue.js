@@ -5,6 +5,7 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.parseFeaturePageValue = void 0;
 /* eslint-disable import/prefer-default-export */
+
 const parseFeaturePageValue = feature => {
   const candidates = [feature?.pageValue, feature?.page, feature?.pageSymbol];
   for (let i = 0; i < candidates.length; i += 1) {

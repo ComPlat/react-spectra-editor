@@ -1,9 +1,9 @@
 /* eslint-disable prefer-object-spread, react/function-component-definition */
 import React from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
 import FindReplaceOutlinedIcon from '@mui/icons-material/FindReplaceOutlined';
@@ -16,18 +16,28 @@ import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
+import type { RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
+interface ZoomProps {
+  classes: Record<string, string>;
+  isfocusZoomSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  showInvertYSt: boolean;
+  isInvertedYSt: boolean;
+  toggleInvertYAct: typeof toggleInvertY;
+}
+
 const Zoom = ({
   classes, isfocusZoomSt, setUiSweepTypeAct,
   showInvertYSt, isInvertedYSt, toggleInvertYAct,
-}) => {
+}: ZoomProps) => {
   const onSweepZoomIn = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ZOOMIN);
   const onSweepZoomReset = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ZOOMRESET);
 
@@ -74,7 +84,7 @@ const Zoom = ({
                       'btn-sv-bar-invert-y',
                     )
                   }
-                  onClick={toggleInvertYAct}
+                  onClick={() => toggleInvertYAct()}
                 >
                   <SwapVertOutlinedIcon className={classes.icon} />
                 </MuButton>
@@ -87,31 +97,20 @@ const Zoom = ({
   );
 };
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    isfocusZoomSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ZOOMIN,
-    showInvertYSt: Cfg.showInvertY(state.layout),
-    isInvertedYSt: state.yInverted,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  isfocusZoomSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ZOOMIN,
+  showInvertYSt: Cfg.showInvertY(state.layout),
+  isInvertedYSt: Boolean(state.yInverted),
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
     toggleInvertYAct: toggleInvertY,
   }, dispatch)
 );
 
-Zoom.propTypes = {
-  classes: PropTypes.object.isRequired,
-  isfocusZoomSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  showInvertYSt: PropTypes.bool.isRequired,
-  isInvertedYSt: PropTypes.bool.isRequired,
-  toggleInvertYAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Zoom);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Zoom));

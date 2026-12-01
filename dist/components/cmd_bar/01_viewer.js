@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _SpellcheckOutlined = _interopRequireDefault(require("@mui/icons-material/SpellcheckOutlined"));
 var _TimelineOutlined = _interopRequireDefault(require("@mui/icons-material/TimelineOutlined"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
@@ -64,23 +63,13 @@ const Viewer = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = (state, props) => ({
   isfocusSpectrumSt: state.ui.viewer === _list_ui.LIST_UI_VIEWER_TYPE.SPECTRUM,
   isfocusAnalysisSt: state.ui.viewer === _list_ui.LIST_UI_VIEWER_TYPE.ANALYSIS,
-  hideCmdAnaViewerSt: _cfg.default.hideCmdAnaViewer(state.layout) || props.editorOnly,
+  hideCmdAnaViewerSt: _cfg.default.hideCmdAnaViewer(state.layout) || Boolean(props.editorOnly),
   disableCmdAnaViewerSt: _cfg.default.btnCmdAnaViewer(state.layout)
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setUiViewerTypeAct: _ui.setUiViewerType
 }, dispatch);
-Viewer.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isfocusSpectrumSt: _propTypes.default.bool.isRequired,
-  isfocusAnalysisSt: _propTypes.default.bool.isRequired,
-  hideCmdAnaViewerSt: _propTypes.default.bool.isRequired,
-  disableCmdAnaViewerSt: _propTypes.default.bool.isRequired,
-  setUiViewerTypeAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Viewer);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Viewer));

@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 
 import LayerInit from '../../layer_init';
 import { LIST_LAYOUT } from '../../constants/list_layout';
+import type { AnyRecord } from '../../types/index';
 
 vi.mock('../../components/hplc_viewer', () => ({
   default: function MockHplcViewer() {
@@ -28,7 +29,7 @@ vi.mock('../../layer_prism', () => ({
 
 const mockStore = configureStore([]);
 
-const baseStoreState = {
+const baseStoreState: AnyRecord = {
   layout: LIST_LAYOUT.LC_MS,
   curve: { listCurves: [], curveIdx: 0 },
   hplcMs: {},

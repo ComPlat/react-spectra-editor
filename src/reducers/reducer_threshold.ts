@@ -1,7 +1,20 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { THRESHOLD, MANAGER, CURVE } from '../constants/action_type';
+import type { AppAction } from '../types/index';
 
-const initialState = {
+export interface ThresholdItem {
+  isEdit: boolean;
+  value: any;
+  upper: any;
+  lower: any;
+}
+
+export interface ThresholdState {
+  selectedIdx: number;
+  list: ThresholdItem[];
+}
+
+const initialState: ThresholdState = {
   selectedIdx: 0,
   list: [
     {
@@ -13,14 +26,14 @@ const initialState = {
   ],
 };
 
-const defaultThresHold = {
+const defaultThresHold: ThresholdItem = {
   isEdit: true,
   value: false,
   upper: false,
   lower: false,
 };
 
-const setThresHoldValue = (state, action) => {
+const setThresHoldValue = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list, selectedIdx } = state;
   if (payload) {
@@ -39,7 +52,7 @@ const setThresHoldValue = (state, action) => {
   return Object.assign({}, state, { list: newListThres });
 };
 
-const setThresHoldUpper = (state, action) => {
+const setThresHoldUpper = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list, selectedIdx } = state;
   if (payload) {
@@ -58,7 +71,7 @@ const setThresHoldUpper = (state, action) => {
   return Object.assign({}, state, { list: newListThres });
 };
 
-const setThresHoldLower = (state, action) => {
+const setThresHoldLower = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list, selectedIdx } = state;
   if (payload) {
@@ -77,7 +90,7 @@ const setThresHoldLower = (state, action) => {
   return Object.assign({}, state, { list: newListThres });
 };
 
-const setThresHoldIsEdit = (state, action) => {
+const setThresHoldIsEdit = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list, selectedIdx } = state;
   const curveIdx = payload && Number.isInteger(payload.curveIdx) ? payload.curveIdx : selectedIdx;
@@ -89,7 +102,7 @@ const setThresHoldIsEdit = (state, action) => {
   return Object.assign({}, state, { list: newListThres, selectedIdx: curveIdx });
 };
 
-const resetAll = (state, action) => {
+const resetAll = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list } = state;
   // The payload is one spectrum's feature. With several curves, clear the values instead,
@@ -113,11 +126,11 @@ const resetAll = (state, action) => {
   );
 };
 
-const setListThreshold = (state, action) => {
+const setListThreshold = (state: ThresholdState, action: AppAction): ThresholdState => {
   const { payload } = action;
   const { list } = state;
   if (payload && payload.length > list.length) {
-    const newList = payload.map(() => (
+    const newList: ThresholdItem[] = payload.map(() => (
       {
         isEdit: true,
         value: false,
@@ -130,7 +143,7 @@ const setListThreshold = (state, action) => {
   return state;
 };
 
-const resetInitCommon = (state) => {
+const resetInitCommon = (state: ThresholdState): ThresholdState => {
   const { list } = state;
   const newList = list.map((item) => (
     {
@@ -150,7 +163,10 @@ const resetInitCommon = (state) => {
   );
 };
 
-const thresholdReducer = (state = initialState, action) => {
+const thresholdReducer = (
+  state: ThresholdState = initialState,
+  action: AppAction,
+): ThresholdState => {
   switch (action.type) {
     case CURVE.SET_ALL_CURVES:
       return setListThreshold(state, action);

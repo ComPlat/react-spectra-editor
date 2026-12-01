@@ -55,8 +55,8 @@ describe('init helpers for d3', () => {
 
       const yFormat = axes.y.tickFormat();
       expect(typeof yFormat).toBe('function');
-      expect(yFormat?.(1234)).toBe(d3.format('.2n')(1234));
-      expect(yFormat?.(0.00456)).toBe(d3.format('.2n')(0.00456));
+      expect(yFormat?.(1234, 0)).toBe(d3.format('.2n')(1234));
+      expect(yFormat?.(0.00456, 0)).toBe(d3.format('.2n')(0.00456));
     });
 
     it('forwards the provided count to y axis ticks', () => {

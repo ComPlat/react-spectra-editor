@@ -1,4 +1,8 @@
-export const normalizeLcMsMode = (value) => {
+import type { AnyRecord } from '../../../types/index';
+
+export type LcMsMode = 'NEGATIVE' | 'POSITIVE' | 'NEUTRAL';
+
+export const normalizeLcMsMode = (value: unknown): LcMsMode => {
   const mode = String(value || '').toUpperCase();
   if (!mode) return 'NEUTRAL';
   if (mode.includes('NEGATIVE') || mode.includes('NEGATIV')) return 'NEGATIVE';
@@ -7,7 +11,10 @@ export const normalizeLcMsMode = (value) => {
   return 'NEUTRAL';
 };
 
-export const inferLcMsKind = (spectrum, jcamp) => {
+export const inferLcMsKind = (
+  spectrum?: AnyRecord | null,
+  jcamp?: AnyRecord | null,
+): string => {
   const spectrumDataType = String(spectrum?.dataType || '').toUpperCase();
   const jcampDataType = String(jcamp?.dataType || '').toUpperCase();
   const type = String(jcamp?.info?.TYPE || '').toUpperCase();
@@ -35,7 +42,10 @@ export const inferLcMsKind = (spectrum, jcamp) => {
   return 'SPECTRUM';
 };
 
-export const inferLcMsCategory = (spectrum, jcamp) => {
+export const inferLcMsCategory = (
+  spectrum?: AnyRecord | null,
+  jcamp?: AnyRecord | null,
+): string => {
   const existing = spectrum?.csCategory;
   if (existing) return existing;
 

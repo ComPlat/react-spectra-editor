@@ -1,9 +1,9 @@
 /* eslint-disable prefer-object-spread, react/function-component-definition */
 import React from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import Tooltip from '@mui/material/Tooltip';
 import TroubleshootIcon from '@mui/icons-material/Troubleshoot';
@@ -13,18 +13,30 @@ import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 import Format from '../../helpers/format';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
+interface PeakGroupOwnProps {
+  feature?: AnyRecord | null;
+  graphIndex: number;
+}
+
+interface PeakGroupProps extends PeakGroupOwnProps {
+  classes: Record<string, string>;
+  isSelectingGroupSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+}
+
 const PeakGroup = ({
   classes, feature, isSelectingGroupSt, setUiSweepTypeAct,
   graphIndex,
-}) => {
+}: PeakGroupProps) => {
   if (!feature || !feature.operation) {
     return null;
   }
@@ -60,27 +72,17 @@ const PeakGroup = ({
   );
 };
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    isSelectingGroupSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  isSelectingGroupSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
   }, dispatch)
 );
 
-PeakGroup.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  isSelectingGroupSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  graphIndex: PropTypes.number.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(PeakGroup);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(PeakGroup));

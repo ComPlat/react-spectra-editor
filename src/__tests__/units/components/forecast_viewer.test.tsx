@@ -6,6 +6,7 @@ import { Provider } from 'react-redux';
 import configureStore from 'redux-mock-store';
 
 import ForecastViewer from '../../../components/forecast_viewer';
+import type { AnyRecord } from '../../../types/index';
 
 vi.mock('../../../components/d3_line/index', () => ({
   default: function MockD3Line() {
@@ -23,7 +24,7 @@ vi.mock('../../../components/forecast/ir_viewer', () => ({
   },
 }));
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 
 const storeState = {
   ui: { viewer: 'SPECTRUM' },

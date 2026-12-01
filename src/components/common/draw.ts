@@ -1,20 +1,30 @@
 import * as d3 from 'd3';
 import { LIST_BRUSH_SVG_GRAPH } from '../../constants/list_graph';
 
-const drawMain = (klass, w, h, d3svgClass = LIST_BRUSH_SVG_GRAPH.LINE) => {
+const drawMain = (
+  klass: string,
+  w: number,
+  h: number,
+  d3svgClass: string = LIST_BRUSH_SVG_GRAPH.LINE,
+): void => {
   d3.select(klass).append('svg')
     .attr('class', d3svgClass)
     .attr('preserveAspectRatio', 'xMinYMin meet')
     .attr('viewBox', `0 0 ${w} ${h}`);
 };
 
-const drawLabel = (klass, cLabel, xLabel, yLabel) => {
+const drawLabel = (
+  klass: string,
+  cLabel: string | null | undefined,
+  xLabel: string,
+  yLabel: string,
+): void => {
   d3.select(klass).selectAll('.xLabel').text(xLabel);
   d3.select(klass).selectAll('.yLabel').text(yLabel);
   d3.select(klass).selectAll('.mark-text').text(cLabel || '');
 };
 
-const drawDisplay = (klass, isHidden) => {
+const drawDisplay = (klass: string, isHidden?: boolean): void => {
   if (isHidden) {
     d3.select(klass).selectAll('svg').style('width', 0);
   } else {
@@ -22,9 +32,9 @@ const drawDisplay = (klass, isHidden) => {
   }
 };
 
-const drawDestroy = (klass) => d3.select(klass).selectAll('*').remove();
+const drawDestroy = (klass: string) => d3.select(klass).selectAll('*').remove();
 
-const drawArrowOnCurve = (klass, isHidden) => {
+const drawArrowOnCurve = (klass: string, isHidden?: boolean): void => {
   if (isHidden) {
     d3.select(klass).selectAll('marker').remove();
   } else {

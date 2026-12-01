@@ -39,7 +39,7 @@ const getLinearBaseline = points => {
 exports.getLinearBaseline = getLinearBaseline;
 const normalizeSplitLines = splitLines => {
   if (!Array.isArray(splitLines)) return [];
-  const finiteValues = splitLines.map(value => parseFloat(value)).filter(value => Number.isFinite(value));
+  const finiteValues = splitLines.map(value => parseFloat(String(value))).filter(value => Number.isFinite(value));
   return [...new Set(finiteValues)].sort((a, b) => a - b);
 };
 exports.normalizeSplitLines = normalizeSplitLines;
@@ -91,7 +91,7 @@ const calcArea = (d, refArea, refFactor, ignoreRef = false) => {
     const {
       absoluteArea
     } = d;
-    return !absoluteArea ? 0 : d.absoluteArea.toFixed(2);
+    return !absoluteArea ? 0 : absoluteArea.toFixed(2);
   }
   return (d.area * refFactor / refArea).toFixed(2);
 };

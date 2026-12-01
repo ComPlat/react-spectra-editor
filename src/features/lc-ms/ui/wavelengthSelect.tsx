@@ -4,13 +4,21 @@ import classNames from 'classnames';
 import {
   Select, MenuItem, FormControl, InputLabel,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
+import type { AnyRecord } from '../../../types/index';
+
+export interface WavelengthSelectOptions {
+  labelId?: string;
+  label?: string;
+  width?: string | number;
+}
 
 const renderWavelengthSelect = (
-  classes,
-  hplcMsSt,
-  updateWavelengthAct,
-  options = {},
-) => {
+  classes: Record<string, string>,
+  hplcMsSt: AnyRecord | null | undefined,
+  updateWavelengthAct: (event: SelectChangeEvent<any>, child?: React.ReactNode) => void,
+  options: WavelengthSelectOptions = {},
+): React.ReactElement => {
   const {
     labelId = 'select-decimal-label',
     label = 'Decimal',
@@ -19,7 +27,7 @@ const renderWavelengthSelect = (
 
   const uvvis = (hplcMsSt && hplcMsSt.uvvis) || {};
   const { listWaveLength = null, selectedWaveLength } = uvvis;
-  const items = listWaveLength ? listWaveLength.map((d) => (
+  const items = listWaveLength ? listWaveLength.map((d: string | number) => (
     <MenuItem value={d} key={d}>
       <span className={classNames(classes.txtOpt, 'option-sv-bar-decimal')}>
         {d}

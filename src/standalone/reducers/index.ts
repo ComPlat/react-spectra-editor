@@ -20,4 +20,6 @@ const rootReducer = combineReducers({
   jcamp: jcampReducer,
 });
 
+export type StandaloneRootState = ReturnType<typeof rootReducer>;
+
 export default rootReducer;

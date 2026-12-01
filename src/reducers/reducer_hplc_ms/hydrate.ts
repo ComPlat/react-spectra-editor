@@ -8,6 +8,13 @@ import {
   pickFirstRtOnAxis,
   snapRtToAxis,
 } from './utils';
+import type {
+  HplcMsState,
+  LcmsPolarity,
+  MsPolarityPayload,
+  SpectrumId,
+  UvvisSpectrum,
+} from './utils';
 import {
   persistLcmsUvvisWavelength,
   readPersistedLcmsUvvisWavelength,
@@ -16,38 +23,39 @@ import {
 } from './persistence';
 import { emptyUvvisHistory } from './uvvis';
 import { parseFeaturePageValue } from '../../features/lc-ms/parsing/pageValue';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-export const updateLcmsData = (state, action) => {
+export const updateLcmsData = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { payload, meta: actionMeta } = action;
   if (!payload || payload.length === 0) return state;
-  const meta = actionMeta && typeof actionMeta === 'object' ? actionMeta : {};
+  const meta: AnyRecord = actionMeta && typeof actionMeta === 'object' ? actionMeta : {};
 
-  const normalizeFeatures = (curve) => {
+  const normalizeFeatures = (curve: AnyRecord): AnyRecord[] => {
     if (Array.isArray(curve?.features)) return curve.features;
     if (Array.isArray(curve?.spectra)) return curve.spectra;
     if (curve?.feature) return [curve.feature];
     if (curve?.entity?.features) {
       if (Array.isArray(curve.entity.features)) return curve.entity.features;
       if (typeof curve.entity.features === 'object') {
-        return Object.values(curve.entity.features).filter((f) => f?.data?.[0]);
+        return (Object.values(curve.entity.features) as AnyRecord[]).filter((f) => f?.data?.[0]);
       }
     }
     if (curve?.features && typeof curve.features === 'object') {
-      return Object.values(curve.features).filter((f) => f?.data?.[0]);
+      return (Object.values(curve.features) as AnyRecord[]).filter((f) => f?.data?.[0]);
     }
     return [];
   };
 
-  let ticPosData = { x: [], y: [] };
-  let ticNegData = { x: [], y: [] };
-  let ticNeutralData = { x: [], y: [] };
+  let ticPosData: { x: number[]; y: number[] } = { x: [], y: [] };
+  let ticNegData: { x: number[]; y: number[] } = { x: [], y: [] };
+  let ticNeutralData: { x: number[]; y: number[] } = { x: [], y: [] };
 
-  let uvvisCurve = null;
-  const mzPosFeatures = [];
-  const mzNegFeatures = [];
-  const mzNeutralFeatures = [];
+  let uvvisCurve: (AnyRecord & { features: AnyRecord[] }) | null = null;
+  const mzPosFeatures: AnyRecord[] = [];
+  const mzNegFeatures: AnyRecord[] = [];
+  const mzNeutralFeatures: AnyRecord[] = [];
 
-  payload.forEach((curve) => {
+  (payload as AnyRecord[]).forEach((curve) => {
     const { kind, polarity } = getLcMsInfo(curve);
     const featuresArr = normalizeFeatures(curve);
     if (kind === 'tic') {
@@ -80,10 +88,10 @@ export const updateLcmsData = (state, action) => {
     }
   });
 
-  if (!uvvisCurve || !uvvisCurve.features) return state;
-  const { features } = uvvisCurve;
+  if (!uvvisCurve || !(uvvisCurve as AnyRecord).features) return state;
+  const { features } = uvvisCurve as AnyRecord & { features: AnyRecord[] };
 
-  const getPageValue = (fe) => {
+  const getPageValue = (fe: AnyRecord): number => {
     let raw = fe.pageSymbol || fe.page || fe.pageValue;
     if (typeof raw === 'string') {
       raw = raw.split('\n')[0].trim();
@@ -117,7 +125,7 @@ export const updateLcmsData = (state, action) => {
     || (nextDatasetKey == null && state.lcmsDatasetKey == null);
 
   const prevSpectraById = (() => {
-    const map = new Map();
+    const map = new Map<SpectrumId | null, UvvisSpectrum>();
     if (!sameDatasetScope) return map;
     const prevList = prevUvvis.spectraList || [];
     const prevWls = prevUvvis.listWaveLength || [];
@@ -131,10 +139,10 @@ export const updateLcmsData = (state, action) => {
     return map;
   })();
 
-  const spectraList = filteredFeatures.map((fe) => {
+  const spectraList: UvvisSpectrum[] = filteredFeatures.map((fe) => {
     const pageValue = getPageValue(fe);
     const id = normalizeSpectrumId(pageValue);
-    const fromServer = {
+    const fromServer: UvvisSpectrum = {
       data: fe.data[0],
       integrations: fe.integrations || [],
       peaks: fe.peaks || [],
@@ -155,7 +163,7 @@ export const updateLcmsData = (state, action) => {
 
   const metaWlHint = readFiniteNumber(meta.lcmsUvvisWavelength ?? meta.lcms_uvvis_wavelength);
   const curveWlHint = (() => {
-    const c = uvvisCurve;
+    const c = uvvisCurve as AnyRecord;
     const v = readFiniteNumber(c?.lcms_uvvis_wavelength ?? c?.lcmsUvvisWavelength)
       ?? readFiniteNumber(c?.entity?.lcms_uvvis_wavelength ?? c?.entity?.lcmsUvvisWavelength);
     return v;
@@ -195,13 +203,13 @@ export const updateLcmsData = (state, action) => {
     currentSpectrum,
   };
 
-  const toMsPayload = (fts) => {
-    const peaks = [];
-    const pageValues = [];
+  const toMsPayload = (fts: AnyRecord[]): MsPolarityPayload => {
+    const peaks: Array<Array<{ x: number; y: number }>> = [];
+    const pageValues: Array<number | null> = [];
     fts.forEach((feature) => {
       const data = feature?.data?.[0] || {};
-      const xValues = Array.isArray(data.x) ? data.x : [];
-      const yValues = Array.isArray(data.y) ? data.y : [];
+      const xValues: number[] = Array.isArray(data.x) ? data.x : [];
+      const yValues: number[] = Array.isArray(data.y) ? data.y : [];
       const length = Math.min(xValues.length, yValues.length);
       peaks.push(
         xValues.slice(0, length).map((x, i) => ({
@@ -214,13 +222,13 @@ export const updateLcmsData = (state, action) => {
     return { peaks, pageValues };
   };
 
-  const available = {
+  const available: Record<LcmsPolarity, boolean> = {
     positive: ticPosData?.x?.length > 0,
     negative: ticNegData?.x?.length > 0,
     neutral: ticNeutralData?.x?.length > 0,
   };
-  const preferredOrder = ['positive', 'negative', 'neutral'];
-  const fallbackPolarity = preferredOrder.find((pol) => available[pol]) || 'positive';
+  const preferredOrder: LcmsPolarity[] = ['positive', 'negative', 'neutral'];
+  const fallbackPolarity: LcmsPolarity = preferredOrder.find((pol) => available[pol]) || 'positive';
 
   const readMetaPolarity = () => normalizeHintPolarity(
     meta.lcmsPolarity ?? meta.lcms_polarity ?? meta.ticPolarity,
@@ -239,20 +247,20 @@ export const updateLcmsData = (state, action) => {
       normalizeHintPolarity(persistedTicHints?.polarity),
       normalizeHintPolarity(state.tic?.polarity),
     ];
-  const selectedPolarity = pickFirstAvailablePolarity(
+  const selectedPolarity: LcmsPolarity = pickFirstAvailablePolarity(
     available,
     polarityCandidates,
   ) || fallbackPolarity;
 
-  const ticXsFor = (pol) => {
+  const ticXsFor = (pol: LcmsPolarity): number[] | undefined => {
     if (pol === 'negative') return ticNegData?.x;
     if (pol === 'neutral') return ticNeutralData?.x;
     return ticPosData?.x;
   };
   const nextRtXs = ticXsFor(selectedPolarity) || [];
 
-  const rtHintFromMzCurve = (pol) => {
-    const c = payload.find((curve) => {
+  const rtHintFromMzCurve = (pol: LcmsPolarity): number | null => {
+    const c = (payload as AnyRecord[]).find((curve) => {
       const inf = getLcMsInfo(curve);
       return inf.kind === 'mz' && inf.polarity === pol;
     });
@@ -262,8 +270,8 @@ export const updateLcmsData = (state, action) => {
     );
   };
 
-  const rtFromMzFeature = (pol) => {
-    const findIn = (list) => {
+  const rtFromMzFeature = (pol: LcmsPolarity): number | null => {
+    const findIn = (list: AnyRecord[]): number | null => {
       if (!Array.isArray(list)) return null;
       for (let i = 0; i < list.length; i += 1) {
         const v = parseFeaturePageValue(list[i]);
@@ -278,9 +286,10 @@ export const updateLcmsData = (state, action) => {
 
   const metaRt = readFiniteNumber(meta.lcms_mz_page ?? meta.lcmsMzPage);
   const curveRt = rtHintFromMzCurve(selectedPolarity);
+  const uvvisCurveAny = uvvisCurve as AnyRecord;
   const uvvisRtHint = readFiniteNumber(
-    uvvisCurve?.lcms_mz_page ?? uvvisCurve?.lcmsMzPage
-      ?? uvvisCurve?.entity?.lcms_mz_page ?? uvvisCurve?.entity?.lcmsMzPage,
+    uvvisCurveAny?.lcms_mz_page ?? uvvisCurveAny?.lcmsMzPage
+      ?? uvvisCurveAny?.entity?.lcms_mz_page ?? uvvisCurveAny?.entity?.lcmsMzPage,
   );
   const mzFeatureRt = rtFromMzFeature(selectedPolarity)
     ?? rtFromMzFeature('positive')
@@ -307,7 +316,7 @@ export const updateLcmsData = (state, action) => {
     nextCurrentPageValue = snappedPersisted;
   }
 
-  if (Number.isFinite(mzFeatureRt)) {
+  if (mzFeatureRt != null && Number.isFinite(mzFeatureRt)) {
     nextCurrentPageValue = mzFeatureRt;
   }
 

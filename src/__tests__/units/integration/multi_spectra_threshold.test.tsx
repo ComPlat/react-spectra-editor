@@ -10,6 +10,7 @@ import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import nmr1HJcamp2 from '../../fixtures/nmr1h_2_jcamp';
 import nmr13CJcamp from '../../fixtures/nmr13c_jcamp';
 import nmr13CDeptJcamp from '../../fixtures/nmr13c_dept_jcamp';
+import type { AnyRecord } from '../../../types/index';
 
 // Mounts the real editor twice: slow under a loaded full-suite run.
 vi.setConfig({ testTimeout: 20000 });
@@ -20,7 +21,7 @@ configure({ asyncUtilTimeout: 5000 });
 // curve of the second must fall back to its own reference.
 describe('multi-spectrum: thresholds when another pair of spectra is opened', () => {
   beforeAll(() => {
-    const proto = window.SVGSVGElement.prototype;
+    const proto = window.SVGSVGElement.prototype as any;
     proto.createSVGPoint = proto.createSVGPoint || (() => ({
       x: 0, y: 0, matrixTransform: () => ({ x: 0, y: 0 }),
     }));
@@ -39,7 +40,7 @@ describe('multi-spectrum: thresholds when another pair of spectra is opened', ()
 
   const firstPair = [nmr1HJcamp, nmr1HJcamp2].map((j) => FN.ExtractJcamp(j));
   const secondPair = [nmr13CJcamp, nmr13CDeptJcamp].map((j) => FN.ExtractJcamp(j));
-  const editor = (entities) => (
+  const editor = (entities: AnyRecord[]) => (
     <SpectraEditor
       entity={entities[0]}
       multiEntities={entities}
@@ -47,7 +48,7 @@ describe('multi-spectrum: thresholds when another pair of spectra is opened', ()
       operations={[{ name: 'save', value: () => {} }]}
     />
   );
-  const thresholdValues = () => store.getState().threshold.list.map((t) => t.value);
+  const thresholdValues = () => store.getState().threshold.list.map((t: AnyRecord) => t.value);
 
   it('drops the first pair\'s thresholds', async () => {
     const { rerender } = render(editor(firstPair));

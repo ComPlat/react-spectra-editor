@@ -1,7 +1,7 @@
-/* eslint-disable no-unused-vars, max-len, indent, react/function-component-definition, react/self-closing-comp, react/prop-types, react/jsx-props-no-spreading */
-import React from 'react';
+/* eslint-disable max-len */
 import { styled } from '@mui/material/styles';
 import Button from '@mui/material/Button';
+import type { StylesMap } from '../../types/index';
 
 const MuButton = styled(Button)({
   border: '1px solid #ccc',
@@ -18,7 +18,7 @@ const MuButton = styled(Button)({
 
 MuButton.displayName = 'MuButton';
 
-const commonStyle = {
+const commonStyle: StylesMap = {
   card: {
     margin: '0 0 5px 0',
     // The outlined selects below (Submit, Write Peaks, Write Intensity, Decimal) are
@@ -109,13 +109,15 @@ const commonStyle = {
   },
 };
 
-const focusStyle = (criteria, cls) => (criteria ? [cls.btnHt] : []);
+const focusStyle = (criteria: boolean, cls: Record<string, string>): string[] => (
+  criteria ? [cls.btnHt] : []
+);
 
-// Gap between the buttons of a collapsible toolbar group. collapsible_toolbar_group.js has
+// Gap between the buttons of a collapsible toolbar group. collapsible_toolbar_group has
 // imported this since 422f0ab, but it was never defined, so the style got `gap: undefined`
 // and the groups rendered with no gap. 0 keeps that rendering; choose a real gap separately.
 const TOOLBAR_GROUP_GAP = 0;
 
 export {
   MuButton, commonStyle, focusStyle, TOOLBAR_GROUP_GAP,
-} // eslint-disable-line
+};

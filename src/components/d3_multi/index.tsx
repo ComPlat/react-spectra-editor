@@ -1,9 +1,8 @@
-/* eslint-disable no-mixed-operators, react/require-default-props,
-react/no-unused-prop-types */
+/* eslint-disable no-mixed-operators, react/no-unused-prop-types */
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import PropTypes from 'prop-types';
+import type { Dispatch } from 'redux';
 
 import {
   Topic2Seed, Feature2Peak, ToThresEndPts, ToShiftPeaks,
@@ -12,6 +11,7 @@ import {
 import Format from '../../helpers/format';
 import Cfg from '../../helpers/cfg';
 import ContainerSize from '../../helpers/container_size';
+import type { Size } from '../../helpers/container_size';
 import { resetAll } from '../../actions/manager';
 import { selectUiSweep, scrollUiWheel, clickUiTarget } from '../../actions/ui';
 import {
@@ -22,11 +22,14 @@ import { LIST_ROOT_SVG_GRAPH } from '../../constants/list_graph';
 import { addNewCylicVoltaPairPeak, addCylicVoltaMaxPeak, addCylicVoltaMinPeak } from '../../actions/cyclic_voltammetry';
 
 import MultiFocus from './multi_focus';
+import type { MultiChartPoint } from './multi_focus';
 
 import {
   drawMain, drawLabel, drawDisplay, drawDestroy, drawArrowOnCurve,
 } from '../common/draw';
 import { maxY } from '../../helpers/normalize';
+import type { EditPeakState, Point2D } from '../../helpers/converter';
+import type { AnyRecord, RootState } from '../../types/index';
 
 // Fallback size, and the aspect used when the host leaves the height open - see
 // ContainerSize. 9/12 matches the `xs={9}` chart column of MultiJcampsViewer, the only
@@ -34,17 +37,77 @@ import { maxY } from '../../helpers/normalize';
 const W = Math.round(window.innerWidth * 0.90 * 9 / 12); // ROI
 const H = Math.round(window.innerHeight * 0.90 * 0.85); // ROI
 
-const hasActiveZoom = (sweepExtentSt) => {
+const hasActiveZoom = (sweepExtentSt?: AnyRecord | null): boolean => {
   if (!sweepExtentSt) return false;
   return !!(sweepExtentSt.xExtent || sweepExtentSt.yExtent);
 };
 
-const canSkipReset = (sweepExtentSt, layoutSt, feature) => (
+const canSkipReset = (
+  sweepExtentSt: AnyRecord | null | undefined,
+  layoutSt: string,
+  feature: AnyRecord | null | undefined,
+): boolean => (
   hasActiveZoom(sweepExtentSt) && layoutSt === feature?.operation?.layout
 );
 
-class ViewerMulti extends React.Component {
-  constructor(props) {
+export interface ViewerMultiOwnProps {
+  entities: AnyRecord[];
+  topic: AnyRecord;
+  feature: AnyRecord;
+  xLabel: string;
+  yLabel: string;
+  cLabel?: string;
+  isHidden?: boolean;
+}
+
+interface ViewerMultiStateProps {
+  curveSt: AnyRecord;
+  uiSt: AnyRecord;
+  seed: MultiChartPoint[];
+  peak: Point2D[];
+  tTrEndPts: MultiChartPoint[];
+  tSfPeaks: Point2D[];
+  editPeakSt: EditPeakState;
+  layoutSt: string;
+  yInvertedSt: boolean;
+  sweepExtentSt: AnyRecord;
+  isUiAddIntgSt: boolean;
+  isUiSplitIntgSt: boolean;
+  isUiVisualSplitIntgSt: boolean;
+  isUiNoBrushSt: boolean;
+  cyclicvoltaSt: AnyRecord;
+  shiftSt: AnyRecord;
+  maxminPeakSt: AnyRecord;
+  integrationSt: AnyRecord;
+  mtplySt: AnyRecord;
+  axesUnitsSt: AnyRecord;
+}
+
+interface ViewerMultiDispatchProps {
+  resetAllAct: typeof resetAll;
+  clickUiTargetAct: typeof clickUiTarget;
+  selectUiSweepAct: typeof selectUiSweep;
+  scrollUiWheelAct: typeof scrollUiWheel;
+  splitIntegrationAct: typeof splitIntegration;
+  addVisualSplitLineAct: typeof addVisualSplitLine;
+  removeVisualSplitLineAct: typeof removeVisualSplitLine;
+  addNewCylicVoltaPairPeakAct: typeof addNewCylicVoltaPairPeak;
+  addCylicVoltaMaxPeakAct: typeof addCylicVoltaMaxPeak;
+  addCylicVoltaMinPeakAct: typeof addCylicVoltaMinPeak;
+}
+
+type ViewerMultiProps = ViewerMultiOwnProps & ViewerMultiStateProps & ViewerMultiDispatchProps;
+
+class ViewerMulti extends React.Component<ViewerMultiProps> {
+  rootKlass: string;
+
+  containerRef: React.RefObject<HTMLDivElement>;
+
+  focus: MultiFocus;
+
+  size: ContainerSize;
+
+  constructor(props: ViewerMultiProps) {
     super(props);
 
     const {
@@ -52,7 +115,7 @@ class ViewerMulti extends React.Component {
       addVisualSplitLineAct, removeVisualSplitLineAct,
     } = this.props;
     this.rootKlass = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
-    this.containerRef = React.createRef();
+    this.containerRef = React.createRef<HTMLDivElement>();
 
     this.focus = new MultiFocus({
       W,
@@ -76,12 +139,12 @@ class ViewerMulti extends React.Component {
     );
   }
 
-  componentDidMount() {
+  componentDidMount(): void {
     this.size.observe();
     this.mountChart(this.props, true);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ViewerMultiProps): void {
     const {
       entities, curveSt,
       seed, peak, cLabel, xLabel, yLabel,
@@ -145,16 +208,16 @@ class ViewerMulti extends React.Component {
     drawArrowOnCurve(this.rootKlass, isHidden || !Format.isAIFLayout(layoutSt));
   }
 
-  componentWillUnmount() {
+  componentWillUnmount(): void {
     drawDestroy(this.rootKlass);
     this.size.disconnect();
   }
 
-  handleResize() {
+  handleResize(): void {
     if (this.size.hasChanged()) this.mountChart(this.props, false);
   }
 
-  syncFocusActions() {
+  syncFocusActions(): void {
     if (!this.focus) return;
     const {
       clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct,
@@ -170,7 +233,7 @@ class ViewerMulti extends React.Component {
     });
   }
 
-  resolveAxisLabels(props) {
+  resolveAxisLabels(props: ViewerMultiProps): { xxLabel: string; yyLabel: string } {
     const {
       curveSt, xLabel, yLabel, axesUnitsSt, cyclicvoltaSt,
     } = props;
@@ -194,13 +257,13 @@ class ViewerMulti extends React.Component {
     // MultiFocus only normalises against a working curve with a positive peak; label
     // the axis as percent only when it does.
     if (curveSt && curveSt.isNormalized && !Format.isCyclicVoltaLayout(props.layoutSt)
-      && maxY(props.seed) > 0) {
+      && (maxY(props.seed) ?? 0) > 0) {
       yyLabel = 'Normalized intensity in %';
     }
     return { xxLabel, yyLabel };
   }
 
-  normChange(prevProps) {
+  normChange(prevProps: ViewerMultiProps): void {
     const { feature, resetAllAct, entities } = this.props;
     const oldEntities = prevProps.entities;
     // `entities` is the store's curve list, which layer_init rebuilds only when the
@@ -210,7 +273,7 @@ class ViewerMulti extends React.Component {
     }
   }
 
-  createMultiFocus(size, props) {
+  createMultiFocus(size: Size, props: ViewerMultiProps): MultiFocus {
     const {
       entities, clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct,
       splitIntegrationAct, addVisualSplitLineAct, removeVisualSplitLineAct,
@@ -228,7 +291,7 @@ class ViewerMulti extends React.Component {
     });
   }
 
-  mountChart(props, shouldReset = false) {
+  mountChart(props: ViewerMultiProps, shouldReset = false): void {
     const {
       curveSt,
       seed, peak, cLabel, feature,
@@ -277,7 +340,7 @@ class ViewerMulti extends React.Component {
     drawArrowOnCurve(this.rootKlass, isHidden || !Format.isAIFLayout(layoutSt));
   }
 
-  render() {
+  render(): React.ReactElement {
     const { layoutSt } = this.props;
     const isCyclicVolta = Format.isCyclicVoltaLayout(layoutSt);
     return (
@@ -290,14 +353,14 @@ class ViewerMulti extends React.Component {
   }
 }
 
-const mapStateToProps = (state, props) => (
+const mapStateToProps = (state: RootState, props: ViewerMultiOwnProps): ViewerMultiStateProps => (
   {
     curveSt: state.curve,
     uiSt: state.ui,
-    seed: Topic2Seed(state, props),
-    peak: Feature2Peak(state, props),
-    tTrEndPts: ToThresEndPts(state, props),
-    tSfPeaks: ToShiftPeaks(state, props),
+    seed: Topic2Seed(state, props) as MultiChartPoint[],
+    peak: Feature2Peak(state, props) as Point2D[],
+    tTrEndPts: ToThresEndPts(state, props) as MultiChartPoint[],
+    tSfPeaks: ToShiftPeaks(state, props) as Point2D[],
     editPeakSt: state.editPeak.present,
     layoutSt: state.layout,
     yInvertedSt: Cfg.showInvertY(state.layout) && state.yInverted,
@@ -310,14 +373,14 @@ const mapStateToProps = (state, props) => (
     isUiNoBrushSt: LIST_NON_BRUSH_TYPES.indexOf(state.ui.sweepType) < 0,
     cyclicvoltaSt: state.cyclicvolta,
     shiftSt: state.shift,
-    maxminPeakSt: Feature2MaxMinPeak(state, props),
+    maxminPeakSt: Feature2MaxMinPeak(state, props) as AnyRecord,
     integrationSt: state.integration.present,
     mtplySt: state.multiplicity.present,
     axesUnitsSt: state.axesUnits,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch): ViewerMultiDispatchProps => (
   bindActionCreators({
     resetAllAct: resetAll,
     clickUiTargetAct: clickUiTarget,
@@ -332,43 +395,9 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-ViewerMulti.propTypes = {
-  curveSt: PropTypes.object.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  entities: PropTypes.array.isRequired,
-  seed: PropTypes.array.isRequired,
-  peak: PropTypes.array.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  feature: PropTypes.object.isRequired,
-  tTrEndPts: PropTypes.array.isRequired,
-  tSfPeaks: PropTypes.array.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  yInvertedSt: PropTypes.bool.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  mtplySt: PropTypes.object.isRequired,
-  sweepExtentSt: PropTypes.object.isRequired,
-  isUiAddIntgSt: PropTypes.bool.isRequired,
-  isUiSplitIntgSt: PropTypes.bool.isRequired,
-  isUiVisualSplitIntgSt: PropTypes.bool.isRequired,
-  isUiNoBrushSt: PropTypes.bool.isRequired,
-  resetAllAct: PropTypes.func.isRequired,
-  clickUiTargetAct: PropTypes.func.isRequired,
-  selectUiSweepAct: PropTypes.func.isRequired,
-  scrollUiWheelAct: PropTypes.func.isRequired,
-  splitIntegrationAct: PropTypes.func.isRequired,
-  addVisualSplitLineAct: PropTypes.func.isRequired,
-  removeVisualSplitLineAct: PropTypes.func.isRequired,
-  isHidden: PropTypes.bool,
-  cyclicvoltaSt: PropTypes.object.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-  maxminPeakSt: PropTypes.object,
-  addNewCylicVoltaPairPeakAct: PropTypes.func.isRequired,
-  addCylicVoltaMaxPeakAct: PropTypes.func.isRequired,
-  addCylicVoltaMinPeakAct: PropTypes.func.isRequired,
-  cLabel: PropTypes.string,
-  axesUnitsSt: PropTypes.object.isRequired,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ViewerMulti);
+export default connect<
+  ViewerMultiStateProps,
+  ViewerMultiDispatchProps,
+  ViewerMultiOwnProps,
+  RootState
+>(mapStateToProps, mapDispatchToProps)(ViewerMulti);

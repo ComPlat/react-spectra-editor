@@ -1,12 +1,45 @@
+import type { AnyRecord } from '../../../types/index';
 import { getLcMsInfo, splitAndReindexEntities } from '../entities/extractEntityLCMS';
 
-export const parsePageValue = (raw) => {
+export interface LcmsPageRequest {
+  retentionTime?: unknown;
+  polarity?: unknown;
+  [key: string]: any;
+}
+
+export interface LcmsPageSelection {
+  retentionTimeRaw: string;
+  retentionTime: number | null;
+  polarity: string | null;
+  entity: AnyRecord | null;
+  entityIndex: number;
+  spectrum: AnyRecord | null;
+  sourceFallback: boolean;
+  pageFallback: boolean;
+}
+
+export interface LcmsMsPageJcampResult {
+  jcamp: string;
+  selection: AnyRecord;
+}
+
+interface BestPageCandidate {
+  entity: AnyRecord;
+  entityIndex: number;
+  spectrum: AnyRecord;
+  spectrumIndex: number;
+  pageValue: number | null;
+  distance: number;
+  hasExactMatch: boolean;
+}
+
+export const parsePageValue = (raw: unknown): number | null => {
   if (!raw) return null;
   const match = String(raw).match(/[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?/);
   return match ? parseFloat(match[0]) : null;
 };
 
-const normalizeLcmsRequestPolarity = (value) => {
+const normalizeLcmsRequestPolarity = (value: unknown): string | null => {
   if (value == null || value === '') return null;
   const text = String(value).trim().toLowerCase();
   if (text === 'positive' || text === 'pos' || text === '+') return 'positive';
@@ -15,12 +48,12 @@ const normalizeLcmsRequestPolarity = (value) => {
   return text || null;
 };
 
-const stringifyLcmsPageValue = (value) => {
+const stringifyLcmsPageValue = (value: unknown): string => {
   if (value == null) return '';
   return String(value).trim();
 };
 
-const getLcmsPageCandidates = (entity = {}) => {
+const getLcmsPageCandidates = (entity: AnyRecord = {}): AnyRecord[] => {
   const spectra = Array.isArray(entity?.spectra) ? entity.spectra : [];
   if (spectra.length > 0) return spectra;
   const features = entity?.features;
@@ -30,7 +63,7 @@ const getLcmsPageCandidates = (entity = {}) => {
   return [];
 };
 
-const getSpectrumDataPairs = (spectrum = {}) => {
+const getSpectrumDataPairs = (spectrum: AnyRecord = {}): { x: number[]; y: number[] } => {
   const data = spectrum?.data?.[0];
   const x = Array.isArray(data?.x) ? data.x : [];
   const y = Array.isArray(data?.y) ? data.y : [];
@@ -41,7 +74,7 @@ const getSpectrumDataPairs = (spectrum = {}) => {
   };
 };
 
-const describeLcmsMsSource = (entity = {}, entityIndex = -1) => {
+const describeLcmsMsSource = (entity: AnyRecord = {}, entityIndex = -1): AnyRecord => {
   const info = getLcMsInfo(entity);
   const title = entity?.title || entity?.info?.TITLE || entity?.info?.$TITLE || 'untitled';
   const scanMode = entity?.scanMode || entity?.SCAN_MODE || entity?.info?.SCAN_MODE || entity?.info?.SCANMODE || '';
@@ -55,7 +88,10 @@ const describeLcmsMsSource = (entity = {}, entityIndex = -1) => {
   };
 };
 
-export const selectLcmsMsPage = (entities = [], request = {}) => {
+export const selectLcmsMsPage = (
+  entities: AnyRecord[] = [],
+  request: LcmsPageRequest = {},
+): LcmsPageSelection => {
   const retentionTimeRaw = stringifyLcmsPageValue(request?.retentionTime);
   const retentionTime = parsePageValue(retentionTimeRaw);
   const polarity = normalizeLcmsRequestPolarity(request?.polarity);
@@ -91,13 +127,19 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
     }
   }
 
-  let best = null;
-  candidateEntries.forEach(({ entity, index }) => {
-    getLcmsPageCandidates(entity).forEach((spectrum, spectrumIndex) => {
+  let best: BestPageCandidate | null = null;
+  for (let ci = 0; ci < candidateEntries.length; ci += 1) {
+    const { entity, index } = candidateEntries[ci];
+    const candidates = getLcmsPageCandidates(entity);
+    for (let spectrumIndex = 0; spectrumIndex < candidates.length; spectrumIndex += 1) {
+      const spectrum = candidates[spectrumIndex];
       const pageValue = parsePageValue(
         spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol,
       );
-      const distance = Number.isFinite(retentionTime) && Number.isFinite(pageValue)
+      const distance = typeof retentionTime === 'number'
+        && typeof pageValue === 'number'
+        && Number.isFinite(retentionTime)
+        && Number.isFinite(pageValue)
         ? Math.abs(pageValue - retentionTime)
         : Number.POSITIVE_INFINITY;
       const hasExactMatch = Number.isFinite(distance) && distance <= tolerance;
@@ -111,9 +153,7 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
           distance,
           hasExactMatch,
         };
-        return;
-      }
-      if (hasExactMatch && !best.hasExactMatch) {
+      } else if (hasExactMatch && !best.hasExactMatch) {
         best = {
           entity,
           entityIndex: index,
@@ -123,9 +163,7 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
           distance,
           hasExactMatch,
         };
-        return;
-      }
-      if (hasExactMatch === best.hasExactMatch && distance < best.distance) {
+      } else if (hasExactMatch === best.hasExactMatch && distance < best.distance) {
         best = {
           entity,
           entityIndex: index,
@@ -136,8 +174,10 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
           hasExactMatch,
         };
       }
-    });
-  });
+    }
+  }
+
+  const hasFiniteRetentionTime = typeof retentionTime === 'number' && Number.isFinite(retentionTime);
 
   if (!best) {
     const fallbackEntity = candidateEntries[0]?.entity || mzEntities[0];
@@ -151,7 +191,7 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
       entityIndex: fallbackEntityIndex,
       spectrum: fallbackSpectrum,
       sourceFallback,
-      pageFallback: Number.isFinite(retentionTime),
+      pageFallback: hasFiniteRetentionTime,
     };
   }
 
@@ -163,11 +203,14 @@ export const selectLcmsMsPage = (entities = [], request = {}) => {
     entityIndex: best.entityIndex,
     spectrum: best.spectrum,
     sourceFallback,
-    pageFallback: Number.isFinite(retentionTime) && !best.hasExactMatch,
+    pageFallback: hasFiniteRetentionTime && !best.hasExactMatch,
   };
 };
 
-export const buildLcmsMsPageJcamp = (entities = [], request = {}) => {
+export const buildLcmsMsPageJcamp = (
+  entities: AnyRecord[] = [],
+  request: LcmsPageRequest = {},
+): LcmsMsPageJcampResult => {
   const selection = selectLcmsMsPage(entities, request);
   const {
     retentionTimeRaw,
@@ -184,7 +227,7 @@ export const buildLcmsMsPageJcamp = (entities = [], request = {}) => {
   );
 
   if (!entity || !spectrum) {
-    const emptyResult = {
+    const emptyResult: LcmsMsPageJcampResult = {
       jcamp: '',
       selection: {
         retentionTime: retentionTimeRaw,
@@ -244,7 +287,9 @@ export const buildLcmsMsPageJcamp = (entities = [], request = {}) => {
     pageChosen: {
       requested: retentionTimeRaw,
       selected: pageChosen,
-      numericRequested: Number.isFinite(retentionTime) ? retentionTime : null,
+      numericRequested: typeof retentionTime === 'number' && Number.isFinite(retentionTime)
+        ? retentionTime
+        : null,
     },
     hasPageHeader: pageHeader ? jcamp.includes(`##PAGE=${pageHeader}`) : false,
     fallbackApplied: sourceFallback || pageFallback,

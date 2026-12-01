@@ -1,6 +1,7 @@
 import { FORM } from '../constants/action_type';
+import type { AppAction } from '../../types/index';
 
-const submitForm = (payload) => (
+const submitForm = <T = unknown>(payload?: T): AppAction<T | undefined> => (
   {
     type: FORM.SUBMIT,
     payload,

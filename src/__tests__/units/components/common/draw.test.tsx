@@ -1,6 +1,6 @@
+import React, { useEffect } from 'react';
 import { render } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { useEffect } from 'react';
 import * as d3 from 'd3';
 import {
   drawArrowOnCurve, drawDestroy, drawDisplay, drawLabel, drawMain,
@@ -181,7 +181,7 @@ describe('common/draw', () => {
       expect(arrowLeft).toHaveAttribute('orient', 'auto');
       expect(arrowLeft).toHaveAttribute('fill', '#00AA0099');
 
-      const path = arrowLeft.querySelector('path');
+      const path = arrowLeft?.querySelector('path');
       expect(path).toBeInTheDocument();
       expect(path).toHaveAttribute('d', 'M 0 0 L 10 5 L 0 10 z');
     });

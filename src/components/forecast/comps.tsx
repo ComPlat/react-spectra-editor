@@ -15,8 +15,10 @@ import {
 import CloudOff from '@mui/icons-material/CloudOff';
 
 import SectionLoading from './section_loading';
+import type { PredictionsShape } from '../../helpers/forecast';
+import type { AnyRecord } from '../../types/index';
 
-const titleStyle = {
+const titleStyle: React.CSSProperties = {
   backgroundColor: '#f5f5f5',
   border: '2px solid #e3e3e3',
   borderRadius: '10px',
@@ -28,11 +30,15 @@ const titleStyle = {
   width: '70%',
 };
 
-const txtStyle = {
+const txtStyle: React.CSSProperties = {
   lineHeight: '20px',
 };
 
-const TxtLabel = (classes, label, extClsName = 'txt-label') => (
+const TxtLabel = (
+  classes: Record<string, string>,
+  label: React.ReactNode,
+  extClsName = 'txt-label',
+): React.ReactElement => (
   <span
     className={classNames(classes.txtLabel, extClsName)}
   >
@@ -40,7 +46,7 @@ const TxtLabel = (classes, label, extClsName = 'txt-label') => (
   </span>
 );
 
-const StatusIcon = (status) => {
+const StatusIcon = (status?: string | null): React.ReactElement | null => {
   switch (status) {
     case 'accept':
       return (
@@ -92,10 +98,14 @@ const StatusIcon = (status) => {
   }
 };
 
-const ConfidenceLabel = (classes, confidence, extClsName = 'txt-label') => {
+const ConfidenceLabel = (
+  classes: Record<string, string>,
+  confidence?: number | null,
+  extClsName = 'txt-label',
+): React.ReactElement => {
   if (!confidence) return <span> - - </span>;
   const confidenceDp = parseFloat(
-    Math.round(confidence * 100) / 100,
+    String(Math.round(confidence * 100) / 100),
   ).toFixed(2);
 
   return (
@@ -107,7 +117,17 @@ const ConfidenceLabel = (classes, confidence, extClsName = 'txt-label') => {
   );
 };
 
-const sectionInput = (classes, molecule, inputFuncCb) => {
+export type InputFuncCb =
+  | React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement>
+  | false
+  | null
+  | undefined;
+
+const sectionInput = (
+  classes: Record<string, string>,
+  molecule: string,
+  inputFuncCb?: InputFuncCb,
+): React.ReactElement | null => {
   if (!inputFuncCb) return null;
 
   return (
@@ -179,7 +199,7 @@ const SectionUnknown = () => (
   </div>
 );
 
-const notToRenderAnalysis = (pds) => {
+const notToRenderAnalysis = (pds?: PredictionsShape | null): React.ReactElement | false => {
   if (!pds) return <div />;
   if (pds.running) return <SectionRunning />;
   if (!pds.outline || !pds.outline.code) return <div />;
@@ -190,13 +210,17 @@ const notToRenderAnalysis = (pds) => {
   return false;
 };
 
-const sectionSvg = (classes, predictions) => {
+const sectionSvg = (
+  classes: Record<string, string>,
+  predictions?: PredictionsShape | null,
+): React.ReactElement | null => {
   const renderMsg = notToRenderAnalysis(predictions);
   if (renderMsg) return null;
 
-  if (!predictions.output) return null;
+  if (!predictions || !predictions.output) return null;
   const { result } = predictions.output;
-  const targetSvg = result && result[0] && result[0].svgs && result[0].svgs[0];
+  const firstResult = result && (result[0] as AnyRecord | undefined);
+  const targetSvg = firstResult && firstResult.svgs && firstResult.svgs[0];
   if (!targetSvg) return <SectionLoading />;
   return (
     <SvgFileZoomPan

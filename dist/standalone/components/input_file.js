@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _reactDropzone = _interopRequireDefault(require("react-dropzone"));
@@ -51,7 +50,6 @@ function InputFile({
   });
   const desc = fileName || msgDefault;
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactDropzone.default, {
-    className: "dropbox",
     onDrop: onDrop,
     disabled: false,
     children: ({
@@ -66,17 +64,10 @@ function InputFile({
     })
   });
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   srcFileSt: state.file.src
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   addFileInitAct: _action_file.addFileInit
 }, dispatch);
-InputFile.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  srcFileSt: _propTypes.default.oneOfType([_propTypes.default.object, _propTypes.default.bool]).isRequired,
-  addFileInitAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InputFile));

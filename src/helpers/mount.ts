@@ -1,6 +1,7 @@
 import { ClickCompass } from './compass';
+import type { AnyRecord } from '../types/index';
 
-const MountTags = (target) => {
+const MountTags = (target: AnyRecord) => {
   const igbPath = target.root.append('g')
     .attr('class', 'igbPath-clip')
     .attr('clip-path', 'url(#clip)');
@@ -45,21 +46,21 @@ const MountTags = (target) => {
   };
 };
 
-const MountBars = (target) => {
+const MountBars = (target: AnyRecord) => {
   const bars = target.root.append('g')
     .attr('class', 'bars-clip')
     .attr('clip-path', 'url(#clip)');
   return bars;
 };
 
-const MountRef = (target) => {
+const MountRef = (target: AnyRecord) => {
   const ref = target.root.append('g')
     .attr('class', 'ref-clip')
     .attr('clip-path', 'url(#ref-clip)');
   return ref;
 };
 
-const MountPath = (target, color) => {
+const MountPath = (target: AnyRecord, color: string) => {
   const path = target.root.append('g')
     .attr('class', 'line-clip')
     .attr('clip-path', 'url(#clip)')
@@ -68,11 +69,16 @@ const MountPath = (target, color) => {
     .style('fill', 'none')
     .style('stroke', color)
     .style('stroke-width', 1)
-    .on('click', (event) => ClickCompass(event, target));
+    .on('click', (event: any) => ClickCompass(event, target));
   return path;
 };
 
-const MountComparePath = (target, color, id, alpha = 1) => {
+const MountComparePath = (
+  target: AnyRecord,
+  color: string,
+  id: string,
+  alpha = 1,
+) => {
   const path = target.root.append('g')
     .attr('class', 'line-clip-compare')
     .attr('id', id)
@@ -84,11 +90,11 @@ const MountComparePath = (target, color, id, alpha = 1) => {
     .style('stroke-opacity', alpha)
     .style('stroke-width', 1)
     .style('stroke-dasharray', ('30, 3'))
-    .on('click', (event) => ClickCompass(event, target));
+    .on('click', (event: any) => ClickCompass(event, target));
   return path;
 };
 
-const MountThresLine = (target, color) => {
+const MountThresLine = (target: AnyRecord, color: string) => {
   const thresLineUp = target.root.append('g')
     .attr('class', 'line-clip')
     .attr('clip-path', 'url(#clip)')
@@ -110,7 +116,7 @@ const MountThresLine = (target, color) => {
   return [thresLineUp, thresLineDw];
 };
 
-const MountGrid = (target) => {
+const MountGrid = (target: AnyRecord) => {
   const gridTrans = `translate(0, ${target.h})`;
   const xGrid = target.root.append('g')
     .attr('class', 'x-grid')
@@ -120,7 +126,7 @@ const MountGrid = (target) => {
   return { x: xGrid, y: yGrid };
 };
 
-const MountAxis = (target) => {
+const MountAxis = (target: AnyRecord) => {
   const xAxisTrans = `translate(0, ${target.h})`;
   const xAxis = target.root.append('g')
     .attr('class', 'x-axis')
@@ -130,7 +136,7 @@ const MountAxis = (target) => {
   return { x: xAxis, y: yAxis };
 };
 
-const MountAxisLabelX = (target) => {
+const MountAxisLabelX = (target: AnyRecord): void => {
   const xTrans = `translate(${target.w / 2}, ${target.h + 30})`;
   target.root.append('text')
     .attr('text-anchor', 'middle')
@@ -140,7 +146,7 @@ const MountAxisLabelX = (target) => {
     .style('font-size', '12px');
 };
 
-const MountAxisLabelY = (target) => {
+const MountAxisLabelY = (target: AnyRecord): void => {
   const yR = 'rotate(-90)';
   const yTrans = `translate(${16 - target.margin.l}, ${target.h / 2}) ${yR}`;
   target.root.append('text')
@@ -151,7 +157,7 @@ const MountAxisLabelY = (target) => {
     .style('font-size', '12px');
 };
 
-const MountGraphLabel = (target) => {
+const MountGraphLabel = (target: AnyRecord): void => {
   const xTrans = `translate(${target.w / 2}, ${20})`;
   target.root.append('text')
     .attr('text-anchor', 'middle')
@@ -161,7 +167,7 @@ const MountGraphLabel = (target) => {
     .style('font-size', '12px');
 };
 
-const MountMarker = (target, color) => {
+const MountMarker = (target: AnyRecord, color: string): void => {
   const tTrans = `translate(${target.w - 80}, -10)`;
   const lTrans = `translate(${target.w - 200}, -18)`;
   target.root.append('text')
@@ -178,7 +184,7 @@ const MountMarker = (target, color) => {
     .style('fill', color);
 };
 
-const MountClip = (target) => {
+const MountClip = (target: AnyRecord): void => {
   target.svg.append('defs')
     .append('clipPath')
     .attr('id', 'clip')
@@ -189,7 +195,7 @@ const MountClip = (target) => {
     .attr('y', 0);
 };
 
-const MountMainFrame = (target, name) => {
+const MountMainFrame = (target: AnyRecord, name: string): void => {
   const transFrame = `translate(${target.margin.l}, ${target.margin.t})`;
   const clsName = `${name}-main`;
 

@@ -20,7 +20,6 @@ exports.store = exports.SpectraEditor = void 0;
 var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _material = require("@mui/material");
 var _reduxSaga = _interopRequireDefault(require("redux-saga"));
 var _index = _interopRequireDefault(require("./reducers/index"));
@@ -29,7 +28,7 @@ var _layer_init = _interopRequireDefault(require("./layer_init"));
 var _fn = _interopRequireDefault(require("./fn"));
 var _list_graph = require("./constants/list_graph");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/function-component-definition, react/require-default-props */
+/* eslint-disable react/function-component-definition */
 
 // import { logger } from 'redux-logger';
 
@@ -56,29 +55,32 @@ const ensureQuillDelta = descs => {
 // - - - React - - -
 // LC/MS: when `onLcmsPageRequest` is set, the host (e.g. ELN) must reload `multiEntities`
 // with MS data for the requested RT/polarity. Triggers include `user_click`, `initial`,
-// and `tic_polarity` (TIC polarity dropdown). The standalone demo in `src/index.js`
+// and `tic_polarity` (TIC polarity dropdown). The standalone demo in `src/dev/index.tsx`
 // implements a local mock via `buildLcmsStandaloneMultiEntities`.
 const SpectraEditor = ({
   entity,
-  others,
-  cLabel,
-  xLabel,
-  yLabel,
-  operations,
-  forecast,
-  molSvg,
-  editorOnly,
-  descriptions,
-  exactMass,
-  canChangeDescription,
+  others = {
+    others: [],
+    addOthersCb: false
+  },
+  cLabel = '',
+  xLabel = '',
+  yLabel = '',
+  operations = [],
+  forecast = {},
+  molSvg = '',
+  editorOnly = false,
+  descriptions = [],
+  exactMass = '',
+  canChangeDescription = false,
   onDescriptionChanged,
-  multiEntities,
-  multiMolSvgs,
-  entityFileNames,
-  userManualLink,
+  multiEntities = [],
+  multiMolSvgs = [],
+  entityFileNames = [],
+  userManualLink = {},
   curveIdx,
   sweepExtent,
-  onLcmsPageRequest
+  onLcmsPageRequest = null
 }) => /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactRedux.Provider, {
   store: store,
   children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.StyledEngineProvider, {
@@ -108,46 +110,3 @@ const SpectraEditor = ({
   })
 });
 exports.SpectraEditor = SpectraEditor;
-SpectraEditor.propTypes = {
-  entity: _propTypes.default.object.isRequired,
-  multiEntities: _propTypes.default.array,
-  curveIdx: _propTypes.default.number,
-  sweepExtent: _propTypes.default.object,
-  entityFileNames: _propTypes.default.array,
-  others: _propTypes.default.object,
-  cLabel: _propTypes.default.string,
-  xLabel: _propTypes.default.string,
-  yLabel: _propTypes.default.string,
-  forecast: _propTypes.default.object,
-  operations: _propTypes.default.array,
-  descriptions: _propTypes.default.oneOfType([_propTypes.default.string, _propTypes.default.array]),
-  molSvg: _propTypes.default.string,
-  multiMolSvgs: _propTypes.default.array,
-  editorOnly: _propTypes.default.bool,
-  canChangeDescription: _propTypes.default.bool,
-  onDescriptionChanged: _propTypes.default.func,
-  onLcmsPageRequest: _propTypes.default.func,
-  userManualLink: _propTypes.default.object,
-  exactMass: _propTypes.default.string
-};
-SpectraEditor.defaultProps = {
-  others: {
-    others: [],
-    addOthersCb: false
-  },
-  multiEntities: [],
-  entityFileNames: [],
-  cLabel: '',
-  xLabel: '',
-  yLabel: '',
-  forecast: {},
-  operations: [],
-  descriptions: [],
-  molSvg: '',
-  exactMass: '',
-  multiMolSvgs: [],
-  editorOnly: false,
-  canChangeDescription: false,
-  userManualLink: {},
-  onLcmsPageRequest: null
-};

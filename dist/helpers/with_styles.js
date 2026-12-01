@@ -27,14 +27,18 @@ const withStyles = stylesOrCreator => Component => {
         Object.keys(styleMap || {}).forEach(key => {
           computedClasses[key] = css(styleMap[key]);
         });
-        const classes = props.classes ? {
+        const propClasses = props.classes;
+        const classes = propClasses ? {
           ...computedClasses,
-          ...props.classes
+          ...propClasses
         } : computedClasses;
-        return /*#__PURE__*/(0, _jsxRuntime.jsx)(Component, {
+        const mergedProps = {
           ...refProps,
           ...props,
-          classes: classes
+          classes
+        };
+        return /*#__PURE__*/(0, _jsxRuntime.jsx)(Component, {
+          ...mergedProps
         });
       }
     });

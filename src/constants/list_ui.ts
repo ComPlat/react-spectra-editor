@@ -1,7 +1,7 @@
 const LIST_UI_VIEWER_TYPE = {
   SPECTRUM: 'spectrum',
   ANALYSIS: 'analysis',
-};
+} as const;
 
 const LIST_UI_SWEEP_TYPE = {
   ZOOMIN: 'zoom in',
@@ -29,9 +29,9 @@ const LIST_UI_SWEEP_TYPE = {
   CYCLIC_VOLTA_RM_PECKER: 'cyclic voltammetry remove pecker',
   CYCLIC_VOLTA_SET_REF: 'cyclic voltammetry set ref',
   PEAK_GROUP_SELECT: 'peak group select',
-};
+} as const;
 
-const LIST_NON_BRUSH_TYPES = [
+const LIST_NON_BRUSH_TYPES: string[] = [
   LIST_UI_SWEEP_TYPE.PEAK_ADD,
   LIST_UI_SWEEP_TYPE.PEAK_DELETE,
   LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT,

@@ -9,7 +9,9 @@ var _humps = require("humps");
 // does not have (undefined) would otherwise go out as the string "undefined", which fails
 // to parse.
 const appendDefined = (data, key, value) => {
-  if (value !== undefined) data.append(key, value);
+  if (value !== undefined) {
+    data.append(key, value instanceof Blob ? value : String(value));
+  }
 };
 const convertFile = target => {
   const {
@@ -19,8 +21,8 @@ const convertFile = target => {
   } = target;
   const data = new FormData();
   data.append('file', file);
-  data.append('molfile', mol);
-  data.append('mass', mass);
+  data.append('molfile', mol instanceof Blob ? mol : String(mol));
+  data.append('mass', String(mass));
   const promise = fetch('/api/v1/chemspectra/file/convert', {
     credentials: 'same-origin',
     method: 'post',
@@ -56,7 +58,7 @@ const saveFile = target => {
   appendDefined(data, 'filename', filename);
   appendDefined(data, 'peaks_str', peakStr);
   if (shift) {
-    appendDefined(data, 'shift_select_x', shift.peak.x);
+    appendDefined(data, 'shift_select_x', shift.peak && shift.peak.x);
     appendDefined(data, 'shift_ref_name', shift.ref.name);
     appendDefined(data, 'shift_ref_value', shift.ref.value);
   }
@@ -88,7 +90,7 @@ const saveFile = target => {
     }
     return response.blob().then(blob => {
       const a = document.createElement('a');
-      a.style = 'display: none';
+      a.style.cssText = 'display: none';
       document.body.appendChild(a);
       const url = window.URL.createObjectURL(blob);
       a.href = url;
@@ -131,7 +133,7 @@ const refreshFile = target => {
   appendDefined(data, 'molfile', mol);
   appendDefined(data, 'filename', filename);
   appendDefined(data, 'peaks_str', peakStr);
-  appendDefined(data, 'shift_select_x', shift.peak.x);
+  appendDefined(data, 'shift_select_x', shift.peak && shift.peak.x);
   appendDefined(data, 'shift_ref_name', shift.ref.name);
   appendDefined(data, 'shift_ref_value', shift.ref.value);
   appendDefined(data, 'mass', mass);

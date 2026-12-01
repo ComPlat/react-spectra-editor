@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
@@ -86,7 +85,7 @@ const wavelengthSelect = (classes, hplcMsSt, updateWavelengthAct) => (0, _wavele
   label: 'Wavelength (nm)'
 });
 const LcMsUvToolsBar = ({
-  classes,
+  classes = {},
   uiSt,
   hplcMsSt,
   feature,
@@ -162,14 +161,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   uvvisUndoAct: _hplc_ms.uvvisUndo,
   uvvisRedoAct: _hplc_ms.uvvisRedo
 }, dispatch);
-LcMsUvToolsBar.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  uiSt: _propTypes.default.object.isRequired,
-  hplcMsSt: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  zoomInAct: _propTypes.default.func.isRequired,
-  selectWavelengthAct: _propTypes.default.func.isRequired,
-  uvvisUndoAct: _propTypes.default.func.isRequired,
-  uvvisRedoAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(LcMsUvToolsBar);

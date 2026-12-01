@@ -1,16 +1,17 @@
 /* eslint-disable function-paren-newline,
 function-call-argument-newline, react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Accordion, AccordionSummary, Divider, Typography,
   Table, TableBody, TableCell, TableRow, Checkbox,
   Button, Tooltip,
 } from '@mui/material';
+import type { CheckboxProps } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import HighlightOffIcon from '@mui/icons-material/HighlightOff';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
@@ -21,9 +22,13 @@ import {
 import MpySelect from './multiplicity_select';
 import MpyCoupling from './multiplicity_coupling';
 import { calcMpyCenter, calcMpyJStr } from '../../helpers/multiplicity_calc';
+import type { MultiplicityPeak } from '../../helpers/multiplicity_calc';
 import withStyles from '../../helpers/with_styles';
+import type {
+  AnyRecord, RootState, StylesOrCreator, WithStylesProps,
+} from '../../types/index';
 
-const styles = (theme) => ({
+const styles: StylesOrCreator = (theme) => ({
   panel: {
     backgroundColor: '#eee',
     display: 'table-row',
@@ -120,12 +125,33 @@ const cBoxStyle = () => ({
   },
   checked: {},
 });
-const MUCheckbox = withStyles(cBoxStyle)(Checkbox);
+const MUCheckbox = withStyles(cBoxStyle)(
+  Checkbox as React.ComponentType<CheckboxProps & WithStylesProps>,
+);
+
+interface MpyRowData {
+  idx: number;
+  xExtent: AnyRecord;
+  onClick: (e: React.ChangeEvent<HTMLInputElement>) => void;
+  onRefresh: () => void;
+  peaks: MultiplicityPeak[];
+  center: number;
+  jStr: string;
+  mpyType: string;
+  isCheck: boolean;
+}
 
 const createData = (
-  idx, xExtent, peaks, shift, smExtext, mpyType, js,
-  onClick, onRefresh,
-) => (
+  idx: number,
+  xExtent: AnyRecord,
+  peaks: MultiplicityPeak[],
+  shift: number,
+  smExtext: AnyRecord | false,
+  mpyType: string,
+  js: number[] | unknown,
+  onClick: (e: React.ChangeEvent<HTMLInputElement>) => void,
+  onRefresh: () => void,
+): MpyRowData => (
   {
     idx: idx + 1,
     xExtent,
@@ -135,11 +161,17 @@ const createData = (
     center: calcMpyCenter(peaks, shift, mpyType),
     jStr: calcMpyJStr(js),
     mpyType,
-    isCheck: (smExtext.xL === xExtent.xL && smExtext.xU === xExtent.xU),
+    isCheck: Boolean(smExtext && smExtext.xL === xExtent.xL && smExtext.xU === xExtent.xU),
   }
 );
 
-const pkList = (classes, row, shift, digits, rmMpyPeakByPanelAct) => (
+const pkList = (
+  classes: Record<string, string>,
+  row: MpyRowData,
+  shift: number,
+  digits: number,
+  rmMpyPeakByPanelAct: typeof rmMpyPeakByPanel,
+) => (
   row.peaks.map((pk) => {
     const { xExtent } = row;
     const cb = () => rmMpyPeakByPanelAct({ peak: pk, xExtent });
@@ -156,7 +188,7 @@ const pkList = (classes, row, shift, digits, rmMpyPeakByPanelAct) => (
   })
 );
 
-const refreshBtn = (classes, onRefresh) => (
+const refreshBtn = (classes: Record<string, string>, onRefresh: () => void) => (
   <Tooltip
     placement="left"
     title={<span className="txt-sv-tp">Calculate Multiplicity</span>}
@@ -171,8 +203,13 @@ const refreshBtn = (classes, onRefresh) => (
 );
 
 const mpyList = (
-  classes, digits, multiplicitySt, curveSt,
-  clickMpyOneAct, rmMpyPeakByPanelAct, resetMpyOneAct,
+  classes: Record<string, string>,
+  digits: number,
+  multiplicitySt: AnyRecord,
+  curveSt: AnyRecord,
+  clickMpyOneAct: typeof clickMpyOne,
+  rmMpyPeakByPanelAct: typeof rmMpyPeakByPanel,
+  resetMpyOneAct: typeof resetMpyOne,
 ) => {
   const { curveIdx } = curveSt;
   const { multiplicities } = multiplicitySt;
@@ -187,12 +224,12 @@ const mpyList = (
   }
 
   const { stack, shift, smExtext } = selectedMulti;
-  const rows = stack.map((k, idx) => {
+  const rows: MpyRowData[] = (stack as AnyRecord[]).map((k: AnyRecord, idx: number) => {
     const {
       peaks, xExtent, mpyType, js,
     } = k;
     const onRefresh = () => resetMpyOneAct(xExtent);
-    const onClick = (e) => {
+    const onClick = (e: React.ChangeEvent<HTMLInputElement>) => {
       e.stopPropagation();
       e.preventDefault();
       const payload = { curveIdx, payloadData: xExtent };
@@ -235,11 +272,27 @@ const mpyList = (
   );
 };
 
+interface MultiplicityPanelOwnProps extends WithStylesProps {
+  expand: boolean;
+  onExapnd: (event: React.SyntheticEvent, expanded: boolean) => void;
+}
+
+interface MultiplicityPanelProps extends MultiplicityPanelOwnProps {
+  classes: Record<string, string>;
+  // eslint-disable-next-line react/no-unused-prop-types
+  integrationSt?: AnyRecord;
+  multiplicitySt: AnyRecord;
+  curveSt: AnyRecord;
+  clickMpyOneAct: typeof clickMpyOne;
+  rmMpyPeakByPanelAct: typeof rmMpyPeakByPanel;
+  resetMpyOneAct: typeof resetMpyOne;
+}
+
 const MultiplicityPanel = ({
   classes, expand, onExapnd,
   multiplicitySt, curveSt,
   clickMpyOneAct, rmMpyPeakByPanelAct, resetMpyOneAct,
-}) => {
+}: MultiplicityPanelProps) => {
   const digits = 4;
 
   return (
@@ -276,32 +329,21 @@ const MultiplicityPanel = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    integrationSt: state.integration.present,
-    multiplicitySt: state.multiplicity.present,
-    curveSt: state.curve,
+    integrationSt: state.integration.present as AnyRecord,
+    multiplicitySt: state.multiplicity.present as AnyRecord,
+    curveSt: state.curve as AnyRecord,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     clickMpyOneAct: clickMpyOne,
     rmMpyPeakByPanelAct: rmMpyPeakByPanel,
     resetMpyOneAct: resetMpyOne,
   }, dispatch)
 );
-
-MultiplicityPanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  expand: PropTypes.bool.isRequired,
-  onExapnd: PropTypes.func.isRequired,
-  multiplicitySt: PropTypes.object.isRequired,
-  clickMpyOneAct: PropTypes.func.isRequired,
-  rmMpyPeakByPanelAct: PropTypes.func.isRequired,
-  resetMpyOneAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object.isRequired,
-};
 
 export default connect(
   mapStateToProps, mapDispatchToProps,

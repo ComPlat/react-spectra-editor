@@ -85,10 +85,10 @@ const dropOrphanVisualSplitGroupIds = stack => {
   return stack.map(item => {
     const groupId = item && item.visualSplitGroupId;
     if (!groupId || groupCounts[groupId] > 1) return item;
-    const {
-      visualSplitGroupId,
-      ...rest
-    } = item;
+    const rest = {
+      ...item
+    };
+    delete rest.visualSplitGroupId;
     return rest;
   });
 };
@@ -156,7 +156,7 @@ const buildSplitStackItem = (xL, xU, shift, area, absoluteArea) => {
 };
 const getVisualSplitTolerance = (xL, xU) => Math.max(Math.abs(xU - xL) * 1e-6, Number.EPSILON);
 const findTargetIntegrationIndex = (stack, target) => stack.findIndex(item => item.xL === target.xL && item.xU === target.xU);
-const buildVisualSplitItem = (xL, xU, shift, area, absoluteArea, groupId) => {
+const buildVisualSplitItem = (xL, xU, shift, area, absoluteArea, groupId = null) => {
   const [lower, upper] = [xL, xU].sort((a, b) => a - b);
   const item = {
     xL: lower + shift,

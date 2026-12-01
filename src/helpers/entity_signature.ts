@@ -1,3 +1,5 @@
+import type { AnyRecord } from '../types/index';
+
 // Content fingerprints for host-supplied entities.
 //
 // Hosts routinely rebuild `entity` / `multiEntities` as fresh object literals on
@@ -9,8 +11,13 @@
 // Entities carry large spectral arrays, so nothing here stringifies one
 // wholesale; each data block is reduced to length/first/last per axis.
 
+export interface DataBlockLike {
+  x?: number[];
+  y?: number[];
+}
+
 // Digest of a single `{ x, y }` data block, on BOTH axes.
-const dataBlockDigest = (data0) => {
+const dataBlockDigest = (data0?: DataBlockLike | null): string => {
   if (!data0) return 'none';
   const xs = Array.isArray(data0.x) ? data0.x : [];
   const ys = Array.isArray(data0.y) ? data0.y : [];
@@ -43,13 +50,15 @@ const dataBlockDigest = (data0) => {
 // same spectrum and peaks with only `features.simulation` filled in; if the
 // signature ignored it, LayerInit would skip execReset and the simulated peaks
 // would only appear after a remount.
-const entitySignature = (e) => {
+const entitySignature = (e?: AnyRecord | null): string => {
   if (!e) return 'none';
   const id = e.idDt ?? e.id ?? e.datasetId;
   const spectraDigest = Array.isArray(e.spectra)
-    ? e.spectra.map((s) => dataBlockDigest(s?.data?.[0])).join(';')
+    ? e.spectra.map((s: AnyRecord) => dataBlockDigest(s?.data?.[0])).join(';')
     : 'none';
-  const features = (e.features && typeof e.features === 'object' && !Array.isArray(e.features))
+  const features: AnyRecord = (
+    e.features && typeof e.features === 'object' && !Array.isArray(e.features)
+  )
     ? e.features
     : {};
   const autoDigest = dataBlockDigest(features.autoPeak?.data?.[0]);
@@ -60,7 +69,7 @@ const entitySignature = (e) => {
 };
 
 // Signature for a list of entities (`multiEntities`).
-const multiEntitiesSignature = (entities) => {
+const multiEntitiesSignature = (entities?: AnyRecord[] | null): string => {
   if (!Array.isArray(entities)) return 'none';
   return `len:${entities.length}|${entities.map((e) => entitySignature(e)).join('||')}`;
 };

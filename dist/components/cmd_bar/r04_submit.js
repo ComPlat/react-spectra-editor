@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -269,9 +268,7 @@ const Submit = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   isEmWaveSt: _format.default.isEmWaveLayout(state.layout),
   isAscendSt: state.submit.isAscend,
@@ -287,25 +284,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateDecimalAct: _submit.updateDecimal,
   setLcmsIntegrationsExportAct: _hplc_ms.setLcmsIntegrationsExport
 }, dispatch);
-Submit.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  forecast: _propTypes.default.object.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  operationSt: _propTypes.default.object.isRequired,
-  hideSwitch: _propTypes.default.bool.isRequired,
-  disabled: _propTypes.default.bool.isRequired,
-  isAscendSt: _propTypes.default.bool.isRequired,
-  isIntensitySt: _propTypes.default.bool.isRequired,
-  isEmWaveSt: _propTypes.default.bool.isRequired,
-  decimalSt: _propTypes.default.number.isRequired,
-  toggleIsAscendAct: _propTypes.default.func.isRequired,
-  toggleIsIntensityAct: _propTypes.default.func.isRequired,
-  updateOperationAct: _propTypes.default.func.isRequired,
-  updateDecimalAct: _propTypes.default.func.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  lcmsIntegrationsExportSt: _propTypes.default.string.isRequired,
-  setLcmsIntegrationsExportAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Submit);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Submit));

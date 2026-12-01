@@ -1,8 +1,8 @@
-/* eslint-disable react/no-unused-prop-types */
+/* eslint-disable react/no-unused-prop-types, react/static-property-placement */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
+import type { Dispatch } from 'redux';
 
 import ViewerLine from './d3_line/index';
 import ViewerMulti from './d3_multi/index';
@@ -12,6 +12,7 @@ import { initForecastStatus } from '../actions/forecast';
 import { setUiViewerType } from '../actions/ui';
 import { LIST_UI_VIEWER_TYPE } from '../constants/list_ui';
 import withStyles from '../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../types/index';
 
 // A host that rebuilds `forecast` as a fresh object literal on every render
 // (no memoization on its side) must not make ForecastViewer re-dispatch
@@ -19,12 +20,12 @@ import withStyles from '../helpers/with_styles';
 // prediction data actually changed - only `predictions`/`molecule` drive
 // initForecastReducer's effect, so compare those by content instead of the
 // whole `forecast` object by reference.
-const forecastSignature = (forecast) => {
+const forecastSignature = (forecast: AnyRecord | null | undefined): string | null => {
   if (!forecast || typeof forecast !== 'object') return 'none';
   const { predictions, molecule } = forecast;
   try {
     return JSON.stringify({ predictions, molecule });
-  } catch (e) {
+  } catch {
     // Unstringifiable content (e.g. a circular structure): never treat as
     // equal, so we fall back to the old always-refresh behavior.
     return null;
@@ -44,18 +45,52 @@ const styles = () => ({
   },
 });
 
-class ForecastViewer extends React.Component {
-  constructor(props) {
+export interface ForecastViewerOwnProps extends WithStylesProps {
+  topic: AnyRecord;
+  feature: AnyRecord;
+  cLabel: string;
+  xLabel: string;
+  yLabel: string;
+  forecast: AnyRecord;
+  isNmr: boolean;
+  isIr: boolean;
+  isUvvis: boolean;
+  isXRD: boolean;
+  operations?: AnyRecord[];
+  // The curves of a multi-spectrum view; draws them all instead of the single spectrum.
+  entities?: AnyRecord[] | null;
+}
+
+interface ForecastViewerStateProps {
+  uiSt: AnyRecord;
+  jcampSt: AnyRecord;
+  wavelength: AnyRecord;
+  curveSt: AnyRecord;
+}
+
+interface ForecastViewerDispatchProps {
+  initForecastStatusAct: typeof initForecastStatus;
+  setUiViewerTypeAct: typeof setUiViewerType;
+}
+
+type ForecastViewerProps = ForecastViewerOwnProps
+  & ForecastViewerStateProps
+  & ForecastViewerDispatchProps;
+
+class ForecastViewer extends React.Component<ForecastViewerProps> {
+  static defaultProps: Partial<ForecastViewerProps>;
+
+  constructor(props: ForecastViewerProps) {
     super(props);
 
     this.initForecastReducer = this.initForecastReducer.bind(this);
   }
 
-  componentDidMount() {
+  componentDidMount(): void {
     this.initForecastReducer();
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ForecastViewerProps): void {
     const { forecast } = this.props;
     const prevSig = forecastSignature(prevProps.forecast);
     const nextSig = forecastSignature(forecast);
@@ -64,7 +99,7 @@ class ForecastViewer extends React.Component {
     }
   }
 
-  initForecastReducer() {
+  initForecastReducer(): void {
     const { forecast, initForecastStatusAct, setUiViewerTypeAct } = this.props;
     initForecastStatusAct(forecast);
     if (forecast && forecast.predictions) {
@@ -73,9 +108,9 @@ class ForecastViewer extends React.Component {
     }
   }
 
-  render() {
+  render(): React.ReactElement {
     const {
-      classes, topic, feature, cLabel, xLabel, yLabel, forecast,
+      classes = {}, topic, feature, cLabel, xLabel, yLabel, forecast,
       isNmr, isIr, uiSt, isXRD, wavelength, curveSt,
       jcampSt, entities,
     } = this.props;
@@ -87,7 +122,7 @@ class ForecastViewer extends React.Component {
     const isHidden = viewer !== LIST_UI_VIEWER_TYPE.SPECTRUM;
     // The chart stays mounted, only hidden, while the analysis is shown: mounting it again
     // would reset the user's edits.
-    let chart;
+    let chart: React.ReactElement;
     if (entities) {
       chart = (
         <ViewerMulti
@@ -140,7 +175,11 @@ class ForecastViewer extends React.Component {
   }
 }
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
+ForecastViewer.defaultProps = {
+  entities: null,
+};
+
+const mapStateToProps = (state: RootState): ForecastViewerStateProps => (
   {
     uiSt: state.ui,
     jcampSt: state.jcamp,
@@ -149,40 +188,14 @@ const mapStateToProps = (state, _) => ( // eslint-disable-line
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch): ForecastViewerDispatchProps => (
   bindActionCreators({
     initForecastStatusAct: initForecastStatus,
     setUiViewerTypeAct: setUiViewerType,
   }, dispatch)
 );
 
-ForecastViewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  topic: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  cLabel: PropTypes.string.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  forecast: PropTypes.object.isRequired,
-  isNmr: PropTypes.bool.isRequired,
-  isIr: PropTypes.bool.isRequired,
-  isUvvis: PropTypes.bool.isRequired,
-  isXRD: PropTypes.bool.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  jcampSt: PropTypes.object.isRequired,
-  initForecastStatusAct: PropTypes.func.isRequired,
-  setUiViewerTypeAct: PropTypes.func.isRequired,
-  wavelength: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  // The curves of a multi-spectrum view; draws them all instead of the single spectrum.
-  entities: PropTypes.array,
-};
-
-ForecastViewer.defaultProps = {
-  entities: null,
-};
-
-export default compose(
+export default compose<React.ComponentType<ForecastViewerOwnProps>>(
   connect(mapStateToProps, mapDispatchToProps),
   withStyles(styles),
 )(ForecastViewer);

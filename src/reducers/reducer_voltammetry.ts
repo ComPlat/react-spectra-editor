@@ -1,15 +1,55 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { CYCLIC_VOLTA_METRY } from '../constants/action_type';
 import { GetCyclicVoltaPeakSeparate } from '../helpers/chem';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface VoltammetryPoint extends AnyRecord {
+  x: number;
+  y: number;
+}
+
+export interface VoltammetryPairPeak {
+  min: VoltammetryPoint | null;
+  max: VoltammetryPoint | null;
+  pecker?: VoltammetryPoint | null;
+  isRef: boolean;
+  e12: number | null;
+  createdAt?: number;
+  updatedAt?: number;
+}
+
+export interface VoltammetryShift {
+  ref: VoltammetryPairPeak | null;
+  val: any;
+  prevValue: number;
+}
+
+export interface VoltammetrySpectraItem {
+  list: VoltammetryPairPeak[];
+  origin: VoltammetryPairPeak[];
+  selectedIdx: number;
+  isWorkMaxPeak: boolean;
+  jcampIdx: number;
+  shift: VoltammetryShift;
+  hasRefPeak: boolean;
+  history: VoltammetryPairPeak[][];
+}
+
+export interface VoltammetryState {
+  spectraList: VoltammetrySpectraItem[];
+  areaValue: number | '';
+  areaUnit: string;
+  useCurrentDensity: boolean;
+}
+
+const initialState: VoltammetryState = {
   spectraList: [],
   areaValue: 1.0,
   areaUnit: 'cm²',
   useCurrentDensity: false,
 };
 
-const initSpectra = {
+const initSpectra: VoltammetrySpectraItem = {
   list: [],
   origin: [],
   selectedIdx: -1,
@@ -22,7 +62,7 @@ const initSpectra = {
   history: [],
 };
 
-const addPairPeak = (state, action) => {
+const addPairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload !== undefined) {
@@ -47,7 +87,7 @@ const addPairPeak = (state, action) => {
   return state;
 };
 
-const removePairPeak = (state, action) => {
+const removePairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload !== undefined) {
@@ -65,7 +105,7 @@ const removePairPeak = (state, action) => {
   return state;
 };
 
-const getE12 = (data) => {
+const getE12 = (data: VoltammetryPairPeak): number | null => {
   if (data.max && data.min) {
     const { max, min } = data;
     const delta = GetCyclicVoltaPeakSeparate(max.x, min.x);
@@ -74,7 +114,11 @@ const getE12 = (data) => {
   return null;
 };
 
-const addPeak = (state, action, isMax = true) => {
+const addPeak = (
+  state: VoltammetryState,
+  action: AppAction,
+  isMax = true,
+): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -106,7 +150,11 @@ const addPeak = (state, action, isMax = true) => {
   return state;
 };
 
-const removePeak = (state, action, isMax = true) => {
+const removePeak = (
+  state: VoltammetryState,
+  action: AppAction,
+  isMax = true,
+): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -136,7 +184,7 @@ const removePeak = (state, action, isMax = true) => {
   return state;
 };
 
-const selectPairPeak = (state, action) => {
+const selectPairPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   if (payload !== undefined) {
     const { spectraList } = state;
@@ -151,7 +199,7 @@ const selectPairPeak = (state, action) => {
   return state;
 };
 
-const setWorkWithMaxPeak = (state, action) => {
+const setWorkWithMaxPeak = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   if (payload !== undefined) {
     const { spectraList } = state;
@@ -166,7 +214,7 @@ const setWorkWithMaxPeak = (state, action) => {
   return state;
 };
 
-const addPecker = (state, action) => {
+const addPecker = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -191,7 +239,7 @@ const addPecker = (state, action) => {
   return state;
 };
 
-const removePecker = (state, action) => {
+const removePecker = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -216,7 +264,7 @@ const removePecker = (state, action) => {
   return state;
 };
 
-const setRef = (state, action) => {
+const setRef = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -233,25 +281,25 @@ const setRef = (state, action) => {
       newShift.ref = currRefPeaks;
       const { val } = shift;
       const { e12 } = currRefPeaks;
-      offset = e12 - val;
+      offset = (e12 as number) - val;
       const newList = spectra.list.map((pairPeak) => { //eslint-disable-line
         const {
           max, min, pecker, isRef,
         } = pairPeak;
-        let newMax = null;
-        let newMin = null;
-        let newPecker = null;
+        let newMax: VoltammetryPoint | null = null;
+        let newMin: VoltammetryPoint | null = null;
+        let newPecker: VoltammetryPoint | null = null;
         if (max) {
           newMax = hasRefPeak
-            ? { x: max.x - offset, y: max.y } : { x: max.x + parseFloat(offset), y: max.y };
+            ? { x: max.x - offset, y: max.y } : { x: max.x + parseFloat(String(offset)), y: max.y };
         }
         if (min) {
           newMin = hasRefPeak
-            ? { x: min.x - offset, y: min.y } : { x: min.x + parseFloat(offset), y: min.y };
+            ? { x: min.x - offset, y: min.y } : { x: min.x + parseFloat(String(offset)), y: min.y };
         }
         if (pecker) {
           newPecker = hasRefPeak
-            ? { x: pecker.x - offset, y: pecker.y } : { x: pecker.x + parseFloat(offset), y: pecker.y }; //eslint-disable-line
+            ? { x: pecker.x - offset, y: pecker.y } : { x: pecker.x + parseFloat(String(offset)), y: pecker.y }; //eslint-disable-line
         }
         const newPairPeak = Object.assign({}, pairPeak, { max: newMax , min: newMin, pecker: newPecker }); //eslint-disable-line
         newPairPeak.e12 = getE12(newPairPeak);
@@ -273,17 +321,17 @@ const setRef = (state, action) => {
         const {
           max, min, pecker,
         } = pairPeak;
-        let newMax = null;
-        let newMin = null;
-        let newPecker = null;
+        let newMax: VoltammetryPoint | null = null;
+        let newMin: VoltammetryPoint | null = null;
+        let newPecker: VoltammetryPoint | null = null;
         if (max) {
-          newMax = { x: max.x + parseFloat(val), y: max.y };
+          newMax = { x: max.x + parseFloat(String(val)), y: max.y };
         }
         if (min) {
-          newMin = { x: min.x + parseFloat(val), y: min.y };
+          newMin = { x: min.x + parseFloat(String(val)), y: min.y };
         }
         if (pecker) {
-          newPecker = { x: pecker.x + parseFloat(val), y: pecker.y };
+          newPecker = { x: pecker.x + parseFloat(String(val)), y: pecker.y };
         }
         const newPairPeak = Object.assign({}, pairPeak, { max: newMax , min: newMin, pecker: newPecker, isRef: false }); //eslint-disable-line
         newPairPeak.e12 = getE12(newPairPeak);
@@ -293,7 +341,7 @@ const setRef = (state, action) => {
 
       history.push(...[newList]);
       spectra.list = newList;
-      newShift.prevValue = parseFloat(offset);
+      newShift.prevValue = parseFloat(String(offset));
     }
 
     spectraList[jcampIdx] = Object.assign(
@@ -306,7 +354,7 @@ const setRef = (state, action) => {
   return state;
 };
 
-const selectRefPeaks = (state, action) => {
+const selectRefPeaks = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -339,7 +387,7 @@ const selectRefPeaks = (state, action) => {
   return state;
 };
 
-const selectRefFactor = (state, action) => {
+const selectRefFactor = (state: VoltammetryState, action: AppAction): VoltammetryState => {
   const { payload } = action;
   const { spectraList } = state;
   if (payload) {
@@ -358,7 +406,10 @@ const selectRefFactor = (state, action) => {
   return state;
 };
 
-const cyclicVoltaReducer = (state = initialState, action) => {
+const cyclicVoltaReducer = (
+  state: VoltammetryState = initialState,
+  action: AppAction,
+): VoltammetryState => {
   switch (action.type) {
     case CYCLIC_VOLTA_METRY.ADD_PAIR_PEAKS:
       return addPairPeak(state, action);
@@ -391,7 +442,7 @@ const cyclicVoltaReducer = (state = initialState, action) => {
     case CYCLIC_VOLTA_METRY.SET_AREA_VALUE: {
       const { value } = action.payload;
       if (value === '') {
-        return Object.assign({}, state, { areaValue: '' });
+        return Object.assign({}, state, { areaValue: '' as const });
       }
       const areaValue = Number.isFinite(value) ? value : state.areaValue;
       return Object.assign({}, state, { areaValue });

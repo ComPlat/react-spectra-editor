@@ -1,5 +1,7 @@
 /* eslint-disable import/prefer-default-export */
-export const parseFeaturePageValue = (feature) => {
+import type { AnyRecord } from '../../../types/index';
+
+export const parseFeaturePageValue = (feature?: AnyRecord | null): number | null => {
   const candidates = [feature?.pageValue, feature?.page, feature?.pageSymbol];
   for (let i = 0; i < candidates.length; i += 1) {
     const raw = candidates[i];

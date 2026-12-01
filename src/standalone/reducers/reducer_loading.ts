@@ -2,10 +2,11 @@
 import {
   FILE, MOL, PREDICT, FORM, JCAMP,
 } from '../constants/action_type';
+import type { AppAction } from '../../types/index';
 
 const initialState = false;
 
-const loadingReducer = (state = initialState, action) => {
+const loadingReducer = (state: boolean = initialState, action: AppAction): boolean => {
   switch (action.type) {
     case FILE.ADD_INIT:
     case FILE.SAVE_INIT:

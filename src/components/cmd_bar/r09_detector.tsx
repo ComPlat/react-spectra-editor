@@ -1,22 +1,25 @@
 /* eslint-disable prefer-object-spread, react/jsx-one-expression-per-line,
 react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   FormControl, InputLabel, Select, MenuItem,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 import { updateDetector } from '../../actions/detector';
 import Format from '../../helpers/format';
 import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { LIST_DETECTORS } from '../../constants/list_detectors';
+import type { DetectorOption } from '../../constants/list_detectors';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       fieldShift: {
@@ -30,7 +33,13 @@ const styles = () => (
   )
 );
 
-const detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAct) => {
+const detectorSelect = (
+  classes: Record<string, string>,
+  detectorSt: AnyRecord,
+  curveSt: AnyRecord,
+  layoutSt: string,
+  updateDetectorAct: typeof updateDetector,
+) => {
   if (!Format.isSECLayout(layoutSt)) {
     return null;
   }
@@ -38,15 +47,17 @@ const detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAc
   const { curveIdx } = curveSt;
   const { curves } = detectorSt;
 
-  const getSelectedDetectorForCurve = (_detectorSt, targetCurveIdx) => {
-    const targetCurve = curves.find((curve) => curve.curveIdx === targetCurveIdx);
+  const getSelectedDetectorForCurve = (targetCurveIdx: number): DetectorOption | string => {
+    const targetCurve = curves.find((curve: AnyRecord) => curve.curveIdx === targetCurveIdx);
 
     return targetCurve ? targetCurve.selectedDetector : '';
   };
 
-  const selectedDetector = getSelectedDetectorForCurve(detectorSt, curveIdx);
+  const selectedDetector = getSelectedDetectorForCurve(curveIdx);
 
-  const onChange = (e) => updateDetectorAct({ curveIdx, selectedDetector: e.target.value });
+  const onChange = (e: SelectChangeEvent<DetectorOption | string>) => (
+    updateDetectorAct({ curveIdx, selectedDetector: e.target.value })
+  );
 
   return (
     <FormControl
@@ -68,8 +79,8 @@ const detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAc
         {
           LIST_DETECTORS.map((item, idx) => (
             <MenuItem
-              value={item}
-              key={item?.name || item?.id || `detector-${idx}`}
+              value={item as unknown as string}
+              key={item?.name || (item as AnyRecord)?.id || `detector-${idx}`}
             >
               <span className={classNames(classes.txtOpt, 'option-sv-bar-layout')}>
                 {item.name}
@@ -82,9 +93,17 @@ const detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAc
   );
 };
 
+interface DetectorProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  curveSt: AnyRecord;
+  updateDetectorAct: typeof updateDetector;
+  detectorSt: AnyRecord;
+}
+
 const Detector = ({
   classes, detectorSt, curveSt, layoutSt, updateDetectorAct,
-}) => {
+}: DetectorProps) => {
   if (!Format.isSECLayout(layoutSt)) return null;
   return (
     <span className={classes.groupRight}>
@@ -93,27 +112,17 @@ const Detector = ({
   );
 };
 
-const mapStateToProps = (state, _props) => ( // eslint-disable-line
-  {
-    detectorSt: state.detector,
-    curveSt: state.curve,
-    layoutSt: state.layout,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  detectorSt: state.detector as AnyRecord,
+  curveSt: state.curve as AnyRecord,
+  layoutSt: state.layout as string,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     updateDetectorAct: updateDetector,
   }, dispatch)
 );
-
-Detector.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  updateDetectorAct: PropTypes.func.isRequired,
-  detectorSt: PropTypes.object.isRequired,
-};
 
 export default connect(
   mapStateToProps,

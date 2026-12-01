@@ -1,10 +1,10 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   TextField, InputAdornment, Tooltip, FormControl, InputLabel,
@@ -20,8 +20,9 @@ import {
   updateThresholdValue, resetThresholdValue, toggleThresholdIsEdit,
 } from '../../actions/threshold';
 import { MuButton, commonStyle } from './common';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       field: {
@@ -43,14 +44,21 @@ const txtPercent = () => (
 );
 
 const setThreshold = (
-  classes, thresVal, updateThresholdValueAct, curveSt,
+  classes: Record<string, string>,
+  thresVal: unknown,
+  updateThresholdValueAct: typeof updateThresholdValue,
+  curveSt: AnyRecord,
 ) => {
   const { curveIdx } = curveSt;
-  const onBlur = (e) => updateThresholdValueAct({ value: e.target.value, curveIdx });
-  const onChange = (e) => updateThresholdValueAct({ value: e.target.value, curveIdx });
-  const onEnterPress = (e) => {
+  const onBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => (
+    updateThresholdValueAct({ value: e.target.value, curveIdx })
+  );
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => (
+    updateThresholdValueAct({ value: e.target.value, curveIdx })
+  );
+  const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter') {
-      updateThresholdValueAct({ value: e.target.value, curveIdx });
+      updateThresholdValueAct({ value: (e.target as HTMLInputElement).value, curveIdx });
     }
   };
 
@@ -78,23 +86,41 @@ const setThreshold = (
   );
 };
 
-const restoreIcon = (classes, hasEdit, isEdit) => (
+const restoreIcon = (classes: Record<string, string>, hasEdit: boolean, isEdit: boolean) => (
   hasEdit && isEdit
     ? <HowToRegOutlinedIcon className={classes.icon} />
     : <CloudDoneOutlinedIcon className={classes.icon} />
 );
 
-const restoreTp = (hasEdit, isEdit) => (
+const restoreTp = (hasEdit: boolean, isEdit: boolean): string => (
   hasEdit && isEdit ? 'User Defined Threshold' : 'Auto Picked Threshold'
 );
 
+interface ThresholdOwnProps {
+  feature: AnyRecord;
+  hasEdit: boolean;
+}
+
+interface ThresholdProps extends ThresholdOwnProps {
+  classes: Record<string, string>;
+  hideThresSt: boolean;
+  isEditSt: boolean;
+  thresValSt: number;
+  curveSt: AnyRecord;
+  updateThresholdValueAct: typeof updateThresholdValue;
+  resetThresholdValueAct: typeof resetThresholdValue;
+  toggleThresholdIsEditAct: typeof toggleThresholdIsEdit;
+  hplcMsSt: AnyRecord;
+  layoutSt?: string;
+}
+
 const Threshold = ({
   classes, feature, hasEdit,
-  hideThresSt, thresValSt, isEditSt, curveSt, hplcMsSt, layoutSt,
+  hideThresSt, thresValSt, isEditSt, curveSt, hplcMsSt, layoutSt = undefined,
   updateThresholdValueAct, resetThresholdValueAct, toggleThresholdIsEditAct,
-}) => {
+}: ThresholdProps) => {
   const isLcMs = Format.isLCMsLayout(layoutSt);
-  let thresVal;
+  let thresVal: unknown;
   if (isLcMs) {
     thresVal = hplcMsSt?.threshold?.value != null
       ? hplcMsSt.threshold.value
@@ -150,43 +176,22 @@ const Threshold = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    hideThresSt: Cfg.hideCmdThres(state.layout),
-    isEditSt: state.threshold.list[state.curve.curveIdx].isEdit,
-    thresValSt: parseFloat(state.threshold.list[state.curve.curveIdx].value) || 0,
-    curveSt: state.curve,
-    hplcMsSt: state.hplcMs,
-    layoutSt: state.layout,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  hideThresSt: Cfg.hideCmdThres(state.layout),
+  isEditSt: state.threshold.list[state.curve.curveIdx].isEdit as boolean,
+  thresValSt: parseFloat(state.threshold.list[state.curve.curveIdx].value) || 0,
+  curveSt: state.curve as AnyRecord,
+  hplcMsSt: state.hplcMs as AnyRecord,
+  layoutSt: state.layout as string | undefined,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     updateThresholdValueAct: updateThresholdValue,
     resetThresholdValueAct: resetThresholdValue,
     toggleThresholdIsEditAct: toggleThresholdIsEdit,
   }, dispatch)
 );
-
-Threshold.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  hasEdit: PropTypes.bool.isRequired,
-  hideThresSt: PropTypes.bool.isRequired,
-  isEditSt: PropTypes.bool.isRequired,
-  thresValSt: PropTypes.number.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  updateThresholdValueAct: PropTypes.func.isRequired,
-  resetThresholdValueAct: PropTypes.func.isRequired,
-  toggleThresholdIsEditAct: PropTypes.func.isRequired,
-  hplcMsSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string,
-};
-
-Threshold.defaultProps = {
-  layoutSt: undefined,
-};
 
 export default connect(
   mapStateToProps,

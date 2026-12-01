@@ -1,14 +1,15 @@
 /* eslint-disable react/function-component-definition, react/destructuring-assignment */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Select, FormControl, MenuItem,
   TableCell, TableHead, TableRow,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
 import HighlightOff from '@mui/icons-material/HighlightOff';
 
@@ -16,18 +17,40 @@ import {
   TxtLabel, StatusIcon,
 } from './comps';
 import { setNmrStatus } from '../../actions/forecast';
+import type { RootState } from '../../types/index';
 
-const baseSelectNmrStatus = ({  // eslint-disable-line
-  idx, atom, status, identity, curveIdx,
+export interface NmrShiftRow {
+  atom: number;
+  prediction: number | string;
+  real: number | string;
+  diff: number | string;
+  status?: string;
+  statusOwner?: string;
+}
+
+interface SelectNmrStatusOwnProps {
+  idx: number;
+  atom: number;
+  status?: string;
+  identity: string;
+}
+
+interface SelectNmrStatusProps extends SelectNmrStatusOwnProps {
+  curveIdx: number;
+  setNmrStatusAct: typeof setNmrStatus;
+}
+
+const baseSelectNmrStatus = ({
+  idx, atom, status = '', identity, curveIdx,
   setNmrStatusAct,
-}) => {
+}: SelectNmrStatusProps) => {
   const theStatus = ['accept', 'reject'].includes(status) ? status : '';
 
   return (
     <FormControl>
       <Select
         value={theStatus}
-        onChange={(e) => {
+        onChange={(e: SelectChangeEvent<string>) => {
           setNmrStatusAct({
             predictions: {
               idx, atom, identity, value: e.target.value,
@@ -51,45 +74,30 @@ const baseSelectNmrStatus = ({  // eslint-disable-line
   );
 };
 
-const bssMapStateToProps = (state, props) => ( // eslint-disable-line
+const bssMapStateToProps = (state: RootState) => (
   {
-    curveIdx: state.curve.curveIdx,
+    curveIdx: state.curve.curveIdx as number,
   }
 );
 
-const bssMapDispatchToProps = (dispatch) => (
+const bssMapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setNmrStatusAct: setNmrStatus,
   }, dispatch)
 );
 
-baseSelectNmrStatus.propTypes = {
-  idx: PropTypes.number.isRequired,
-  atom: PropTypes.number.isRequired,
-  status: PropTypes.string,
-  identity: PropTypes.string.isRequired,
-  curveIdx: PropTypes.number.isRequired,
-  setNmrStatusAct: PropTypes.func.isRequired,
-};
+const SelectNmrStatus = connect(bssMapStateToProps, bssMapDispatchToProps)(baseSelectNmrStatus);
 
-baseSelectNmrStatus.defaultProps = {
-  status: '',
-};
+const numFormat = (input: number | string): string => parseFloat(String(input)).toFixed(2);
 
-const SelectNmrStatus = connect(  // eslint-disable-line
-  bssMapStateToProps, bssMapDispatchToProps,
-)(baseSelectNmrStatus); // eslint-disable-line
-
-const numFormat = (input) => parseFloat(input).toFixed(2);
-
-const realFormat = (val, status) => {
+const realFormat = (val: number | string, status?: string): string => {
   if (status === 'missing') {
     return '- - -';
   }
   return numFormat(val);
 };
 
-const NmrTableHeader = (classes) => (
+const NmrTableHeader = (classes: Record<string, string>): React.ReactElement => (
   <TableHead>
     <TableRow>
       <TableCell>
@@ -114,7 +122,11 @@ const NmrTableHeader = (classes) => (
   </TableHead>
 );
 
-const NmrTableBodyRow = (classes, row, idx) => (
+const NmrTableBodyRow = (
+  classes: Record<string, string>,
+  row: NmrShiftRow,
+  idx: number,
+): React.ReactElement => (
   <TableRow key={`${idx}-${row.atom}`}>
     <TableCell component="th" scope="row">
       {TxtLabel(classes, row.atom, 'txt-prd-table-content')}
@@ -154,7 +166,7 @@ const NmrTableBodyRow = (classes, row, idx) => (
   </TableRow>
 );
 
-const SectionReference = (classes) => (
+const SectionReference = (classes: Record<string, string>): React.ReactElement => (
   <div className={classNames(classes.reference)}>
     <p>
       <span>NMR prediction source: </span>

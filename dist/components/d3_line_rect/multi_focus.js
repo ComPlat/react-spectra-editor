@@ -11,7 +11,6 @@ var _mount = require("../../helpers/mount");
 var _brush = _interopRequireDefault(require("../../helpers/brush"));
 var _compass = require("../../helpers/compass");
 var _list_layout = require("../../constants/list_layout");
-var _format = _interopRequireDefault(require("../../helpers/format"));
 var _list_graph = require("../../constants/list_graph");
 var _chem = require("../../helpers/chem");
 var _extractEntityLCMS = require("../../helpers/extractEntityLCMS");
@@ -170,7 +169,7 @@ class MultiFocus {
     } = (0, _compass.TfRescale)(this);
     const sameXY = xt(1.1) === prevXt && prevYt === yt(1.1);
     const sameLySt = prevLySt === this.layout;
-    const sameTePt = prevTePt === this.tTrEndPts.length;
+    const sameTePt = prevTePt === (this.tTrEndPts || []).length;
     const sameData = prevData === this.data.length;
     this.shouldUpdate = Object.assign({}, this.shouldUpdate, {
       sameXY,
@@ -187,7 +186,7 @@ class MultiFocus {
     } = (0, _compass.TfRescale)(this);
     const prevXt = xt(1.1);
     const prevYt = yt(1.1);
-    const prevTePt = this.tTrEndPts.length;
+    const prevTePt = (this.tTrEndPts || []).length;
     const prevData = this.data.length;
     const prevLySt = this.layout;
     this.shouldUpdate = Object.assign({}, this.shouldUpdate, {
@@ -215,7 +214,7 @@ class MultiFocus {
       const {
         polarity = 'neutral'
       } = (0, _extractEntityLCMS.getLcMsInfo)(entry);
-      const fixedColor = this.colorForPolarity(polarity);
+      const fixedColor = this.colorForPolarity(polarity || 'neutral');
       if (!feature || !topic) return;
       const currData = (0, _chem.convertTopic)(topic, layout, feature, 0);
       if (idx === jcampIdx) {
@@ -224,7 +223,7 @@ class MultiFocus {
       } else {
         this.otherLineData.push({
           data: currData,
-          polarity,
+          polarity: polarity || 'neutral',
           color: fixedColor,
           idx
         });
@@ -249,7 +248,7 @@ class MultiFocus {
       xExtent: false,
       yExtent: false
     };
-    let allData = null;
+    let allData = [];
     if (!xExtent || !yExtent) {
       allData = [...this.data];
       if (this.otherLineData) {
@@ -294,6 +293,8 @@ class MultiFocus {
       this.path.attr('marker-mid', 'url(#arrow-left)');
     }
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   drawOtherLines(layout) {
     d3.selectAll('.line-clip-compare').remove();
     if (!this.otherLineData) return null;
@@ -307,7 +308,7 @@ class MultiFocus {
         data,
         color: pathColor
       } = entry;
-      const path = (0, _mount.MountComparePath)(this, pathColor, idx, 0.4);
+      const path = (0, _mount.MountComparePath)(this, pathColor, String(idx), 0.4);
       path.attr('d', this.pathCall(data));
       if (this.layout === _list_layout.LIST_LAYOUT.AIF && this.isShowAllCurves === true) {
         path.attr('marker-mid', 'url(#arrow-left)');
@@ -321,10 +322,10 @@ class MultiFocus {
     } = this.shouldUpdate;
     if (sameXY || !this.grid || !this.axisCall) return;
     if (this.grid.x && this.axisCall.x) {
-      this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+      this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
     }
     if (this.grid.y && this.axisCall.y) {
-      this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+      this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
     }
   }
   drawPageMarker(hplcMsSt) {

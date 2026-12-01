@@ -1,6 +1,13 @@
 import { HPLC_MS } from '../constants/action_type';
 
-const normalizeTicPolarity = (value) => {
+export type TicPolarity = 'positive' | 'negative' | 'neutral';
+
+export interface TicChangePayload {
+  target?: { value?: unknown };
+  polarity?: unknown;
+}
+
+const normalizeTicPolarity = (value: unknown): TicPolarity => {
   if (value === 0 || value === '0') return 'positive';
   if (value === 1 || value === '1') return 'negative';
   if (value === 2 || value === '2') return 'neutral';
@@ -8,17 +15,17 @@ const normalizeTicPolarity = (value) => {
   return 'positive';
 };
 
-export const setLcmsIntegrationsExport = (lcmsIntegrationsExport) => ({
+export const setLcmsIntegrationsExport = <T = any>(lcmsIntegrationsExport: T) => ({
   type: HPLC_MS.SET_LCMS_INTEGRATIONS_EXPORT,
   payload: { lcmsIntegrationsExport },
 });
 
-export const selectWavelength = (payload) => ({
+export const selectWavelength = <T = any>(payload: T) => ({
   type: HPLC_MS.UPDATE_UVVIS_WAVE_LENGTH,
   payload,
 });
 
-export const changeTic = (payload) => {
+export const changeTic = (payload?: TicChangePayload | null) => {
   const rawValue = payload?.target?.value ?? payload?.polarity ?? 'positive';
   const polarity = normalizeTicPolarity(rawValue);
   return {
@@ -29,7 +36,7 @@ export const changeTic = (payload) => {
   };
 };
 
-export const updateCurrentPageValue = (currentPageValue) => ({
+export const updateCurrentPageValue = (currentPageValue: number | string) => ({
   type: HPLC_MS.UPDATE_CURRENT_PAGE_VALUE,
   payload: {
     currentPageValue,
@@ -44,12 +51,12 @@ export const uvvisRedo = () => ({
   type: HPLC_MS.UVVIS_REDO,
 });
 
-export const clearIntegrationAllHplcMs = (payload) => ({
+export const clearIntegrationAllHplcMs = <T = any>(payload?: T) => ({
   type: HPLC_MS.CLEAR_INTEGRATION_ALL_HPLCMS,
   payload,
 });
 
-export const clearAllPeaksHplcMs = (payload) => ({
+export const clearAllPeaksHplcMs = <T = any>(payload?: T) => ({
   type: HPLC_MS.CLEAR_ALL_PEAKS_HPLCMS,
   payload,
 });

@@ -2,13 +2,16 @@ import base64 from 'base-64';
 import {
   call, put, takeEvery, select,
 } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 import { FN } from '../../app';
 
 import { FILE, FORM } from '../constants/action_type';
 import { VerifyJcampExt, VerifyMsExt, VerifySize } from '../utils/util_file';
 import FetcherFile from '../fetchers/fetcher_file';
+import type { StandaloneRootState } from '../reducers/index';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-function* analysisFile(action) {
+function* analysisFile(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
   const { file } = payload;
   const isValidExt = VerifyJcampExt(file) || VerifyMsExt(file);
@@ -27,18 +30,18 @@ function* analysisFile(action) {
   }
 }
 
-const getFileSrc = (state) => state.file.src;
+const getFileSrc = (state: StandaloneRootState) => state.file.src;
 
-const getMolMass = (state) => state.mol.mass;
+const getMolMass = (state: StandaloneRootState) => state.mol.mass;
 
-const getMolSrc = (state) => state.mol.src;
+const getMolSrc = (state: StandaloneRootState) => state.mol.src;
 
-function* convertFile(action) {
+function* convertFile(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
   const file = payload.file || (yield select(getFileSrc));
   const mass = payload.mass || (yield select(getMolMass));
   const mol = yield select(getMolSrc);
-  const rsp = yield call(FetcherFile.convertFile, { file, mass, mol });
+  const rsp: AnyRecord | void = yield call(FetcherFile.convertFile, { file, mass, mol });
 
   if (rsp && rsp.status) {
     const { jcamp, img, listJcamps } = rsp;
@@ -53,12 +56,12 @@ function* convertFile(action) {
         },
       });
     } else if (listJcamps) {
-      const jcampList = listJcamps.map((itemJcamp) => {
+      const jcampList = listJcamps.map((itemJcamp: string) => {
         const origData = base64.decode(itemJcamp);
         const jcampData = FN.ExtractJcamp(origData);
         return jcampData;
       });
-      const dstList = listJcamps.map((itemJcamp, idx) => {
+      const dstList = listJcamps.map((itemJcamp: string, idx: number) => {
         const origData = base64.decode(itemJcamp);
         const dst = new File([origData], `dst_${idx}.jcamp`);
         return dst;
@@ -81,11 +84,11 @@ function* convertFile(action) {
   }
 }
 
-const getFileDst = (state) => state.file.dst;
+const getFileDst = (state: StandaloneRootState) => state.file.dst;
 
-const getListFileDst = (state) => state.file.dstList;
+const getListFileDst = (state: StandaloneRootState) => state.file.dstList;
 
-function* saveFile(action) {
+function* saveFile(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
 
   const src = yield select(getFileSrc);
@@ -107,7 +110,7 @@ function* saveFile(action) {
   }
 }
 
-function* refreshFile(action) {
+function* refreshFile(action: AppAction): Generator<unknown, void, any> {
   // similar to saveFile
   const { payload } = action;
 
@@ -122,7 +125,7 @@ function* refreshFile(action) {
   };
 
   // similar to convertFile
-  const rsp = yield call(FetcherFile.refreshFile, target);
+  const rsp: AnyRecord | void = yield call(FetcherFile.refreshFile, target);
 
   if (rsp && rsp.status) {
     const { jcamp, img } = rsp;
@@ -143,7 +146,7 @@ function* refreshFile(action) {
   }
 }
 
-const fileSagas = [
+const fileSagas: ForkEffect[] = [
   takeEvery(FILE.ADD_INIT, analysisFile),
   takeEvery(FORM.SUBMIT, convertFile),
   takeEvery(FILE.SAVE_INIT, saveFile),

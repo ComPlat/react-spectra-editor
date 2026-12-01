@@ -34,6 +34,4 @@ const removeVisualSplitLine = payload => ({
   type: _action_type.INTEGRATION.RM_VISUAL_SPLIT,
   payload
 });
-
-// eslint-disable-line
 exports.removeVisualSplitLine = removeVisualSplitLine;

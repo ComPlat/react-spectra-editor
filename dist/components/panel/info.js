@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -19,7 +18,7 @@ var _meta = require("../../actions/meta");
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable no-mixed-operators, react/function-component-definition,
-react/require-default-props, max-len */
+max-len */
 
 const ELECTRON_MASS = 0.000548579909065;
 const styles = () => ({
@@ -169,7 +168,7 @@ const handleDescriptionChanged = (content, delta, source, editor, onDescriptionC
 const SECData = ({
   classes,
   layout,
-  detector,
+  detector = '',
   secData
 }) => {
   if (_format.default.isSECLayout(layout) && secData) {
@@ -230,15 +229,6 @@ const SECData = ({
   }
   return null;
 };
-SECData.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layout: _propTypes.default.string.isRequired,
-  detector: _propTypes.default.oneOfType([_propTypes.default.string, _propTypes.default.object]),
-  secData: _propTypes.default.object
-};
-SECData.defaultProps = {
-  detector: ''
-};
 const DSCData = ({
   classes,
   layout,
@@ -291,12 +281,6 @@ const DSCData = ({
     });
   }
   return null;
-};
-DSCData.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layout: _propTypes.default.string.isRequired,
-  dscMetaData: _propTypes.default.object,
-  updateAction: _propTypes.default.func.isRequired
 };
 
 // LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store, not in
@@ -428,7 +412,7 @@ const InfoPanel = ({
           children: "Freq : "
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
           className: (0, _classnames.default)(classes.tTxt, 'txt-sv-panel-txt'),
-          children: `${parseInt(observeFrequency, 10)} MHz` || ' - '
+          children: `${parseInt(String(observeFrequency), 10)} MHz` || ' - '
         })]
       }) : null, _format.default.isNmrLayout(layoutSt) ? /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
         className: (0, _classnames.default)(classes.rowRoot, classes.rowOdd),
@@ -521,9 +505,7 @@ const InfoPanel = ({
     }) : null]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   simulationSt: state.simulation,
   shiftSt: state.shift,
@@ -535,28 +517,6 @@ const mapStateToProps = (state, props) => (
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateDSCMetaDataAct: _meta.updateDSCMetaData
 }, dispatch);
-InfoPanel.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  expand: _propTypes.default.bool.isRequired,
-  feature: _propTypes.default.object,
-  integration: _propTypes.default.object,
-  editorOnly: _propTypes.default.bool.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  descriptions: _propTypes.default.oneOfType([_propTypes.default.string, _propTypes.default.array]).isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  simulationSt: _propTypes.default.object.isRequired,
-  shiftSt: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  onExpand: _propTypes.default.func,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func,
-  exactMass: _propTypes.default.string,
-  detectorSt: _propTypes.default.object.isRequired,
-  metaSt: _propTypes.default.object.isRequired,
-  hplcMsSt: _propTypes.default.object,
-  updateDSCMetaDataAct: _propTypes.default.func.isRequired,
-  entities: _propTypes.default.array
-};
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
 mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InfoPanel)); // eslint-disable-line

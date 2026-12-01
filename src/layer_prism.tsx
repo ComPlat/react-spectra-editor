@@ -1,14 +1,13 @@
-/* eslint-disable prefer-object-spread, default-param-last,
-react/function-component-definition, react/require-default-props
-*/
+/* eslint-disable react/function-component-definition */
 import React, { useRef } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import Grid from '@mui/material/Grid';
 
 import PanelViewer from './components/panel/index';
+import type { PanelViewerOwnProps } from './components/panel/index';
 import CmdBar from './components/cmd_bar/index';
 import LayerContent from './layer_content';
 import { LIST_UI_VIEWER_TYPE } from './constants/list_ui';
@@ -16,11 +15,41 @@ import { extractParams } from './helpers/extractParams';
 import { entitySignature } from './helpers/entity_signature';
 import { LIST_HOST_HOOK_CLASS } from './constants/list_graph';
 import withStyles from './helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from './types/index';
+
+export interface LayerPrismOwnProps extends WithStylesProps {
+  entity: AnyRecord;
+  cLabel: string;
+  xLabel: string;
+  yLabel: string;
+  molSvg: string;
+  editorOnly: boolean;
+  exactMass?: string;
+  forecast: AnyRecord;
+  operations: AnyRecord[];
+  descriptions: AnyRecord[];
+  canChangeDescription: boolean;
+  onDescriptionChanged?: (...args: any[]) => void;
+  entityFileNames?: string[];
+  userManualLink?: Record<string, string>;
+}
+
+interface LayerPrismStateProps {
+  scanSt: AnyRecord;
+  thresSt: AnyRecord;
+  uiSt: AnyRecord;
+  curveSt: AnyRecord;
+  integrationSt: AnyRecord;
+}
+
+type LayerPrismProps = LayerPrismOwnProps & LayerPrismStateProps;
+
+const ConnectedPanelViewer = PanelViewer as unknown as React.ComponentType<PanelViewerOwnProps>;
 
 const styles = () => ({
 });
 
-const getThresholdState = (state) => {
+const getThresholdState = (state: RootState): AnyRecord => {
   const curveIdx = state?.curve?.curveIdx;
   const thresholdList = state?.threshold?.list;
   if (!Array.isArray(thresholdList)) return {};
@@ -40,16 +69,20 @@ const getThresholdState = (state) => {
 // between two genuinely different entities; see helpers/entity_signature for
 // why it digests every spectra block on both axes rather than just the first
 // block's x values.
-const useExtractedParams = (entity, thresSt, scanSt) => {
+const useExtractedParams = (
+  entity: AnyRecord,
+  thresSt: AnyRecord,
+  scanSt: AnyRecord,
+): AnyRecord => {
   const signature = `${entitySignature(entity)}|${JSON.stringify(thresSt)}|${JSON.stringify(scanSt)}`;
-  const cacheRef = useRef(null);
+  const cacheRef = useRef<{ signature: string; result: AnyRecord } | null>(null);
   if (!cacheRef.current || cacheRef.current.signature !== signature) {
     cacheRef.current = { signature, result: extractParams(entity, thresSt, scanSt) };
   }
   return cacheRef.current.result;
 };
 
-const LayerPrism = ({
+const LayerPrism: React.FC<LayerPrismProps> = ({
   entity, cLabel, xLabel, yLabel, forecast, operations,
   descriptions, molSvg, editorOnly, exactMass,
   thresSt, scanSt, uiSt, curveSt, integrationSt,
@@ -121,8 +154,9 @@ const LayerPrism = ({
               operations={operations}
             />
           </Grid>
-          <Grid item xs={3} align="center">
-            <PanelViewer
+          {/* eslint-disable-next-line react/jsx-props-no-spreading */}
+          <Grid item xs={3} {...({ align: 'center' } as AnyRecord)}>
+            <ConnectedPanelViewer
               feature={feature}
               integration={integration}
               editorOnly={editorOnly}
@@ -141,43 +175,16 @@ const LayerPrism = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    scanSt: state.scan,
-    thresSt: getThresholdState(state),
-    uiSt: state.ui,
-    curveSt: state.curve,
-    integrationSt: state.integration.present,
-  }
+const mapStateToProps = (state: RootState): LayerPrismStateProps => ({
+  scanSt: state.scan,
+  thresSt: getThresholdState(state),
+  uiSt: state.ui,
+  curveSt: state.curve,
+  integrationSt: state.integration.present,
+});
+
+const mapDispatchToProps = (dispatch: Dispatch) => (
+  bindActionCreators({}, dispatch)
 );
 
-const mapDispatchToProps = (dispatch) => (
-  bindActionCreators({
-  }, dispatch)
-);
-
-LayerPrism.propTypes = {
-  entity: PropTypes.object.isRequired,
-  cLabel: PropTypes.string.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  molSvg: PropTypes.string.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-  exactMass: PropTypes.string,
-  forecast: PropTypes.object.isRequired,
-  operations: PropTypes.array.isRequired,
-  descriptions: PropTypes.array.isRequired,
-  thresSt: PropTypes.object.isRequired,
-  scanSt: PropTypes.object.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  canChangeDescription: PropTypes.bool.isRequired,
-  onDescriptionChanged: PropTypes.func,
-  entityFileNames: PropTypes.array,
-  userManualLink: PropTypes.object,
-};
-
-export default connect( // eslint-disable-line
-  mapStateToProps, mapDispatchToProps,
-)(withStyles(styles)(LayerPrism));  // eslint-disable-line
+export default connect(mapStateToProps, mapDispatchToProps)(withStyles(styles)(LayerPrism));

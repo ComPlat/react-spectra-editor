@@ -1,25 +1,26 @@
 /* eslint-disable prefer-object-spread, react/jsx-one-expression-per-line,
-react/function-component-definition,
-max-len, no-unused-vars, no-multiple-empty-lines */
+react/function-component-definition, max-len */
 import React, { useEffect } from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   FormControl, InputLabel, Select, MenuItem,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { LIST_AXES } from '../../constants/list_axes';
 import { updateXAxis, updateYAxis } from '../../actions/axes';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const listLayoutToShow = [LIST_LAYOUT.CYCLIC_VOLTAMMETRY];
+const listLayoutToShow: string[] = [LIST_LAYOUT.CYCLIC_VOLTAMMETRY];
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       fieldShift: {
@@ -33,11 +34,19 @@ const styles = () => (
   )
 );
 
-const axisX = (classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt) => {
+const axisX = (
+  classes: Record<string, string>,
+  layoutSt: string,
+  axesUnitsSt: AnyRecord,
+  updateXAxisAct: typeof updateXAxis,
+  curveSt: AnyRecord,
+) => {
   const optionsAxisX = LIST_AXES.x;
   const options = optionsAxisX[layoutSt];
   const { curveIdx } = curveSt;
-  const onChange = (e) => updateXAxisAct({ value: e.target.value, curveIndex: curveIdx });
+  const onChange = (e: SelectChangeEvent<string>) => (
+    updateXAxisAct({ value: e.target.value, curveIndex: curveIdx })
+  );
   const { axes } = axesUnitsSt;
   let selectedAxes = axes[curveIdx];
   if (!selectedAxes) {
@@ -57,17 +66,15 @@ const axisX = (classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt) => {
         className={classNames(classes.selectInput, 'input-sv-bar-layout')}
       >
         {
-          options.map(item => { // eslint-disable-line
-            return (
-              <MenuItem value={item} key={item}>
-                <span className={classNames(classes.txtOpt, 'option-sv-bar-layout')}>
-                  {
-                    item === '' ? 'Default' : item
-                  }
-                </span>
-              </MenuItem>
-            );
-          })
+          options.map((item) => (
+            <MenuItem value={item} key={item}>
+              <span className={classNames(classes.txtOpt, 'option-sv-bar-layout')}>
+                {
+                  item === '' ? 'Default' : item
+                }
+              </span>
+            </MenuItem>
+          ))
         }
       </Select>
       <InputLabel id="select-x-axis-label" className={classNames(classes.txtLabelTopInput)}>
@@ -77,11 +84,19 @@ const axisX = (classes, layoutSt, axesUnitsSt, updateXAxisAct, curveSt) => {
   );
 };
 
-const axisY = (classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt) => {
+const axisY = (
+  classes: Record<string, string>,
+  layoutSt: string,
+  axesUnitsSt: AnyRecord,
+  updateYAxisAct: typeof updateYAxis,
+  curveSt: AnyRecord,
+) => {
   const optionsAxisX = LIST_AXES.y;
   const options = optionsAxisX[layoutSt];
   const { curveIdx } = curveSt;
-  const onChange = (e) => updateYAxisAct({ value: e.target.value, curveIndex: curveIdx });
+  const onChange = (e: SelectChangeEvent<string>) => (
+    updateYAxisAct({ value: e.target.value, curveIndex: curveIdx })
+  );
   const { axes } = axesUnitsSt;
   let selectedAxes = axes[curveIdx];
   if (!selectedAxes) {
@@ -103,17 +118,15 @@ const axisY = (classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt) => {
         disabled
       >
         {
-          options.map(item => { // eslint-disable-line
-            return (
-              <MenuItem value={item} key={item}>
-                <span className={classNames(classes.txtOpt, 'option-sv-bar-layout')}>
-                  {
-                    item === '' ? 'Default' : item
-                  }
-                </span>
-              </MenuItem>
-            );
-          })
+          options.map((item) => (
+            <MenuItem value={item} key={item}>
+              <span className={classNames(classes.txtOpt, 'option-sv-bar-layout')}>
+                {
+                  item === '' ? 'Default' : item
+                }
+              </span>
+            </MenuItem>
+          ))
         }
       </Select>
       <InputLabel id="select-y-axis-label" className={classNames(classes.txtLabelTopInput)}>
@@ -123,7 +136,14 @@ const axisY = (classes, layoutSt, axesUnitsSt, updateYAxisAct, curveSt) => {
   );
 };
 
-const showSelect = (classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct) => {
+const showSelect = (
+  classes: Record<string, string>,
+  layoutSt: string,
+  curveSt: AnyRecord,
+  axesUnitsSt: AnyRecord,
+  updateXAxisAct: typeof updateXAxis,
+  updateYAxisAct: typeof updateYAxis,
+) => {
   if (!listLayoutToShow.includes(layoutSt)) {
     return null;
   }
@@ -136,9 +156,18 @@ const showSelect = (classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, upd
   );
 };
 
+interface ChangeAxesProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  curveSt: AnyRecord;
+  axesUnitsSt: AnyRecord;
+  updateXAxisAct: typeof updateXAxis;
+  updateYAxisAct: typeof updateYAxis;
+}
+
 const ChangeAxes = ({
   classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct,
-}) => {
+}: ChangeAxesProps) => {
   const { curveIdx } = curveSt;
   const axes = axesUnitsSt?.axes || [];
 
@@ -159,29 +188,18 @@ const ChangeAxes = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    curveSt: state.curve,
-    axesUnitsSt: state.axesUnits,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  curveSt: state.curve as AnyRecord,
+  axesUnitsSt: state.axesUnits as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     updateXAxisAct: updateXAxis,
     updateYAxisAct: updateYAxis,
   }, dispatch)
 );
-
-ChangeAxes.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  axesUnitsSt: PropTypes.object.isRequired,
-  updateXAxisAct: PropTypes.func.isRequired,
-  updateYAxisAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

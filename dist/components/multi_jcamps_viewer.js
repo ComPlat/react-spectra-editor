@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.seperatingSubLayout = exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -22,9 +21,8 @@ var _format = _interopRequireDefault(require("../helpers/format"));
 var _list_graph = require("../constants/list_graph");
 var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/default-props-match-prop-types,
-react/require-default-props, react/no-unused-prop-types, react/jsx-boolean-value,
-prefer-object-spread */
+/* eslint-disable prefer-object-spread, react/default-props-match-prop-types,
+react/no-unused-prop-types, react/static-property-placement, react/jsx-props-no-spreading */
 
 const styles = () => ({
   root: {
@@ -91,25 +89,27 @@ const seperatingSubLayout = (entities, featureCondition, layoutSt) => {
   return Object.assign({}, storedDict);
 };
 exports.seperatingSubLayout = seperatingSubLayout;
+const TypedPanelViewer = _index.default;
 class MultiJcampsViewer extends _react.default.Component {
   // eslint-disable-line
+
   render() {
     const {
-      classes,
+      classes = {},
       curveSt,
       operations,
       entityFileNames,
       entities,
       userManualLink,
-      molSvg,
+      molSvg = '',
       exactMass,
       layoutSt,
       integrationSt,
-      descriptions,
-      canChangeDescription,
+      descriptions = [],
+      canChangeDescription = false,
       onDescriptionChanged,
       forecast,
-      editorOnly
+      editorOnly = false
     } = this.props;
     if (!entities || entities.length === 0) return /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {});
     const separateCondition = _format.default.isGCLayout(layoutSt) ? 'yUnit' : 'xUnit';
@@ -162,7 +162,7 @@ class MultiJcampsViewer extends _react.default.Component {
                 xLabel: xLabel,
                 yLabel: yLabel,
                 feature: feature,
-                forecast: forecast,
+                forecast: forecast || {},
                 isNmr: isNmr,
                 isIr: isIr,
                 isUvvis: false,
@@ -185,8 +185,8 @@ class MultiJcampsViewer extends _react.default.Component {
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Grid.default, {
             item: true,
             xs: 3,
-            align: "center",
-            children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_index.default, {
+            align: 'center',
+            children: /*#__PURE__*/(0, _jsxRuntime.jsx)(TypedPanelViewer, {
               jcampIdx: curveIdx,
               entityFileNames: entityFileNames,
               userManualLink: userManualLink,
@@ -207,45 +207,6 @@ class MultiJcampsViewer extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
-  curveSt: state.curve,
-  cyclicVoltaSt: state.cyclicvolta,
-  entities: state.curve.listCurves,
-  layoutSt: state.layout,
-  integrationSt: state.integration.present
-});
-const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
-  setAllCurvesAct: _curve.setAllCurves,
-  addNewCylicVoltaPairPeakAct: _cyclic_voltammetry.addNewCylicVoltaPairPeak,
-  addCylicVoltaMaxPeakAct: _cyclic_voltammetry.addCylicVoltaMaxPeak,
-  addCylicVoltaMinPeakAct: _cyclic_voltammetry.addCylicVoltaMinPeak,
-  addCylicVoltaPeckerAct: _cyclic_voltammetry.addCylicVoltaPecker
-}, dispatch);
-MultiJcampsViewer.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  multiEntities: _propTypes.default.array.isRequired,
-  entityFileNames: _propTypes.default.array.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  setAllCurvesAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  cyclicVoltaSt: _propTypes.default.object.isRequired,
-  addNewCylicVoltaPairPeakAct: _propTypes.default.func.isRequired,
-  addCylicVoltaMaxPeakAct: _propTypes.default.func.isRequired,
-  addCylicVoltaMinPeakAct: _propTypes.default.func.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  forecast: _propTypes.default.object,
-  editorOnly: _propTypes.default.bool,
-  userManualLink: _propTypes.default.object,
-  entities: _propTypes.default.array,
-  layoutSt: _propTypes.default.string.isRequired,
-  exactMass: _propTypes.default.string,
-  integrationSt: _propTypes.default.object.isRequired,
-  descriptions: _propTypes.default.array.isRequired,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func
-};
 MultiJcampsViewer.defaultProps = {
   multiEntities: [],
   entityFileNames: [],
@@ -259,4 +220,18 @@ MultiJcampsViewer.defaultProps = {
   descriptions: [],
   canChangeDescription: false
 };
+const mapStateToProps = state => ({
+  curveSt: state.curve,
+  cyclicVoltaSt: state.cyclicvolta,
+  entities: state.curve.listCurves,
+  layoutSt: state.layout,
+  integrationSt: state.integration.present
+});
+const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
+  setAllCurvesAct: _curve.setAllCurves,
+  addNewCylicVoltaPairPeakAct: _cyclic_voltammetry.addNewCylicVoltaPairPeak,
+  addCylicVoltaMaxPeakAct: _cyclic_voltammetry.addCylicVoltaMaxPeak,
+  addCylicVoltaMinPeakAct: _cyclic_voltammetry.addCylicVoltaMinPeak,
+  addCylicVoltaPeckerAct: _cyclic_voltammetry.addCylicVoltaPecker
+}, dispatch);
 var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(MultiJcampsViewer);

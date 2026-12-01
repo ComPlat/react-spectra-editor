@@ -1,15 +1,15 @@
-/* eslint-disable react/function-component-definition, function-paren-newline,
-prefer-object-spread */
+/* eslint-disable react/function-component-definition, function-paren-newline */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
 
 import {
   Select, FormControl, MenuItem,
   TableCell, TableHead, TableRow,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
 import CheckCircleOutline from '@mui/icons-material/CheckCircleOutline';
 import HighlightOff from '@mui/icons-material/HighlightOff';
 
@@ -17,19 +17,39 @@ import {
   TxtLabel, StatusIcon, ConfidenceLabel,
 } from './comps';
 import { setIrStatus } from '../../actions/forecast';
+import type { RootState } from '../../types/index';
 // import SmaToSvg from '../common/chem';
 
+export interface IrFgRow {
+  name?: string;
+  sma: string;
+  confidence?: number;
+  status?: string;
+  statusOwner?: string;
+}
+
+interface SelectIrStatusOwnProps {
+  sma: string;
+  status?: string;
+  identity: string;
+}
+
+interface SelectIrStatusProps extends SelectIrStatusOwnProps {
+  curveIdx: number;
+  setIrStatusAct: typeof setIrStatus;
+}
+
 const baseSelectIrStatus = ({
-  sma, status, identity, curveIdx,
+  sma, status = '', identity, curveIdx,
   setIrStatusAct,
-}) => {
+}: SelectIrStatusProps) => {
   const theStatus = ['accept', 'reject'].includes(status) ? status : '';
 
   return (
     <FormControl>
       <Select
         value={theStatus}
-        onChange={(e) => {
+        onChange={(e: SelectChangeEvent<string>) => {
           setIrStatusAct({
             predictions: {
               sma, identity, value: e.target.value,
@@ -53,35 +73,23 @@ const baseSelectIrStatus = ({
   );
 };
 
-const bssMapStateToProps = (state, props) => ( // eslint-disable-line
+const bssMapStateToProps = (state: RootState) => (
   {
-    curveIdx: state.curve.curveIdx,
+    curveIdx: state.curve.curveIdx as number,
   }
 );
 
-const bssMapDispatchToProps = (dispatch) => (
+const bssMapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setIrStatusAct: setIrStatus,
   }, dispatch)
 );
 
-baseSelectIrStatus.propTypes = {
-  sma: PropTypes.string.isRequired,
-  status: PropTypes.string,
-  identity: PropTypes.string.isRequired,
-  curveIdx: PropTypes.number.isRequired,
-  setIrStatusAct: PropTypes.func.isRequired,
-};
-
-baseSelectIrStatus.defaultProps = {
-  status: '',
-};
-
 const SelectIrStatus = connect(
   bssMapStateToProps, bssMapDispatchToProps,
 )(baseSelectIrStatus);
 
-const IrTableHeader = (classes) => (
+const IrTableHeader = (classes: Record<string, string>): React.ReactElement => (
   <TableHead>
     <TableRow>
       <TableCell />
@@ -101,7 +109,7 @@ const IrTableHeader = (classes) => (
   </TableHead>
 );
 
-const colorStyles = [
+const colorStyles: React.CSSProperties[] = [
   { backgroundColor: '#FFFF00' },
   { backgroundColor: '#87CEFA' },
   { backgroundColor: '#FFB6C1' },
@@ -112,12 +120,17 @@ const colorStyles = [
   { backgroundColor: '#F5F5DC' },
 ];
 
-const colorLabel = (classes, idx, extClsName = 'txt-label') => {
-  const style = Object.assign(
-    {},
-    colorStyles[idx % 8],
-    { width: 20, borderRadius: 20, textAlign: 'center' },
-  );
+const colorLabel = (
+  classes: Record<string, string>,
+  idx: number,
+  extClsName = 'txt-label',
+): React.ReactElement => {
+  const style: React.CSSProperties = {
+    ...colorStyles[idx % 8],
+    width: 20,
+    borderRadius: 20,
+    textAlign: 'center',
+  };
 
   return (
     <div
@@ -132,7 +145,11 @@ const colorLabel = (classes, idx, extClsName = 'txt-label') => {
   );
 };
 
-const IrTableBodyRow = (classes, idx, fg) => (
+const IrTableBodyRow = (
+  classes: Record<string, string>,
+  idx: number,
+  fg: IrFgRow,
+): React.ReactElement => (
   <TableRow key={`${idx}-${fg.name}`}>
     <TableCell component="th" scope="row">
       {colorLabel(classes, idx)}

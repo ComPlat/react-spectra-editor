@@ -37,6 +37,4 @@ exports.resetDetector = resetDetector;
 const resetMultiplicity = () => ({
   type: _action_type.MANAGER.RESET_MULTIPLICITY
 });
-
-// eslint-disable-line
 exports.resetMultiplicity = resetMultiplicity;

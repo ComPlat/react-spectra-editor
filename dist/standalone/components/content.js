@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = exports.buildSavePayload = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _app = require("../../app");
@@ -16,8 +15,6 @@ var _action_desc = require("../actions/action_desc");
 var _action_jcamp = require("../actions/action_jcamp");
 var _helper = require("../utils/helper");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable no-shadow, react/no-unused-prop-types */
-
 const titleStyle = {
   backgroundColor: '#f5f7fa',
   border: '1px solid #e4e7eb',
@@ -71,7 +68,6 @@ const renderTitle = editorOnly => /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
     children: "User manual"
   })]
 });
-
 // The editor's submit button calls an operation with
 // { spectra_list: [perCurvePayload, ...], curveSt: { curveIdx } }. Each per-curve
 // payload already holds the selected shift, integration and multiplicity as single
@@ -202,7 +198,7 @@ class Content extends _react.default.Component {
     let data = null;
     if (jcamp) {
       data = _app.FN.buildData(jcamp);
-    } else {
+    } else if (jcampList) {
       const {
         curveIdx
       } = curveSt;
@@ -211,13 +207,13 @@ class Content extends _react.default.Component {
     }
     const {
       entity
-    } = data;
+    } = data || {};
     const {
       features
-    } = entity;
+    } = entity || {};
     const {
       temperature
-    } = entity;
+    } = entity || {};
     const {
       maxY,
       minY
@@ -241,7 +237,7 @@ class Content extends _react.default.Component {
       atIndex,
       waveLength,
       temperature
-    }); //eslint-disable-line
+    }); // eslint-disable-line
     const wrapper = _app.FN.peaksWrapper(layout, shift, atIndex);
     const desc = (0, _helper.RmDollarSign)(wrapper.head) + body + wrapper.tail;
     return desc;
@@ -267,7 +263,7 @@ class Content extends _react.default.Component {
     } = _app.FN.buildData(fileSt.jcamp);
     const {
       features
-    } = entity;
+    } = entity || {};
     const {
       observeFrequency
     } = Array.isArray(features) ? features[0] : features.editPeak || features.autoPeak;
@@ -515,8 +511,9 @@ class Content extends _react.default.Component {
     };
     return predictObj;
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   buildOpsByLayout(entity, editorOnly) {
-    // eslint-disable-line
     let ops = [{
       name: 'write peaks',
       value: this.writePeak
@@ -568,14 +565,14 @@ class Content extends _react.default.Component {
       if (!jcampList || jcampList.length === 0) return renderTitle(editorOnly);
       multiEntities = jcampList.map(jcamp => {
         const {
-          entity,
-          xLabel,
-          yLabel
+          entity: itemEntity,
+          xLabel: itemXLabel,
+          yLabel: itemYLabel
         } = _app.FN.buildData(jcamp);
-        currEntity = entity;
-        currXLabel = xLabel;
-        currYLabel = yLabel;
-        return entity;
+        currEntity = itemEntity;
+        currXLabel = itemXLabel;
+        currYLabel = itemYLabel;
+        return itemEntity;
       });
     }
 
@@ -601,7 +598,7 @@ class Content extends _react.default.Component {
         molSvg: svg
       }), /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
         children: /*#__PURE__*/(0, _jsxRuntime.jsx)("textarea", {
-          rows: "2",
+          rows: 2,
           "aria-label": "Written peaks",
           placeholder: "Written peaks and multiplicities appear here",
           style: editorStyle,
@@ -612,9 +609,7 @@ class Content extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   molSt: state.mol,
   fileSt: state.file,
   predictSt: state.predict,
@@ -629,19 +624,5 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateDescAct: _action_desc.updateDesc,
   addOthersInitAct: _action_jcamp.addOthersInit
 }, dispatch);
-Content.propTypes = {
-  molSt: _propTypes.default.object.isRequired,
-  fileSt: _propTypes.default.object.isRequired,
-  predictSt: _propTypes.default.oneOfType([_propTypes.default.object, _propTypes.default.bool]).isRequired,
-  descSt: _propTypes.default.string.isRequired,
-  othersSt: _propTypes.default.array.isRequired,
-  saveFileInitAct: _propTypes.default.func.isRequired,
-  refreshFileInitAct: _propTypes.default.func.isRequired,
-  predictInitAct: _propTypes.default.func.isRequired,
-  predictToWriteInitAct: _propTypes.default.func.isRequired,
-  updateDescAct: _propTypes.default.func.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired,
-  addOthersInitAct: _propTypes.default.func.isRequired
-};
 // exported for tests
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)(Content);

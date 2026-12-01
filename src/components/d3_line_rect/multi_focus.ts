@@ -1,6 +1,7 @@
 /* eslint-disable no-unused-vars, prefer-object-spread, no-mixed-operators,
 no-unneeded-ternary, arrow-body-style, max-len */
 import * as d3 from 'd3';
+import type { D3Tip } from 'd3-tip';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -11,7 +12,6 @@ import {
 import MountBrush from '../../helpers/brush';
 import { TfRescale, MountCompass } from '../../helpers/compass';
 import { LIST_LAYOUT } from '../../constants/list_layout';
-import Format from '../../helpers/format';
 import {
   LIST_ROOT_SVG_GRAPH, LIST_BRUSH_SVG_GRAPH, LIST_TIC_POLARITY_LABEL,
 } from '../../constants/list_graph';
@@ -20,21 +20,133 @@ import {
 } from '../../helpers/chem';
 import { getLcMsInfo } from '../../helpers/extractEntityLCMS';
 import { resolveXExtent, resolveYExtent } from '../../helpers/resolve_extent';
+import type { Point2D } from '../../helpers/converter';
+import type { AnyRecord } from '../../types/index';
 
-export const pickTicIndex = (ticEntities, curveIdx, polarity) => {
+declare const InstallTrigger: unknown;
+
+export interface LcmsMultiChartPoint extends Point2D {
+  k?: number;
+}
+
+export interface LcmsMultiFocusProps {
+  W: number;
+  H: number;
+  clickUiTargetAct: (...args: any[]) => any;
+  selectUiSweepAct: (...args: any[]) => any;
+  scrollUiWheelAct: (...args: any[]) => any;
+  ticEntities?: AnyRecord[];
+  graphIndex?: number;
+  uiSt?: AnyRecord;
+}
+
+export interface LcmsMultiFocusRenderParams {
+  ticEntities: AnyRecord[];
+  curveSt: AnyRecord;
+  hplcMsSt: AnyRecord;
+  tTrEndPts: LcmsMultiChartPoint[];
+  layoutSt: string;
+  sweepExtentSt?: AnyRecord;
+  isUiAddIntgSt?: boolean;
+  isUiNoBrushSt: boolean;
+  uiSt?: AnyRecord;
+  editPeakSt?: AnyRecord;
+}
+
+export const pickTicIndex = (
+  ticEntities: AnyRecord[] | null | undefined,
+  curveIdx?: number,
+  polarity?: string | null,
+): number => {
   if (!Array.isArray(ticEntities) || ticEntities.length === 0) return 0;
   if (polarity) {
     const idxByPolarity = ticEntities.findIndex((ent) => getLcMsInfo(ent).polarity === polarity);
     if (idxByPolarity >= 0) return idxByPolarity;
   }
-  if (Number.isInteger(curveIdx) && curveIdx >= 0 && curveIdx < ticEntities.length) {
-    return curveIdx;
+  if (Number.isInteger(curveIdx) && (curveIdx as number) >= 0 && (curveIdx as number) < ticEntities.length) {
+    return curveIdx as number;
   }
   return 0;
 };
 
 class MultiFocus {
-  constructor(props) {
+  graphIndex: number | undefined;
+
+  uiSt?: AnyRecord;
+
+  ticEntities?: AnyRecord[];
+
+  jcampIdx: number;
+
+  isShowAllCurves: boolean;
+
+  rootKlass: string;
+
+  brushClass: string;
+
+  margin: { t: number; b: number; l: number; r: number };
+
+  w: number;
+
+  h: number;
+
+  clickUiTargetAct: (...args: any[]) => any;
+
+  selectUiSweepAct: (...args: any[]) => any;
+
+  scrollUiWheelAct: (...args: any[]) => any;
+
+  brush: d3.BrushBehavior<unknown>;
+
+  brushX: d3.BrushBehavior<unknown>;
+
+  axis: AnyRecord | null;
+
+  path: d3.Selection<SVGPathElement, unknown, HTMLElement, any> | null;
+
+  grid: AnyRecord | null;
+
+  tags: AnyRecord | null;
+
+  data: LcmsMultiChartPoint[];
+
+  otherLineData: Array<{ data: LcmsMultiChartPoint[]; polarity: string; color: string; idx: number }>;
+
+  pathColor: string;
+
+  tTrEndPts: LcmsMultiChartPoint[] | null;
+
+  root: any;
+
+  svg: any;
+
+  scales!: {
+    x: d3.ScaleLinear<number, number>;
+    y: d3.ScaleLinear<number, number>;
+  };
+
+  axisCall: {
+    x: d3.Axis<d3.NumberValue>;
+    y: d3.Axis<d3.NumberValue>;
+  };
+
+  pathCall: d3.Line<LcmsMultiChartPoint> | null;
+
+  tip: D3Tip | null;
+
+  factor: number;
+
+  currentExtent: AnyRecord | null;
+
+  shouldUpdate: AnyRecord;
+
+  layout: string;
+
+  xOnlyBrush?: boolean;
+
+  isFirefox: boolean;
+
+  constructor(props: LcmsMultiFocusProps) {
     const {
       W, H, clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct, ticEntities, graphIndex, uiSt,
     } = props;
@@ -92,13 +204,13 @@ class MultiFocus {
     this.isFirefox = typeof InstallTrigger !== 'undefined';
   }
 
-  colorForPolarity = (polarity) => {
+  colorForPolarity = (polarity: string): string => {
     if (polarity === 'negative') return '#2980b9';
     if (polarity === 'neutral') return '#2980b9';
     return '#d35400';
   };
 
-  getTicLegendEntries = (ticEntities, hplcMsSt) => {
+  getTicLegendEntries = (ticEntities: AnyRecord[], hplcMsSt?: AnyRecord) => {
     const available = hplcMsSt?.tic?.available;
     const selected = hplcMsSt?.tic?.polarity;
     const baseEntries = [
@@ -107,14 +219,14 @@ class MultiFocus {
       { key: 'neutral', label: LIST_TIC_POLARITY_LABEL.neutral },
     ];
 
-    let entries = [];
+    let entries: Array<{ key: string; label: string }> = [];
     if (available && typeof available === 'object') {
       const filtered = baseEntries.filter((entry) => available[entry.key]);
       if (filtered.length > 0) entries = filtered;
     }
 
     if (entries.length === 0 && Array.isArray(ticEntities)) {
-      const found = new Set();
+      const found = new Set<string>();
       ticEntities.forEach((entry) => {
         const { polarity } = getLcMsInfo(entry);
         if (polarity) found.add(polarity);
@@ -133,7 +245,7 @@ class MultiFocus {
     }));
   };
 
-  drawTicLegend = (ticEntities, hplcMsSt) => {
+  drawTicLegend = (ticEntities: AnyRecord[], hplcMsSt?: AnyRecord): void => {
     if (!this.root) return;
     this.root.selectAll('.tic-legend').remove();
 
@@ -177,7 +289,7 @@ class MultiFocus {
     });
   };
 
-  getShouldUpdate() {
+  getShouldUpdate(): void {
     const {
       prevXt, prevYt, prevLySt,
       prevTePt, prevData,
@@ -185,7 +297,7 @@ class MultiFocus {
     const { xt, yt } = TfRescale(this);
     const sameXY = xt(1.1) === prevXt && prevYt === yt(1.1);
     const sameLySt = prevLySt === this.layout;
-    const sameTePt = prevTePt === this.tTrEndPts.length;
+    const sameTePt = prevTePt === (this.tTrEndPts || []).length;
     const sameData = prevData === this.data.length;
     this.shouldUpdate = Object.assign(
       {},
@@ -197,11 +309,11 @@ class MultiFocus {
     );
   }
 
-  resetShouldUpdate() {
+  resetShouldUpdate(): void {
     const { xt, yt } = TfRescale(this);
     const prevXt = xt(1.1);
     const prevYt = yt(1.1);
-    const prevTePt = this.tTrEndPts.length;
+    const prevTePt = (this.tTrEndPts || []).length;
     const prevData = this.data.length;
     const prevLySt = this.layout;
     this.shouldUpdate = Object.assign(
@@ -214,19 +326,19 @@ class MultiFocus {
     );
   }
 
-  setTip() {
+  setTip(): void {
     this.tip = InitTip();
     this.root.call(this.tip);
   }
 
-  setDataParams(tTrEndPts, layout, jcampIdx = 0) {
+  setDataParams(tTrEndPts: LcmsMultiChartPoint[], layout?: string, jcampIdx = 0): void {
     this.data = [];
     this.otherLineData = [];
     const ticEntities = Array.isArray(this.ticEntities) ? this.ticEntities : [];
     ticEntities.forEach((entry, idx) => {
       const { topic, feature } = entry;
       const { polarity = 'neutral' } = getLcMsInfo(entry);
-      const fixedColor = this.colorForPolarity(polarity);
+      const fixedColor = this.colorForPolarity(polarity || 'neutral');
       if (!feature || !topic) return;
       const currData = convertTopic(topic, layout, feature, 0);
       if (idx === jcampIdx) {
@@ -234,7 +346,7 @@ class MultiFocus {
         this.pathColor = fixedColor;
       } else {
         this.otherLineData.push({
-          data: currData, polarity, color: fixedColor, idx,
+          data: currData, polarity: polarity || 'neutral', color: fixedColor, idx,
         });
       }
     });
@@ -247,17 +359,17 @@ class MultiFocus {
     this.xOnlyBrush = this.layout === LIST_LAYOUT.LC_MS;
   }
 
-  updatePathCall(xt, yt) {
-    this.pathCall = d3.line()
+  updatePathCall(xt: d3.ScaleLinear<number, number>, yt: d3.ScaleLinear<number, number>): void {
+    this.pathCall = d3.line<LcmsMultiChartPoint>()
       .x((d) => xt(d.x))
       .y((d) => yt(d.y));
   }
 
-  setConfig(sweepExtentSt) {
+  setConfig(sweepExtentSt?: AnyRecord): void {
     // Domain Calculate
     let { xExtent, yExtent } = sweepExtentSt || { xExtent: false, yExtent: false };
 
-    let allData = null;
+    let allData: LcmsMultiChartPoint[] = [];
     if (!xExtent || !yExtent) {
       allData = [...this.data];
       if (this.otherLineData) {
@@ -287,27 +399,28 @@ class MultiFocus {
     this.currentExtent = { xExtent, yExtent };
   }
 
-  drawLine() {
+  drawLine(): void {
     if (!this.path) return;
 
     const { xt, yt } = TfRescale(this);
     this.updatePathCall(xt, yt);
-    this.path.attr('d', this.pathCall(this.data));
+    this.path.attr('d', this.pathCall!(this.data));
     this.path.style('stroke', this.pathColor);
     if (this.layout === LIST_LAYOUT.AIF) {
       this.path.attr('marker-mid', 'url(#arrow-left)');
     }
   }
 
-  drawOtherLines(layout) {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  drawOtherLines(layout?: string): null {
     d3.selectAll('.line-clip-compare').remove();
     if (!this.otherLineData) return null;
     const { xt, yt } = TfRescale(this);
     this.updatePathCall(xt, yt);
     this.otherLineData.forEach((entry, idx) => {
       const { data, color: pathColor } = entry;
-      const path = MountComparePath(this, pathColor, idx, 0.4);
-      path.attr('d', this.pathCall(data));
+      const path = MountComparePath(this, pathColor, String(idx), 0.4);
+      path.attr('d', this.pathCall!(data));
       if (this.layout === LIST_LAYOUT.AIF && this.isShowAllCurves === true) {
         path.attr('marker-mid', 'url(#arrow-left)');
       }
@@ -315,12 +428,12 @@ class MultiFocus {
     return null;
   }
 
-  drawGrid() {
+  drawGrid(): void {
     const { sameXY } = this.shouldUpdate;
     if (sameXY || !this.grid || !this.axisCall) return;
     if (this.grid.x && this.axisCall.x) {
       this.grid.x.call(this.axisCall.x
-        .tickSize(-this.h, 0, 0))
+        .tickSize(-this.h))
         .selectAll('line')
         .attr('stroke', '#ddd')
         .attr('stroke-opacity', 0.6)
@@ -328,7 +441,7 @@ class MultiFocus {
     }
     if (this.grid.y && this.axisCall.y) {
       this.grid.y.call(this.axisCall.y
-        .tickSize(-this.w, 0, 0))
+        .tickSize(-this.w))
         .selectAll('line')
         .attr('stroke', '#ddd')
         .attr('stroke-opacity', 0.6)
@@ -336,7 +449,7 @@ class MultiFocus {
     }
   }
 
-  drawPageMarker(hplcMsSt) {
+  drawPageMarker(hplcMsSt?: AnyRecord): void {
     if (!this.root) return;
     const currentPageValue = hplcMsSt?.tic?.currentPageValue;
     const hasValue = Number.isFinite(currentPageValue);
@@ -359,7 +472,7 @@ class MultiFocus {
       .attr('y2', this.h);
   }
 
-  onClickTarget(event, data) {
+  onClickTarget(event: any, data: AnyRecord): void {
     event.stopPropagation();
     event.preventDefault();
     const onPeak = true;
@@ -373,7 +486,7 @@ class MultiFocus {
     tTrEndPts,
     layoutSt,
     sweepExtentSt, isUiNoBrushSt,
-  }) {
+  }: LcmsMultiFocusRenderParams): void {
     this.svg = d3.select(this.rootKlass).select(this.brushClass);
     MountMainFrame(this, 'focus');
     MountClip(this);
@@ -415,7 +528,7 @@ class MultiFocus {
     ticEntities,
     hplcMsSt,
     sweepExtentSt, isUiNoBrushSt, uiSt,
-  }) {
+  }: LcmsMultiFocusRenderParams): void {
     this.svg = d3.select(this.rootKlass).select(this.brushClass);
     this.root = d3.select(this.rootKlass).selectAll('.focus-main');
     this.scales = InitScale(this, false);

@@ -1,13 +1,15 @@
 import { put, takeEvery, select } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 
 import { EDITPEAK, SHIFT } from '../constants/action_type';
 import { FromManualToOffset, VirtalPts } from '../helpers/shift';
 import { LIST_SHIFT_1H } from '../constants/list_shift';
+import type { AnyRecord, AppAction, RootState } from '../types/index';
 
-const getShift = (state) => state.shift;
-const getEditPeak = (state) => state.editPeak.present;
+const getShift = (state: RootState): AnyRecord => state.shift;
+const getEditPeak = (state: RootState): AnyRecord => state.editPeak.present;
 
-function* addVirtualFactor(action) {
+function* addVirtualFactor(action: AppAction): Generator<unknown, void, any> {
   const originShift = yield select(getShift);
   const origEPeak = yield select(getEditPeak);
   const { payload } = action;
@@ -52,7 +54,7 @@ function* addVirtualFactor(action) {
   });
 }
 
-const editPeakSagas = [
+const editPeakSagas: ForkEffect[] = [
   takeEvery(SHIFT.SET_REF, addVirtualFactor),
   takeEvery(SHIFT.SET_PEAK, addVirtualFactor),
 ];

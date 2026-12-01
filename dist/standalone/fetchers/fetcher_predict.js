@@ -13,7 +13,7 @@ const getParamsNmr = ({
   const jsonPeaks = JSON.stringify(peaks);
   const jsonShift = JSON.stringify(shift);
   const data = new FormData();
-  data.append('molfile', molfile);
+  data.append('molfile', molfile instanceof Blob ? molfile : String(molfile));
   data.append('layout', layout);
   data.append('peaks', jsonPeaks);
   data.append('shift', jsonShift);
@@ -28,8 +28,8 @@ const getParamsIr = ({
   spectrum
 }) => {
   const data = new FormData();
-  data.append('molfile', molfile);
-  data.append('spectrum', spectrum);
+  data.append('molfile', molfile instanceof Blob ? molfile : String(molfile));
+  data.append('spectrum', spectrum instanceof Blob ? spectrum : String(spectrum));
   const url = '/api/v1/chemspectra/predict/infrared';
   return {
     url,

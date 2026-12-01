@@ -1,7 +1,8 @@
 import Format from './format';
 import { getLcMsInfo } from './extractEntityLCMS';
+import type { AnyRecord } from '../types/index';
 
-const getScanIdx = (entity, scanState) => {
+const getScanIdx = (entity?: AnyRecord | null, scanState?: AnyRecord | null): number => {
   const { target, isAuto } = scanState || {};
   const { features = {}, spectra = [] } = entity || {};
   const defaultFeature = features.editPeak || features.autoPeak || features[0] || {};
@@ -15,7 +16,17 @@ const getScanIdx = (entity, scanState) => {
   return Math.max(idx - 1, 0);
 };
 
-const extractSharedParams = (entity, thresholdState, scanIdx = 0) => {
+const extractSharedParams = (
+  entity?: AnyRecord | null,
+  thresholdState?: AnyRecord | null,
+  scanIdx = 0,
+): {
+  spectra: AnyRecord[];
+  feature: AnyRecord;
+  hasEdit: boolean;
+  integration: AnyRecord | undefined;
+  multiplicity: AnyRecord | undefined;
+} => {
   const { spectra = [], features = {}, layout } = entity || {};
   // Viewers dispatch this feature as RESETALL's payload, which sets the layout from
   // operation.layout -- so an entity with no peak feature yet must still carry its
@@ -32,13 +43,16 @@ const extractSharedParams = (entity, thresholdState, scanIdx = 0) => {
   };
 };
 
-const extractLcmsParams = (entity) => {
+const extractLcmsParams = (entity: AnyRecord): {
+  topic: { x: number[]; y: number[] };
+  feature: AnyRecord;
+} => {
   const { features, layout } = entity;
-  let topicX = [];
-  let topicY = [];
+  let topicX: number[] = [];
+  let topicY: number[] = [];
   const entityInfo = getLcMsInfo(entity);
 
-  let featuresArray = [];
+  let featuresArray: AnyRecord[] = [];
   if (Array.isArray(features)) {
     featuresArray = features;
   } else if (features && typeof features === 'object') {
@@ -73,7 +87,12 @@ const extractLcmsParams = (entity) => {
   };
 };
 
-const extractMsParams = (entity, thresholdState, scanState, forceLcms = false) => {
+const extractMsParams = (
+  entity: AnyRecord,
+  thresholdState?: AnyRecord | null,
+  scanState?: AnyRecord | null,
+  forceLcms = false,
+): AnyRecord => {
   const { layout } = entity;
   if (Format.isMsLayout(layout) && !forceLcms) {
     const scanIdx = getScanIdx(entity, scanState);
@@ -88,7 +107,10 @@ const extractMsParams = (entity, thresholdState, scanState, forceLcms = false) =
   };
 };
 
-const extractNonMsParams = (entity, thresholdState) => {
+const extractNonMsParams = (
+  entity: AnyRecord,
+  thresholdState?: AnyRecord | null,
+): AnyRecord => {
   const scanIdx = 0;
   const {
     spectra, feature, hasEdit, integration, multiplicity,
@@ -99,7 +121,12 @@ const extractNonMsParams = (entity, thresholdState) => {
   };
 };
 
-const extractParams = (entity, thresholdState, scanState, options = {}) => {
+const extractParams = (
+  entity: AnyRecord,
+  thresholdState?: AnyRecord | null,
+  scanState?: AnyRecord | null,
+  options: { forceLcms?: boolean } = {},
+): AnyRecord => {
   const { forceLcms = false } = options;
   const shouldUseLcmsPath = forceLcms || Format.isLCMsLayout(entity.layout);
   return (Format.isMsLayout(entity.layout) || shouldUseLcmsPath)

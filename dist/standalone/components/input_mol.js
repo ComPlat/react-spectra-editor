@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _reactDropzone = _interopRequireDefault(require("react-dropzone"));
@@ -37,7 +36,7 @@ const showByMolfile = molSt => {
     mass
   } = molSt;
   if (src) {
-    const txtMass = parseFloat(mass).toFixed(2);
+    const txtMass = parseFloat(String(mass)).toFixed(2);
     return `${src.name} (${txtMass} g/mol)`;
   }
   return msgDefault;
@@ -57,9 +56,8 @@ function InputMol({
   const onDrop = mols => addMolInitAct({
     mol: mols[0]
   });
-  const desc = showByMolfile(molSt, classes);
+  const desc = showByMolfile(molSt);
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactDropzone.default, {
-    className: "dropbox",
     onDrop: onDrop,
     children: ({
       getRootProps,
@@ -73,17 +71,10 @@ function InputMol({
     })
   });
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   molSt: state.mol
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   addMolInitAct: _action_mol.addMolInit
 }, dispatch);
-InputMol.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  molSt: _propTypes.default.object.isRequired,
-  addMolInitAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InputMol));

@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireWildcard(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -20,7 +19,7 @@ var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
 /* eslint-disable react/function-component-definition, function-paren-newline,
-react/require-default-props, react/no-unused-prop-types */
+react/no-unused-prop-types */
 
 const styles = () => ({
   panelSummary: {
@@ -80,7 +79,7 @@ const renderCurveItem = (classes, item, curveIdx, onChange) => /*#__PURE__*/(0, 
 const GraphSelectionPanel = ({
   classes,
   curveSt,
-  entityFileNames,
+  entityFileNames = [],
   subLayoutsInfo,
   layoutSt,
   selectCurveAct,
@@ -94,7 +93,7 @@ const GraphSelectionPanel = ({
   }
   const subLayoutKey = subLayoutValues.join('|');
   const [selectedSubLayout, setSelectedSublayout] = (0, _react.useState)(subLayoutValues[0]);
-  const resolvedSelectedSubLayout = subLayoutValues.includes(selectedSubLayout) ? selectedSubLayout : subLayoutValues[0] || false;
+  const resolvedSelectedSubLayout = selectedSubLayout && subLayoutValues.includes(selectedSubLayout) ? selectedSubLayout : subLayoutValues[0] || false;
   (0, _react.useEffect)(() => {
     setSelectedSublayout(subLayoutValues[0]);
   }, [subLayoutKey]);
@@ -112,7 +111,7 @@ const GraphSelectionPanel = ({
   const onChange = idx => {
     selectCurveAct(idx);
   };
-  const onChangeTabSubLayout = (event, newValue) => {
+  const onChangeTabSubLayout = (_event, newValue) => {
     setSelectedSublayout(newValue);
   };
   const onChangeSwitch = event => {
@@ -120,7 +119,7 @@ const GraphSelectionPanel = ({
   };
   let itemsSubLayout = [];
   if (selectedSubLayout && subLayoutValues.length > 1) {
-    const subLayout = subLayoutsInfo?.[resolvedSelectedSubLayout];
+    const subLayout = resolvedSelectedSubLayout ? subLayoutsInfo?.[resolvedSelectedSubLayout] : undefined;
     try {
       itemsSubLayout = Array.isArray(subLayout) ? subLayout.map((spectra, idx) => {
         const spectraIdx = spectra.curveIdx;
@@ -130,7 +129,7 @@ const GraphSelectionPanel = ({
         return {
           name: `${idx + 1}.`,
           idx: spectraIdx,
-          color,
+          color: color,
           label: (0, _curve_name.default)(spectra, spectraIdx, entityFileNames)
         };
       }) : [];
@@ -145,7 +144,7 @@ const GraphSelectionPanel = ({
     return {
       name: `${idx + 1}.`,
       idx,
-      color,
+      color: color,
       label: (0, _curve_name.default)(spectra, idx, entityFileNames)
     };
   });
@@ -174,7 +173,7 @@ const GraphSelectionPanel = ({
       })
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.Divider, {}), layoutSt === _list_layout.LIST_LAYOUT.AIF ? /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.FormControlLabel, {
       control: /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.Switch, {
-        checked: isShowAllCurve,
+        checked: Boolean(isShowAllCurve),
         onChange: onChangeSwitch
       }),
       label: "Show all curves"
@@ -213,9 +212,7 @@ const GraphSelectionPanel = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   curveSt: state.curve
 });
@@ -223,19 +220,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   selectCurveAct: _curve.selectCurve,
   toggleShowAllCurveAct: _curve.toggleShowAllCurves
 }, dispatch);
-GraphSelectionPanel.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  expand: _propTypes.default.bool,
-  layoutSt: _propTypes.default.string.isRequired,
-  onExapnd: _propTypes.default.func,
-  onExpand: _propTypes.default.func,
-  curveSt: _propTypes.default.object.isRequired,
-  selectCurveAct: _propTypes.default.func.isRequired,
-  entityFileNames: _propTypes.default.array,
-  subLayoutsInfo: _propTypes.default.object,
-  toggleShowAllCurveAct: _propTypes.default.func.isRequired
-};
-GraphSelectionPanel.defaultProps = {
-  entityFileNames: []
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(GraphSelectionPanel));

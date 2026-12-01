@@ -1,7 +1,27 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { META } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface MetaPeaks {
+  intervalL: number | null;
+  intervalR: number | null;
+  observeFrequency: number | null;
+  deltaX: number | null;
+  [key: string]: any;
+}
+
+export interface DscMetaData {
+  meltingPoint: number | null;
+  tg: number | null;
+  [key: string]: any;
+}
+
+export interface MetaState extends AnyRecord {
+  peaks: MetaPeaks;
+  dscMetaData: DscMetaData;
+}
+
+const initialState: MetaState = {
   peaks: {
     intervalL: null,
     intervalR: null,
@@ -14,12 +34,12 @@ const initialState = {
   },
 };
 
-const updateMetaData = (state, action) => {
+const updateMetaData = (state: MetaState, action: AppAction): MetaState => {
   const { dscMetaData } = action.payload;
   return Object.assign({}, state, { dscMetaData });
 };
 
-const metaReducer = (state = initialState, action) => {
+const metaReducer = (state: MetaState = initialState, action: AppAction): MetaState => {
   switch (action.type) {
     case META.UPDATE_PEAKS_RDC:
       return Object.assign({}, state, action.payload);

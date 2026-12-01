@@ -1,10 +1,24 @@
 import { put } from 'redux-saga/effects';
 
 import { UI, HPLC_MS } from '../constants/action_type';
+import type { AnyRecord } from '../types/index';
 
-export function* lcmsHandleSelectZoomIn({ payload, zoom }) {
+export interface LcmsZoomInParams {
+  payload: AnyRecord;
+  zoom: AnyRecord;
+}
+
+export interface LcmsUvvisActionParams {
+  uvvis: AnyRecord;
+  payload: AnyRecord;
+}
+
+export function* lcmsHandleSelectZoomIn({
+  payload,
+  zoom,
+}: LcmsZoomInParams): Generator<unknown, void, any> {
   const { graphIndex } = zoom;
-  let lcmsSyncX;
+  let lcmsSyncX: number | undefined;
   if ((graphIndex === 0 || graphIndex === 1) && payload?.xExtent) {
     lcmsSyncX = graphIndex === 0 ? 1 : 0;
   }
@@ -18,7 +32,7 @@ export function* lcmsHandleSelectZoomIn({ payload, zoom }) {
   });
 }
 
-export function* lcmsHandleSelectZoomReset() {
+export function* lcmsHandleSelectZoomReset(): Generator<unknown, void, any> {
   yield put({
     type: UI.SWEEP.SELECT_ZOOMRESET,
     payload: { graphIndex: 0 },
@@ -29,7 +43,10 @@ export function* lcmsHandleSelectZoomReset() {
   });
 }
 
-export function* lcmsHandleIntegrationAdd({ uvvis, payload }) {
+export function* lcmsHandleIntegrationAdd({
+  uvvis,
+  payload,
+}: LcmsUvvisActionParams): Generator<unknown, void, any> {
   yield put({
     type: HPLC_MS.UPDATE_HPLCMS_INTEGRATIONS,
     payload: {
@@ -39,7 +56,10 @@ export function* lcmsHandleIntegrationAdd({ uvvis, payload }) {
   });
 }
 
-export function* lcmsHandlePeakDelete({ uvvis, payload }) {
+export function* lcmsHandlePeakDelete({
+  uvvis,
+  payload,
+}: LcmsUvvisActionParams): Generator<unknown, void, any> {
   yield put({
     type: HPLC_MS.REMOVE_HPLCMS_PEAK,
     payload: {
@@ -49,7 +69,10 @@ export function* lcmsHandlePeakDelete({ uvvis, payload }) {
   });
 }
 
-export function* lcmsHandleIntegrationRm({ uvvis, payload }) {
+export function* lcmsHandleIntegrationRm({
+  uvvis,
+  payload,
+}: LcmsUvvisActionParams): Generator<unknown, void, any> {
   yield put({
     type: HPLC_MS.UPDATE_HPLCMS_INTEGRATIONS,
     payload: {

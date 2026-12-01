@@ -8,6 +8,7 @@ import configureStore from 'redux-mock-store';
 import NmrViewer from '../../../../components/forecast/nmr_viewer';
 import IrViewer from '../../../../components/forecast/ir_viewer';
 import ForecastViewer from '../../../../components/forecast_viewer';
+import type { AnyRecord } from '../../../../types/index';
 
 vi.mock('../../../../components/d3_line/index', () => ({
   default: function MockD3Line() {
@@ -15,19 +16,23 @@ vi.mock('../../../../components/d3_line/index', () => ({
   },
 }));
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 
 // FORECAST.INIT_STATUS stores the host's forecast as is, so the analysis viewers
 // see whatever predictions the host has: none yet (`null`), an outline without
 // output, or an output without results.
-const incomplete = [
+const incomplete: Array<[string, AnyRecord | null]> = [
   ['no predictions', null],
   ['an outline without output', { outline: { code: 200 } }],
   ['an output without results', { outline: { code: 200 }, output: { result: [] } }],
 ];
 
 describe('analysis viewers with incomplete predictions', () => {
-  [['NmrViewer', NmrViewer], ['IrViewer', IrViewer]].forEach(([name, Viewer]: [string, any]) => {
+  const viewers: Array<[string, React.ComponentType<any>]> = [
+    ['NmrViewer', NmrViewer],
+    ['IrViewer', IrViewer],
+  ];
+  viewers.forEach(([name, Viewer]) => {
     incomplete.forEach(([label, predictions]) => {
       it(`${name} renders with ${label}`, () => {
         const store = mockStore({ forecast: { predictions }, curve: { curveIdx: 0 } });

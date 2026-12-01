@@ -15,7 +15,7 @@ const persistLcmsUvvisWavelength = (datasetKey, wavelength) => {
     if (datasetKey != null) {
       sessionStorage.setItem(`${LC_WL_STORAGE_PREFIX}${datasetKey}`, normalized);
     }
-  } catch (_e) {
+  } catch {
     /* sessionStorage may be unavailable */
   }
 };
@@ -27,7 +27,7 @@ const readPersistedLcmsUvvisWavelength = datasetKey => {
     if (raw == null || raw === '') return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : raw;
-  } catch (e) {
+  } catch {
     return null;
   }
 };
@@ -38,7 +38,7 @@ const readPersistedLastLcmsUvvisWavelength = () => {
     if (raw == null || raw === '') return null;
     const n = Number(raw);
     return Number.isFinite(n) ? n : raw;
-  } catch (e) {
+  } catch {
     return null;
   }
 };
@@ -57,7 +57,7 @@ const persistLcmsTicHints = (datasetKey, partial) => {
       ...cur,
       ...partial
     }));
-  } catch (_e) {
+  } catch {
     /* sessionStorage may be unavailable */
   }
 };
@@ -67,7 +67,7 @@ const readPersistedLcmsTicHints = datasetKey => {
   try {
     const raw = sessionStorage.getItem(`${LC_TIC_STORAGE_PREFIX}${datasetKey}`);
     return raw ? JSON.parse(raw) : {};
-  } catch (e) {
+  } catch {
     return {};
   }
 };

@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _Troubleshoot = _interopRequireDefault(require("@mui/icons-material/Troubleshoot"));
 var _ui = require("../../actions/ui");
@@ -65,19 +64,10 @@ const PeakGroup = ({
     })
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isSelectingGroupSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setUiSweepTypeAct: _ui.setUiSweepType
 }, dispatch);
-PeakGroup.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  isSelectingGroupSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  graphIndex: _propTypes.default.number.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(PeakGroup);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(PeakGroup));

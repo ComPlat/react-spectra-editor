@@ -1,14 +1,16 @@
-/* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
+/* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition,
+react/no-unused-prop-types, react/static-property-placement */
 import React from 'react';
 import * as d3 from 'd3';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
-import PropTypes from 'prop-types';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
 import {
   Select, MenuItem, FormControl, InputLabel,
   Tooltip, CircularProgress,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material';
 import ZoomInOutlinedIcon from '@mui/icons-material/ZoomInOutlined';
 import FindReplaceOutlinedIcon from '@mui/icons-material/FindReplaceOutlined';
 import UndoIcon from '@mui/icons-material/Undo';
@@ -47,6 +49,9 @@ import Integration from '../cmd_bar/04_integration';
 import Peak from '../cmd_bar/03_peak';
 import { getLcMsInfo } from '../../helpers/extractEntityLCMS';
 import ContainerSize from '../../helpers/container_size';
+import type { Size } from '../../helpers/container_size';
+import type { Point2D } from '../../helpers/converter';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 // Fallback viewBox, used only until the panes can be measured (and in jsdom, where
 // clientWidth/clientHeight are 0).
@@ -58,6 +63,11 @@ const H = Math.round(window.innerHeight * 0.90 * 0.8 / 3); // ROI
 const MIN_PANE_W = 240;
 const MIN_PANE_H = 96;
 
+export interface XExtent {
+  xL: number;
+  xU: number;
+}
+
 // Each chart svg carries `preserveAspectRatio="xMinYMin meet"`, so it is the viewBox
 // aspect - not the container - that decides how much of the pane the drawing fills. With
 // a viewBox derived once from `window.innerWidth` at module load, a pane proportionally
@@ -68,14 +78,14 @@ const MIN_PANE_H = 96;
 // Each pane is sized by its own ContainerSize (as d3_line/d3_rect are), so a pane whose
 // height is not bounded by the host takes it from its width instead of reading back the
 // height of its own previous draw -- which grew without end on every resize.
-const clampPaneSize = ({ width, height }) => ({
+const clampPaneSize = ({ width, height }: Size): Size => ({
   width: Math.max(Math.round(width), MIN_PANE_W),
   height: Math.max(Math.round(height), MIN_PANE_H),
 });
 
-export const toSeed = (xValues = [], yValues = []) => {
+export const toSeed = (xValues: number[] = [], yValues: number[] = []): Point2D[] => {
   const maxLength = Math.min(xValues.length, yValues.length);
-  const seed = new Array(maxLength);
+  const seed: Point2D[] = new Array(maxLength);
   for (let index = 0; index < maxLength; index += 1) {
     seed[index] = { x: xValues[index], y: yValues[index] };
   }
@@ -88,7 +98,10 @@ export const toSeed = (xValues = [], yValues = []) => {
 // accumulator forever (every comparison against NaN is false) and pin both
 // panes to a NaN domain that the seed guard then refuses to recompute.
 // convertTopic emits exactly that whenever topic.y outruns topic.x.
-const widenExtent = ([xL, xU], [nextL, nextU]) => (
+const widenExtent = (
+  [xL, xU]: [number | null, number | null],
+  [nextL, nextU]: [number | undefined, number | undefined],
+): [number | null, number | null] => (
   (nextL === undefined || nextU === undefined)
     ? [xL, xU]
     : [
@@ -101,8 +114,12 @@ const widenExtent = ([xL, xU], [nextL, nextU]) => (
 // convertTopic so an entity that MultiFocus itself would skip (no feature)
 // can't still widen the seeded union — the two panes would otherwise
 // disagree by construction.
-const foldTicXExtent = (layoutSt, ticEntities, extent) => (
-  (ticEntities || []).reduce((acc, entity) => {
+const foldTicXExtent = (
+  layoutSt: string,
+  ticEntities: AnyRecord[] | null | undefined,
+  extent: [number | null, number | null],
+): [number | null, number | null] => (
+  (ticEntities || []).reduce<[number | null, number | null]>((acc, entity) => {
     const { topic, feature } = entity || {};
     if (!feature || !topic) return acc;
     return widenExtent(acc, d3.extent(convertTopic(topic, layoutSt, feature, 0), (d) => d.x));
@@ -116,30 +133,43 @@ const foldTicXExtent = (layoutSt, ticEntities, extent) => (
 // sweepExtent[0]/[1] on that same value, the same path a real zoom uses.
 // Returns null when either side has no data yet, so callers don't commit a
 // partial union that would otherwise get stuck once seeded.
-export const computeLcmsUnionXExtent = (layoutSt, uvvisSeed = [], ticEntities = []) => {
+export const computeLcmsUnionXExtent = (
+  layoutSt: string,
+  uvvisSeed: Point2D[] = [],
+  ticEntities: AnyRecord[] = [],
+): XExtent | null => {
   if (uvvisSeed.length === 0) return null;
   const [uvvisXL, uvvisXU] = widenExtent([null, null], d3.extent(uvvisSeed, (d) => d.x));
-  if (uvvisXL === null) return null;
+  if (uvvisXL === null || uvvisXU === null) return null;
   const [ticXL, ticXU] = foldTicXExtent(layoutSt, ticEntities, [null, null]);
-  if (ticXL === null) return null;
+  if (ticXL === null || ticXU === null) return null;
   return { xL: Math.min(uvvisXL, ticXL), xU: Math.max(uvvisXU, ticXU) };
 };
 
 // computeLcmsUnionXExtent is a pure fold over the same underlying data each
 // render, so re-deriving an unchanged union yields bit-identical xL/xU —
 // plain equality is enough to tell "nothing changed" from "the data moved".
-export const sameXExtent = (a, b) => (
+export const sameXExtent = (
+  a: XExtent | null | undefined,
+  b: XExtent | null | undefined,
+): boolean => (
   !!a && !!b && a.xL === b.xL && a.xU === b.xU
 );
 
 // When maybeSeedUnionXExtent just dispatched a new union, use it directly for
 // this render's sweepExtentSt instead of the still-stale (pre-dispatch) entry
 // — see maybeSeedUnionXExtent's own comment for why.
-const withSeededExtent = (entry, seededXExtent) => (
+const withSeededExtent = (
+  entry: AnyRecord | undefined,
+  seededXExtent: XExtent | null,
+): AnyRecord | undefined => (
   seededXExtent ? { xExtent: seededXExtent, yExtent: false } : entry
 );
 
-export const isLcmsMsPageLoading = (mzEntities = [], hplcMsSt = {}) => {
+export const isLcmsMsPageLoading = (
+  mzEntities: AnyRecord[] = [],
+  hplcMsSt: AnyRecord = {},
+): boolean => {
   const currentPageValue = hplcMsSt?.tic?.currentPageValue;
   if (!Number.isFinite(currentPageValue)) return false;
 
@@ -150,7 +180,7 @@ export const isLcmsMsPageLoading = (mzEntities = [], hplcMsSt = {}) => {
   if (!pickEntity) return true;
 
   const { features } = extractParams(pickEntity, null, null);
-  let featuresArr = [];
+  let featuresArr: AnyRecord[] = [];
   if (Array.isArray(features)) {
     featuresArr = features;
   } else if (features && typeof features === 'object') {
@@ -160,7 +190,7 @@ export const isLcmsMsPageLoading = (mzEntities = [], hplcMsSt = {}) => {
 
   const pageValues = featuresArr
     .map((feature) => parsePageValue(feature))
-    .filter((value) => Number.isFinite(value));
+    .filter((value): value is number => Number.isFinite(value));
   if (pageValues.length === 0) return true;
 
   return !pageValues.some((value) => Math.abs(value - currentPageValue) < 1e-5);
@@ -261,7 +291,12 @@ const styles = () => (
   )
 );
 
-const zoomView = (classes, graphIndex, uiSt, zoomInAct) => {
+const zoomView = (
+  classes: Record<string, string>,
+  graphIndex: number,
+  uiSt: AnyRecord,
+  zoomInAct: typeof setUiSweepType,
+): React.ReactElement => {
   const onSweepZoomIn = () => {
     const payload = {
       graphIndex,
@@ -319,17 +354,25 @@ const zoomView = (classes, graphIndex, uiSt, zoomInAct) => {
   );
 };
 
-const wavelengthSelect = (classes, hplcMsSt, updateWavelengthAct) => (
+const wavelengthSelect = (
+  classes: Record<string, string>,
+  hplcMsSt: AnyRecord,
+  updateWavelengthAct: (event: SelectChangeEvent<any>) => void,
+): React.ReactElement => (
   renderWavelengthSelect(classes, hplcMsSt, updateWavelengthAct)
 );
 
-const countAvailableTicPolarities = (hplcMsSt) => {
+const countAvailableTicPolarities = (hplcMsSt?: AnyRecord | null): number => {
   const a = hplcMsSt?.tic?.available;
   if (!a || typeof a !== 'object') return 0;
   return ['positive', 'negative', 'neutral'].filter((k) => a[k]).length;
 };
 
-const ticSelect = (classes, hplcMsSt, handleTicChanged) => {
+const ticSelect = (
+  classes: Record<string, string>,
+  hplcMsSt: AnyRecord,
+  handleTicChanged: (event: SelectChangeEvent<any>) => void,
+): React.ReactElement | null => {
   const { tic = {} } = hplcMsSt || {};
   const { polarity, available } = tic;
   const listTIC = [
@@ -350,7 +393,7 @@ const ticSelect = (classes, hplcMsSt, handleTicChanged) => {
     </MenuItem>
   ));
 
-  const onTicChange = (event) => {
+  const onTicChange = (event: SelectChangeEvent<any>) => {
     handleTicChanged(event);
   };
   const optionValues = listOptions.map((d) => d.value);
@@ -377,20 +420,105 @@ const ticSelect = (classes, hplcMsSt, handleTicChanged) => {
     </FormControl>
   );
 };
-class ViewerLineRect extends React.Component {
-  constructor(props) {
+
+export interface ViewerLineRectOwnProps extends WithStylesProps {
+  ticEntities: AnyRecord[];
+  uvvisEntities: AnyRecord[];
+  mzEntities: AnyRecord[];
+  topic?: AnyRecord;
+  xLabel?: string;
+  yLabel?: string;
+  jcampIdx?: number;
+  hplcMsSt?: AnyRecord;
+  feature?: AnyRecord;
+  isHidden?: boolean;
+  omitUvvisToolbarRow?: boolean;
+  onLcmsPageRequest?: ((...args: any[]) => any) | null;
+}
+
+interface ViewerLineRectStateProps {
+  curveSt: AnyRecord;
+  tTrEndPts: Point2D[];
+  isUiAddIntgSt: boolean;
+  isUiNoBrushSt: boolean;
+  uiSt: AnyRecord;
+  layoutSt: string;
+  hplcMsSt: AnyRecord;
+  editPeakSt: AnyRecord;
+  integrationSt: AnyRecord;
+  sweepExtentSt: AnyRecord;
+}
+
+interface ViewerLineRectDispatchProps {
+  resetAllAct: typeof resetAll;
+  clickUiTargetAct: typeof clickUiTarget;
+  selectUiSweepAct: typeof selectUiSweep;
+  scrollUiWheelAct: typeof scrollUiWheel;
+  selectWavelengthAct: typeof selectWavelength;
+  updateTicAct: typeof changeTic;
+  selectCurveAct: typeof selectCurve;
+  zoomInAct: typeof setUiSweepType;
+  updateCurrentPageValueAct: typeof updateCurrentPageValue;
+  uvvisUndoAct: typeof uvvisUndo;
+  uvvisRedoAct: typeof uvvisRedo;
+  seedLcmsUnionExtentAct: typeof seedLcmsUnionExtent;
+}
+
+type ViewerLineRectProps = ViewerLineRectOwnProps
+  & ViewerLineRectStateProps
+  & ViewerLineRectDispatchProps;
+
+interface PaneSizes {
+  line: Size;
+  multi: Size;
+  rect: Size;
+}
+
+class ViewerLineRect extends React.Component<ViewerLineRectProps> {
+  static defaultProps: Partial<ViewerLineRectProps>;
+
+  rootKlassLine: string;
+
+  rootKlassMulti: string;
+
+  rootKlassRect: string;
+
+  lineRef: React.RefObject<HTMLDivElement>;
+
+  multiRef: React.RefObject<HTMLDivElement>;
+
+  rectRef: React.RefObject<HTMLDivElement>;
+
+  currentSizes: PaneSizes;
+
+  resizeFrame: number | null;
+
+  lineSize: ContainerSize;
+
+  multiSize: ContainerSize;
+
+  rectSize: ContainerSize;
+
+  lineFocus!: LineFocus;
+
+  multiFocus!: MultiFocus;
+
+  rectFocus!: RectFocus;
+
+  lastSeededXExtent: XExtent | null;
+
+  constructor(props: ViewerLineRectProps) {
     super(props);
 
     this.rootKlassLine = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
     this.rootKlassMulti = `.${LIST_ROOT_SVG_GRAPH.MULTI}`;
     this.rootKlassRect = `.${LIST_ROOT_SVG_GRAPH.RECT}`;
 
-    this.lineRef = React.createRef();
-    this.multiRef = React.createRef();
-    this.rectRef = React.createRef();
+    this.lineRef = React.createRef<HTMLDivElement>();
+    this.multiRef = React.createRef<HTMLDivElement>();
+    this.rectRef = React.createRef<HTMLDivElement>();
     // Kept in step with the focus objects below: whatever sizes they were built from are
     // the sizes the svg viewBoxes must use, so the two are set together and never drift.
-    this.currentSizes = null;
 
     this.handleResize = this.handleResize.bind(this);
     this.resizeFrame = null;
@@ -417,14 +545,14 @@ class ViewerLineRect extends React.Component {
     this.maybeSeedUnionXExtent = this.maybeSeedUnionXExtent.bind(this);
   }
 
-  componentDidMount() {
+  componentDidMount(): void {
     this.lineSize.observe();
     this.multiSize.observe();
     this.rectSize.observe();
     this.mountCharts(true);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ViewerLineRectProps): void {
     const {
       ticEntities, curveSt,
       tTrEndPts, layoutSt,
@@ -437,7 +565,7 @@ class ViewerLineRect extends React.Component {
     if (!Array.isArray(sweepExtent)) return;
 
     const uvvisViewFeature = this.extractUvvisView();
-    let uvvisSeed = [];
+    let uvvisSeed: Point2D[] = [];
     if (uvvisViewFeature?.data?.[0]) {
       const { x, y } = uvvisViewFeature.data[0];
       uvvisSeed = toSeed(x, y);
@@ -507,9 +635,10 @@ class ViewerLineRect extends React.Component {
     }
     const { polarity } = hplcMsSt.tic;
     const ticPolarityCount = countAvailableTicPolarities(hplcMsSt);
-    let ticLabel = null;
+    let ticLabel: string | null = null;
     if (ticPolarityCount > 1) {
-      ticLabel = LIST_TIC_POLARITY_LABEL[polarity] || LIST_TIC_POLARITY_LABEL.neutral;
+      ticLabel = (LIST_TIC_POLARITY_LABEL as Record<string, string>)[polarity]
+        || LIST_TIC_POLARITY_LABEL.neutral;
     }
     drawLabel(this.rootKlassMulti, ticLabel, 'Minutes', 'Intensity');
     drawDisplay(this.rootKlassMulti, isHidden);
@@ -559,7 +688,7 @@ class ViewerLineRect extends React.Component {
     }
   }
 
-  componentWillUnmount() {
+  componentWillUnmount(): void {
     if (this.resizeFrame != null) {
       window.cancelAnimationFrame(this.resizeFrame);
       this.resizeFrame = null;
@@ -578,7 +707,7 @@ class ViewerLineRect extends React.Component {
   // observers may still be delivering, which the browser reports as "ResizeObserver loop
   // completed with undelivered notifications". So always defer to the next frame, once
   // for however many panes reported.
-  handleResize() {
+  handleResize(): void {
     if (this.resizeFrame != null) return;
     this.resizeFrame = window.requestAnimationFrame(() => {
       this.resizeFrame = null;
@@ -589,17 +718,17 @@ class ViewerLineRect extends React.Component {
     });
   }
 
-  handleUvvisUndo() {
+  handleUvvisUndo(): void {
     const { uvvisUndoAct } = this.props;
     uvvisUndoAct();
   }
 
-  handleUvvisRedo() {
+  handleUvvisRedo(): void {
     const { uvvisRedoAct } = this.props;
     uvvisRedoAct();
   }
 
-  createFocuses(sizes) {
+  createFocuses(sizes: PaneSizes): void {
     const {
       clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct,
       ticEntities, uvvisEntities, uiSt,
@@ -632,12 +761,11 @@ class ViewerLineRect extends React.Component {
 
   // The whole draw sequence, re-run on a resize. Only the first run resets redux
   // (`shouldReset`); a resize must not discard the user's zoom, threshold or selection.
-  mountCharts(shouldReset = false) {
+  mountCharts(shouldReset = false): void {
     const {
       curveSt, feature, ticEntities, hplcMsSt,
       tTrEndPts, layoutSt,
       isUiAddIntgSt, isUiNoBrushSt,
-      integrationSt,
       isHidden,
       resetAllAct, uiSt,
       editPeakSt,
@@ -652,7 +780,7 @@ class ViewerLineRect extends React.Component {
     drawDestroy(this.rootKlassMulti);
     drawDestroy(this.rootKlassLine);
     drawDestroy(this.rootKlassRect);
-    const sizes = {
+    const sizes: PaneSizes = {
       line: clampPaneSize(this.lineSize.target(lineWidth)),
       multi: clampPaneSize(this.multiSize.target(multiWidth)),
       rect: clampPaneSize(this.rectSize.target(rectWidth)),
@@ -667,7 +795,7 @@ class ViewerLineRect extends React.Component {
     const { sweepExtent } = zoom;
 
     const uvvisViewFeature = this.extractUvvisView();
-    let uvvisSeed = [];
+    let uvvisSeed: Point2D[] = [];
     if (uvvisViewFeature?.data?.[0]) {
       const currentData = uvvisViewFeature.data[0];
       const { x, y } = currentData;
@@ -682,7 +810,6 @@ class ViewerLineRect extends React.Component {
       layoutSt,
       isUiNoBrushSt: true,
       sweepExtentSt: withSeededExtent(sweepExtent[0], seededXExtent),
-      integrationSt,
       isUiAddIntgSt,
       editPeakSt,
       hplcMsSt,
@@ -710,9 +837,9 @@ class ViewerLineRect extends React.Component {
     // resize remount happens long after componentDidUpdate has drawn a scan here, and
     // recreating the pane empty would silently wipe it with nothing to redraw it.
     const subViewFeature = this.extractSubView();
-    let subSeed = [];
-    let subTrEndPts = tTrEndPts;
-    let subLabel = null;
+    let subSeed: Point2D[] = [];
+    let subTrEndPts: Point2D[] = tTrEndPts;
+    let subLabel: string | number | null = null;
     if (subViewFeature?.data?.[0]) {
       const { x, y } = subViewFeature.data[0];
       subSeed = toSeed(x, y);
@@ -755,12 +882,16 @@ class ViewerLineRect extends React.Component {
   // dispatching alone wouldn't reach this.props until the next render, and
   // building create()/update() from the still-stale (pre-dispatch) sweepExtent
   // would auto-fit each pane to only its own data for one visible frame.
-  maybeSeedUnionXExtent(layoutSt, uvvisSeed, ticEntities) {
+  maybeSeedUnionXExtent(
+    layoutSt: string,
+    uvvisSeed: Point2D[],
+    ticEntities: AnyRecord[],
+  ): XExtent | null {
     const { uiSt, seedLcmsUnionExtentAct } = this.props;
     const sweepExtent = uiSt?.zoom?.sweepExtent;
     if (!Array.isArray(sweepExtent)) return null;
 
-    const isOursOrUnset = (entry) => (
+    const isOursOrUnset = (entry: AnyRecord | undefined): boolean => (
       !entry?.xExtent || sameXExtent(entry.xExtent, this.lastSeededXExtent)
     );
     if (!isOursOrUnset(sweepExtent[0]) || !isOursOrUnset(sweepExtent[1])) return null;
@@ -773,13 +904,13 @@ class ViewerLineRect extends React.Component {
     return unionXExtent;
   }
 
-  extractUvvisView() {
+  extractUvvisView(): AnyRecord | null {
     const { uvvisEntities, hplcMsSt } = this.props;
     if (!uvvisEntities || !uvvisEntities[0]) {
       return null;
     }
     const { features } = extractParams(uvvisEntities[0], null, null);
-    let featuresArr = [];
+    let featuresArr: AnyRecord[] = [];
     if (Array.isArray(features)) {
       featuresArr = features;
     } else if (features && typeof features === 'object') {
@@ -796,7 +927,7 @@ class ViewerLineRect extends React.Component {
     return featuresArr[wavelengthIdx];
   }
 
-  extractSubView() {
+  extractSubView(): AnyRecord | null {
     const { uiSt, mzEntities, hplcMsSt } = this.props;
     const { polarity } = hplcMsSt.tic;
     const pickEntity = mzEntities?.find((ent) => (
@@ -805,7 +936,7 @@ class ViewerLineRect extends React.Component {
     if (!pickEntity || !pickEntity.layout) return null;
 
     const { features } = extractParams(pickEntity, null, null);
-    let featuresArr = [];
+    let featuresArr: AnyRecord[] = [];
     if (Array.isArray(features)) featuresArr = features;
     else if (features && typeof features === 'object') featuresArr = Object.values(features);
     if (featuresArr.length === 0) return null;
@@ -813,10 +944,10 @@ class ViewerLineRect extends React.Component {
     const { subViewerAt } = uiSt;
     const pageValues = featuresArr
       .map((fe) => parsePageValue(fe))
-      .filter((val) => Number.isFinite(val));
+      .filter((val): val is number => Number.isFinite(val));
     if (pageValues.length === 0) return featuresArr[0];
 
-    let requestedPageValue;
+    let requestedPageValue: number;
     if (subViewerAt != null && Number.isFinite(subViewerAt.x)) {
       requestedPageValue = subViewerAt.x;
     } else if (Number.isFinite(hplcMsSt.tic.currentPageValue)) {
@@ -827,12 +958,12 @@ class ViewerLineRect extends React.Component {
     const closestPage = findClosest(pageValues, requestedPageValue);
     const selectFeature = featuresArr.find((fe) => {
       const value = parsePageValue(fe);
-      return Number.isFinite(value) && Math.abs(value - closestPage) < 1e-9;
+      return Number.isFinite(value) && Math.abs((value as number) - (closestPage as number)) < 1e-9;
     });
     return selectFeature || featuresArr[0];
   }
 
-  notifyHostOnSubViewerChange(prevProps) {
+  notifyHostOnSubViewerChange(prevProps: ViewerLineRectProps): void {
     const {
       uiSt, hplcMsSt, mzEntities, onLcmsPageRequest, updateCurrentPageValueAct,
     } = this.props;
@@ -853,13 +984,13 @@ class ViewerLineRect extends React.Component {
     if (!pickEntity || !pickEntity.layout) return;
 
     const { features } = extractParams(pickEntity, null, null);
-    let featuresArr = [];
+    let featuresArr: AnyRecord[] = [];
     if (Array.isArray(features)) featuresArr = features;
     else if (features && typeof features === 'object') featuresArr = Object.values(features);
 
     const pageValues = featuresArr
       .map((fe) => parsePageValue(fe))
-      .filter((val) => Number.isFinite(val));
+      .filter((val): val is number => Number.isFinite(val));
 
     const requestedRt = subViewerAt.x;
     const matchesLoadedScan = pageValues.some((pv) => Math.abs(pv - requestedRt) < 1e-5);
@@ -867,7 +998,7 @@ class ViewerLineRect extends React.Component {
 
     const exactFeature = featuresArr.find((fe) => {
       const value = parsePageValue(fe);
-      return Number.isFinite(value) && Math.abs(value - requestedRt) < 1e-9;
+      return Number.isFinite(value) && Math.abs((value as number) - requestedRt) < 1e-9;
     });
     const requestRetentionTime = exactFeature?.pageSymbol
       ?? exactFeature?.page
@@ -879,7 +1010,10 @@ class ViewerLineRect extends React.Component {
       : findClosest(pageValues, requestedRt);
 
     const prevPersistedRt = hplcMsSt.tic.currentPageValue;
-    if (!Number.isFinite(prevPersistedRt) || Math.abs(persistedRt - prevPersistedRt) > 1e-5) {
+    if (
+      !Number.isFinite(prevPersistedRt)
+      || Math.abs((persistedRt as number) - prevPersistedRt) > 1e-5
+    ) {
       updateCurrentPageValueAct(persistedRt);
     }
 
@@ -892,16 +1026,16 @@ class ViewerLineRect extends React.Component {
     }
   }
 
-  render() {
+  render(): React.ReactElement {
     const {
-      classes, hplcMsSt, selectWavelengthAct, updateTicAct, selectCurveAct,
+      classes = {}, hplcMsSt, selectWavelengthAct, updateTicAct, selectCurveAct,
       feature, zoomInAct, uiSt, ticEntities, mzEntities, omitUvvisToolbarRow,
       onLcmsPageRequest,
     } = this.props;
     const resolvedFeature = feature || {};
     const hasEdit = !!resolvedFeature?.data?.[0]?.x?.length;
     const isMsLoading = isLcmsMsPageLoading(mzEntities, hplcMsSt);
-    const handleTicChanged = (event) => {
+    const handleTicChanged = (event: SelectChangeEvent<any>) => {
       const selectedPolarity = event.target.value;
       updateTicAct({ polarity: selectedPolarity });
       const targetEntity = ticEntities?.find((ent) => (
@@ -921,7 +1055,7 @@ class ViewerLineRect extends React.Component {
         });
       }
     };
-    const handleWavelengthChange = (event) => {
+    const handleWavelengthChange = (event: SelectChangeEvent<any>) => {
       selectWavelengthAct(event);
     };
     return (
@@ -1020,10 +1154,20 @@ class ViewerLineRect extends React.Component {
   }
 }
 
-const mapStateToProps = (state, props) => (
+ViewerLineRect.defaultProps = {
+  feature: {},
+  isHidden: false,
+  omitUvvisToolbarRow: false,
+  onLcmsPageRequest: null,
+};
+
+const mapStateToProps = (
+  state: RootState,
+  props: ViewerLineRectOwnProps,
+): ViewerLineRectStateProps => (
   {
     curveSt: state.curve,
-    tTrEndPts: ToThresEndPts(state, props),
+    tTrEndPts: ToThresEndPts(state, props) as Point2D[],
     isUiAddIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,
     isUiNoBrushSt: LIST_NON_BRUSH_TYPES.indexOf(state.ui.sweepType) < 0,
     uiSt: state.ui,
@@ -1035,7 +1179,7 @@ const mapStateToProps = (state, props) => (
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch): ViewerLineRectDispatchProps => (
   bindActionCreators({
     resetAllAct: resetAll,
     clickUiTargetAct: clickUiTarget,
@@ -1052,51 +1196,12 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-ViewerLineRect.propTypes = {
-  classes: PropTypes.object.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  ticEntities: PropTypes.array.isRequired,
-  uvvisEntities: PropTypes.array.isRequired,
-  mzEntities: PropTypes.array.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  feature: PropTypes.object,
-  tTrEndPts: PropTypes.array.isRequired,
-  isUiAddIntgSt: PropTypes.bool.isRequired,
-  isUiNoBrushSt: PropTypes.bool.isRequired,
-  resetAllAct: PropTypes.func.isRequired,
-  clickUiTargetAct: PropTypes.func.isRequired,
-  selectUiSweepAct: PropTypes.func.isRequired,
-  scrollUiWheelAct: PropTypes.func.isRequired,
-  isHidden: PropTypes.bool,
-  hplcMsSt: PropTypes.object.isRequired,
-  selectWavelengthAct: PropTypes.func.isRequired,
-  updateTicAct: PropTypes.func.isRequired,
-  selectCurveAct: PropTypes.func.isRequired,
-  zoomInAct: PropTypes.func.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  updateCurrentPageValueAct: PropTypes.func.isRequired,
-  uvvisUndoAct: PropTypes.func.isRequired,
-  uvvisRedoAct: PropTypes.func.isRequired,
-  seedLcmsUnionExtentAct: PropTypes.func.isRequired,
-  omitUvvisToolbarRow: PropTypes.bool,
-  onLcmsPageRequest: PropTypes.func,
-};
-
-ViewerLineRect.defaultProps = {
-  feature: {},
-  isHidden: false,
-  omitUvvisToolbarRow: false,
-  onLcmsPageRequest: null,
-};
-
 // Unconnected class, exported for direct unit testing (e.g. maybeSeedUnionXExtent)
 // without mounting the full redux-connected component.
 export { ViewerLineRect as UnconnectedViewerLineRect };
 
 // export default connect(mapStateToProps, mapDispatchToProps)(ViewerLineRect);
-export default compose(
+export default compose<React.ComponentType<ViewerLineRectOwnProps>>(
   connect(mapStateToProps, mapDispatchToProps),
   withStyles(styles),
 )(ViewerLineRect);

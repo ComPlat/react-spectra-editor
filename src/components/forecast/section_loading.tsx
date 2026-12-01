@@ -3,15 +3,19 @@ import React from 'react';
 import CircularProgress from '@mui/material/CircularProgress';
 import ErrorOutline from '@mui/icons-material/ErrorOutline';
 
-const styleLoading = {
+const styleLoading: React.CSSProperties = {
   alignItems: 'center',
   display: 'flex',
   height: '100%',
   justifyContent: 'center',
 };
 
-class SectionLoading extends React.Component {
-  constructor(props) {
+interface SectionLoadingState {
+  loading: boolean;
+}
+
+class SectionLoading extends React.Component<Record<string, unknown>, SectionLoadingState> {
+  constructor(props: Record<string, unknown>) {
     super(props);
 
     this.state = {

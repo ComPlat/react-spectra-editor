@@ -170,7 +170,8 @@ class RectFocus {
     // not that there is nothing to draw. -Infinity keeps every bar's default color
     // instead of skipping enter/exit/transform entirely, which left the chart blank
     // on mount or stale (un-removed, un-repositioned) on a later update/zoom.
-    const yRef = this.tTrEndPts.length ? this.tTrEndPts[0].y : -Infinity;
+    const tTrEndPts = this.tTrEndPts || [];
+    const yRef = tTrEndPts.length ? tTrEndPts[0].y : -Infinity;
     const bars = this.bars.selectAll('rect').data(this.data);
     bars.exit().attr('class', 'exit').remove();
     const gnd = yt(0);
@@ -181,7 +182,7 @@ class RectFocus {
         d,
         layout: this.layout
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '1.0');
       d3.select(`#bpt${Math.round(1000 * d.x)}`).style('fill', 'red');
@@ -189,11 +190,11 @@ class RectFocus {
         d,
         layout: this.layout
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     });
   }
   drawThres() {
-    if (this.thresLine && this.tTrEndPts.length > 0) {
+    if (this.thresLine && this.tTrEndPts && this.tTrEndPts.length > 0) {
       this.thresLine.attr('d', this.pathCall(this.tTrEndPts));
       this.thresLine.attr('visibility', 'visible');
     } else if (this.thresLine) {
@@ -202,8 +203,8 @@ class RectFocus {
   }
   drawGrid() {
     if (!this.grid) return;
-    this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
-    this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
   }
   mergedPeaks(editPeakSt) {
     if (!editPeakSt) return this.dataPks;
@@ -241,7 +242,7 @@ class RectFocus {
       this.drawThres();
       this.drawGrid();
     }
-    (0, _brush.default)(this, isUiAddIntgSt, isUiNoBrushSt, this.brushClass);
+    (0, _brush.default)(this, Boolean(isUiAddIntgSt), isUiNoBrushSt, this.brushClass);
   }
   update({
     filterSeed,
@@ -263,7 +264,7 @@ class RectFocus {
       this.drawThres();
       this.drawGrid();
     }
-    (0, _brush.default)(this, isUiAddIntgSt, isUiNoBrushSt, this.brushClass);
+    (0, _brush.default)(this, Boolean(isUiAddIntgSt), isUiNoBrushSt, this.brushClass);
   }
 }
 var _default = exports.default = RectFocus;

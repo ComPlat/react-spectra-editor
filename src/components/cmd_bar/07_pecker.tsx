@@ -1,11 +1,10 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 import React from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import Tooltip from '@mui/material/Tooltip';
 import { TextField } from '@mui/material';
@@ -18,8 +17,9 @@ import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import { setCylicVoltaRef, setCylicVoltaRefFactor } from '../../actions/cyclic_voltammetry';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       field: {
@@ -33,7 +33,10 @@ const styles = () => (
 );
 
 const setRef = (
-  classes, cyclicVotaSt, curveIdx, setCylicVoltaRefFactorAct,
+  classes: Record<string, string>,
+  cyclicVotaSt: AnyRecord,
+  curveIdx: number,
+  setCylicVoltaRefFactorAct: typeof setCylicVoltaRefFactor,
 ) => {
   const { spectraList } = cyclicVotaSt;
   const spectra = spectraList[curveIdx];
@@ -45,14 +48,17 @@ const setRef = (
     refFactor = val;
     hasRefPeaks = hasRefPeak;
   }
-  const onFactorChanged = (e) => setCylicVoltaRefFactorAct({
+  const onFactorChanged = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    | React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => setCylicVoltaRefFactorAct({
     factor: e.target.value,
     curveIdx,
   });
-  const onEnterPress = (e) => {
+  const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter') {
       setCylicVoltaRefFactorAct({
-        factor: e.target.value,
+        factor: (e.target as HTMLInputElement).value,
         curveIdx,
       });
     }
@@ -77,13 +83,31 @@ const setRef = (
   );
 };
 
+interface PeckerOwnProps {
+  // eslint-disable-next-line react/no-unused-prop-types
+  jcampIdx?: unknown;
+}
+
+interface PeckerProps extends PeckerOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  isFocusAddPeckerSt: boolean;
+  isFocusRmPeckerSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  isFocusSetRefSt: boolean;
+  cyclicVotaSt: AnyRecord;
+  curveSt: AnyRecord;
+  setCylicVoltaRefFactorAct: typeof setCylicVoltaRefFactor;
+  setCylicVoltaRefAct: typeof setCylicVoltaRef;
+}
+
 const Pecker = ({
   classes, layoutSt,
   isFocusAddPeckerSt, isFocusRmPeckerSt,
   setUiSweepTypeAct, curveSt,
   cyclicVotaSt, setCylicVoltaRefFactorAct,
   isFocusSetRefSt, setCylicVoltaRefAct,
-}) => {
+}: PeckerProps) => {
   const { curveIdx } = curveSt;
   const onSweepPeckerAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_PECKER, curveIdx);
   const onSweepPeckerDELETE = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_PECKER, curveIdx);
@@ -163,18 +187,16 @@ const Pecker = ({
   );
 };
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    isFocusAddPeckerSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_PECKER,
-    isFocusRmPeckerSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_PECKER,
-    isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF,
-    cyclicVotaSt: state.cyclicvolta,
-    curveSt: state.curve,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  isFocusAddPeckerSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_PECKER,
+  isFocusRmPeckerSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_PECKER,
+  isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF,
+  cyclicVotaSt: state.cyclicvolta as AnyRecord,
+  curveSt: state.curve as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
     setCylicVoltaRefFactorAct: setCylicVoltaRefFactor,
@@ -182,20 +204,7 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-Pecker.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  isFocusAddPeckerSt: PropTypes.bool.isRequired,
-  isFocusRmPeckerSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  isFocusSetRefSt: PropTypes.bool.isRequired,
-  cyclicVotaSt: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  setCylicVoltaRefFactorAct: PropTypes.func.isRequired,
-  setCylicVoltaRefAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Pecker);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Pecker));

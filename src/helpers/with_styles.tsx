@@ -3,9 +3,13 @@ react/function-component-definition */
 import React from 'react';
 import { ClassNames } from '@emotion/react';
 import { useTheme } from '@mui/material/styles';
+import type { StylesOrCreator, WithStylesProps } from '../types/index';
 
-const withStyles = (stylesOrCreator) => (Component) => {
-  const WithEmotionStyles = React.forwardRef((props, ref) => {
+const withStyles = (stylesOrCreator: StylesOrCreator) => <P extends WithStylesProps>(
+  Component: React.ComponentType<P>,
+) => {
+  type OwnProps = Omit<P, 'classes'> & WithStylesProps;
+  const WithEmotionStyles = React.forwardRef<unknown, OwnProps>((props, ref) => {
     const theme = useTheme();
     const refProps = ref ? { ref } : {};
     return (
@@ -14,14 +18,16 @@ const withStyles = (stylesOrCreator) => (Component) => {
           const styleMap = typeof stylesOrCreator === 'function'
             ? stylesOrCreator(theme)
             : stylesOrCreator;
-          const computedClasses = {};
+          const computedClasses: Record<string, string> = {};
           Object.keys(styleMap || {}).forEach((key) => {
             computedClasses[key] = css(styleMap[key]);
           });
-          const classes = props.classes
-            ? { ...computedClasses, ...props.classes }
+          const propClasses = (props as WithStylesProps).classes;
+          const classes = propClasses
+            ? { ...computedClasses, ...propClasses }
             : computedClasses;
-          return <Component {...refProps} {...props} classes={classes} />;
+          const mergedProps = { ...refProps, ...props, classes } as unknown as P;
+          return <Component {...mergedProps} />;
         }}
       </ClassNames>
     );

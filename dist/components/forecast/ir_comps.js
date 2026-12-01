@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.IrTableHeader = exports.IrTableBodyRow = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
@@ -16,13 +15,13 @@ var _HighlightOff = _interopRequireDefault(require("@mui/icons-material/Highligh
 var _comps = require("./comps");
 var _forecast = require("../../actions/forecast");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/function-component-definition, function-paren-newline,
-prefer-object-spread */
+/* eslint-disable react/function-component-definition, function-paren-newline */
 
 // import SmaToSvg from '../common/chem';
+
 const baseSelectIrStatus = ({
   sma,
-  status,
+  status = '',
   identity,
   curveIdx,
   setIrStatusAct
@@ -63,24 +62,12 @@ const baseSelectIrStatus = ({
     })
   });
 };
-const bssMapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const bssMapStateToProps = state => ({
   curveIdx: state.curve.curveIdx
 });
 const bssMapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setIrStatusAct: _forecast.setIrStatus
 }, dispatch);
-baseSelectIrStatus.propTypes = {
-  sma: _propTypes.default.string.isRequired,
-  status: _propTypes.default.string,
-  identity: _propTypes.default.string.isRequired,
-  curveIdx: _propTypes.default.number.isRequired,
-  setIrStatusAct: _propTypes.default.func.isRequired
-};
-baseSelectIrStatus.defaultProps = {
-  status: ''
-};
 const SelectIrStatus = (0, _reactRedux.connect)(bssMapStateToProps, bssMapDispatchToProps)(baseSelectIrStatus);
 const IrTableHeader = classes => /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.TableHead, {
   children: /*#__PURE__*/(0, _jsxRuntime.jsxs)(_material.TableRow, {
@@ -118,11 +105,12 @@ const colorStyles = [{
   backgroundColor: '#F5F5DC'
 }];
 const colorLabel = (classes, idx, extClsName = 'txt-label') => {
-  const style = Object.assign({}, colorStyles[idx % 8], {
+  const style = {
+    ...colorStyles[idx % 8],
     width: 20,
     borderRadius: 20,
     textAlign: 'center'
-  });
+  };
   return /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {
     style: style,
     children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {

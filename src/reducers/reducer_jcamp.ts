@@ -1,7 +1,22 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { JCAMP, MANAGER } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface JcampOtherItem extends AnyRecord {
+  show?: boolean;
+}
+
+export interface JcampCurve {
+  others: JcampOtherItem[];
+  addOthersCb: any;
+}
+
+export interface JcampState {
+  selectedIdx: number;
+  jcamps: JcampCurve[];
+}
+
+const initialState: JcampState = {
   selectedIdx: 0,
   jcamps: [
     {
@@ -11,7 +26,10 @@ const initialState = {
   ],
 };
 
-const addOthers = (state, { others, addOthersCb }) => {
+const addOthers = (
+  state: JcampState,
+  { others, addOthersCb }: { others: JcampOtherItem[]; addOthersCb: any },
+): JcampState => {
   const { selectedIdx, jcamps } = state;
   const selectedJcamp = jcamps[selectedIdx];
 
@@ -28,7 +46,7 @@ const addOthers = (state, { others, addOthersCb }) => {
   return Object.assign({}, state, { jcamps });
 };
 
-const rmOthersOne = (state, payload) => {
+const rmOthersOne = (state: JcampState, payload: number): JcampState => {
   const { selectedIdx, jcamps } = state;
   const selectedJcamp = jcamps[selectedIdx];
 
@@ -41,7 +59,7 @@ const rmOthersOne = (state, payload) => {
   return Object.assign({}, state, { jcamps });
 };
 
-const toggleShow = (state, payload) => {
+const toggleShow = (state: JcampState, payload: number): JcampState => {
   const { selectedIdx, jcamps } = state;
   const selectedJcamp = jcamps[selectedIdx];
 
@@ -58,7 +76,7 @@ const toggleShow = (state, payload) => {
   return Object.assign({}, state, { jcamps });
 };
 
-const layoutReducer = (state = initialState, action) => {
+const layoutReducer = (state: JcampState = initialState, action: AppAction): JcampState => {
   switch (action.type) {
     case JCAMP.ADD_OTHERS:
       return addOthers(state, action.payload);

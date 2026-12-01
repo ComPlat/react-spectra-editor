@@ -1,9 +1,10 @@
+import type { AnyRecord } from '../../../../../types/index';
 import { reconcileLcMsTimeAxes, maxTimeOf } from '../../../../../features/lc-ms/entities/timeAxis';
 
 // Shaped after the real converter output. example2 (X32962) emits a UV/VIS axis in seconds
 // labelled `##XUNITS=MINUTES` beside a TIC in genuine minutes; example1 (SVS-486F3) is
 // consistent. The numbers below are the measured spans of those two datasets.
-const uvvis = (maxX, extra = {}) => ({
+const uvvis = (maxX: number, extra: AnyRecord = {}) => ({
   layout: 'LC/MS',
   spectra: [{
     dataType: 'HPLC UV-VIS',
@@ -16,7 +17,7 @@ const uvvis = (maxX, extra = {}) => ({
   }],
 });
 
-const tic = (maxX) => ({
+const tic = (maxX: number) => ({
   layout: 'LC/MS',
   spectra: [{
     dataType: 'MASS TIC',
@@ -25,7 +26,7 @@ const tic = (maxX) => ({
   }],
 });
 
-const mz = (maxX) => ({
+const mz = (maxX: number) => ({
   layout: 'LC/MS',
   spectra: [{
     dataType: 'MASS SPECTRUM',
@@ -36,7 +37,7 @@ const mz = (maxX) => ({
   }],
 });
 
-const xOf = (entity) => entity.spectra[0].data[0].x;
+const xOf = (entity: AnyRecord) => entity.spectra[0].data[0].x;
 
 describe('reconcileLcMsTimeAxes', () => {
   it('rescales a UV/VIS trace that is ~60x its TIC, the example2 case', () => {

@@ -4,6 +4,7 @@ import {
   getLinearBaseline,
   getVisualSplitGroups,
 } from './integration';
+import type { IntegrationItem, IntegrationPoint } from './integration';
 import { itgIdTag } from './focus';
 import { TfRescale } from './compass';
 import Cfg from './cfg';
@@ -17,8 +18,17 @@ import {
   isAlreadyVisuallySplit,
   isMergedVisualSplitGroup,
 } from './integration_split';
+import type { AnyRecord } from '../types/index';
 
-const buildIntegrationGroups = (stack = []) => (
+export interface IntegrationGroupEntry {
+  xL: number;
+  xU: number;
+  isMerged: boolean;
+  groupId: string | null;
+  target: IntegrationItem;
+}
+
+const buildIntegrationGroups = (stack: IntegrationItem[] = []): IntegrationGroupEntry[] => (
   getVisualSplitGroups(stack).map((group) => ({
     xL: group.xL,
     xU: group.xU,
@@ -28,7 +38,14 @@ const buildIntegrationGroups = (stack = []) => (
   }))
 );
 
-const buildIntegrationBarData = (layout, stack = []) => {
+const buildIntegrationBarData = (
+  layout: string | undefined | null,
+  stack: IntegrationItem[] = [],
+): {
+  showIntegSplit: boolean;
+  igGroups: IntegrationGroupEntry[];
+  igBarData: IntegrationGroupEntry[] | IntegrationItem[];
+} => {
   const showIntegSplit = Cfg.showIntegSplitTools(layout);
   const igGroups = buildIntegrationGroups(stack);
   return {
@@ -38,7 +55,13 @@ const buildIntegrationBarData = (layout, stack = []) => {
   };
 };
 
-const handleIntegrationMouseMove = (focus, event, data, shift, ignoreRef) => {
+const handleIntegrationMouseMove = (
+  focus: AnyRecord,
+  event: any,
+  data: AnyRecord,
+  shift: number,
+  ignoreRef: boolean,
+): void => {
   if (!focus.isUiSplitIntgSt && !focus.isUiVisualSplitIntgSt) return;
   if (focus.isUiVisualSplitIntgSt && isAlreadyVisuallySplit(data)) {
     clearIntegrationSplitPreview(focus);
@@ -53,7 +76,12 @@ const handleIntegrationMouseMove = (focus, event, data, shift, ignoreRef) => {
   drawIntegrationSplitPreview(focus, previewTarget, splitX, shift, ignoreRef);
 };
 
-const handleIntegrationClick = (focus, event, data, fallbackClick) => {
+const handleIntegrationClick = (
+  focus: AnyRecord,
+  event: any,
+  data: AnyRecord,
+  fallbackClick?: (event: any, data: AnyRecord) => void,
+): void => {
   if (!focus.isUiSplitIntgSt && !focus.isUiVisualSplitIntgSt) {
     if (typeof fallbackClick === 'function') fallbackClick(event, data);
     return;
@@ -99,7 +127,11 @@ const handleIntegrationClick = (focus, event, data, fallbackClick) => {
   });
 };
 
-const handleVisualSplitLineClick = (focus, event, splitX) => {
+const handleVisualSplitLineClick = (
+  focus: AnyRecord,
+  event: any,
+  splitX: number,
+): void => {
   event.stopPropagation();
   event.preventDefault();
   clearIntegrationSplitPreview(focus);
@@ -111,7 +143,12 @@ const handleVisualSplitLineClick = (focus, event, splitX) => {
   });
 };
 
-const drawVisualSplitLinesForFocus = (focus, stack, shift, ignoreRef) => {
+const drawVisualSplitLinesForFocus = (
+  focus: AnyRecord,
+  stack: IntegrationItem[],
+  shift: number,
+  ignoreRef: boolean,
+): void => {
   drawIntegrationVisualSplitLines(
     focus,
     stack,
@@ -122,7 +159,11 @@ const drawVisualSplitLinesForFocus = (focus, stack, shift, ignoreRef) => {
   );
 };
 
-const drawIntegrationAUC = (focus, stack, shift = 0) => {
+const drawIntegrationAUC = (
+  focus: AnyRecord,
+  stack: IntegrationItem[],
+  shift = 0,
+): void => {
   const { xt, yt } = TfRescale(focus);
   const groups = buildIntegrationGroups(stack);
   const auc = focus.tags.aucPath.selectAll('path').data(groups);
@@ -130,14 +171,14 @@ const drawIntegrationAUC = (focus, stack, shift = 0) => {
     .attr('class', 'exit')
     .remove();
 
-  const integCurve = (border) => {
+  const integCurve = (border: IntegrationGroupEntry): string | null => {
     const { xL, xU } = border;
     const ps = getIntegrationPoints(xL - shift, xU - shift, focus.data);
     if (!ps[0]) return null;
 
     const baselineY = getLinearBaseline(ps);
 
-    return d3.area()
+    return d3.area<IntegrationPoint>()
       .x((d) => xt(d.x))
       .y0((d) => yt(baselineY(d)))
       .y1((d) => yt(d.y))(ps);
@@ -152,15 +193,15 @@ const drawIntegrationAUC = (focus, stack, shift = 0) => {
     .attr('fill-opacity', 0.2)
     .attr('stroke-width', 2)
     .merge(auc)
-    .attr('d', (d) => integCurve(d))
-    .attr('id', (d) => `auc${itgIdTag(d)}`)
-    .on('mouseover', (event, d) => {
+    .attr('d', (d: IntegrationGroupEntry) => integCurve(d))
+    .attr('id', (d: IntegrationGroupEntry) => `auc${itgIdTag(d)}`)
+    .on('mouseover', (event: any, d: IntegrationGroupEntry) => {
       d3.select(`#auc${itgIdTag(d)}`)
         .attr('stroke', 'blue');
       d3.select(`#auc${itgIdTag(d)}`)
         .style('fill', 'blue');
     })
-    .on('mouseout', (event, d) => {
+    .on('mouseout', (event: any, d: IntegrationGroupEntry) => {
       d3.select(`#auc${itgIdTag(d)}`)
         .attr('stroke', 'none');
       d3.select(`#auc${itgIdTag(d)}`)
@@ -170,9 +211,11 @@ const drawIntegrationAUC = (focus, stack, shift = 0) => {
       if (showIntegSplit) clearIntegrationSplitPreview(focus);
     })
     .on('mousemove', showIntegSplit
-      ? (event, d) => handleIntegrationMouseMove(focus, event, d, shift, true)
+      ? (event: any, d: IntegrationGroupEntry) => (
+        handleIntegrationMouseMove(focus, event, d, shift, true)
+      )
       : null)
-    .on('click', (event, d) => handleIntegrationClick(
+    .on('click', (event: any, d: IntegrationGroupEntry) => handleIntegrationClick(
       focus,
       event,
       d,
@@ -182,8 +225,14 @@ const drawIntegrationAUC = (focus, stack, shift = 0) => {
 
 const bindSplitMouseHandlers = ({
   focus, shift, ignoreRef, showIntegSplit, fallbackClick,
+}: {
+  focus: AnyRecord;
+  shift: number;
+  ignoreRef: boolean;
+  showIntegSplit: boolean;
+  fallbackClick?: (event: any, data: AnyRecord) => void;
 }) => ({
-  mouseout: (event, d) => {
+  mouseout: (event: any, d: { xL: number; xU: number }) => {
     d3.select(`#igbp${itgIdTag(d)}`)
       .attr('stroke', '#228B22');
     d3.select(`#igbc${itgIdTag(d)}`)
@@ -193,9 +242,11 @@ const bindSplitMouseHandlers = ({
     if (showIntegSplit) clearIntegrationSplitPreview(focus);
   },
   mousemove: showIntegSplit
-    ? (event, d) => handleIntegrationMouseMove(focus, event, d, shift, ignoreRef)
+    ? (event: any, d: AnyRecord) => (
+      handleIntegrationMouseMove(focus, event, d, shift, ignoreRef)
+    )
     : null,
-  click: (event, d) => handleIntegrationClick(focus, event, d, fallbackClick),
+  click: (event: any, d: AnyRecord) => handleIntegrationClick(focus, event, d, fallbackClick),
 });
 
 export {

@@ -13,6 +13,7 @@ import {
   resolveSplitPreviewExtent,
   resolveSplitTarget,
 } from '../../../helpers/integration_split';
+import type { IntegrationItem } from '../../../helpers/integration';
 
 describe('Test helper for integration split preview', () => {
   const data = [
@@ -46,7 +47,7 @@ describe('Test helper for integration split preview', () => {
     const stack = [
       { xL: 1, xU: 4, visualSplitGroupId: 'g1' },
       { xL: 4, xU: 6, visualSplitGroupId: 'g1' },
-    ];
+    ] as IntegrationItem[];
     expect(getVisualSplitLines(stack, 1)).toEqual([3]);
   });
 
@@ -54,7 +55,7 @@ describe('Test helper for integration split preview', () => {
     const stack = [
       { xL: 0, xU: 4 },
       { xL: 4, xU: 6 },
-    ];
+    ] as IntegrationItem[];
     expect(getVisualSplitLines(stack, 0)).toEqual([]);
   });
 
@@ -65,7 +66,7 @@ describe('Test helper for integration split preview', () => {
     const stack = [
       { xL: 0, xU: 3, visualSplitGroupId: 'g1' },
       { xL: 3, xU: 6, visualSplitGroupId: 'g1' },
-    ];
+    ] as IntegrationItem[];
 
     expect(getVisualSplitLineAtX(focus, stack, 3.4, 0, 5)).toEqual(3);
     expect(getVisualSplitLineAtX(focus, stack, 3.7, 0, 5)).toBeNull();
@@ -145,7 +146,7 @@ describe('Test helper for integration split preview', () => {
     const stack = [
       { xL: 0, xU: 3, visualSplitGroupId: 'g1' },
       { xL: 3, xU: 6, visualSplitGroupId: 'g1' },
-    ];
+    ] as IntegrationItem[];
     const focus: any = {
       scales: { y: (value: number) => value },
       data: [
@@ -263,7 +264,7 @@ describe('Test helper for integration split preview', () => {
     const stack = [
       { xL: 0, xU: 3, visualSplitGroupId: 'g1' },
       { xL: 3, xU: 6, visualSplitGroupId: 'g1' },
-    ];
+    ] as IntegrationItem[];
     const onClickLine = vi.fn();
 
     drawIntegrationVisualSplitLines(focus, stack, 0, true, true, onClickLine);

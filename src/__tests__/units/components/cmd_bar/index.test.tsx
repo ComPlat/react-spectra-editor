@@ -23,7 +23,7 @@ describe('<CmdBar /> right cluster order', () => {
 
   beforeEach(() => store.dispatch(updateLayout(LIST_LAYOUT.C13)));
 
-  const renderBar = (prependLcMsToolbar = null) => render(
+  const renderBar = (prependLcMsToolbar: React.ReactNode = null) => render(
     <Provider store={store}>
       <ThemeProvider theme={theme}>
         <CmdBar
@@ -38,12 +38,12 @@ describe('<CmdBar /> right cluster order', () => {
     </Provider>,
   );
 
-  const precedes = (a, b) => (
+  const precedes = (a: Element, b: Element) => (
     // eslint-disable-next-line no-bitwise
     Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING)
   );
 
-  const assertOrder = (container) => {
+  const assertOrder = (container: HTMLElement) => {
     const layout = container.querySelector('.input-sv-bar-layout');
     const reference = container.querySelector('.input-sv-bar-shift');
     const threshold = container.querySelector('.btn-sv-bar-thresref');
@@ -52,14 +52,14 @@ describe('<CmdBar /> right cluster order', () => {
     [layout, reference, threshold, decimal, operation].forEach((el) => {
       expect(el).toBeInTheDocument();
     });
-    expect(precedes(layout, reference)).toBe(true);
-    expect(precedes(reference, threshold)).toBe(true);
-    expect(precedes(threshold, decimal)).toBe(true);
-    expect(precedes(decimal, operation)).toBe(true);
+    expect(precedes(layout!, reference!)).toBe(true);
+    expect(precedes(reference!, threshold!)).toBe(true);
+    expect(precedes(threshold!, decimal!)).toBe(true);
+    expect(precedes(decimal!, operation!)).toBe(true);
 
     // Submit's group is the last control of its cluster, so nothing can sit to its right.
-    const submitGroup = operation.closest('span[class]');
-    expect(submitGroup.parentElement.lastElementChild).toBe(submitGroup);
+    const submitGroup = operation!.closest('span[class]');
+    expect(submitGroup?.parentElement?.lastElementChild).toBe(submitGroup);
   };
 
   it('orders the NMR toolbar Layout ... Submit', () => {

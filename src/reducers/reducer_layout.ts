@@ -2,10 +2,11 @@
 import { LAYOUT, MANAGER } from '../constants/action_type';
 import { LIST_LAYOUT } from '../constants/list_layout';
 import Format from '../helpers/format';
+import type { AppAction } from '../types/index';
 
-const initialState = LIST_LAYOUT.C13;
+const initialState: string = LIST_LAYOUT.C13;
 
-const layoutReducer = (state = initialState, action) => {
+const layoutReducer = (state: string = initialState, action: AppAction): string => {
   switch (action.type) {
     case LAYOUT.UPDATE:
       return action.payload;

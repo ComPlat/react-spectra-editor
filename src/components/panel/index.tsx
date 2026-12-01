@@ -1,6 +1,5 @@
-/* eslint-disable react/prop-types, react/require-default-props, max-len */
+/* eslint-disable max-len, react/no-unused-prop-types */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 
@@ -17,11 +16,12 @@ import GraphSelectionPanel from './graph_selection';
 import Cfg from '../../helpers/cfg';
 import Format from '../../helpers/format';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const theme = createTheme({
   typography: {
     useNextVariants: true,
-  },
+  } as AnyRecord,
   palette: {
     background: {
       default: '#D3D3D3',
@@ -54,8 +54,36 @@ const styles = () => ({
   },
 });
 
-class PanelViewer extends React.Component {
-  constructor(props) {
+export interface PanelViewerOwnProps extends WithStylesProps {
+  feature: AnyRecord;
+  integration?: AnyRecord | null;
+  editorOnly?: boolean;
+  molSvg: string;
+  descriptions: string | unknown[];
+  canChangeDescription: boolean;
+  onDescriptionChanged?: (content: unknown) => void;
+  entityFileNames?: string[];
+  userManualLink?: AnyRecord;
+  subLayoutsInfo?: Record<string, AnyRecord[]> | null;
+  exactMass?: string | null;
+  theoryMass?: string | null;
+  hideCyclicVolta?: boolean;
+  entities?: AnyRecord[] | null;
+  jcampIdx?: number;
+}
+
+interface PanelViewerProps extends PanelViewerOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  curveSt: AnyRecord;
+}
+
+interface PanelViewerState {
+  expand: string[];
+}
+
+class PanelViewer extends React.Component<PanelViewerProps, PanelViewerState> {
+  constructor(props: PanelViewerProps) {
     super(props);
 
     this.state = {
@@ -66,14 +94,22 @@ class PanelViewer extends React.Component {
     this.handleDescriptionChanged = this.handleDescriptionChanged.bind(this);
   }
 
-  handleDescriptionChanged(content, delta, source, editor) {
+  handleDescriptionChanged(
+    _content: unknown,
+    _delta: unknown,
+    source: string,
+    editor: AnyRecord,
+  ) {
     if (source === 'user') {
       const contentChanged = editor.getContents();
-      this.props.onDescriptionChanged(contentChanged);  // eslint-disable-line
+      const { onDescriptionChanged } = this.props;
+      if (onDescriptionChanged) {
+        onDescriptionChanged(contentChanged);
+      }
     }
   }
 
-  onToggleExpand(input) {
+  onToggleExpand(input: string) {
     const { expand } = this.state;
     const nextExpand = expand.includes(input)
       ? expand.filter((item) => item !== input)
@@ -95,7 +131,7 @@ class PanelViewer extends React.Component {
     const onExpandCompare = () => this.onToggleExpand('compare');
     const onExpandCyclicVolta = () => this.onToggleExpand('cyclicvolta');
     const onExpandGraphSelection = () => this.onToggleExpand('graph');
-    const isExpanded = (name) => expand.includes(name);
+    const isExpanded = (name: string) => expand.includes(name);
     const { listCurves } = curveSt;
     const curveCount = Array.isArray(listCurves) ? listCurves.length : 0;
     const hideGraphSelection = (curveCount <= 1 && !Format.isCyclicVoltaLayout(layoutSt))
@@ -140,33 +176,14 @@ class PanelViewer extends React.Component {
   }
 }
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    layoutSt: state.layout,
-    curveSt: state.curve,
+    layoutSt: state.layout as string,
+    curveSt: state.curve as AnyRecord,
   }
 );
 
-PanelViewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  integration: PropTypes.object,
-  editorOnly: PropTypes.bool.isRequired,
-  molSvg: PropTypes.string.isRequired,
-  descriptions: PropTypes.array.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  canChangeDescription: PropTypes.bool.isRequired,
-  onDescriptionChanged: PropTypes.func,
-  entityFileNames: PropTypes.array,
-  userManualLink: PropTypes.object,
-  curveSt: PropTypes.object.isRequired,
-  subLayoutsInfo: PropTypes.object,
-  exactMass: PropTypes.string,
-  hideCyclicVolta: PropTypes.bool,
-  entities: PropTypes.array,
-};
-
-PanelViewer.defaultProps = {
+(PanelViewer as React.ComponentType<PanelViewerProps>).defaultProps = {
   integration: {},
 };
 

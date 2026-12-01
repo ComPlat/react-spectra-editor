@@ -1,9 +1,13 @@
-import { includeAction } from 'redux-undo';
+import { includeAction, UndoableOptions } from 'redux-undo';
+import type { AnyAction } from 'redux';
 import {
   EDITPEAK, MANAGER, UI, INTEGRATION, MULTIPLICITY,
 } from '../constants/action_type';
+import type { AnyRecord } from '../types/index';
 
-const undoRedoActions = [
+const integrationLegacy = INTEGRATION as AnyRecord;
+
+const undoRedoActions: string[] = [
   EDITPEAK.ADD_POSITIVE, EDITPEAK.ADD_NEGATIVE,
   EDITPEAK.RM_POSITIVE, EDITPEAK.RM_NEGATIVE,
   EDITPEAK.SHIFT, EDITPEAK.CLEAR_ALL,
@@ -13,7 +17,7 @@ const undoRedoActions = [
   UI.SWEEP.SELECT_MULTIPLICITY_RDC,
   INTEGRATION.RM_ONE, INTEGRATION.SET_REF, INTEGRATION.SET_FKR, INTEGRATION.SPLIT,
   INTEGRATION.ADD_VISUAL_SPLIT, INTEGRATION.RM_VISUAL_SPLIT,
-  INTEGRATION.RESET_ALL, INTEGRATION.CLEAR_ALL,
+  integrationLegacy.RESET_ALL, INTEGRATION.CLEAR_ALL,
   MULTIPLICITY.PEAK_RM_BY_PANEL_RDC, MULTIPLICITY.PEAK_RM_BY_UI_RDC,
   MULTIPLICITY.PEAK_ADD_BY_UI_RDC, MULTIPLICITY.RESET_ONE_RDC,
   MULTIPLICITY.UPDATE_J, MULTIPLICITY.TYPE_SELECT_RDC,
@@ -21,7 +25,7 @@ const undoRedoActions = [
   MULTIPLICITY.RESET_ALL_RDC, MULTIPLICITY.CLEAR_ALL,
 ];
 
-const undoRedoConfig = {
+const undoRedoConfig: UndoableOptions<any, AnyAction> = {
   debug: false,
   limit: 10,
   ignoreInitialState: false,
@@ -35,7 +39,7 @@ const undoRedoConfig = {
     EDITPEAK.SHIFT, EDITPEAK.CLEAR_ALL,
     MANAGER.RESETALL, MANAGER.RESETSHIFT, MANAGER.RESET_INIT_COMMON, MANAGER.RESET_INIT_NMR,
     MANAGER.RESET_INIT_MS, MANAGER.RESET_INIT_COMMON_WITH_INTERGATION,
-  ],
+  ] as unknown as boolean,
 };
 
 export { undoRedoConfig, undoRedoActions };

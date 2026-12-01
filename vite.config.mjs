@@ -1,35 +1,5 @@
-import { defineConfig, transformWithOxc } from 'vite';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-
-// Phase 2 bridge: source files still carry JSX in `.js` until Phase 4 migrates them to `.tsx`.
-const jsxInJsPlugin = () => {
-  let isDev = false;
-  return {
-    name: 'jsx-in-js',
-    enforce: 'pre',
-    configResolved(config) {
-      isDev = config.command === 'serve';
-    },
-    transform: {
-      filter: {
-        id: /\/src\/.*\.js$/,
-      },
-      async handler(code, id) {
-        const result = await transformWithOxc(code, id, {
-          lang: 'jsx',
-          jsx: {
-            runtime: 'automatic',
-            development: isDev,
-          },
-        });
-        return {
-          code: result.code,
-          map: result.map,
-        };
-      },
-    },
-  };
-};
 
 // Node cuts a request whose upload takes longer than the server's requestTimeout (300 s)
 // with a 408. A large spectrum on a slow link can take that long, and the backend allows
@@ -54,7 +24,7 @@ const standaloneTarget = process.env.VITE_PAGE === 'standalone'
 const defaultPort = process.env.VITE_PAGE === 'dev' ? 3000 : 4000;
 
 export default defineConfig({
-  plugins: [jsxInJsPlugin(), react(), standaloneProxyTimeoutPlugin()],
+  plugins: [react(), standaloneProxyTimeoutPlugin()],
   server: {
     port: Number(process.env.PORT) || defaultPort,
     ...(standaloneTarget
@@ -68,13 +38,6 @@ export default defineConfig({
       }
       : {}),
   },
-  optimizeDeps: {
-    rolldownOptions: {
-      moduleTypes: {
-        '.js': 'jsx',
-      },
-    },
-  },
   build: {
     outDir: 'build',
   },
@@ -83,8 +46,8 @@ export default defineConfig({
     globals: true,
     mockReset: true,
     testTimeout: 20000,
-    include: ['src/__tests__/**/*.{test,spec}.{js,jsx,ts,tsx}'],
+    include: ['src/__tests__/**/*.{test,spec}.{ts,tsx}'],
     exclude: ['src/__tests__/fixtures/**', 'node_modules/**'],
-    setupFiles: ['./src/__tests__/vitest.setup.js'],
+    setupFiles: ['./src/__tests__/vitest.setup.ts'],
   },
 });

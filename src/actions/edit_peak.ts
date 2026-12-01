@@ -1,25 +1,19 @@
 import { EDITPEAK } from '../constants/action_type';
 
-const rmFromPosList = (payload) => (
-  {
-    type: EDITPEAK.RM_POSITIVE,
-    payload,
-  }
-);
+const rmFromPosList = <T = any>(payload: T) => ({
+  type: EDITPEAK.RM_POSITIVE,
+  payload,
+});
 
-const rmFromNegList = (payload) => (
-  {
-    type: EDITPEAK.RM_NEGATIVE,
-    payload,
-  }
-);
+const rmFromNegList = <T = any>(payload: T) => ({
+  type: EDITPEAK.RM_NEGATIVE,
+  payload,
+});
 
-const clearAllPeaks = (payload) => (
-  {
-    type: EDITPEAK.CLEAR_ALL,
-    payload,
-  }
-);
+const clearAllPeaks = <T = any>(payload?: T) => ({
+  type: EDITPEAK.CLEAR_ALL,
+  payload,
+});
 
 export {
   rmFromPosList,

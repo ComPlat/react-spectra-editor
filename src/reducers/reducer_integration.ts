@@ -1,5 +1,7 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import undoable from 'redux-undo';
+import type { UndoableOptions } from 'redux-undo';
+import type { AnyAction } from 'redux';
 import {
   UI, INTEGRATION, EDITPEAK, MANAGER, CURVE, MULTIPLICITY,
 } from '../constants/action_type';
@@ -9,9 +11,32 @@ import {
   getArea,
   splitAreaProportionally,
 } from '../helpers/integration';
+import type { IntegrationPoint } from '../helpers/integration';
 import { undoRedoConfig, undoRedoActions } from './undo_redo_config';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface IntegrationItem extends AnyRecord {
+  xL: number;
+  xU: number;
+  area: number;
+  absoluteArea: number;
+  visualSplitGroupId?: string | null;
+}
+
+export interface CurveIntegration {
+  stack: IntegrationItem[];
+  refArea: number;
+  refFactor: number;
+  shift: number;
+  edited: boolean;
+}
+
+export interface IntegrationState {
+  selectedIdx: number;
+  integrations: CurveIntegration[];
+}
+
+const initialState: IntegrationState = {
   selectedIdx: 0,
   integrations: [
     {
@@ -24,7 +49,7 @@ const initialState = {
   ],
 };
 
-const defaultEmptyIntegration = {
+const defaultEmptyIntegration: CurveIntegration = {
   stack: [],
   refArea: 1,
   refFactor: 1,
@@ -32,7 +57,7 @@ const defaultEmptyIntegration = {
   edited: false,
 };
 
-const addToStack = (state, action) => {
+const addToStack = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { newData, curveIdx } = action.payload;
 
   const { integrations } = state;
@@ -49,7 +74,7 @@ const addToStack = (state, action) => {
   const area = getArea(xL, xU, data);
   const defaultRefArea = stack.length === 0 ? area : refArea;
   const absoluteArea = getAbsoluteArea(xL, xU, data); // area depends on y baseline
-  const newStack = [...stack,
+  const newStack: IntegrationItem[] = [...stack,
     {
       xL: xL + shift, xU: xU + shift, area, absoluteArea,
     },
@@ -66,8 +91,8 @@ const addToStack = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const dropOrphanVisualSplitGroupIds = (stack) => {
-  const groupCounts = stack.reduce((acc, item) => {
+const dropOrphanVisualSplitGroupIds = (stack: IntegrationItem[]): IntegrationItem[] => {
+  const groupCounts = stack.reduce<Record<string, number>>((acc, item) => {
     const groupId = item && item.visualSplitGroupId;
     if (groupId) acc[groupId] = (acc[groupId] || 0) + 1;
     return acc;
@@ -75,12 +100,13 @@ const dropOrphanVisualSplitGroupIds = (stack) => {
   return stack.map((item) => {
     const groupId = item && item.visualSplitGroupId;
     if (!groupId || groupCounts[groupId] > 1) return item;
-    const { visualSplitGroupId, ...rest } = item;
+    const rest = { ...item };
+    delete rest.visualSplitGroupId;
     return rest;
   });
 };
 
-const rmFromStack = (state, action) => {
+const rmFromStack = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { dataToRemove, curveIdx } = action.payload;
   const { xL, xU, xExtent } = dataToRemove;
 
@@ -107,7 +133,7 @@ const rmFromStack = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const hasEnoughDataResolution = (xL, xU, data) => {
+const hasEnoughDataResolution = (xL: number, xU: number, data: IntegrationPoint[]): boolean => {
   const [lower, upper] = [xL, xU].sort((a, b) => a - b);
   const points = data.filter((pt) => (
     pt
@@ -120,7 +146,13 @@ const hasEnoughDataResolution = (xL, xU, data) => {
   return points.some((pt) => pt.x !== points[0].x);
 };
 
-const computeProportionalSplitAreas = (xL, splitX, xU, data, original) => {
+const computeProportionalSplitAreas = (
+  xL: number,
+  splitX: number,
+  xU: number,
+  data: IntegrationPoint[],
+  original: IntegrationItem,
+) => {
   const areaParts = splitAreaProportionally(
     original.area,
     getArea(xL, splitX, data),
@@ -139,7 +171,13 @@ const computeProportionalSplitAreas = (xL, splitX, xU, data, original) => {
   };
 };
 
-const buildSplitStackItem = (xL, xU, shift, area, absoluteArea) => {
+const buildSplitStackItem = (
+  xL: number,
+  xU: number,
+  shift: number,
+  area: number,
+  absoluteArea: number,
+): IntegrationItem => {
   const [lower, upper] = [xL, xU].sort((a, b) => a - b);
   return {
     xL: lower + shift,
@@ -149,15 +187,27 @@ const buildSplitStackItem = (xL, xU, shift, area, absoluteArea) => {
   };
 };
 
-const getVisualSplitTolerance = (xL, xU) => Math.max(Math.abs(xU - xL) * 1e-6, Number.EPSILON);
+const getVisualSplitTolerance = (xL: number, xU: number): number => (
+  Math.max(Math.abs(xU - xL) * 1e-6, Number.EPSILON)
+);
 
-const findTargetIntegrationIndex = (stack, target) => stack.findIndex((item) => (
+const findTargetIntegrationIndex = (
+  stack: IntegrationItem[],
+  target: { xL: number; xU: number },
+): number => stack.findIndex((item) => (
   item.xL === target.xL && item.xU === target.xU
 ));
 
-const buildVisualSplitItem = (xL, xU, shift, area, absoluteArea, groupId) => {
+const buildVisualSplitItem = (
+  xL: number,
+  xU: number,
+  shift: number,
+  area: number,
+  absoluteArea: number,
+  groupId: string | null = null,
+): IntegrationItem => {
   const [lower, upper] = [xL, xU].sort((a, b) => a - b);
-  const item = {
+  const item: IntegrationItem = {
     xL: lower + shift,
     xU: upper + shift,
     area,
@@ -167,14 +217,19 @@ const buildVisualSplitItem = (xL, xU, shift, area, absoluteArea, groupId) => {
   return item;
 };
 
-const isVisuallySplit = (stack, item) => {
+const isVisuallySplit = (stack: IntegrationItem[], item: IntegrationItem): boolean => {
   if (!item || !item.visualSplitGroupId) return false;
   return stack.some((other) => (
     other !== item && other.visualSplitGroupId === item.visualSplitGroupId
   ));
 };
 
-const buildRawSplitPart = (xL, xU, shift, data) => buildSplitStackItem(
+const buildRawSplitPart = (
+  xL: number,
+  xU: number,
+  shift: number,
+  data: IntegrationPoint[],
+): IntegrationItem => buildSplitStackItem(
   xL,
   xU,
   shift,
@@ -182,12 +237,18 @@ const buildRawSplitPart = (xL, xU, shift, data) => buildSplitStackItem(
   getAbsoluteArea(xL, xU, data),
 );
 
-const findVisualSplitNeighborhood = (stack, original, shift, xL, xU) => {
+const findVisualSplitNeighborhood = (
+  stack: IntegrationItem[],
+  original: IntegrationItem,
+  shift: number,
+  xL: number,
+  xU: number,
+): { hasLeft: boolean; hasRight: boolean } => {
   const groupId = original && original.visualSplitGroupId;
   if (!groupId) return { hasLeft: false, hasRight: false };
 
   const tolerance = getVisualSplitTolerance(xL, xU);
-  const isGroupSibling = (item) => (
+  const isGroupSibling = (item: IntegrationItem) => (
     item !== original && item.visualSplitGroupId === groupId
   );
 
@@ -201,7 +262,15 @@ const findVisualSplitNeighborhood = (stack, original, shift, xL, xU) => {
   };
 };
 
-const buildSplitParts = (original, xL, splitX, xU, shift, data, stack) => {
+const buildSplitParts = (
+  original: IntegrationItem,
+  xL: number,
+  splitX: number,
+  xU: number,
+  shift: number,
+  data: IntegrationPoint[],
+  stack: IntegrationItem[],
+): [IntegrationItem, IntegrationItem] => {
   if (!original.visualSplitGroupId) {
     return [
       buildRawSplitPart(xL, splitX, shift, data),
@@ -235,7 +304,7 @@ const buildSplitParts = (original, xL, splitX, xU, shift, data, stack) => {
   return [leftPart, rightPart];
 };
 
-const splitStack = (state, action) => {
+const splitStack = (state: IntegrationState, action: AppAction): IntegrationState => {
   const {
     curveIdx, target, splitX, data,
   } = action.payload;
@@ -283,7 +352,7 @@ const splitStack = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const addVisualSplitLine = (state, action) => {
+const addVisualSplitLine = (state: IntegrationState, action: AppAction): IntegrationState => {
   const {
     curveIdx, target, splitX, data,
   } = action.payload;
@@ -344,7 +413,7 @@ const addVisualSplitLine = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const removeVisualSplitLine = (state, action) => {
+const removeVisualSplitLine = (state: IntegrationState, action: AppAction): IntegrationState => {
   const {
     curveIdx, splitX, data,
   } = action.payload;
@@ -416,7 +485,7 @@ const removeVisualSplitLine = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const setRef = (state, action) => {
+const setRef = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { refData, curveIdx } = action.payload;
 
   const { integrations } = state;
@@ -438,7 +507,7 @@ const setRef = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: curveIdx });
 };
 
-const setFkr = (state, action) => {
+const setFkr = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { payload } = action;
   const { curveIdx, factor } = payload;
   const { integrations } = state;
@@ -454,12 +523,12 @@ const setFkr = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration });
 };
 
-const setShift = (state, action) => {
+const setShift = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { integrations } = state;
   const { prevOffset, curveIdx } = action.payload;
   const targetIdx = Number.isFinite(curveIdx) ? curveIdx : state.selectedIdx;
   let selectedIntegration = integrations[targetIdx];
-  if (selectedIntegration === false || selectedIntegration === undefined) {
+  if ((selectedIntegration as unknown) === false || selectedIntegration === undefined) {
     selectedIntegration = defaultEmptyIntegration;
   }
 
@@ -469,12 +538,12 @@ const setShift = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration, selectedIdx: targetIdx });
 };
 
-const resetAll = (state, action) => {
+const resetAll = (state: IntegrationState, action: AppAction): IntegrationState => {
   const newState = action.payload;
   return Object.assign({}, state, newState);
 };
 
-const clearAll = (state, action) => {
+const clearAll = (state: IntegrationState, action: AppAction): IntegrationState => {
   const { payload } = action;
   const { curveIdx } = payload;
   const { integrations } = state;
@@ -488,7 +557,10 @@ const clearAll = (state, action) => {
 // Clearing all multiplets also removes the integrations that belong to them
 // (same matching as INTEGRATION.RM_ONE, which J- uses for one multiplet).
 // Integrations added on their own are kept.
-const rmMultipletIntegrations = (state, action) => {
+const rmMultipletIntegrations = (
+  state: IntegrationState,
+  action: AppAction,
+): IntegrationState => {
   const { curveIdx, xExtents } = action.payload || {};
   if (!Array.isArray(xExtents) || xExtents.length === 0) return state;
 
@@ -512,7 +584,10 @@ const rmMultipletIntegrations = (state, action) => {
   return Object.assign({}, state, { integrations: newArrIntegration });
 };
 
-const integrationReducer = (state = initialState, action) => {
+const integrationReducer = (
+  state: IntegrationState = initialState,
+  action: AppAction,
+): IntegrationState => {
   switch (action.type) {
     case UI.SWEEP.SELECT_INTEGRATION:
       return addToStack(state, action);
@@ -547,9 +622,9 @@ const integrationReducer = (state = initialState, action) => {
   }
 };
 
-const undoableIntegrationReducer = undoable(
+const undoableIntegrationReducer = undoable<IntegrationState, AnyAction>(
   integrationReducer,
-  undoRedoConfig,
+  undoRedoConfig as UndoableOptions<IntegrationState, AnyAction>,
 );
 
 export { integrationReducer };

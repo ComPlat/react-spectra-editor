@@ -1,14 +1,15 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Select, MenuItem, FormControl, InputLabel,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 import {
   toggleIsAscend, toggleIsIntensity,
@@ -21,8 +22,9 @@ import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
 import { LIST_LAYOUT } from '../../constants/list_layout';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       fieldOrder: {
@@ -47,7 +49,10 @@ const styles = () => (
 );
 
 const ascendSelect = (
-  classes, hideSwitch, isAscendSt, toggleIsAscendAct,
+  classes: Record<string, string>,
+  hideSwitch: boolean,
+  isAscendSt: boolean,
+  toggleIsAscendAct: typeof toggleIsAscend,
 ) => {
   if (hideSwitch) return null;
 
@@ -66,12 +71,12 @@ const ascendSelect = (
         onChange={toggleIsAscendAct}
         className={classNames(classes.selectInput, 'input-sv-bar-order')}
       >
-        <MenuItem value key="ascend">
+        <MenuItem value={true as unknown as string} key="ascend">
           <span className={classNames(classes.txtOpt, 'option-sv-bar-ascend')}>
             Ascend
           </span>
         </MenuItem>
-        <MenuItem value={false} key="descend">
+        <MenuItem value={false as unknown as string} key="descend">
           <span className={classNames(classes.txtOpt, 'option-sv-bar-descend')}>
             Descend
           </span>
@@ -82,7 +87,10 @@ const ascendSelect = (
 };
 
 const intensitySelect = (
-  classes, hideSwitch, isIntensitySt, toggleIsIntensityAct,
+  classes: Record<string, string>,
+  hideSwitch: boolean,
+  isIntensitySt: boolean,
+  toggleIsIntensityAct: typeof toggleIsIntensity,
 ) => {
   if (hideSwitch) return null;
 
@@ -109,12 +117,12 @@ const intensitySelect = (
         //   )
         // }
       >
-        <MenuItem value key="ascend">
+        <MenuItem value={true as unknown as string} key="ascend">
           <span className={classNames(classes.txtOpt, 'option-sv-bar-show')}>
             Show
           </span>
         </MenuItem>
-        <MenuItem value={false} key="descend">
+        <MenuItem value={false as unknown as string} key="descend">
           <span className={classNames(classes.txtOpt, 'option-sv-bar-hide')}>
             Hide
           </span>
@@ -125,7 +133,10 @@ const intensitySelect = (
 };
 
 const decimalSelect = (
-  classes, hideSwitch, decimalSt, updateDecimalAct,
+  classes: Record<string, string>,
+  hideSwitch: boolean,
+  decimalSt: number | string,
+  updateDecimalAct: typeof updateDecimal,
 ) => {
   if (hideSwitch) return null;
   const decimals = [0, 1, 2, 3, 4];
@@ -167,7 +178,10 @@ const decimalSelect = (
 };
 
 const lcmsIntegrationsExportSelect = (
-  classes, layoutSt, value, onChange,
+  classes: Record<string, string>,
+  layoutSt: string,
+  value: string,
+  onChange: (e: SelectChangeEvent<string>) => void,
 ) => {
   if (layoutSt !== LIST_LAYOUT.LC_MS) return null;
   const v = ['percent', 'area', 'both'].includes(value) ? value : 'percent';
@@ -204,7 +218,10 @@ const lcmsIntegrationsExportSelect = (
 };
 
 const operationSelect = (
-  classes, operations, operation, onChangeSelect,
+  classes: Record<string, string>,
+  operations: AnyRecord[],
+  operation: AnyRecord,
+  onChangeSelect: (e: SelectChangeEvent<string>) => void,
 ) => {
   const options = operations.map((o) => (
     <MenuItem value={o.name} key={o.name}>
@@ -214,8 +231,8 @@ const operationSelect = (
 
   const operationNames = operations.map((o) => o.name);
   const selectedValue = operationNames.includes(operation?.name)
-    ? operation.name
-    : operations[0].name;
+    ? (operation.name as string)
+    : (operations[0].name as string);
 
   return (
     <FormControl
@@ -246,8 +263,12 @@ const operationSelect = (
   );
 };
 
-const selectOperation = (name, operations, updateOperationAct) => {
-  let operation = false;
+const selectOperation = (
+  name: string,
+  operations: AnyRecord[],
+  updateOperationAct: typeof updateOperation,
+) => {
+  let operation: AnyRecord | boolean = false;
   operations.forEach((o) => {
     if (o.name === name) {
       operation = o;
@@ -256,6 +277,31 @@ const selectOperation = (name, operations, updateOperationAct) => {
   updateOperationAct(operation);
 };
 
+interface SubmitOwnProps {
+  feature: AnyRecord;
+  forecast: AnyRecord;
+  editorOnly: boolean;
+  operations: AnyRecord[];
+  hideSwitch: boolean;
+  disabled: boolean;
+}
+
+interface SubmitProps extends SubmitOwnProps {
+  classes: Record<string, string>;
+  operationSt: AnyRecord;
+  isAscendSt: boolean;
+  isIntensitySt: boolean;
+  isEmWaveSt: boolean;
+  decimalSt: number | string;
+  toggleIsAscendAct: typeof toggleIsAscend;
+  toggleIsIntensityAct: typeof toggleIsIntensity;
+  updateOperationAct: typeof updateOperation;
+  updateDecimalAct: typeof updateDecimal;
+  layoutSt: string;
+  lcmsIntegrationsExportSt: string;
+  setLcmsIntegrationsExportAct: typeof setLcmsIntegrationsExport;
+}
+
 const Submit = ({
   operations, classes, feature, forecast, editorOnly, hideSwitch, disabled,
   isAscendSt, isIntensitySt, operationSt, decimalSt, isEmWaveSt,
@@ -263,11 +309,11 @@ const Submit = ({
   toggleIsAscendAct, toggleIsIntensityAct,
   updateOperationAct, updateDecimalAct,
   setLcmsIntegrationsExportAct,
-}) => {
-  const onChangeSelect = (e) => (
+}: SubmitProps) => {
+  const onChangeSelect = (e: SelectChangeEvent<string>) => (
     selectOperation(e.target.value, operations, updateOperationAct)
   );
-  const onLcmsIntegrationsExport = (e) => (
+  const onLcmsIntegrationsExport = (e: SelectChangeEvent<string>) => (
     setLcmsIntegrationsExportAct(e.target.value)
   );
 
@@ -324,19 +370,17 @@ const Submit = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    isEmWaveSt: Format.isEmWaveLayout(state.layout),
-    isAscendSt: state.submit.isAscend,
-    isIntensitySt: state.submit.isIntensity,
-    decimalSt: state.submit.decimal,
-    operationSt: state.submit.operation,
-    lcmsIntegrationsExportSt: state.hplcMs?.lcmsIntegrationsExport || 'percent',
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  isEmWaveSt: Format.isEmWaveLayout(state.layout),
+  isAscendSt: state.submit.isAscend as boolean,
+  isIntensitySt: state.submit.isIntensity as boolean,
+  decimalSt: state.submit.decimal as number | string,
+  operationSt: state.submit.operation as AnyRecord,
+  lcmsIntegrationsExportSt: (state.hplcMs?.lcmsIntegrationsExport as string) || 'percent',
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     toggleIsAscendAct: toggleIsAscend,
     toggleIsIntensityAct: toggleIsIntensity,
@@ -346,29 +390,7 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-Submit.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  forecast: PropTypes.object.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-  operations: PropTypes.array.isRequired,
-  operationSt: PropTypes.object.isRequired,
-  hideSwitch: PropTypes.bool.isRequired,
-  disabled: PropTypes.bool.isRequired,
-  isAscendSt: PropTypes.bool.isRequired,
-  isIntensitySt: PropTypes.bool.isRequired,
-  isEmWaveSt: PropTypes.bool.isRequired,
-  decimalSt: PropTypes.number.isRequired,
-  toggleIsAscendAct: PropTypes.func.isRequired,
-  toggleIsIntensityAct: PropTypes.func.isRequired,
-  updateOperationAct: PropTypes.func.isRequired,
-  updateDecimalAct: PropTypes.func.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  lcmsIntegrationsExportSt: PropTypes.string.isRequired,
-  setLcmsIntegrationsExportAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Submit);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Submit));

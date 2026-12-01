@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _ui = require("../../actions/ui");
 var _multiplicity = require("../../actions/multiplicity");
@@ -20,8 +19,7 @@ var _tri_btn = _interopRequireDefault(require("./tri_btn"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 
 const styles = () => Object.assign({}, _common.commonStyle);
 const Multiplicity = ({
@@ -134,9 +132,7 @@ const Multiplicity = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isFocusAddMpySt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD,
   disableAddMpySt: _cfg.default.btnCmdMpy(state.layout),
   isFocusRmMpySt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_RM,
@@ -151,18 +147,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setUiSweepTypeAct: _ui.setUiSweepType,
   clearMpyAllAct: _multiplicity.clearMpyAll
 }, dispatch);
-Multiplicity.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isFocusAddMpySt: _propTypes.default.bool.isRequired,
-  disableAddMpySt: _propTypes.default.bool.isRequired,
-  isFocusRmMpySt: _propTypes.default.bool.isRequired,
-  disableRmMpySt: _propTypes.default.bool.isRequired,
-  isFocusAddPeakSt: _propTypes.default.bool.isRequired,
-  isFocusRmPeakSt: _propTypes.default.bool.isRequired,
-  disableMpyPeakSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  clearMpyAllAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  multiplicitySt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Multiplicity));

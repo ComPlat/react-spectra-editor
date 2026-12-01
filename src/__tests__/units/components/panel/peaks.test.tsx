@@ -1,14 +1,17 @@
 import React from 'react';
 import { vi } from 'vitest';
 import { render } from '@testing-library/react';
-import configureStore from 'redux-mock-store';
+import configureStore, { MockStoreEnhanced } from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import '@testing-library/jest-dom';
 import { createTheme, ThemeProvider } from '@mui/material/styles';
 import Peaks from '../../../../components/panel/peaks';
 import { LIST_LAYOUT } from '../../../../constants/list_layout';
+import type { AnyRecord } from '../../../../types/index';
 
-const mockStore = configureStore([]);
+type MockAppStore = MockStoreEnhanced<AnyRecord, any>;
+
+const mockStore = configureStore<AnyRecord, any>([]);
 const store = mockStore({
   editPeak: {
     present: {
@@ -54,10 +57,10 @@ const theme = createTheme({
   typography: {
     useNextVariants: true,
   },
-});
+} as AnyRecord);
 
 describe('<Peaks />', () => {
-  let AppWrapper;
+  let AppWrapper: React.ComponentType<{ store: MockAppStore; children: React.ReactNode }>;
   beforeEach(() => {
     AppWrapper = function ProviderWrapper({ store: providerStore, children }) {
       return (

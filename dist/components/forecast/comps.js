@@ -115,7 +115,7 @@ const ConfidenceLabel = (classes, confidence, extClsName = 'txt-label') => {
   if (!confidence) return /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
     children: " - - "
   });
-  const confidenceDp = parseFloat(Math.round(confidence * 100) / 100).toFixed(2);
+  const confidenceDp = parseFloat(String(Math.round(confidence * 100) / 100)).toFixed(2);
   return /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
     className: (0, _classnames.default)(classes.txtLabel, extClsName),
     children: `${confidenceDp} %`
@@ -228,11 +228,12 @@ exports.notToRenderAnalysis = notToRenderAnalysis;
 const sectionSvg = (classes, predictions) => {
   const renderMsg = notToRenderAnalysis(predictions);
   if (renderMsg) return null;
-  if (!predictions.output) return null;
+  if (!predictions || !predictions.output) return null;
   const {
     result
   } = predictions.output;
-  const targetSvg = result && result[0] && result[0].svgs && result[0].svgs[0];
+  const firstResult = result && result[0];
+  const targetSvg = firstResult && firstResult.svgs && firstResult.svgs[0];
   if (!targetSvg) return /*#__PURE__*/(0, _jsxRuntime.jsx)(_section_loading.default, {});
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactSvgFileZoomPan.default, {
     svg: targetSvg,

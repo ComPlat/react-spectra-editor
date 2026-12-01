@@ -23,8 +23,8 @@ const LIST_LAYOUT = {
   DSC: 'DIFFERENTIAL SCANNING CALORIMETRY',
   GC: 'GAS CHROMATOGRAPHY',
   LC_MS: 'LC/MS',
-};
+} as const;
 
 export {
-  LIST_LAYOUT,  // eslint-disable-line
+  LIST_LAYOUT, // eslint-disable-line import/prefer-default-export
 };

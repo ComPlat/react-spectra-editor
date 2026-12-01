@@ -9,7 +9,7 @@ import '@testing-library/jest-dom';
 
 describe('helpers/mount', () => {
   const enum MountType { TAG, BAR, REF, PATH }
-  function TestComponent({ mountType }) {
+  function TestComponent({ mountType }: { mountType: MountType }) {
     useEffect(() => {
       drawMain('.testsvg', 100, 100);
       const target = d3.select('.d3Svg');

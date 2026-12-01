@@ -1,8 +1,7 @@
-/* eslint-disable react/function-component-definition, react/require-default-props */
+/* eslint-disable react/function-component-definition */
 import React from 'react';
 import { Provider } from 'react-redux';
 import { createStore, compose, applyMiddleware } from 'redux';
-import PropTypes from 'prop-types';
 import { StyledEngineProvider } from '@mui/material';
 
 import createSagaMiddleware from 'redux-saga';
@@ -13,6 +12,61 @@ import sagas from './sagas/index';
 import LayerInit from './layer_init';
 import FN from './fn';
 import { LIST_HOST_HOOK_CLASS } from './constants/list_graph';
+import type { AnyRecord } from './types/index';
+
+export interface QuillDeltaOp {
+  insert?: string | AnyRecord;
+  attributes?: AnyRecord;
+  [key: string]: any;
+}
+
+export interface SpectraOperation {
+  name: string;
+  value: (...args: any[]) => any;
+  [key: string]: any;
+}
+
+export interface SpectraOthers {
+  others?: AnyRecord[];
+  addOthersCb?: ((...args: any[]) => any) | false;
+  [key: string]: any;
+}
+
+export interface SweepExtentProp {
+  xExtent?: [number, number] | boolean;
+  yExtent?: [number, number] | boolean;
+  [key: string]: any;
+}
+
+export interface LcmsPageRequest {
+  retentionTime?: number | null;
+  polarity?: string;
+  trigger?: string;
+  [key: string]: any;
+}
+
+export interface SpectraEditorProps {
+  entity: AnyRecord;
+  multiEntities?: AnyRecord[];
+  curveIdx?: number;
+  sweepExtent?: SweepExtentProp;
+  entityFileNames?: string[];
+  others?: SpectraOthers;
+  cLabel?: string;
+  xLabel?: string;
+  yLabel?: string;
+  forecast?: AnyRecord;
+  operations?: SpectraOperation[];
+  descriptions?: string | QuillDeltaOp[];
+  molSvg?: string;
+  multiMolSvgs?: string[];
+  editorOnly?: boolean;
+  canChangeDescription?: boolean;
+  onDescriptionChanged?: (...args: any[]) => void;
+  onLcmsPageRequest?: ((request: LcmsPageRequest) => void) | null;
+  userManualLink?: Record<string, string>;
+  exactMass?: string;
+}
 
 // - - - store & middleware - - -
 const sagaMiddleware = createSagaMiddleware();
@@ -30,7 +84,7 @@ try {
 }
 
 // - - - helper - - -
-const ensureQuillDelta = (descs) => {
+const ensureQuillDelta = (descs: string | QuillDeltaOp[]): QuillDeltaOp[] => {
   const isArr = Array.isArray(descs);
   return isArr ? descs : [{ insert: descs }];
 };
@@ -38,14 +92,29 @@ const ensureQuillDelta = (descs) => {
 // - - - React - - -
 // LC/MS: when `onLcmsPageRequest` is set, the host (e.g. ELN) must reload `multiEntities`
 // with MS data for the requested RT/polarity. Triggers include `user_click`, `initial`,
-// and `tic_polarity` (TIC polarity dropdown). The standalone demo in `src/index.js`
+// and `tic_polarity` (TIC polarity dropdown). The standalone demo in `src/dev/index.tsx`
 // implements a local mock via `buildLcmsStandaloneMultiEntities`.
-const SpectraEditor = ({
-  entity, others, cLabel, xLabel, yLabel,
-  operations, forecast, molSvg, editorOnly, descriptions, exactMass,
-  canChangeDescription, onDescriptionChanged,
-  multiEntities, multiMolSvgs, entityFileNames, userManualLink, curveIdx, sweepExtent,
-  onLcmsPageRequest,
+const SpectraEditor: React.FC<SpectraEditorProps> = ({
+  entity,
+  others = { others: [], addOthersCb: false },
+  cLabel = '',
+  xLabel = '',
+  yLabel = '',
+  operations = [],
+  forecast = {},
+  molSvg = '',
+  editorOnly = false,
+  descriptions = [],
+  exactMass = '',
+  canChangeDescription = false,
+  onDescriptionChanged,
+  multiEntities = [],
+  multiMolSvgs = [],
+  entityFileNames = [],
+  userManualLink = {},
+  curveIdx,
+  sweepExtent,
+  onLcmsPageRequest = null,
 }) => (
   <Provider store={store}>
     <StyledEngineProvider injectFirst>
@@ -74,51 +143,6 @@ const SpectraEditor = ({
     </StyledEngineProvider>
   </Provider>
 );
-
-SpectraEditor.propTypes = {
-  entity: PropTypes.object.isRequired,
-  multiEntities: PropTypes.array,
-  curveIdx: PropTypes.number,
-  sweepExtent: PropTypes.object,
-  entityFileNames: PropTypes.array,
-  others: PropTypes.object,
-  cLabel: PropTypes.string,
-  xLabel: PropTypes.string,
-  yLabel: PropTypes.string,
-  forecast: PropTypes.object,
-  operations: PropTypes.array,
-  descriptions: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.array,
-  ]),
-  molSvg: PropTypes.string,
-  multiMolSvgs: PropTypes.array,
-  editorOnly: PropTypes.bool,
-  canChangeDescription: PropTypes.bool,
-  onDescriptionChanged: PropTypes.func,
-  onLcmsPageRequest: PropTypes.func,
-  userManualLink: PropTypes.object,
-  exactMass: PropTypes.string,
-};
-
-SpectraEditor.defaultProps = {
-  others: { others: [], addOthersCb: false },
-  multiEntities: [],
-  entityFileNames: [],
-  cLabel: '',
-  xLabel: '',
-  yLabel: '',
-  forecast: {},
-  operations: [],
-  descriptions: [],
-  molSvg: '',
-  exactMass: '',
-  multiMolSvgs: [],
-  editorOnly: false,
-  canChangeDescription: false,
-  userManualLink: {},
-  onLcmsPageRequest: null,
-};
 
 export {
   SpectraEditor, FN, store,

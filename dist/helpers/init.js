@@ -22,8 +22,10 @@ const InitScale = (target, reverse = true, reverseY = false) => {
 exports.InitScale = InitScale;
 const InitAxisCall = count => {
   const yAxisFormat = d3.format('.2n');
-  const xAxisCall = d3.axisBottom().ticks(10);
-  const yAxisCall = d3.axisLeft().ticks(count).tickFormat(yAxisFormat);
+  const axisBottom = d3.axisBottom;
+  const axisLeft = d3.axisLeft;
+  const xAxisCall = axisBottom().ticks(10);
+  const yAxisCall = axisLeft().ticks(count).tickFormat(yAxisFormat);
   return {
     x: xAxisCall,
     y: yAxisCall
@@ -74,9 +76,9 @@ const peakTipHtml = ({
   msMaxY
 }) => {
   const digits = resolveDigits(layout, xDigits);
-  if (_format.default.isMsLayout(layout) && msMaxY > 0) {
+  if (_format.default.isMsLayout(layout) && msMaxY && msMaxY > 0) {
     const relPct = 100 * d.y / msMaxY;
-    const rel = parseInt(relPct, 10);
+    const rel = parseInt(String(relPct), 10);
     return msPeakTpDiv(d, rel, digits);
   }
   return tpDiv(d, digits, yFactor || 1);

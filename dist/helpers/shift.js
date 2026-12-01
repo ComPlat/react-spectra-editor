@@ -20,7 +20,7 @@ exports.shiftEntryAtIndex = shiftEntryAtIndex;
 const normalizeShiftForFormatting = (shift, atIndex = 0) => {
   if (shift?.shifts) {
     return {
-      shift,
+      shift: shift,
       atIndex
     };
   }
@@ -33,15 +33,15 @@ const normalizeShiftForFormatting = (shift, atIndex = 0) => {
 };
 exports.normalizeShiftForFormatting = normalizeShiftForFormatting;
 const FromManualToOffset = (ref, peak) => {
-  if (!peak || ref.name === shiftNone.name) return 0;
+  if (!peak || !ref || ref.name === shiftNone.name) return 0;
   const offset = peak.x - ref.value;
   return offset || 0;
 };
 exports.FromManualToOffset = FromManualToOffset;
 const CalcResidualX = (origRef, origApex, nextApex) => {
   if (!nextApex) return 0.0; // nextApex = false
-  if (origRef.name === shiftNone.name) return 0.0;
-  const origApexX = origApex ? origApex.x : 0.0;
+  if (!origRef || typeof origRef === 'string' || origRef.name === shiftNone.name) return 0.0;
+  const origApexX = origApex && typeof origApex === 'object' ? origApex.x : 0.0;
   const origShift = origApexX === 0.0 ? 0.0 : origRef.value; // orig shift
   const resX = origShift - origApexX;
   return resX;

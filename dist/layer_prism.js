@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireWildcard(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _Grid = _interopRequireDefault(require("@mui/material/Grid"));
@@ -21,10 +20,9 @@ var _with_styles = _interopRequireDefault(require("./helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
-/* eslint-disable prefer-object-spread, default-param-last,
-react/function-component-definition, react/require-default-props
-*/
+/* eslint-disable react/function-component-definition */
 
+const ConnectedPanelViewer = _index.default;
 const styles = () => ({});
 const getThresholdState = state => {
   const curveIdx = state?.curve?.curveIdx;
@@ -150,8 +148,8 @@ const LayerPrism = ({
         }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_Grid.default, {
           item: true,
           xs: 3,
-          align: "center",
-          children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_index.default, {
+          align: 'center',
+          children: /*#__PURE__*/(0, _jsxRuntime.jsx)(ConnectedPanelViewer, {
             feature: feature,
             integration: integration,
             editorOnly: editorOnly,
@@ -168,9 +166,7 @@ const LayerPrism = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   scanSt: state.scan,
   thresSt: getThresholdState(state),
   uiSt: state.ui,
@@ -178,27 +174,4 @@ const mapStateToProps = (state, props) => (
   integrationSt: state.integration.present
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({}, dispatch);
-LayerPrism.propTypes = {
-  entity: _propTypes.default.object.isRequired,
-  cLabel: _propTypes.default.string.isRequired,
-  xLabel: _propTypes.default.string.isRequired,
-  yLabel: _propTypes.default.string.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired,
-  exactMass: _propTypes.default.string,
-  forecast: _propTypes.default.object.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  descriptions: _propTypes.default.array.isRequired,
-  thresSt: _propTypes.default.object.isRequired,
-  scanSt: _propTypes.default.object.isRequired,
-  uiSt: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func,
-  entityFileNames: _propTypes.default.array,
-  userManualLink: _propTypes.default.object
-};
-var _default = exports.default = (0, _reactRedux.connect)(
-// eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerPrism)); // eslint-disable-line
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerPrism));

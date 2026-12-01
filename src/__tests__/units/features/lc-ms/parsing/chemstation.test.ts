@@ -1,3 +1,4 @@
+import type { AnyRecord } from '../../../../../types/index';
 import {
   isChemstationLcms,
   parseChemstationPages,
@@ -5,7 +6,7 @@ import {
 
 // A plain chem-spectra MS NTUPLES export: the time axis is a third INDEPENDENT
 // variable and there is no PAGE. Shaped after src/__tests__/fixtures/ms_jcamp.js.
-const msJcamp = (info = {}) => ({
+const msJcamp = (info: AnyRecord = {}) => ({
   info: {
     DATATYPE: 'MASS SPECTRUM',
     VARTYPE: 'INDEPENDENT, DEPENDENT, INDEPENDENT',
@@ -21,7 +22,7 @@ const msJcamp = (info = {}) => ({
 
 // A Chemstation LC/MS m/z export: scans are indexed by a retention-time PAGE
 // variable. Shaped after src/__tests__/fixtures/lc_ms_jcamp_mz_chemstation.js.
-const chemstationJcamp = (info = {}, spectra = null) => ({
+const chemstationJcamp = (info: AnyRecord = {}, spectra: AnyRecord[] | null = null) => ({
   info: {
     DATATYPE: 'MASS SPECTRUM',
     VARTYPE: 'PAGE, X, Y',

@@ -10,6 +10,7 @@ import { MANAGER } from '../../../constants/action_type';
 import { LIST_UI_VIEWER_TYPE } from '../../../constants/list_ui';
 import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import nmr1HJcamp2 from '../../fixtures/nmr1h_2_jcamp';
+import type { AnyRecord, AppAction } from '../../../types/index';
 
 vi.setConfig({ testTimeout: 20000 });
 
@@ -17,7 +18,7 @@ vi.setConfig({ testTimeout: 20000 });
 // simulation, the second does not.
 describe('multi-spectrum NMR: analysis view and predictions per curve', () => {
   beforeAll(() => {
-    const proto = window.SVGSVGElement.prototype;
+    const proto = window.SVGSVGElement.prototype as any;
     proto.createSVGPoint = proto.createSVGPoint || (() => ({
       x: 0, y: 0, matrixTransform: () => ({ x: 0, y: 0 }),
     }));
@@ -35,12 +36,12 @@ describe('multi-spectrum NMR: analysis view and predictions per curve', () => {
   });
 
   const entities = [nmr1HJcamp, nmr1HJcamp2].map((j) => FN.ExtractJcamp(j));
-  const predictionsFor = (curveIdx) => ({
+  const predictionsFor = (curveIdx: number) => ({
     outline: { code: 200 },
     output: { result: [{ shifts: [{ atom: 1, prediction: 7.1 + curveIdx }], svgs: [] }] },
     curveIdx,
   });
-  const editor = (forecast) => (
+  const editor = (forecast: AnyRecord) => (
     <SpectraEditor
       entity={entities[1]}
       multiEntities={entities}
@@ -49,7 +50,7 @@ describe('multi-spectrum NMR: analysis view and predictions per curve', () => {
       operations={[{ name: 'save', value: () => {} }]}
     />
   );
-  const forecastWith = (predictions) => ({
+  const forecastWith = (predictions: AnyRecord) => ({
     btnCb: () => {}, refreshCb: () => {}, molecule: 'mol', predictions,
   });
 
@@ -74,9 +75,12 @@ describe('multi-spectrum NMR: analysis view and predictions per curve', () => {
     // ViewerMulti draws into the same root class as the single-curve chart.
     const chart = container.querySelector('.d3Line');
     expect(chart).toBeInTheDocument();
-    const dispatched = [];
+    const dispatched: string[] = [];
     const { dispatch } = store;
-    store.dispatch = (a) => { dispatched.push(a.type); return dispatch(a); };
+    store.dispatch = ((a: AppAction) => {
+      dispatched.push(a.type);
+      return dispatch(a);
+    }) as typeof store.dispatch;
     act(() => { store.dispatch(setUiViewerType(LIST_UI_VIEWER_TYPE.ANALYSIS)); });
     store.dispatch = dispatch;
     expect(container.querySelector('.card-forecast-viewer')).toBeInTheDocument();

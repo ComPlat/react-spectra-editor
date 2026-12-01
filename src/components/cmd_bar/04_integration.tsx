@@ -1,11 +1,10 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import Tooltip from '@mui/material/Tooltip';
 import TextField from '@mui/material/TextField';
@@ -24,15 +23,16 @@ import { setUiSweepType } from '../../actions/ui';
 import {
   LIST_UI_SWEEP_TYPE,
 } from '../../constants/list_ui';
-import { clearPendingIntegrationDraft } from '../../helpers/integration_draft.js'; // eslint-disable-line import/extensions
+import { clearPendingIntegrationDraft } from '../../helpers/integration_draft';
 import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import TriBtn from './tri_btn';
 import { MuButton, commonStyle, focusStyle } from './common';
 import Format from '../../helpers/format';
 import { LIST_LAYOUT } from '../../constants/list_layout';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       field: {
@@ -55,19 +55,25 @@ const styles = () => (
 const iconSize = '16px';
 
 const setFactor = (
-  classes, integrationSt, setIntegrationFkrAct, curveIdx,
+  classes: Record<string, string>,
+  integrationSt: AnyRecord,
+  setIntegrationFkrAct: typeof setIntegrationFkr,
+  curveIdx: number,
 ) => {
-  const onFactorChanged = (e) => {
+  const onFactorChanged = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    | React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     e.target.blur();
     setIntegrationFkrAct({
       factor: e.target.value,
       curveIdx,
     });
   };
-  const onEnterPress = (e) => {
+  const onEnterPress = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Enter') {
       setIntegrationFkrAct({
-        factor: e.target.value,
+        factor: (e.target as HTMLInputElement).value,
         curveIdx,
       });
     }
@@ -99,7 +105,26 @@ const setFactor = (
   );
 };
 
-const iconColor = (criteria) => (criteria ? '#fff' : '#000');
+const iconColor = (criteria: boolean): string => (criteria ? '#fff' : '#000');
+
+interface IntegrationProps {
+  classes: Record<string, string>;
+  isDisableSt: boolean;
+  isFocusAddIntgSt: boolean;
+  isFocusRmIntgSt: boolean;
+  isFocusSetRefSt: boolean;
+  isFocusSplitIntgSt: boolean;
+  isFocusVisualSplitIntgSt: boolean;
+  ignoreRef: boolean;
+  showIntegSplitToolsSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  setIntegrationFkrAct: typeof setIntegrationFkr;
+  clearIntegrationAllAct: typeof clearIntegrationAll;
+  clearIntegrationAllHplcMsAct: typeof clearIntegrationAllHplcMs;
+  curveSt: AnyRecord;
+  integrationSt: AnyRecord;
+  layoutSt: string;
+}
 
 const Integration = ({
   classes, ignoreRef, showIntegSplitToolsSt,
@@ -107,7 +132,7 @@ const Integration = ({
   isFocusSplitIntgSt, isFocusVisualSplitIntgSt,
   setUiSweepTypeAct, setIntegrationFkrAct, clearIntegrationAllAct,
   curveSt, integrationSt, clearIntegrationAllHplcMsAct, layoutSt,
-}) => {
+}: IntegrationProps) => {
   const { curveIdx } = curveSt;
   const onCancelTool = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ZOOMIN, curveIdx);
   const onSweepIntegtAdd = () => {
@@ -301,23 +326,21 @@ const Integration = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    isDisableSt: Cfg.btnCmdIntg(state.layout),
-    isFocusAddIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,
-    isFocusRmIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_RM,
-    isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_SET_REF,
-    isFocusSplitIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_SPLIT,
-    isFocusVisualSplitIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_VISUAL_SPLIT,
-    ignoreRef: Format.isHplcUvVisLayout(state.layout),
-    showIntegSplitToolsSt: Cfg.showIntegSplitTools(state.layout),
-    curveSt: state.curve,
-    integrationSt: state.integration.present,
-    layoutSt: state.layout,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  isDisableSt: Cfg.btnCmdIntg(state.layout),
+  isFocusAddIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,
+  isFocusRmIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_RM,
+  isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_SET_REF,
+  isFocusSplitIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_SPLIT,
+  isFocusVisualSplitIntgSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.INTEGRATION_VISUAL_SPLIT,
+  ignoreRef: Format.isHplcUvVisLayout(state.layout),
+  showIntegSplitToolsSt: Cfg.showIntegSplitTools(state.layout),
+  curveSt: state.curve as AnyRecord,
+  integrationSt: state.integration.present as AnyRecord,
+  layoutSt: state.layout as string,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
     setIntegrationFkrAct: setIntegrationFkr,
@@ -325,25 +348,6 @@ const mapDispatchToProps = (dispatch) => (
     clearIntegrationAllHplcMsAct: clearIntegrationAllHplcMs,
   }, dispatch)
 );
-
-Integration.propTypes = {
-  classes: PropTypes.object.isRequired,
-  isDisableSt: PropTypes.bool.isRequired,
-  isFocusAddIntgSt: PropTypes.bool.isRequired,
-  isFocusRmIntgSt: PropTypes.bool.isRequired,
-  isFocusSetRefSt: PropTypes.bool.isRequired,
-  isFocusSplitIntgSt: PropTypes.bool.isRequired,
-  isFocusVisualSplitIntgSt: PropTypes.bool.isRequired,
-  ignoreRef: PropTypes.bool.isRequired,
-  showIntegSplitToolsSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  setIntegrationFkrAct: PropTypes.func.isRequired,
-  clearIntegrationAllAct: PropTypes.func.isRequired,
-  clearIntegrationAllHplcMsAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-};
 
 export default connect(
   mapStateToProps,

@@ -1,10 +1,10 @@
 /* eslint-disable react/function-component-definition, function-paren-newline,
-react/require-default-props, react/no-unused-prop-types */
+react/no-unused-prop-types */
 import React, { useEffect, useState } from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -15,6 +15,7 @@ import { selectCurve, toggleShowAllCurves } from '../../actions/curve';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import curveDisplayName from '../../helpers/curve_name';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const styles = () => ({
   panelSummary: {
@@ -55,7 +56,19 @@ const styles = () => ({
   },
 });
 
-const renderCurveItem = (classes, item, curveIdx, onChange) => (
+interface CurveItem {
+  name: string;
+  idx: number;
+  color: string;
+  label: string;
+}
+
+const renderCurveItem = (
+  classes: Record<string, string>,
+  item: CurveItem,
+  curveIdx: number,
+  onChange: (idx: number) => void,
+) => (
   <ListItem
     key={item.idx}
     disablePadding
@@ -74,19 +87,40 @@ const renderCurveItem = (classes, item, curveIdx, onChange) => (
   </ListItem>
 );
 
+export interface GraphSelectionPanelOwnProps extends WithStylesProps {
+  expand?: boolean;
+  onExapnd?: (event: React.SyntheticEvent, expanded: boolean) => void;
+  onExpand?: (event: React.SyntheticEvent, expanded: boolean) => void;
+  entityFileNames?: string[];
+  subLayoutsInfo?: Record<string, AnyRecord[]> | null;
+  jcampIdx?: number;
+}
+
+interface GraphSelectionPanelProps extends GraphSelectionPanelOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  curveSt: AnyRecord;
+  selectCurveAct: typeof selectCurve;
+  toggleShowAllCurveAct: typeof toggleShowAllCurves;
+}
+
 const GraphSelectionPanel = ({
   classes, curveSt,
-  entityFileNames, subLayoutsInfo, layoutSt,
+  entityFileNames = [], subLayoutsInfo, layoutSt,
   selectCurveAct, toggleShowAllCurveAct, expand, onExapnd,
-}) => {
-  let subLayoutValues = [];
+}: GraphSelectionPanelProps) => {
+  let subLayoutValues: string[] = [];
   if (subLayoutsInfo) {
     subLayoutValues = Object.keys(subLayoutsInfo);
   }
   const subLayoutKey = subLayoutValues.join('|');
 
-  const [selectedSubLayout, setSelectedSublayout] = useState(subLayoutValues[0]);
-  const resolvedSelectedSubLayout = subLayoutValues.includes(selectedSubLayout)
+  const [selectedSubLayout, setSelectedSublayout] = useState<string | undefined | false>(
+    subLayoutValues[0],
+  );
+  const resolvedSelectedSubLayout: string | false = (
+    selectedSubLayout && subLayoutValues.includes(selectedSubLayout)
+  )
     ? selectedSubLayout
     : (subLayoutValues[0] || false);
 
@@ -102,43 +136,46 @@ const GraphSelectionPanel = ({
     return (<span />);
   }
 
-  const onChange = (idx) => {
+  const onChange = (idx: number) => {
     selectCurveAct(idx);
   };
 
-  const onChangeTabSubLayout = (event, newValue) => {
+  const onChangeTabSubLayout = (_event: React.SyntheticEvent, newValue: string | false) => {
     setSelectedSublayout(newValue);
   };
 
-  const onChangeSwitch = (event) => {
+  const onChangeSwitch = (event: React.ChangeEvent<HTMLInputElement>) => {
     toggleShowAllCurveAct(event.target.checked);
   };
 
-  let itemsSubLayout = [];
+  let itemsSubLayout: CurveItem[] = [];
   if (selectedSubLayout && subLayoutValues.length > 1) {
-    const subLayout = subLayoutsInfo?.[resolvedSelectedSubLayout];
+    const subLayout = resolvedSelectedSubLayout
+      ? subLayoutsInfo?.[resolvedSelectedSubLayout]
+      : undefined;
     try {
-      itemsSubLayout = Array.isArray(subLayout) ? subLayout.map((spectra, idx) => {
-        const spectraIdx = spectra.curveIdx;
-        const { color } = spectra;
-        return {
-          name: `${idx + 1}.`,
-          idx: spectraIdx,
-          color,
-          label: curveDisplayName(spectra, spectraIdx, entityFileNames),
-        };
-      }) : [];
+      itemsSubLayout = Array.isArray(subLayout)
+        ? subLayout.map((spectra: AnyRecord, idx: number) => {
+          const spectraIdx = spectra.curveIdx as number;
+          const { color } = spectra;
+          return {
+            name: `${idx + 1}.`,
+            idx: spectraIdx,
+            color: color as string,
+            label: curveDisplayName(spectra, spectraIdx, entityFileNames),
+          };
+        }) : [];
     } catch (e) {
       console.log(e); //eslint-disable-line
     }
   }
 
-  const items = listCurves.map((spectra, idx) => {
+  const items: CurveItem[] = (listCurves as AnyRecord[]).map((spectra: AnyRecord, idx: number) => {
     const { color } = spectra;
     return {
       name: `${idx + 1}.`,
       idx,
-      color,
+      color: color as string,
       label: curveDisplayName(spectra, idx, entityFileNames),
     };
   });
@@ -169,7 +206,7 @@ const GraphSelectionPanel = ({
         layoutSt === LIST_LAYOUT.AIF ? (
           <FormControlLabel
             control={
-              <Switch checked={isShowAllCurve} onChange={onChangeSwitch} />
+              <Switch checked={Boolean(isShowAllCurve)} onChange={onChangeSwitch} />
             }
             label="Show all curves"
           />
@@ -220,36 +257,19 @@ const GraphSelectionPanel = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    layoutSt: state.layout,
-    curveSt: state.curve,
+    layoutSt: state.layout as string,
+    curveSt: state.curve as AnyRecord,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     selectCurveAct: selectCurve,
     toggleShowAllCurveAct: toggleShowAllCurves,
   }, dispatch)
 );
-
-GraphSelectionPanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  expand: PropTypes.bool,
-  layoutSt: PropTypes.string.isRequired,
-  onExapnd: PropTypes.func,
-  onExpand: PropTypes.func,
-  curveSt: PropTypes.object.isRequired,
-  selectCurveAct: PropTypes.func.isRequired,
-  entityFileNames: PropTypes.array,
-  subLayoutsInfo: PropTypes.object,
-  toggleShowAllCurveAct: PropTypes.func.isRequired,
-};
-
-GraphSelectionPanel.defaultProps = {
-  entityFileNames: [],
-};
 
 export default connect(
   mapStateToProps, mapDispatchToProps,

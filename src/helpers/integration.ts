@@ -1,7 +1,43 @@
 /* eslint-disable no-mixed-operators */
 import { calcSlope } from './calc';
 
-const getArea = (xL, xU, data) => {
+export interface IntegrationPoint {
+  x: number;
+  y: number;
+  k?: number;
+  [key: string]: any;
+}
+
+export interface IntegrationItem {
+  xL: number;
+  xU: number;
+  area: number;
+  absoluteArea?: number;
+  visualSplitGroupId?: string | null;
+  [key: string]: any;
+}
+
+export interface SplitInterval {
+  xL: number;
+  xU: number;
+}
+
+export interface SplitAreaEntry {
+  xL: number;
+  xU: number;
+  area: number;
+  absoluteArea: number;
+}
+
+export interface VisualSplitGroup {
+  groupId: string | null;
+  items: IntegrationItem[];
+  xL: number;
+  xU: number;
+  isMerged: boolean;
+}
+
+const getArea = (xL: number, xU: number, data: IntegrationPoint[]): number => {
   if (!Array.isArray(data) || data.length === 0) return NaN;
   let [iL, iU] = [data.length - 1, 0];
   for (let i = 0; i < data.length; i += 1) {
@@ -11,17 +47,23 @@ const getArea = (xL, xU, data) => {
       if (i > iU) { iU = i; }
     }
   }
-  return Math.abs(data[iU].k - data[iL].k);
+  return Math.abs((data[iU].k as number) - (data[iL].k as number));
 };
 
-const getIntegrationPoints = (xL, xU, data) => {
+const getIntegrationPoints = (
+  xL: number,
+  xU: number,
+  data: IntegrationPoint[] | undefined | null,
+): IntegrationPoint[] => {
   if (!Array.isArray(data)) return [];
   return data.filter((d) => (
     d && Number.isFinite(d.x) && Number.isFinite(d.y) && d.x > xL && d.x < xU
   ));
 };
 
-const getLinearBaseline = (points) => {
+const getLinearBaseline = (
+  points: IntegrationPoint[] | undefined | null,
+): ((point: { x: number }) => number) => {
   if (!points || !points[0]) return () => 0;
   const point1 = points[0];
   const point2 = points[points.length - 1];
@@ -29,15 +71,19 @@ const getLinearBaseline = (points) => {
   return (point) => point1.y + slope * (point.x - point1.x);
 };
 
-const normalizeSplitLines = (splitLines) => {
+const normalizeSplitLines = (splitLines: Array<number | string> | undefined | null): number[] => {
   if (!Array.isArray(splitLines)) return [];
   const finiteValues = splitLines
-    .map((value) => parseFloat(value))
+    .map((value) => parseFloat(String(value)))
     .filter((value) => Number.isFinite(value));
   return [...new Set(finiteValues)].sort((a, b) => a - b);
 };
 
-const buildSplitIntervals = (xL, xU, splitLines = []) => {
+const buildSplitIntervals = (
+  xL: number,
+  xU: number,
+  splitLines: Array<number | string> = [],
+): SplitInterval[] => {
   if (!Number.isFinite(xL) || !Number.isFinite(xU)) return [];
 
   const [lower, upper] = [xL, xU].sort((a, b) => a - b);
@@ -52,7 +98,12 @@ const buildSplitIntervals = (xL, xU, splitLines = []) => {
   }));
 };
 
-const getAbsoluteAreaWithBaseline = (xL, xU, data, baselineY) => {
+const getAbsoluteAreaWithBaseline = (
+  xL: number,
+  xU: number,
+  data: IntegrationPoint[],
+  baselineY: (point: { x: number }) => number,
+): number => {
   const ps = getIntegrationPoints(xL, xU, data);
   if (ps.length < 2 || typeof baselineY !== 'function') return 0;
 
@@ -67,13 +118,18 @@ const getAbsoluteAreaWithBaseline = (xL, xU, data, baselineY) => {
   return area;
 };
 
-const getAbsoluteArea = (xL, xU, data) => {
+const getAbsoluteArea = (xL: number, xU: number, data: IntegrationPoint[]): number => {
   const points = getIntegrationPoints(xL, xU, data);
   const baselineY = getLinearBaseline(points);
   return getAbsoluteAreaWithBaseline(xL, xU, data, baselineY);
 };
 
-const getSplitAreas = (xL, xU, splitLines, data) => {
+const getSplitAreas = (
+  xL: number,
+  xU: number,
+  splitLines: Array<number | string>,
+  data: IntegrationPoint[],
+): SplitAreaEntry[] => {
   const intervals = buildSplitIntervals(xL, xU, splitLines);
   const mainPoints = getIntegrationPoints(xL, xU, data);
   const baselineY = getLinearBaseline(mainPoints);
@@ -86,15 +142,24 @@ const getSplitAreas = (xL, xU, splitLines, data) => {
   }));
 };
 
-const calcArea = (d, refArea, refFactor, ignoreRef = false) => {
+const calcArea = (
+  d: { area: number; absoluteArea?: number },
+  refArea: number,
+  refFactor: number,
+  ignoreRef = false,
+): number | string => {
   if (ignoreRef) {
     const { absoluteArea } = d;
-    return !absoluteArea ? 0 : d.absoluteArea.toFixed(2);
+    return !absoluteArea ? 0 : absoluteArea.toFixed(2);
   }
   return (d.area * refFactor / refArea).toFixed(2);
 };
 
-const splitAreaProportionally = (totalArea, leftRaw, rightRaw) => {
+const splitAreaProportionally = (
+  totalArea: number,
+  leftRaw: number,
+  rightRaw: number,
+): { left: number; right: number } => {
   const safeTotal = Number.isFinite(totalArea) ? totalArea : 0;
   if (safeTotal === 0) return { left: 0, right: 0 };
 
@@ -111,7 +176,7 @@ const splitAreaProportionally = (totalArea, leftRaw, rightRaw) => {
 };
 
 let visualSplitGroupCounter = 0;
-const generateVisualSplitGroupId = () => {
+const generateVisualSplitGroupId = (): string => {
   visualSplitGroupCounter += 1;
   const seed = (typeof Date !== 'undefined' && Date.now)
     ? Date.now().toString(36)
@@ -119,10 +184,10 @@ const generateVisualSplitGroupId = () => {
   return `vsg-${seed}-${visualSplitGroupCounter}`;
 };
 
-const getVisualSplitGroups = (stack = []) => {
+const getVisualSplitGroups = (stack: IntegrationItem[] = []): VisualSplitGroup[] => {
   if (!Array.isArray(stack) || stack.length === 0) return [];
-  const groups = [];
-  let current = null;
+  const groups: VisualSplitGroup[] = [];
+  let current: VisualSplitGroup | null = null;
   stack.forEach((item) => {
     const groupId = item && item.visualSplitGroupId;
     if (groupId && current && current.groupId === groupId) {
@@ -147,10 +212,12 @@ const getVisualSplitGroups = (stack = []) => {
   return groups;
 };
 
-const getVisualSplitGroupBoundaries = (group) => {
+const getVisualSplitGroupBoundaries = (
+  group: VisualSplitGroup | undefined | null,
+): number[] => {
   if (!group || !group.isMerged) return [];
   const sortedItems = [...group.items].sort((a, b) => a.xL - b.xL);
-  const boundaries = [];
+  const boundaries: number[] = [];
   for (let i = 0; i < sortedItems.length - 1; i += 1) {
     const current = sortedItems[i];
     const next = sortedItems[i + 1];

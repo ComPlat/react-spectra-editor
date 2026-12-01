@@ -122,7 +122,7 @@ const updateHplcMsPeaks = (state, action) => {
     listWaveLength = []
   } = uvvis;
   const normalizedSpectrumId = (0, _utils.normalizeSpectrumId)(spectrumId);
-  const spectrumIndex = listWaveLength.map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
+  const spectrumIndex = (listWaveLength || []).map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
   if (spectrumIndex === -1) return state;
   const st = action.meta?.skipUvvisHistory ? state : recordUvvisEditBefore(state);
   const newSpectraList = [...spectraList];
@@ -158,7 +158,7 @@ const updateWavelength = (state, action) => {
       spectraList = []
     } = uvvis;
     const normalizedValue = (0, _utils.normalizeSpectrumId)(value);
-    const normalizedWaveLengths = listWaveLength.map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength));
+    const normalizedWaveLengths = (listWaveLength || []).map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength));
     const wavelengthIdx = normalizedWaveLengths.indexOf(normalizedValue);
     const currentSpectrum = spectraList.find((spectrum, index) => normalizedWaveLengths[index] === normalizedValue);
     const next = {
@@ -192,7 +192,7 @@ const updateHplcMsIntegrations = (state, action) => {
     listWaveLength = []
   } = uvvis;
   const normalizedSpectrumId = (0, _utils.normalizeSpectrumId)(spectrumId);
-  const curveIdx = listWaveLength.map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
+  const curveIdx = (listWaveLength || []).map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
   if (curveIdx === -1) {
     return state;
   }
@@ -303,7 +303,7 @@ const removeHplcMsPeak = (state, action) => {
     listWaveLength = []
   } = uvvis;
   const normalizedSpectrumId = (0, _utils.normalizeSpectrumId)(spectrumId);
-  const index = listWaveLength.map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
+  const index = (listWaveLength || []).map(waveLength => (0, _utils.normalizeSpectrumId)(waveLength)).indexOf(normalizedSpectrumId);
   if (index === -1) return state;
   const spectrum = spectraList[index];
   if (!spectrum || !Array.isArray(spectrum.peaks) || !peak) return state;

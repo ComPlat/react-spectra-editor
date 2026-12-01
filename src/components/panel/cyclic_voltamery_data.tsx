@@ -1,12 +1,12 @@
-/* eslint-disable function-paren-newline, react/require-default-props,
-react/no-unused-prop-types, react/jsx-closing-tag-location, max-len, react/jsx-one-expression-per-line,
-react/jsx-indent, react/no-unescaped-entities, react/jsx-wrap-multilines, camelcase, no-shadow,
+/* eslint-disable function-paren-newline, react/no-unused-prop-types,
+react/jsx-closing-tag-location, max-len, react/jsx-one-expression-per-line,
+react/jsx-indent, react/no-unescaped-entities, react/jsx-wrap-multilines, camelcase,
 arrow-body-style, react/function-component-definition */
 import React, { useState } from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -26,6 +26,7 @@ import { LIST_UI_SWEEP_TYPE } from '../../constants/list_ui';
 import { GetCyclicVoltaRatio, GetCyclicVoltaPeakSeparate } from '../../helpers/chem';
 import Format from '../../helpers/format';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const MAX_VISIBLE_ROWS = 6;
 const ROW_HEIGHT_PX = 28;
@@ -143,26 +144,62 @@ const styles = () => ({
   },
 });
 
+interface CyclicVoltaRowItem {
+  idx: number;
+  max: string;
+  min: string;
+  pecker: string;
+  delta: string;
+  ratio: string;
+  e12: string;
+  isRef: boolean;
+  onClickMax: () => void;
+  onClickMin: () => void;
+  remove: () => void;
+  onCheckRefChanged: (event: React.ChangeEvent<HTMLInputElement>) => void;
+}
+
+export interface CyclicVoltammetryPanelOwnProps extends WithStylesProps {
+  feature: AnyRecord;
+  userManualLink?: string;
+  jcampIdx?: number;
+  expand?: boolean;
+  onExapnd?: (...args: any[]) => void;
+  molSvg?: string;
+}
+
+interface CyclicVoltammetryPanelProps extends CyclicVoltammetryPanelOwnProps {
+  classes: Record<string, string>;
+  cyclicVoltaState: AnyRecord;
+  addNewPairPeakAct: typeof addNewCylicVoltaPairPeak;
+  setWorkWithMaxPeakAct: typeof setWorkWithMaxPeak;
+  selectPairPeakAct: typeof selectPairPeak;
+  removePairPeakAct: typeof removeCylicVoltaPairPeak;
+  selectRefPeaksAct: typeof selectRefPeaks;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  sweepTypeSt: string;
+}
+
 const CyclicVoltammetryPanel = ({
   classes, cyclicVoltaState, feature,
   addNewPairPeakAct, setWorkWithMaxPeakAct, selectPairPeakAct, removePairPeakAct,
-  selectRefPeaksAct, sweepTypeSt, setUiSweepTypeAct, jcampIdx, userManualLink,
-}) => {
+  selectRefPeaksAct, sweepTypeSt, setUiSweepTypeAct, jcampIdx = 0, userManualLink,
+}: CyclicVoltammetryPanelProps) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { spectraList } = cyclicVoltaState;
   const spectra = spectraList[jcampIdx];
-  let list = [];
+  let list: AnyRecord[] = [];
   if (spectra !== undefined) {
     list = spectra.list;
   }
 
-  const formatCurrent = (y, feature, cyclicVoltaState) => {
-    const baseY = feature && feature.yUnit ? String(feature.yUnit) : 'A';
+  const formatCurrent = (y: number, cvFeature: AnyRecord, cvState: AnyRecord): string => {
+    const baseY = cvFeature && cvFeature.yUnit ? String(cvFeature.yUnit) : 'A';
     const isMilli = /mA/i.test(baseY);
-    const useDensity = cyclicVoltaState && cyclicVoltaState.useCurrentDensity;
+    const useDensity = cvState && cvState.useCurrentDensity;
 
-    const rawArea = (cyclicVoltaState && cyclicVoltaState.areaValue === '' ? 1.0 : cyclicVoltaState?.areaValue) || 1.0;
-    const areaUnit = (cyclicVoltaState && cyclicVoltaState.areaUnit) ? cyclicVoltaState.areaUnit : 'cm²';
+    const rawArea = (cvState && cvState.areaValue === '' ? 1.0 : cvState?.areaValue) || 1.0;
+    const areaUnit = (cvState && cvState.areaUnit) ? cvState.areaUnit : 'cm²';
     const safeArea = rawArea > 0 ? rawArea : 1.0;
     const areaInCm2 = areaUnit === 'mm²' ? safeArea / 100.0 : safeArea;
 
@@ -178,10 +215,10 @@ const CyclicVoltammetryPanel = ({
       val *= 1000.0;
     }
 
-    return `${parseFloat(val).toExponential(2)} ${unit}`;
+    return `${parseFloat(String(val)).toExponential(2)} ${unit}`;
   };
 
-  const selectCell = (idx, isMax) => {
+  const selectCell = (idx: number, isMax: boolean) => {
     setWorkWithMaxPeakAct({ isMax, jcampIdx });
     selectPairPeakAct({ index: idx, jcampIdx });
     if (sweepTypeSt === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK || sweepTypeSt === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK) {
@@ -199,21 +236,21 @@ const CyclicVoltammetryPanel = ({
     }
   };
 
-  const changeCheckRefPeaks = (idx, event) => {
+  const changeCheckRefPeaks = (idx: number, event: React.ChangeEvent<HTMLInputElement>) => {
     selectRefPeaksAct({ index: idx, jcampIdx, checked: event.target.checked });
   };
 
-  const getDelta = (data) => {
+  const getDelta = (data: AnyRecord): string => {
     return (data.max && data.min) ? Format.strNumberFixedLength(GetCyclicVoltaPeakSeparate(data.max.x, data.min.x) * 1000, 3) : 'nd';
   };
 
-  const getRatio = (feature, data) => {
+  const getRatio = (cvFeature: AnyRecord, data: AnyRecord): string => {
     // Guard first, as getDelta above does. The ratio is only defined for a complete peak
     // pair, and the feature is only consulted at all when this row has no pecker of its
     // own - so nothing here should be reaching into the curve before it knows it needs to.
     if (!data.max || !data.min) return 'nd';
 
-    let yPecker;
+    let yPecker: number | undefined;
     if (data.pecker) {
       yPecker = data.pecker.y;
     } else {
@@ -222,9 +259,9 @@ const CyclicVoltammetryPanel = ({
       // this panel is rendered from the peak list rather than from the curve. Dereferencing
       // the curve unconditionally here took the whole editor down with
       // "Cannot read properties of undefined" rather than degrading this one cell.
-      const featureData = feature?.data?.[0];
+      const featureData = cvFeature?.data?.[0];
       const xs = featureData?.x;
-      const idx = Array.isArray(xs) ? xs.indexOf(feature?.maxX) : -1;
+      const idx = Array.isArray(xs) ? xs.indexOf(cvFeature?.maxX) : -1;
       yPecker = idx >= 0 ? featureData?.y?.[idx] : undefined;
     }
     // GetCyclicVoltaRatio would turn a missing value into NaN and render "NaN"; say
@@ -232,24 +269,24 @@ const CyclicVoltammetryPanel = ({
     if (!Number.isFinite(yPecker)) return 'nd';
 
     return Format.strNumberFixedLength(
-      GetCyclicVoltaRatio(data.max.y, data.min.y, yPecker), 3,
+      GetCyclicVoltaRatio(data.max.y, data.min.y, yPecker as number), 3,
     );
   };
 
-  const rows = list.map((o, idx) => (
+  const rows: CyclicVoltaRowItem[] = list.map((o: AnyRecord, idx: number) => (
     {
       idx,
-      max: o.max ? `E: ${Format.strNumberFixedLength(parseFloat(o.max.x), 3)} V,\nI: ${formatCurrent(o.max.y, feature, cyclicVoltaState)}` : 'nd',
-      min: o.min ? `E: ${Format.strNumberFixedLength(parseFloat(o.min.x), 3)} V,\nI: ${formatCurrent(o.min.y, feature, cyclicVoltaState)}` : 'nd',
+      max: o.max ? `E: ${Format.strNumberFixedLength(parseFloat(String(o.max.x)), 3)} V,\nI: ${formatCurrent(o.max.y, feature, cyclicVoltaState)}` : 'nd',
+      min: o.min ? `E: ${Format.strNumberFixedLength(parseFloat(String(o.min.x)), 3)} V,\nI: ${formatCurrent(o.min.y, feature, cyclicVoltaState)}` : 'nd',
       pecker: o.pecker ? `${formatCurrent(o.pecker.y, feature, cyclicVoltaState)}` : 'nd',
       delta: `${getDelta(o)} mV`,
       ratio: getRatio(feature, o),
       e12: (typeof o.e12 === 'number') ? `${Format.strNumberFixedLength(o.e12, 3)} V` : 'nd',
-      isRef: o.isRef,
+      isRef: Boolean(o.isRef),
       onClickMax: () => selectCell(idx, true),
       onClickMin: () => selectCell(idx, false),
       remove: () => removePairPeakAct({ index: idx, jcampIdx }),
-      onCheckRefChanged: (e) => changeCheckRefPeaks(idx, e),
+      onCheckRefChanged: (e: React.ChangeEvent<HTMLInputElement>) => changeCheckRefPeaks(idx, e),
     }
   ));
 
@@ -408,7 +445,7 @@ https://doi.org/10.1021/ac60242a030</i>
                 <TableCell
                   align="left"
                   className={
-                    classNames(classes.tTxt, classes.square, (spectra.isWorkMaxPeak && spectra.selectedIdx === row.idx ? classes.cellSelected : 'txt-sv-panel-txt'))
+                    classNames(classes.tTxt, classes.square, (spectra?.isWorkMaxPeak && spectra?.selectedIdx === row.idx ? classes.cellSelected : 'txt-sv-panel-txt'))
                   }
                   onClick={row.onClickMax}
                 >
@@ -424,7 +461,7 @@ https://doi.org/10.1021/ac60242a030</i>
                 <TableCell
                   align="left"
                   className={
-                    classNames(classes.tTxt, classes.square, (!spectra.isWorkMaxPeak && spectra.selectedIdx === row.idx ? classes.cellSelected : 'txt-sv-panel-txt'))
+                    classNames(classes.tTxt, classes.square, (!spectra?.isWorkMaxPeak && spectra?.selectedIdx === row.idx ? classes.cellSelected : 'txt-sv-panel-txt'))
                   }
                   onClick={row.onClickMin}
                 >
@@ -481,14 +518,14 @@ https://doi.org/10.1021/ac60242a030</i>
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    cyclicVoltaState: state.cyclicvolta,
-    sweepTypeSt: state.ui.sweepType,
+    cyclicVoltaState: state.cyclicvolta as AnyRecord,
+    sweepTypeSt: state.ui.sweepType as string,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     addNewPairPeakAct: addNewCylicVoltaPairPeak,
     setWorkWithMaxPeakAct: setWorkWithMaxPeak,
@@ -498,25 +535,6 @@ const mapDispatchToProps = (dispatch) => (
     setUiSweepTypeAct: setUiSweepType,
   }, dispatch)
 );
-
-CyclicVoltammetryPanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  cyclicVoltaState: PropTypes.object.isRequired,
-  addNewPairPeakAct: PropTypes.func.isRequired,
-  setWorkWithMaxPeakAct: PropTypes.func.isRequired,
-  selectPairPeakAct: PropTypes.func.isRequired,
-  removePairPeakAct: PropTypes.func.isRequired,
-  selectRefPeaksAct: PropTypes.func.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  sweepTypeSt: PropTypes.string.isRequired,
-  userManualLink: PropTypes.string,
-  jcampIdx: PropTypes.number,
-};
-
-CyclicVoltammetryPanel.defaultProps = {
-  jcampIdx: 0,
-};
 
 export default connect(
   mapStateToProps, mapDispatchToProps,

@@ -7,13 +7,25 @@
  * - $CSITAREA / $CSITFACTOR: reference scaling metadata
  */
 import Format from './format';
+import type { IntegrationItem } from './integration';
 
-const formatNumber = (value) => {
+export interface IntegrationJcampInput {
+  stack?: IntegrationItem[];
+  refArea?: number;
+  refFactor?: number;
+  [key: string]: any;
+}
+
+const formatNumber = (value: unknown): string => {
   const num = Number(value);
   return Number.isFinite(num) ? String(num) : '0';
 };
 
-const serializeObservedIntegrals = (stack, refArea, layout) => {
+const serializeObservedIntegrals = (
+  stack: IntegrationItem[],
+  refArea: number,
+  layout?: string | null,
+): string => {
   const safeRefArea = Number.isFinite(refArea) && refArea !== 0 ? refArea : 1;
   const includeAbsoluteArea = Format.isHplcUvVisLayout(layout);
   const lines = stack.map((item) => {
@@ -28,8 +40,8 @@ const serializeObservedIntegrals = (stack, refArea, layout) => {
   return `(X Y Z)\n${lines.join('\n')}`;
 };
 
-const serializeObservedIntegralGroups = (stack) => {
-  const rows = stack.reduce((acc, item, idx) => {
+const serializeObservedIntegralGroups = (stack: IntegrationItem[]): string | null => {
+  const rows = stack.reduce<string[]>((acc, item, idx) => {
     const groupId = item && item.visualSplitGroupId;
     if (groupId) acc.push(`${idx}, ${groupId}`);
     return acc;
@@ -38,13 +50,16 @@ const serializeObservedIntegralGroups = (stack) => {
   return `(X Y)\n${rows.join('\n')}`;
 };
 
-const serializeIntegrationRecords = (integration, layout) => {
+const serializeIntegrationRecords = (
+  integration: IntegrationJcampInput | undefined | null,
+  layout?: string | null,
+): Record<string, string> => {
   if (!integration || !Array.isArray(integration.stack) || integration.stack.length === 0) {
     return {};
   }
 
   const { stack, refArea = 1, refFactor = 1 } = integration;
-  const records = {
+  const records: Record<string, string> = {
     $OBSERVEDINTEGRALS: serializeObservedIntegrals(stack, refArea, layout),
     $CSITAREA: formatNumber(refArea),
     $CSITFACTOR: formatNumber(refFactor),

@@ -1,7 +1,14 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { FORECAST, MANAGER } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface ForecastState {
+  predictions: AnyRecord;
+  predictionsByCurve: Record<number, AnyRecord>;
+  [key: string]: any;
+}
+
+const initialState: ForecastState = {
   predictions: {
     outline: {},
     output: { result: [] },
@@ -11,12 +18,18 @@ const initialState = {
   predictionsByCurve: {},
 };
 
-const isTaggedCurve = (state, curveIdx) => Number.isInteger(curveIdx)
-  && Object.prototype.hasOwnProperty.call(state.predictionsByCurve || {}, curveIdx);
+const isTaggedCurve = (state: ForecastState, curveIdx: unknown): curveIdx is number => (
+  Number.isInteger(curveIdx)
+  && Object.prototype.hasOwnProperty.call(state.predictionsByCurve || {}, curveIdx as number)
+);
 
 // An accept/reject edits the predictions of the curve it was made on when the host
 // tagged them, and the shared predictions otherwise.
-const updateStatus = (state, action, updateResl) => {
+const updateStatus = (
+  state: ForecastState,
+  action: AppAction,
+  updateResl: (stResl: AnyRecord, plPred: AnyRecord) => AnyRecord,
+): ForecastState => {
   const { predictions, curveIdx } = action.payload;
   const tagged = isTaggedCurve(state, curveIdx);
   const target = tagged ? state.predictionsByCurve[curveIdx] : state.predictions;
@@ -39,19 +52,19 @@ const updateStatus = (state, action, updateResl) => {
 
 // The host's forecast replaces the state, but predictions tagged for one curve are kept
 // while the host sends another curve's.
-const initStatus = (state, payload) => {
+const initStatus = (state: ForecastState, payload: AnyRecord): ForecastState => {
   const { predictions } = payload;
   const curveIdx = predictions && predictions.curveIdx;
   const predictionsByCurve = Number.isInteger(curveIdx)
     ? Object.assign({}, state.predictionsByCurve, { [curveIdx]: predictions })
     : (state.predictionsByCurve || {});
-  return Object.assign({}, payload, { predictionsByCurve });
+  return Object.assign({}, payload, { predictionsByCurve }) as ForecastState;
 };
 
-const updateIrResl = (stResl, plPred) => {
+const updateIrResl = (stResl: AnyRecord, plPred: AnyRecord): AnyRecord => {
   const { sma, identity, value } = plPred;
   const { svgs } = stResl;
-  const prevFgs = stResl.fgs;
+  const prevFgs: AnyRecord[] = stResl.fgs;
   const nextVal = { [`status${identity}`]: value };
   const nextFgs = prevFgs.map((fg) => {
     if (fg.sma === sma) {
@@ -63,15 +76,17 @@ const updateIrResl = (stResl, plPred) => {
   return nextResult;
 };
 
-const updateIrStatus = (state, action) => updateStatus(state, action, updateIrResl);
+const updateIrStatus = (state: ForecastState, action: AppAction): ForecastState => (
+  updateStatus(state, action, updateIrResl)
+);
 
-const updateNmrResl = (stResl, plPred) => {
+const updateNmrResl = (stResl: AnyRecord, plPred: AnyRecord): AnyRecord => {
   const {
     idx, atom, identity, value,
   } = plPred;
   const preResult = stResl;
 
-  const nextShifts = preResult.shifts.map((s, index) => {
+  const nextShifts = (preResult.shifts as AnyRecord[]).map((s, index) => {
     if (s.atom === atom && index === idx) {
       return Object.assign({}, s, { [`status${identity}`]: value });
     }
@@ -85,9 +100,14 @@ const updateNmrResl = (stResl, plPred) => {
   return nextResult;
 };
 
-const updateNmrStatus = (state, action) => updateStatus(state, action, updateNmrResl);
+const updateNmrStatus = (state: ForecastState, action: AppAction): ForecastState => (
+  updateStatus(state, action, updateNmrResl)
+);
 
-const forecastReducer = (state = initialState, action) => {
+const forecastReducer = (
+  state: ForecastState = initialState,
+  action: AppAction,
+): ForecastState => {
   switch (action.type) {
     case FORECAST.INIT_STATUS:
       if (!action.payload) return state;

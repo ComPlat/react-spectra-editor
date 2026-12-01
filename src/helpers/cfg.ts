@@ -1,6 +1,7 @@
 import Format from './format';
+import type { AnyRecord } from '../types/index';
 
-const btnCmdAnaViewer = (layoutSt) => (
+const btnCmdAnaViewer = (layoutSt?: string | null): boolean => (
   Format.isMsLayout(layoutSt)
     || Format.isLCMsLayout(layoutSt)
     || Format.isRamanLayout(layoutSt)
@@ -19,26 +20,34 @@ const btnCmdAnaViewer = (layoutSt) => (
     || Format.isGCLayout(layoutSt)
 );
 
-const hideCmdAnaViewer = () => false;
+const hideCmdAnaViewer = (): boolean => false;
 
-const btnCmdAddPeak = (layoutSt) => Format.isMsLayout(layoutSt);
+const btnCmdAddPeak = (layoutSt?: string | null): boolean => Format.isMsLayout(layoutSt);
 
-const btnCmdRmPeak = (layoutSt) => Format.isMsLayout(layoutSt);
+const btnCmdRmPeak = (layoutSt?: string | null): boolean => Format.isMsLayout(layoutSt);
 
-const btnCmdSetRef = (layoutSt) => !Format.isNmrLayout(layoutSt);
+const btnCmdSetRef = (layoutSt?: string | null): boolean => !Format.isNmrLayout(layoutSt);
 
-const btnCmdIntg = (layoutSt) => !(Format.isNmrLayout(layoutSt)|| Format.isHplcUvVisLayout(layoutSt) || Format.isLCMsLayout(layoutSt));  // eslint-disable-line
+const btnCmdIntg = (layoutSt?: string | null): boolean => !(Format.isNmrLayout(layoutSt)|| Format.isHplcUvVisLayout(layoutSt) || Format.isLCMsLayout(layoutSt));  // eslint-disable-line
 
-const showIntegSplitTools = (layoutSt) => Format.isHplcUvVisLayout(layoutSt);
+const showIntegSplitTools = (layoutSt?: string | null): boolean => (
+  Format.isHplcUvVisLayout(layoutSt)
+);
 
 // Layouts drawn by a view that honours an inverted y-axis (d3_line, d3_multi). The
 // MS bar chart and the LC/MS stack do not, so they get neither the toggle nor the
 // inversion -- this decides both.
-const showInvertY = (layoutSt) => !(Format.isMsLayout(layoutSt) || Format.isLCMsLayout(layoutSt));
+const showInvertY = (layoutSt?: string | null): boolean => (
+  !(Format.isMsLayout(layoutSt) || Format.isLCMsLayout(layoutSt))
+);
 
-const btnCmdMpy = (layoutSt) => !Format.isNmrLayout(layoutSt);
+const btnCmdMpy = (layoutSt?: string | null): boolean => !Format.isNmrLayout(layoutSt);
 
-const btnCmdMpyPeak = (layoutSt, mpySt, curveIdx = 0) => {
+const btnCmdMpyPeak = (
+  layoutSt: string | undefined | null,
+  mpySt: AnyRecord,
+  curveIdx = 0,
+): boolean => {
   const { multiplicities } = mpySt;
   let smExtextVal = false;
   if (multiplicities) {
@@ -51,22 +60,26 @@ const btnCmdMpyPeak = (layoutSt, mpySt, curveIdx = 0) => {
   return btnCmdMpy(layoutSt) || !smExtextVal;
 };
 
-const hideCmdThres = (layoutSt) => Format.isMsLayout(layoutSt);
+const hideCmdThres = (layoutSt?: string | null): boolean => Format.isMsLayout(layoutSt);
 
-const btnCmdThres = (thresVal) => !thresVal;
+const btnCmdThres = (thresVal: unknown): boolean => !thresVal;
 
 // const hidePanelPeak = layoutSt => Format.isMsLayout(layoutSt);
-const hidePanelPeak = layoutSt => !(Format.isSECLayout(layoutSt));  // eslint-disable-line
+const hidePanelPeak = (layoutSt?: string | null): boolean => !(Format.isSECLayout(layoutSt));  // eslint-disable-line
 
-const hidePanelMpy = (layoutSt) => !Format.isNmrLayout(layoutSt);
+const hidePanelMpy = (layoutSt?: string | null): boolean => !Format.isNmrLayout(layoutSt);
 
-const hidePanelCompare = (layoutSt) => !(Format.isIrLayout(layoutSt) || Format.isHplcUvVisLayout(layoutSt) || Format.isXRDLayout(layoutSt));  // eslint-disable-line
+const hidePanelCompare = (layoutSt?: string | null): boolean => !(Format.isIrLayout(layoutSt) || Format.isHplcUvVisLayout(layoutSt) || Format.isXRDLayout(layoutSt));  // eslint-disable-line
 
-const hideSolvent = (layoutSt) => !Format.isNmrLayout(layoutSt);
+const hideSolvent = (layoutSt?: string | null): boolean => !Format.isNmrLayout(layoutSt);
 
-const showTwoThreshold = (layoutSt) => Format.isCyclicVoltaLayout(layoutSt);
+const showTwoThreshold = (layoutSt?: string | null): boolean => (
+  Format.isCyclicVoltaLayout(layoutSt)
+);
 
-const hidePanelCyclicVolta = (layoutSt) => !Format.isCyclicVoltaLayout(layoutSt);
+const hidePanelCyclicVolta = (layoutSt?: string | null): boolean => (
+  !Format.isCyclicVoltaLayout(layoutSt)
+);
 
 const Config = {
   btnCmdAnaViewer,

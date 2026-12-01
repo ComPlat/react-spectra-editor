@@ -210,8 +210,8 @@ const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThresh
     if (!lowerThresVal) {
       lowerThresVal = 1.0;
     }
-    const yUpperThres = parseFloat(upperThresVal) / 100.0 * maxY;
-    const yLowerThres = parseFloat(lowerThresVal) / 100.0 * minY;
+    const yUpperThres = parseFloat(String(upperThresVal)) / 100.0 * maxY;
+    const yLowerThres = parseFloat(String(lowerThresVal)) / 100.0 * minY;
     const corrOffset = offset || 0.0;
     for (let i = 0; i < data.y.length; i += 1) {
       const y = data.y[i];
@@ -245,7 +245,8 @@ const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThresh
 };
 exports.Convert2Peak = Convert2Peak;
 const Feature2Peak = exports.Feature2Peak = (0, _reselect.createSelector)(getFeature, getThreshold, getShiftOffset, Convert2Peak);
-const Convert2MaxMinPeak = (layout, feature, offset) => {
+const Convert2MaxMinPeak = (layout, feature, offset // eslint-disable-line @typescript-eslint/no-unused-vars
+) => {
   // eslint-disable-line
   const peaks = {
     max: [],
@@ -447,7 +448,7 @@ const extrSpectraMs = (jcamp, layout) => {
     let text = raw;
     if (Array.isArray(text)) text = text.join(' ');
     text = String(text).trim();
-    const groups = text.match(/\(([^)]+)\)/g) || [];
+    const groups = String(text).match(/\(([^)]+)\)/g) || [];
     const out = [];
     groups.forEach(g => {
       const nums = g.replace(/[()]/g, '').split(/[,\s;]+/).map(s => Number(s)).filter(Number.isFinite);
@@ -536,7 +537,7 @@ const extrSpectraMs = (jcamp, layout) => {
   // magnitude — the same ">60 minutes never happens" assumption as
   // resolveSecToMinScale above, and the same caveat applies.
   const resolvePageMinuteScale = pageValue => {
-    if (!Number.isFinite(pageValue)) return 1;
+    if (typeof pageValue !== 'number' || !Number.isFinite(pageValue)) return 1;
     if (jcampUnitsIndicatesMinutes) return 1;
     if (jcampUnitsIndicatesSeconds || Math.abs(pageValue) > 60) return 1 / 60;
     return 1;
@@ -614,11 +615,11 @@ const extrSpectraMs = (jcamp, layout) => {
       const peakTable = peakTablesByPage.get(pageKey);
       let selectedPeakTable = null;
       if (hasPeakData(peakTable?.edit)) {
-        selectedPeakTable = peakTable.edit;
+        selectedPeakTable = peakTable.edit || null;
       } else if (hasPeakData(peakTable?.auto)) {
-        selectedPeakTable = peakTable.auto;
+        selectedPeakTable = peakTable.auto || null;
       } else if (hasPeakData(peakTable?.other)) {
-        selectedPeakTable = peakTable.other;
+        selectedPeakTable = peakTable.other || null;
       } else {
         selectedPeakTable = peakTable?.edit || peakTable?.auto || peakTable?.other || null;
       }
@@ -716,7 +717,9 @@ const extrSpectraNi = (jcamp, layout) => {
   const categorys = jcamp.info.$CSCATEGORY || ['SPECTRUM'];
   const targetIdx = categorys.indexOf('SPECTRUM');
   const spectrum = extrSpectraShare(jcamp.spectra, layout)[targetIdx];
-  return [spectrum] || [jcamp.spectra[0]];
+  // Note: `[spectrum] || [jcamp.spectra[0]]` always evaluated to `[spectrum]` at runtime
+  // because an array literal is always truthy.
+  return [spectrum];
 };
 const calcThresRef = (s, peakUp) => {
   if (!s || !s.data || !Array.isArray(s.data) || !s.data[0] || !s.data[0].y) {
@@ -755,7 +758,7 @@ const extractShift = (s, jcamp) => {
     solventValue: false
   };
   if (!s) return shift;
-  if (s && s.sampleDescription) {
+  if (s.sampleDescription) {
     const desc = s.sampleDescription;
     const info = desc.split(/;|=/);
     return {
@@ -985,8 +988,8 @@ const buildMpyFeature = jcamp => {
         }
         return null;
       }).filter(r => r != null);
-      let js = m.split(',');
-      js = js[js.length - 1].split(' ').map(j => parseFloat(j.replace(regxNum, ''))).filter(Boolean);
+      const rawJs = m.split(',');
+      const js = rawJs[rawJs.length - 1].split(' ').map(j => parseFloat(j.replace(regxNum, ''))).filter(Boolean);
       return {
         js,
         mpyType: ms[6],
@@ -1193,8 +1196,9 @@ const normalizeXyData = raw => {
       };
     }
   } else if (typeof raw === 'object') {
-    const x = Array.isArray(raw.x) ? raw.x : [];
-    const y = Array.isArray(raw.y) ? raw.y : [];
+    const rawObj = raw;
+    const x = Array.isArray(rawObj.x) ? rawObj.x : [];
+    const y = Array.isArray(rawObj.y) ? rawObj.y : [];
     if (x.length || y.length) return {
       x,
       y

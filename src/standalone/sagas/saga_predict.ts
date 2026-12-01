@@ -1,16 +1,18 @@
 import {
   call, put, takeEvery,
 } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 import { FN } from '../../app';
 
 import { PREDICT, DESC } from '../constants/action_type';
 import FetcherPredict from '../fetchers/fetcher_predict';
 import { RmDollarSign } from '../utils/helper';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-function* predictByServer(action) {
+function* predictByServer(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
 
-  const rsp = yield call(FetcherPredict.predict, payload);
+  const rsp: AnyRecord | void = yield call(FetcherPredict.predict, payload);
 
   if (rsp?.outline?.code) {
     yield put({
@@ -25,12 +27,12 @@ function* predictByServer(action) {
   }
 }
 
-function* predictToWriteByServer(action) {
+function* predictToWriteByServer(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
   const {
     peaks, layout, shift, isAscend, decimal,
   } = payload;
-  const rsp = yield call(FetcherPredict.predict, payload);
+  const rsp: AnyRecord | void = yield call(FetcherPredict.predict, payload);
 
   if (rsp?.outline?.code) {
     yield put({
@@ -54,7 +56,7 @@ function* predictToWriteByServer(action) {
   }
 }
 
-const predictSagas = [
+const predictSagas: ForkEffect[] = [
   takeEvery(PREDICT.PREDICT_INIT, predictByServer),
   takeEvery(PREDICT.PREDICT_TO_WRITE_INIT, predictToWriteByServer),
 ];

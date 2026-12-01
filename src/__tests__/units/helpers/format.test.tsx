@@ -371,7 +371,7 @@ describe('Test format helper', () => {
       it('Not NMR layout', () => {
         const allLayouts = Object.keys(LIST_LAYOUT);
         allLayouts.forEach((layout) => {
-          if (!nmrLayouts.includes(layout)) {
+          if (!(nmrLayouts as string[]).includes(layout)) {
             const isNMR = Format.isNmrLayout(layout);
             expect(isNMR).toEqual(false);
           }

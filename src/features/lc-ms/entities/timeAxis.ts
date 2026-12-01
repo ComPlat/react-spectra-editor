@@ -1,3 +1,4 @@
+import type { AnyRecord } from '../../../types/index';
 import { getLcMsInfo } from './extractEntityLCMS';
 
 const SECONDS_PER_MINUTE = 60;
@@ -17,22 +18,22 @@ const SECONDS_PER_MINUTE = 60;
 const MIN_SECONDS_RATIO = 30;
 const MAX_SECONDS_RATIO = 120;
 
-const finite = (value) => {
+const finite = (value: unknown): number | null => {
   const num = Number(value);
   return Number.isFinite(num) ? num : null;
 };
 
 // The largest x across a curve's blocks. Reads features and spectra alike, since an entity
 // carries the same data under both and either may be the populated one.
-export const maxTimeOf = (entity) => {
-  const blocks = []
+export const maxTimeOf = (entity: AnyRecord | null | undefined): number | null => {
+  const blocks: AnyRecord[] = ([] as AnyRecord[])
     .concat(Array.isArray(entity?.features) ? entity.features : [])
     .concat(Array.isArray(entity?.spectra) ? entity.spectra : []);
-  let max = null;
+  let max: number | null = null;
   blocks.forEach((block) => {
     const xs = block?.data?.[0]?.x;
     if (!Array.isArray(xs)) return;
-    xs.forEach((value) => {
+    xs.forEach((value: unknown) => {
       const num = finite(value);
       if (num !== null && (max === null || num > max)) max = num;
     });
@@ -43,24 +44,27 @@ export const maxTimeOf = (entity) => {
 // Scales every x-bearing field a curve carries. Mirrors the field list chem.js already
 // scales when it converts at parse time (data blocks, peaks, integrations and the cached
 // extrema), so a curve corrected here is indistinguishable from one that arrived correct.
-const scaleBlock = (block, factor) => {
+const scaleBlock = (
+  block: AnyRecord | null | undefined,
+  factor: number,
+): AnyRecord | null | undefined => {
   if (!block) return block;
-  const scale = (value) => {
+  const scale = <T>(value: T): T | number => {
     const num = finite(value);
     return num === null ? value : num * factor;
   };
-  const next = { ...block };
+  const next: AnyRecord = { ...block };
 
   if (Array.isArray(block.data)) {
-    next.data = block.data.map((d) => (
+    next.data = block.data.map((d: AnyRecord) => (
       Array.isArray(d?.x) ? { ...d, x: d.x.map(scale) } : d
     ));
   }
   if (Array.isArray(block.peaks)) {
-    next.peaks = block.peaks.map((p) => ({ ...p, x: scale(p.x) }));
+    next.peaks = block.peaks.map((p: AnyRecord) => ({ ...p, x: scale(p.x) }));
   }
   if (Array.isArray(block.integrations)) {
-    next.integrations = block.integrations.map((integ) => ({
+    next.integrations = block.integrations.map((integ: AnyRecord) => ({
       ...integ,
       xL: scale(integ.xL),
       xU: scale(integ.xU),
@@ -78,13 +82,13 @@ const scaleBlock = (block, factor) => {
   return next;
 };
 
-const scaleEntityTime = (entity, factor) => {
-  const next = { ...entity };
+const scaleEntityTime = (entity: AnyRecord, factor: number): AnyRecord => {
+  const next: AnyRecord = { ...entity };
   if (Array.isArray(entity.features)) {
-    next.features = entity.features.map((f) => scaleBlock(f, factor));
+    next.features = entity.features.map((f: AnyRecord) => scaleBlock(f, factor));
   }
   if (Array.isArray(entity.spectra)) {
-    next.spectra = entity.spectra.map((s) => scaleBlock(s, factor));
+    next.spectra = entity.spectra.map((s: AnyRecord) => scaleBlock(s, factor));
   }
   return next;
 };
@@ -98,15 +102,15 @@ const scaleEntityTime = (entity, factor) => {
  * still say so. Returns the input untouched when there is nothing to reconcile, so callers
  * can apply it unconditionally.
  */
-export const reconcileLcMsTimeAxes = (entities = []) => {
+export const reconcileLcMsTimeAxes = (entities: AnyRecord[] = []): AnyRecord[] => {
   if (!Array.isArray(entities) || entities.length < 2) return entities;
 
   const kinds = entities.map((e) => getLcMsInfo(e).kind);
   const ticMax = entities
     .filter((_, i) => kinds[i] === 'tic')
     .map(maxTimeOf)
-    .filter((v) => v !== null && v > 0)
-    .reduce((acc, v) => (acc === null || v > acc ? v : acc), null);
+    .filter((v): v is number => v !== null && v > 0)
+    .reduce<number | null>((acc, v) => (acc === null || v > acc ? v : acc), null);
   if (ticMax === null) return entities;
 
   let changed = false;

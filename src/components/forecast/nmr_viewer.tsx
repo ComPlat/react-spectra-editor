@@ -1,8 +1,9 @@
+/* eslint-disable react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Table, TableBody, Paper, Grid,
@@ -12,11 +13,15 @@ import {
   sectionInput, sectionSvg,
   notToRenderAnalysis,
 } from './comps';
+import type { InputFuncCb } from './comps';
 import {
   NmrTableHeader, NmrTableBodyRow, SectionReference,
 } from './nmr_comps';
+import type { NmrShiftRow } from './nmr_comps';
 import { curvePredictions } from '../../helpers/forecast';
+import type { ForecastStateLike, PredictionsShape } from '../../helpers/forecast';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const Styles = () => ({
   root: {
@@ -59,11 +64,14 @@ const Styles = () => ({
   },
 });
 
-const sectionTable = (classes, pds) => {
+const sectionTable = (
+  classes: Record<string, string>,
+  pds?: PredictionsShape | null,
+): React.ReactElement | null => {
   const renderMsg = notToRenderAnalysis(pds);
   if (renderMsg) return renderMsg;
 
-  const dict = pds.output && pds.output.result && pds.output.result[0];
+  const dict = pds?.output && pds.output.result && (pds.output.result[0] as AnyRecord | undefined);
   if (!dict) return <div />;
   return (
     <Paper className={classes.tableRoot}>
@@ -71,7 +79,7 @@ const sectionTable = (classes, pds) => {
         { NmrTableHeader(classes) }
         <TableBody>
           {
-            dict.shifts
+            (dict.shifts as NmrShiftRow[])
               .sort((a, b) => a.atom - b.atom)
               .map((row, idx) => NmrTableBodyRow(classes, row, idx))
           }
@@ -81,9 +89,20 @@ const sectionTable = (classes, pds) => {
   );
 };
 
-const NmrViewer = ({  // eslint-disable-line
-  classes, molecule, inputCb, forecastSt, curveIdx,
-}) => (
+interface NmrViewerOwnProps extends WithStylesProps {
+  molecule: string;
+  inputCb?: InputFuncCb;
+}
+
+interface NmrViewerProps extends NmrViewerOwnProps {
+  classes: Record<string, string>;
+  forecastSt: ForecastStateLike;
+  curveIdx: number;
+}
+
+const NmrViewer = ({
+  classes, molecule, inputCb = false, forecastSt, curveIdx,
+}: NmrViewerProps) => (
   <div className={classNames(classes.root, 'card-forecast-viewer')}>
     <Grid className={classNames(classes.container)} container>
       <Grid item xs={4}>
@@ -100,34 +119,19 @@ const NmrViewer = ({  // eslint-disable-line
   </div>
 );
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    forecastSt: state.forecast,
-    curveIdx: state.curve.curveIdx,
+    forecastSt: state.forecast as ForecastStateLike,
+    curveIdx: state.curve.curveIdx as number,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
   }, dispatch)
 );
 
-NmrViewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  molecule: PropTypes.string.isRequired,
-  inputCb: PropTypes.oneOfType([
-    PropTypes.func,
-    PropTypes.bool,
-  ]),
-  forecastSt: PropTypes.object.isRequired,
-  curveIdx: PropTypes.number.isRequired,
-};
-
-NmrViewer.defaultProps = {
-  inputCb: false,
-};
-
-export default compose(
+export default compose<React.ComponentType<NmrViewerOwnProps>>(
   connect(mapStateToProps, mapDispatchToProps),
   withStyles(Styles),
 )(NmrViewer);

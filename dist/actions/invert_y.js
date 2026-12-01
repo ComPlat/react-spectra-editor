@@ -16,6 +16,4 @@ const seedInvertY = payload => ({
   type: _action_type.INVERT_Y.SEED,
   payload
 });
-
-// eslint-disable-line
 exports.seedInvertY = seedInvertY;

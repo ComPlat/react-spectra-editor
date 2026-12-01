@@ -1,9 +1,10 @@
 /* eslint-disable default-param-last */
 import { DESC, FILE } from '../constants/action_type';
+import type { AppAction } from '../../types/index';
 
 const initialState = '';
 
-const descReducer = (state = initialState, action) => {
+const descReducer = (state: string = initialState, action: AppAction): string => {
   switch (action.type) {
     case DESC.UPDATE:
       return action.payload;

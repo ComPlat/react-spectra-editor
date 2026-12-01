@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _TextField = _interopRequireDefault(require("@mui/material/TextField"));
 var _react2 = _interopRequireDefault(require("@mdi/react"));
@@ -18,7 +17,7 @@ var _integration = require("../../actions/integration");
 var _hplc_ms = require("../../actions/hplc_ms");
 var _ui = require("../../actions/ui");
 var _list_ui = require("../../constants/list_ui");
-var _integration_draft = require("../../helpers/integration_draft.js");
+var _integration_draft = require("../../helpers/integration_draft");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _tri_btn = _interopRequireDefault(require("./tri_btn"));
@@ -27,10 +26,7 @@ var _format = _interopRequireDefault(require("../../helpers/format"));
 var _list_layout = require("../../constants/list_layout");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
-
-// eslint-disable-line import/extensions
+react/function-component-definition, max-len */
 
 const styles = () => Object.assign({
   field: {
@@ -266,9 +262,7 @@ const Integration = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isDisableSt: _cfg.default.btnCmdIntg(state.layout),
   isFocusAddIntgSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,
   isFocusRmIntgSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.INTEGRATION_RM,
@@ -287,22 +281,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   clearIntegrationAllAct: _integration.clearIntegrationAll,
   clearIntegrationAllHplcMsAct: _hplc_ms.clearIntegrationAllHplcMs
 }, dispatch);
-Integration.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isDisableSt: _propTypes.default.bool.isRequired,
-  isFocusAddIntgSt: _propTypes.default.bool.isRequired,
-  isFocusRmIntgSt: _propTypes.default.bool.isRequired,
-  isFocusSetRefSt: _propTypes.default.bool.isRequired,
-  isFocusSplitIntgSt: _propTypes.default.bool.isRequired,
-  isFocusVisualSplitIntgSt: _propTypes.default.bool.isRequired,
-  ignoreRef: _propTypes.default.bool.isRequired,
-  showIntegSplitToolsSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  setIntegrationFkrAct: _propTypes.default.func.isRequired,
-  clearIntegrationAllAct: _propTypes.default.func.isRequired,
-  clearIntegrationAllHplcMsAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Integration));

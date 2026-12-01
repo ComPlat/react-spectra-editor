@@ -1,6 +1,5 @@
 /* eslint-disable react/jsx-indent */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
@@ -9,6 +8,7 @@ import {
 } from '@mui/material/styles';
 
 import withStyles from '../helpers/with_styles';
+import type { WithStylesProps } from '../types/index';
 
 import Content from './components/content';
 import InputMol from './components/input_mol';
@@ -55,7 +55,11 @@ const styles = () => ({
   },
 });
 
-function FullVersion({ classes }) {
+interface VersionProps {
+  classes: Record<string, string>;
+}
+
+function FullVersion({ classes }: VersionProps) {
   return (
     <div className={classes.inputBar}>
       <div className={classes.slotWide}>
@@ -72,18 +76,14 @@ function FullVersion({ classes }) {
   );
 }
 
-FullVersion.propTypes = {
-  classes: PropTypes.object.isRequired,
-};
-
-const editortext = (classes) => (
+const editortext = (classes: Record<string, string>) => (
   <p className={classNames(classes.slotText, 'txt-sv-etext')}>
     Add a spectrum file (*.dx, *.jdx, *.JCAMP, *.zip from Bruker, *.RAW from Thermo Fisher,
     *.mz(X)ML) and click Submit. One 1D spectrum at a time; 2D spectra are not supported.
   </p>
 );
 
-function EditorVersion({ classes }) {
+function EditorVersion({ classes }: VersionProps) {
   return (
     <div className={classes.inputBar}>
       { editortext(classes) }
@@ -95,11 +95,12 @@ function EditorVersion({ classes }) {
   );
 }
 
-EditorVersion.propTypes = {
-  classes: PropTypes.object.isRequired,
-};
+interface FrameProps extends WithStylesProps {
+  classes: Record<string, string>;
+  editorOnly: boolean;
+}
 
-function Frame({ classes, editorOnly }) {
+function Frame({ classes, editorOnly }: FrameProps) {
   return (
     <ThemeProvider theme={theme}>
       <ScopedCssBaseline className={classes.page}>
@@ -115,10 +116,5 @@ function Frame({ classes, editorOnly }) {
     </ThemeProvider>
   );
 }
-
-Frame.propTypes = {
-  classes: PropTypes.object.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-};
 
 export default withStyles(styles)(Frame);

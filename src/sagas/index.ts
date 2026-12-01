@@ -6,7 +6,7 @@ import metaSagas from './saga_meta';
 import multiplicitySagas from './saga_multiplicity';
 import multiEntitiesSagas from './saga_multi_entities';
 
-export default function* rootSaga() {
+export default function* rootSaga(): Generator<unknown, void, any> {
   yield all([
     ...editPeakSagas,
     ...managerSagas,

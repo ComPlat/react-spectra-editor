@@ -1,12 +1,13 @@
 /* eslint-disable prefer-object-spread */
 import * as d3 from 'd3';
 import { clearIntegrationPreview, MouseMove } from './compass';
-import { clearPendingIntegrationDraft } from './integration_draft.js'; // eslint-disable-line import/extensions
-import { buildSweepPayloadFromXBounds } from './sweep.js'; // eslint-disable-line import/extensions
+import { clearPendingIntegrationDraft } from './integration_draft';
+import { buildSweepPayloadFromXBounds } from './sweep';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
 import Cfg from './cfg';
+import type { AnyRecord } from '../types/index';
 
-const wheeled = (focus, event) => {
+const wheeled = (focus: AnyRecord, event: any): void => {
   const { currentExtent, scrollUiWheelAct, brushClass } = focus;
   // WORKAROUND: firefox wheel compatibilty
   const wheelEvent = focus.isFirefox ? -event.deltaY : event.wheelDelta;  // eslint-disable-line
@@ -14,18 +15,23 @@ const wheeled = (focus, event) => {
   scrollUiWheelAct(Object.assign({}, currentExtent, { direction, brushClass }));
 };
 
-const usesTwoClickIntegAdd = (focus, isUiAddIntgSt) => (
+const usesTwoClickIntegAdd = (focus: AnyRecord, isUiAddIntgSt: boolean): boolean => (
   isUiAddIntgSt && Cfg.showIntegSplitTools(focus.layout)
 );
 
-const brushed = (focus, xOnly, event, brushedClass = '.d3Svg') => {
+const brushed = (
+  focus: AnyRecord,
+  xOnly: boolean,
+  event: any,
+  brushedClass = '.d3Svg',
+): void => {
   const {
     selectUiSweepAct, data, dataPks, brush, brushX, w, h, scales,
   } = focus;
   const selection = event.selection && event.selection.reverse();
   if (!selection) return;
-  let xes = [w, 0].map(scales.x.invert).sort((a, b) => a - b);
-  let yes = [h, 0].map(scales.y.invert).sort((a, b) => a - b);
+  let xes = [w, 0].map<number>(scales.x.invert).sort((a, b) => a - b);
+  let yes = [h, 0].map<number>(scales.y.invert).sort((a, b) => a - b);
   let xExtent = { xL: xes[0], xU: xes[1] };
   let yExtent = { yL: yes[0], yU: yes[1] };
   if (xOnly) {
@@ -41,19 +47,19 @@ const brushed = (focus, xOnly, event, brushedClass = '.d3Svg') => {
       }
       return;
     }
-    xes = selection.map(scales.x.invert).sort((a, b) => a - b);
+    xes = (selection.map(scales.x.invert) as number[]).sort((a, b) => a - b);
     xExtent = { xL: xes[0], xU: xes[1] };
   } else {
     const [begPt, endPt] = selection;
-    xes = [begPt[0], endPt[0]].map(scales.x.invert).sort((a, b) => a - b);
-    yes = [begPt[1], endPt[1]].map(scales.y.invert).sort((a, b) => a - b);
+    xes = [begPt[0], endPt[0]].map<number>(scales.x.invert).sort((a, b) => a - b);
+    yes = [begPt[1], endPt[1]].map<number>(scales.y.invert).sort((a, b) => a - b);
     xExtent = { xL: xes[0], xU: xes[1] };
     yExtent = { yL: yes[0], yU: yes[1] };
   }
   selectUiSweepAct({
     xExtent, yExtent, data, dataPks,
   });
-  let svgSel = null;
+  let svgSel: AnyRecord | null = null;
   if (focus?.svg && typeof focus.svg.selectAll === 'function') {
     svgSel = focus.svg;
   } else if (typeof brushedClass === 'string') {
@@ -71,7 +77,12 @@ const brushed = (focus, xOnly, event, brushedClass = '.d3Svg') => {
   }
 };
 
-const MountBrush = (focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass = '.d3Svg') => {
+const MountBrush = (
+  focus: AnyRecord,
+  isUiAddIntgSt: boolean,
+  isUiNoBrushSt: boolean,
+  brushedClass = '.d3Svg',
+): void => {
   const {
     root, svg, brush, brushX, w, h, uiSt, graphIndex,
   } = focus;
@@ -103,8 +114,8 @@ const MountBrush = (focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass = '.d3Svg'
 
   const isXAxisOnly = focus?.xOnlyBrush === true;
   const xOnly = isUiAddIntgSt || (isXAxisOnly && !isZoomIn);
-  const brushedCb = (event) => brushed(focus, xOnly, event, brushedClass);
-  const wheeledCb = (event) => wheeled(focus, event);
+  const brushedCb = (event: any) => brushed(focus, xOnly, event, brushedClass);
+  const wheeledCb = (event: any) => wheeled(focus, event);
 
   if (isUiNoBrushSt && !twoClickIntegAdd) {
     const target = isUiAddIntgSt ? brushX : brush;
@@ -115,7 +126,7 @@ const MountBrush = (focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass = '.d3Svg'
     const klass = isUiAddIntgSt ? 'brushX' : 'brush';
     root.append('g')
       .attr('class', klass)
-      .on('mousemove', (event) => MouseMove(event, focus))
+      .on('mousemove', (event: any) => MouseMove(event, focus))
       .call(target);
   }
 

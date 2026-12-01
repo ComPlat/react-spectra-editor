@@ -1,11 +1,8 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, function-call-argument-newline,
-react/require-default-props */
+react/function-component-definition, function-call-argument-newline */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
-import { compose } from 'redux';
 
 import Tooltip from '@mui/material/Tooltip';
 import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
@@ -24,25 +21,35 @@ import {
 import Format from '../../helpers/format';
 import { shiftEntryAtIndex, listEntryAtIndex } from '../../helpers/shift';
 import { submittedPredictions } from '../../helpers/forecast';
+import type { EditPeakState } from '../../helpers/converter';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
-const getAxesSelection = (axesUnitsSt, curveIdx) => {
+const getAxesSelection = (axesUnitsSt: AnyRecord, curveIdx?: number): {
+  xUnit: string;
+  yUnit: string;
+} => {
   const axes = axesUnitsSt?.axes;
   if (!Array.isArray(axes) || axes.length === 0) return { xUnit: '', yUnit: '' };
-  const idx = Number.isFinite(curveIdx) ? curveIdx : 0;
+  const idx = Number.isFinite(curveIdx) ? (curveIdx as number) : 0;
   return axes[idx] || axes[0] || {
     xUnit: '',
     yUnit: '',
   };
 };
 
-const resolveAxisLabels = (xLabel, yLabel, axesUnitsSt, curveIdx) => {
+const resolveAxisLabels = (
+  xLabel: string,
+  yLabel: string,
+  axesUnitsSt: AnyRecord,
+  curveIdx?: number,
+) => {
   const { xUnit, yUnit } = getAxesSelection(axesUnitsSt, curveIdx);
   return {
     xLabel: xUnit === '' ? xLabel : xUnit,
@@ -50,9 +57,9 @@ const resolveAxisLabels = (xLabel, yLabel, axesUnitsSt, curveIdx) => {
   };
 };
 
-const getBaseCurrentUnit = (label) => (/mA/i.test(String(label)) ? 'mA' : 'A');
+const getBaseCurrentUnit = (label: unknown): string => (/mA/i.test(String(label)) ? 'mA' : 'A');
 
-const buildCvAxisYLabel = (yLabel, cyclicvoltaSt) => {
+const buildCvAxisYLabel = (yLabel: unknown, cyclicvoltaSt: AnyRecord): string => {
   const baseUnit = getBaseCurrentUnit(yLabel);
   const areaUnit = cyclicvoltaSt?.areaUnit || 'cm²';
   if (cyclicvoltaSt?.useCurrentDensity) {
@@ -61,9 +68,12 @@ const buildCvAxisYLabel = (yLabel, cyclicvoltaSt) => {
   return `Current in ${baseUnit}`;
 };
 
-export const computeCvYScaleFactor = (feature, cyclicvoltaSt) => {
+export const computeCvYScaleFactor = (
+  feature: AnyRecord | null | undefined,
+  cyclicvoltaSt: AnyRecord | null | undefined,
+): number => {
   if (!cyclicvoltaSt?.useCurrentDensity) return 1.0;
-  const rawArea = (cyclicvoltaSt.areaValue === '' ? 1.0 : cyclicvoltaSt.areaValue) || 1.0;
+  const rawArea = Number(cyclicvoltaSt.areaValue === '' ? 1.0 : cyclicvoltaSt.areaValue) || 1.0;
   const areaUnit = cyclicvoltaSt.areaUnit || 'cm²';
   const safeArea = rawArea > 0 ? rawArea : 1.0;
   // areaInCm2 already converts mm² → cm², so factor is A/cm². Do NOT divide by 100 again.
@@ -76,7 +86,7 @@ export const computeCvYScaleFactor = (feature, cyclicvoltaSt) => {
   return factor;
 };
 
-const defaultThreshold = {
+const defaultThreshold: { value: number | boolean; [key: string]: any } = {
   isEdit: true,
   value: false,
   upper: false,
@@ -84,9 +94,14 @@ const defaultThreshold = {
 };
 
 const LCMS_INTEGRATIONS_EXPORT_MODES = ['percent', 'area', 'both'];
-const isLcmsIntegrationsExportMode = (v) => LCMS_INTEGRATIONS_EXPORT_MODES.includes(v);
+const isLcmsIntegrationsExportMode = (v: unknown): v is string => (
+  typeof v === 'string' && LCMS_INTEGRATIONS_EXPORT_MODES.includes(v)
+);
 
-const resolveLcmsIntegrationsExportForSubmit = (analysis, hplcMsSt) => {
+const resolveLcmsIntegrationsExportForSubmit = (
+  analysis: AnyRecord | null | undefined,
+  hplcMsSt: AnyRecord | null | undefined,
+): string => {
   if (isLcmsIntegrationsExportMode(analysis?.lcmsIntegrationsExport)) {
     return analysis.lcmsIntegrationsExport;
   }
@@ -114,14 +129,35 @@ const emptyMultiplicity = {
   edited: false,
 };
 
-const hasBoolean = (value) => typeof value === 'boolean';
+const hasBoolean = (value: unknown): value is boolean => typeof value === 'boolean';
 
-const resolveOptionalBooleanFlags = (analysis) => {
-  const flags = {};
+const resolveOptionalBooleanFlags = (analysis: AnyRecord | null | undefined): AnyRecord => {
+  const flags: AnyRecord = {};
   if (hasBoolean(analysis?.keepPred)) flags.keepPred = analysis.keepPred;
   if (hasBoolean(analysis?.simulatenmr)) flags.simulatenmr = analysis.simulatenmr;
   return flags;
 };
+
+interface BuildSpectrumPayloadParams {
+  feature: AnyRecord;
+  curveIdx: number;
+  editPeakSt: EditPeakState;
+  thresList: Array<{ value: number | boolean; [key: string]: any }>;
+  shiftSt: AnyRecord;
+  layoutSt: string;
+  scanSt: AnyRecord;
+  integrationSt: AnyRecord;
+  multiplicitySt: AnyRecord;
+  waveLengthSt: AnyRecord;
+  cyclicvoltaSt: AnyRecord;
+  axesUnitsSt: AnyRecord;
+  detectorSt: AnyRecord;
+  dscMetaData: AnyRecord;
+  isAscend: boolean;
+  isIntensity: boolean;
+  analysis: AnyRecord | undefined;
+  decimalSt: number | string;
+}
 
 const buildSpectrumPayload = ({
   feature,
@@ -142,7 +178,7 @@ const buildSpectrumPayload = ({
   isIntensity,
   analysis,
   decimalSt,
-}) => {
+}: BuildSpectrumPayloadParams): AnyRecord => {
   const threshold = thresList?.[curveIdx] || thresList?.[0] || defaultThreshold;
   const editPeakAtIndex = Object.assign({}, editPeakSt, { selectedIdx: curveIdx });
   const peaksEdit = extractPeaksEdit(
@@ -211,25 +247,44 @@ const buildSpectrumPayload = ({
 };
 
 const onClickCb = (
-  operationValue, isAscend, isIntensity,
-  layoutSt, shiftSt, forecastSt, decimalSt,
-  integrationSt, multiplicitySt, waveLengthSt,
-  cyclicvoltaSt, curveSt, axesUnitsSt, detectorSt, dscMetaData,
-  curveList, editPeakSt, thresList, scanSt, feature, hplcMsSt, sweepExtentSt,
+  operationValue: (payload: AnyRecord) => void,
+  isAscend: boolean,
+  isIntensity: boolean,
+  layoutSt: string,
+  shiftSt: AnyRecord,
+  forecastSt: AnyRecord,
+  decimalSt: number | string,
+  integrationSt: AnyRecord,
+  multiplicitySt: AnyRecord,
+  waveLengthSt: AnyRecord,
+  cyclicvoltaSt: AnyRecord,
+  curveSt: AnyRecord | undefined,
+  axesUnitsSt: AnyRecord,
+  detectorSt: AnyRecord,
+  dscMetaData: AnyRecord,
+  curveList: AnyRecord[],
+  editPeakSt: EditPeakState,
+  thresList: Array<{ value: number | boolean; [key: string]: any }>,
+  scanSt: AnyRecord,
+  feature: AnyRecord,
+  hplcMsSt: AnyRecord,
+  sweepExtentSt: AnyRecord | undefined,
 ) => (
   () => {
     const analysis = forecastSt.predictions;
     const defaultCurves = feature ? [{ feature }] : [];
-    let curves = Array.isArray(curveList) && curveList.length > 0 ? curveList : defaultCurves;
+    let curves: AnyRecord[] = Array.isArray(curveList) && curveList.length > 0
+      ? curveList
+      : defaultCurves;
     if (layoutSt === 'LC/MS') {
       curves = curves.filter((c) => c.lcmsKind === 'uvvis');
       if (curves.length === 0) curves = defaultCurves;
     }
-    const fallbackIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt.curveIdx : 0;
+    const fallbackIdx = Number.isFinite(curveSt?.curveIdx) ? (curveSt?.curveIdx as number) : 0;
     const indicesToSend = curves.length > 0
       ? curves.map((_, index) => index)
       : [fallbackIdx];
-    let lcmsGlobalFields = null;
+    let lcmsGlobalFields: AnyRecord | null = null;
     if (layoutSt === 'LC/MS') {
       const lcmsIntegrationsExport = resolveLcmsIntegrationsExportForSubmit(
         analysis,
@@ -239,7 +294,7 @@ const onClickCb = (
         lcms_peaks: formatLcmsPeaksForBackend(hplcMsSt),
         lcms_integrals: formatLcmsIntegralsForBackend(hplcMsSt),
         lcms_integrations_export: lcmsIntegrationsExport,
-        lcms_peaks_text: Format.formatedLCMS(hplcMsSt, isAscend, decimalSt, {
+        lcms_peaks_text: Format.formatedLCMS(hplcMsSt, isAscend, Number(decimalSt), {
           lcmsIntegrationsExport,
         }),
         lcms_uvvis_wavelength: hplcMsSt?.uvvis?.selectedWaveLength ?? null,
@@ -275,9 +330,9 @@ const onClickCb = (
       }
       return spectrumPayload;
     });
-    const selectedIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt.curveIdx : 0;
+    const selectedIdx = Number.isFinite(curveSt?.curveIdx) ? (curveSt?.curveIdx as number) : 0;
     const selectedSpectrumPayload = spectraList[selectedIdx] || spectraList[0] || {};
-    const payload = {
+    const payload: AnyRecord = {
       ...selectedSpectrumPayload,
       spectra_list: spectraList,
     };
@@ -285,7 +340,7 @@ const onClickCb = (
       Object.assign(payload, lcmsGlobalFields);
     }
     if (Number.isFinite(curveSt?.curveIdx)) {
-      payload.curveSt = { curveIdx: curveSt.curveIdx };
+      payload.curveSt = { curveIdx: curveSt?.curveIdx };
     }
     if (sweepExtentSt?.xExtent || sweepExtentSt?.yExtent) {
       payload.sweepExtent = sweepExtentSt;
@@ -294,16 +349,48 @@ const onClickCb = (
   }
 );
 
+interface BtnSubmitOwnProps {
+  feature: AnyRecord;
+  isAscend: boolean;
+  isIntensity: boolean;
+  operation: AnyRecord | boolean;
+  disabled?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+}
+
+interface BtnSubmitProps extends BtnSubmitOwnProps {
+  classes: Record<string, string>;
+  editPeakSt: EditPeakState;
+  thresList: Array<{ value: number | boolean; [key: string]: any }>;
+  layoutSt: string;
+  shiftSt: AnyRecord;
+  scanSt: AnyRecord;
+  forecastSt: AnyRecord;
+  decimalSt: number | string;
+  integrationSt: AnyRecord;
+  multiplicitySt: AnyRecord;
+  waveLengthSt: AnyRecord;
+  cyclicvoltaSt: AnyRecord;
+  curveSt?: AnyRecord;
+  curveList: AnyRecord[];
+  axesUnitsSt: AnyRecord;
+  detectorSt: AnyRecord;
+  metaSt: AnyRecord;
+  hplcMsSt?: AnyRecord;
+  sweepExtentSt?: AnyRecord;
+}
+
 const BtnSubmit = ({
   classes, operation, feature, isAscend, isIntensity,
   editPeakSt, thresList, layoutSt, shiftSt, scanSt, forecastSt,
   decimalSt, integrationSt, multiplicitySt,
   waveLengthSt, cyclicvoltaSt, curveSt, curveList, axesUnitsSt, detectorSt,
   metaSt,
-  hplcMsSt,
+  hplcMsSt = {},
   sweepExtentSt,
   disabled, className, children,
-}) => {
+}: BtnSubmitProps) => {
   // const disBtn = peaksEdit.length === 0 || statusSt.btnSubmit || disabled;
   const { dscMetaData } = metaSt;
   const isCvLayout = Format.isCyclicVoltaLayout(layoutSt);
@@ -328,7 +415,7 @@ const BtnSubmit = ({
     cvDisplay,
   };
 
-  if (!operation) return null;
+  if (!operation || typeof operation === 'boolean') return null;
 
   return (
     <Tooltip title={<span className="txt-sv-tp">{operation.name || 'Submit'}</span>}>
@@ -355,68 +442,27 @@ const BtnSubmit = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    editPeakSt: state.editPeak.present,
-    thresList: state.threshold.list,
-    layoutSt: state.layout,
-    shiftSt: state.shift,
-    scanSt: state.scan,
-    forecastSt: state.forecast,
-    decimalSt: state.submit.decimal,
-    integrationSt: state.integration.present,
-    multiplicitySt: state.multiplicity.present,
-    waveLengthSt: state.wavelength,
-    cyclicvoltaSt: state.cyclicvolta,
-    curveSt: state.curve,
-    curveList: state.curve.listCurves,
-    axesUnitsSt: state.axesUnits,
-    detectorSt: state.detector,
-    metaSt: state.meta,
-    hplcMsSt: state.hplcMs,
-    sweepExtentSt: state.ui.sweepExtent,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  editPeakSt: state.editPeak.present as EditPeakState,
+  thresList: state.threshold.list as Array<{ value: number | boolean; [key: string]: any }>,
+  layoutSt: state.layout as string,
+  shiftSt: state.shift as AnyRecord,
+  scanSt: state.scan as AnyRecord,
+  forecastSt: state.forecast as AnyRecord,
+  decimalSt: state.submit.decimal as number | string,
+  integrationSt: state.integration.present as AnyRecord,
+  multiplicitySt: state.multiplicity.present as AnyRecord,
+  waveLengthSt: state.wavelength as AnyRecord,
+  cyclicvoltaSt: state.cyclicvolta as AnyRecord,
+  curveSt: state.curve as AnyRecord,
+  curveList: state.curve.listCurves as AnyRecord[],
+  axesUnitsSt: state.axesUnits as AnyRecord,
+  detectorSt: state.detector as AnyRecord,
+  metaSt: state.meta as AnyRecord,
+  hplcMsSt: (state.hplcMs as AnyRecord) || {},
+  sweepExtentSt: state.ui.sweepExtent as AnyRecord,
+});
 
-BtnSubmit.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  isAscend: PropTypes.bool.isRequired,
-  isIntensity: PropTypes.bool.isRequired,
-  operation: PropTypes.oneOfType(
-    [
-      PropTypes.object,
-      PropTypes.bool,
-    ],
-  ).isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  thresList: PropTypes.array.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-  scanSt: PropTypes.object.isRequired,
-  forecastSt: PropTypes.object.isRequired,
-  decimalSt: PropTypes.number.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  multiplicitySt: PropTypes.object.isRequired,
-  waveLengthSt: PropTypes.object.isRequired,
-  cyclicvoltaSt: PropTypes.object.isRequired,
-  curveSt: PropTypes.object,
-  curveList: PropTypes.array.isRequired,
-  axesUnitsSt: PropTypes.object.isRequired,
-  detectorSt: PropTypes.object.isRequired,
-  metaSt: PropTypes.object.isRequired,
-  hplcMsSt: PropTypes.object,
-  sweepExtentSt: PropTypes.object,
-  disabled: PropTypes.bool,
-  className: PropTypes.string,
-  children: PropTypes.node,
-};
-
-BtnSubmit.defaultProps = {
-  hplcMsSt: {},
-};
-
-export default compose(
-  connect(mapStateToProps, null),
-  withStyles(styles),
-)(BtnSubmit);
+export default connect(
+  mapStateToProps,
+)(withStyles(styles)(BtnSubmit));

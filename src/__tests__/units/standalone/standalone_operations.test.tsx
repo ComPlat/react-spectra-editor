@@ -15,6 +15,7 @@ import irJcamp from '../../fixtures/ir_jcamp';
 import nmr13cDeptJcamp from '../../fixtures/nmr13c_dept_jcamp';
 import irResult from '../../fixtures/ir_result';
 import nmrResult from '../../fixtures/nmr_result';
+import type { AnyRecord } from '../../../types/index';
 
 // Contract with the real editor: Content hands its operations to SpectraEditor, and the
 // editor's Submit button calls them with { spectra_list, curveSt }. Only the SVG painting
@@ -117,8 +118,8 @@ describe('standalone Content against the real editor', () => {
     clickSubmit(view.container);
     await waitFor(() => expect(calls.some((c) => c.url.endsWith('file/save'))).toBe(true));
 
-    const save = calls.find((c) => c.url.endsWith('file/save'));
-    const body = formEntries(save.options.body);
+    const save = calls.find((c: AnyRecord) => c.url.endsWith('file/save'));
+    const body = formEntries(save.options.body) as AnyRecord;
     expect(body.filename).toBe('sample');
     expect(body.src.name).toBe('sample.jdx');
     expect(body.dst.name).toBe('dst.jcamp');

@@ -1,14 +1,16 @@
 import { put, takeEvery, select } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 
 import {
   MANAGER, INTEGRATION, SIMULATION,
 } from '../constants/action_type';
+import type { AnyRecord, AppAction, RootState } from '../types/index';
 
-const getLayout = (state) => state.layout;
-const getCurveSt = (state) => state.curve;
-const getIntegrationSt = (state) => state.integration.present;
+const getLayout = (state: RootState): string => state.layout;
+const getCurveSt = (state: RootState): AnyRecord => state.curve;
+const getIntegrationSt = (state: RootState): AnyRecord => state.integration.present;
 
-const defaultEmptyIntegration = {
+const defaultEmptyIntegration: AnyRecord = {
   stack: [],
   refArea: 1,
   refFactor: 1,
@@ -16,7 +18,7 @@ const defaultEmptyIntegration = {
   edited: false,
 };
 
-function* resetShift(action) {
+function* resetShift(action: AppAction): Generator<unknown, void, any> {
   const curveSt = yield select(getCurveSt);
   const layout = yield select(getLayout);
 
@@ -43,7 +45,7 @@ function* resetShift(action) {
   });
 }
 
-function* resetInitNmr(action) {
+function* resetInitNmr(action: AppAction): Generator<unknown, void, any> {
   const curveSt = yield select(getCurveSt);
   const integationSt = yield select(getIntegrationSt);
   const { curveIdx } = curveSt;
@@ -68,7 +70,7 @@ function* resetInitNmr(action) {
   }
 }
 
-function* resetInitCommonWithIntergation(action) {
+function* resetInitCommonWithIntergation(action: AppAction): Generator<unknown, void, any> {
   const curveSt = yield select(getCurveSt);
   const integationSt = yield select(getIntegrationSt);
   const { curveIdx } = curveSt;
@@ -86,7 +88,7 @@ function* resetInitCommonWithIntergation(action) {
   });
 }
 
-const managerSagas = [
+const managerSagas: ForkEffect[] = [
   takeEvery(MANAGER.RESETALL, resetShift),
   takeEvery(MANAGER.RESET_INIT_NMR, resetInitNmr),
   takeEvery(MANAGER.RESET_INIT_COMMON_WITH_INTERGATION, resetInitCommonWithIntergation),

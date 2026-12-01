@@ -9,6 +9,7 @@ import { ExtractJcamp } from '../../../../helpers/chem';
 import { extractParams } from '../../../../helpers/extractParams';
 import nmr13cJcamp from '../../../fixtures/nmr13c_jcamp';
 import ViewerMulti from '../../../../components/d3_multi/index';
+import type { AnyRecord } from '../../../../types/index';
 
 // Only the sizing is under test: the drawing itself is stubbed out, and drawMain's
 // viewBox is what the chart is laid out at.
@@ -25,18 +26,18 @@ vi.mock('../../../../components/d3_multi/multi_focus', () => ({
 // fixes the container's height (the ELN pane, the CV column): it keeps that height while
 // empty. Otherwise the height is the chart's own - the svg's plus a 4px inline baseline
 // gap, as measured in Chrome - and the container collapses to 0 while empty.
-const stubLayout = ({ width, bounded }) => {
-  const isChartRoot = (el) => el.classList && el.classList.contains('d3Line');
-  const svgHeight = (el) => {
-    const vb = el.querySelector('svg') && el.querySelector('svg').getAttribute('viewBox');
+const stubLayout = ({ width, bounded }: { width: number; bounded: number }) => {
+  const isChartRoot = (el: HTMLElement) => el.classList && el.classList.contains('d3Line');
+  const svgHeight = (el: HTMLElement) => {
+    const vb = el.querySelector('svg') && el.querySelector('svg')?.getAttribute('viewBox');
     if (!vb) return 0;
     const [, , w, h] = vb.split(' ').map(Number);
     return Math.round((width * h) / w) + 4;
   };
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw(this: HTMLElement) {
     return isChartRoot(this) ? width : 0;
   });
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch(this: HTMLElement) {
     if (!isChartRoot(this)) return 0;
     return bounded || svgHeight(this);
   });
@@ -46,7 +47,7 @@ describe('<ViewerMulti /> chart size', () => {
   const entity = ExtractJcamp(nmr13cJcamp);
   const { threshold, scan } = store.getState();
   const { topic, feature } = extractParams(entity, threshold, scan);
-  const viewBox = (container) => container.querySelector('.d3Line svg').getAttribute('viewBox');
+  const viewBox = (container: HTMLElement) => container.querySelector('.d3Line svg')?.getAttribute('viewBox') ?? '';
 
   const renderViewer = () => render(
     <Provider store={store}>
@@ -96,8 +97,8 @@ describe('<ViewerMulti /> chart size', () => {
 });
 
 describe('<ViewerMulti /> y-axis label when normalised', () => {
-  const { resolveAxisLabels } = ViewerMulti.WrappedComponent.prototype;
-  const labelFor = (seed) => resolveAxisLabels({
+  const { resolveAxisLabels } = (ViewerMulti as AnyRecord).WrappedComponent.prototype;
+  const labelFor = (seed: Array<{ x: number; y: number }>) => resolveAxisLabels({
     curveSt: { curveIdx: 0, isNormalized: true },
     xLabel: 'ppm',
     yLabel: 'I',

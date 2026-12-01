@@ -365,7 +365,7 @@ const setRef = (state, action) => {
             x: max.x - offset,
             y: max.y
           } : {
-            x: max.x + parseFloat(offset),
+            x: max.x + parseFloat(String(offset)),
             y: max.y
           };
         }
@@ -374,7 +374,7 @@ const setRef = (state, action) => {
             x: min.x - offset,
             y: min.y
           } : {
-            x: min.x + parseFloat(offset),
+            x: min.x + parseFloat(String(offset)),
             y: min.y
           };
         }
@@ -383,7 +383,7 @@ const setRef = (state, action) => {
             x: pecker.x - offset,
             y: pecker.y
           } : {
-            x: pecker.x + parseFloat(offset),
+            x: pecker.x + parseFloat(String(offset)),
             y: pecker.y
           }; //eslint-disable-line
         }
@@ -420,19 +420,19 @@ const setRef = (state, action) => {
         let newPecker = null;
         if (max) {
           newMax = {
-            x: max.x + parseFloat(val),
+            x: max.x + parseFloat(String(val)),
             y: max.y
           };
         }
         if (min) {
           newMin = {
-            x: min.x + parseFloat(val),
+            x: min.x + parseFloat(String(val)),
             y: min.y
           };
         }
         if (pecker) {
           newPecker = {
-            x: pecker.x + parseFloat(val),
+            x: pecker.x + parseFloat(String(val)),
             y: pecker.y
           };
         }
@@ -448,7 +448,7 @@ const setRef = (state, action) => {
       });
       history.push(...[newList]);
       spectra.list = newList;
-      newShift.prevValue = parseFloat(offset);
+      newShift.prevValue = parseFloat(String(offset));
     }
     spectraList[jcampIdx] = Object.assign({}, spectra, {
       shift: newShift,

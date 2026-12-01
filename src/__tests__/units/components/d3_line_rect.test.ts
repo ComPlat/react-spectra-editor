@@ -15,6 +15,7 @@ import ContainerSize from '../../../helpers/container_size';
 import { drawMain } from '../../../components/common/draw';
 import lcMsTicChemstationJcamp from '../../fixtures/lc_ms_jcamp_tic_chemstation';
 import lcMsUvvisChemstationJcamp from '../../fixtures/lc_ms_jcamp_uvvis_chemstation';
+import type { AnyRecord } from '../../../types/index';
 
 // componentDidMount/componentDidUpdate do real DOM/D3 drawing via these helpers.
 // Mocked out so the "wiring" tests below can invoke the real lifecycle methods
@@ -29,7 +30,7 @@ vi.mock('../../../components/common/draw', () => ({
 }));
 
 describe('isLcmsMsPageLoading', () => {
-  const buildMzEntity = (polarity, pageValues) => ({
+  const buildMzEntity = (polarity: string, pageValues: number[]) => ({
     layout: 'LC/MS',
     lcmsKind: 'mz',
     lcmsPolarity: polarity,
@@ -106,7 +107,7 @@ describe('RectFocus.drawBar with an empty threshold-endpoint list (B7 / S4)', ()
     const root = document.createElement('div');
     const rf = Object.create(RectFocus.prototype);
     rf.bars = d3.select(root); // a real selection: `if (!this.bars)` also passes
-    rf.scales = { x: (v) => v, y: (v) => v }; // TfRescale reads focus.scales.{x,y}
+    rf.scales = { x: (v: number) => v, y: (v: number) => v }; // TfRescale reads focus.scales.{x,y}
     rf.updatePathCall = () => {}; // stub out the d3 path update
     rf.data = [{ x: 1, y: 2 }, { x: 2, y: 3 }]; // bars present
     rf.tTrEndPts = []; // cleared threshold → empty endpoints
@@ -168,11 +169,11 @@ describe('resolveXExtent (N2: dead sort + degenerate empty-data case)', () => {
   });
 
   it('falls back to a fixed placeholder range for an empty data array', () => {
-    expect(resolveXExtent([], (d) => d.x)).toEqual({ xL: 0, xU: 1 });
+    expect(resolveXExtent([], (d: { x?: number }) => d.x)).toEqual({ xL: 0, xU: 1 });
   });
 
   it('falls back to a fixed placeholder range when every x is undefined', () => {
-    const data = [{ y: 1 }, { y: 2 }];
+    const data: Array<{ x?: number; y: number }> = [{ y: 1 }, { y: 2 }];
     expect(resolveXExtent(data, (d) => d.x)).toEqual({ xL: 0, xU: 1 });
   });
 });
@@ -184,11 +185,12 @@ describe('resolveYExtent (N2: the y half of the same degenerate case)', () => {
   });
 
   it('falls back to a placeholder range for empty data instead of NaN', () => {
-    expect(resolveYExtent([], (d) => d.y, 0.125)).toEqual({ yL: 0, yU: 1 });
+    expect(resolveYExtent([], (d: { y?: number }) => d.y, 0.125)).toEqual({ yL: 0, yU: 1 });
   });
 
   it('falls back to a placeholder range when every y is undefined', () => {
-    expect(resolveYExtent([{ x: 1 }, { x: 2 }], (d) => d.y, 0.125)).toEqual({ yL: 0, yU: 1 });
+    const data: Array<{ x: number; y?: number }> = [{ x: 1 }, { x: 2 }];
+    expect(resolveYExtent(data, (d) => d.y, 0.125)).toEqual({ yL: 0, yU: 1 });
   });
 });
 
@@ -336,8 +338,8 @@ describe('computeLcmsUnionXExtent', () => {
     const topic = { x: [1, 2], y: [10, 20, 30] };
     const feature = { maxY: 30 };
     const union = computeLcmsUnionXExtent(layoutSt, uvvisSeed, [{ topic, feature }]);
-    expect(Number.isFinite(union.xL)).toBe(true);
-    expect(Number.isFinite(union.xU)).toBe(true);
+    expect(Number.isFinite(union?.xL)).toBe(true);
+    expect(Number.isFinite(union?.xU)).toBe(true);
     expect(union).toEqual({ xL: 0.5, xU: 4 });
   });
 
@@ -364,8 +366,8 @@ describe('computeLcmsUnionXExtent', () => {
     // UVVIS starts slightly before zero (-0.0435) and TIC starts at ~1.12 — the
     // union's lower bound is whichever is smaller (UVVIS), its upper bound
     // whichever is larger (UVVIS's ~19.96, well past TIC's ~13.98).
-    expect(union.xL).toBeCloseTo(uvvisData.x[0], 1);
-    expect(union.xU).toBeCloseTo(19.96, 1);
+    expect(union?.xL).toBeCloseTo(uvvisData.x[0], 1);
+    expect(union?.xU).toBeCloseTo(19.96, 1);
   });
 });
 
@@ -376,7 +378,10 @@ describe('ViewerLineRect.maybeSeedUnionXExtent', () => {
   const feature = { maxY: 30 };
   const ticEntities = [{ topic, feature }];
 
-  const buildInstance = (sweepExtent, lastSeededXExtent = null) => {
+  const buildInstance = (
+    sweepExtent: AnyRecord[] | undefined,
+    lastSeededXExtent: AnyRecord | null = null,
+  ) => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
     instance.props = {
       uiSt: { zoom: { sweepExtent } },
@@ -522,7 +527,7 @@ describe('ViewerLineRect componentDidMount/componentDidUpdate wiring (S5)', () =
   // The union of uvvisEntities' x=[1,2] and ticEntities' convertTopic-mapped x=[0,5].
   const expectedUnion = { xL: 0, xU: 5 };
 
-  const buildProps = (sweepExtent) => ({
+  const buildProps = (sweepExtent: AnyRecord[]) => ({
     layoutSt,
     curveSt: {},
     feature: {},
@@ -547,7 +552,7 @@ describe('ViewerLineRect componentDidMount/componentDidUpdate wiring (S5)', () =
     },
   });
 
-  const buildInstance = (sweepExtent) => {
+  const buildInstance = (sweepExtent: AnyRecord[]) => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
     instance.props = buildProps(sweepExtent);
     instance.rootKlassLine = '.line';
@@ -578,7 +583,7 @@ describe('ViewerLineRect componentDidMount/componentDidUpdate wiring (S5)', () =
     return instance;
   };
 
-  const unsetSweepExtent = () => ([
+  const unsetSweepExtent = (): AnyRecord[] => ([
     { xExtent: false, yExtent: false },
     { xExtent: false, yExtent: false },
     { xExtent: false, yExtent: false },
@@ -663,7 +668,7 @@ describe('ViewerLineRect pane sizing (S7)', () => {
   const W = Math.round((window.innerWidth * 0.90 * 9) / 12);
   const H = Math.round((window.innerHeight * 0.90 * 0.8) / 3);
 
-  const buildInstance = (paneClientHeight) => {
+  const buildInstance = (paneClientHeight: number) => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
     instance.props = {
       layoutSt: LIST_LAYOUT.LC_MS,
@@ -716,12 +721,12 @@ describe('ViewerLineRect pane sizing (S7)', () => {
     return instance;
   };
 
-  const sizeArgsFor = (rootKlass) => {
-    const call = drawMain.mock.calls.find((args) => args[0] === rootKlass);
-    return { width: call[1], height: call[2] };
+  const sizeArgsFor = (rootKlass: string) => {
+    const call = vi.mocked(drawMain).mock.calls.find((args) => args[0] === rootKlass);
+    return { width: call?.[1], height: call?.[2] };
   };
 
-  beforeEach(() => drawMain.mockClear());
+  beforeEach(() => vi.mocked(drawMain).mockClear());
 
   it('draws every pane at its own bounded height', () => {
     const instance = buildInstance(500);
@@ -750,14 +755,17 @@ describe('ViewerLineRect pane sizing (S7)', () => {
 // from its ResizeObserver callback. The redraw rebuilds all three panes, so it is
 // deferred to a single frame however many panes reported.
 describe('ViewerLineRect.handleResize', () => {
-  let frames;
+  let frames: FrameRequestCallback[];
   beforeEach(() => {
     frames = [];
-    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => frames.push(cb));
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+      frames.push(cb);
+      return frames.length;
+    });
   });
   afterEach(() => vi.restoreAllMocks());
 
-  const buildInstance = (changed) => {
+  const buildInstance = (changed: boolean) => {
     const instance = Object.create(UnconnectedViewerLineRect.prototype);
     instance.resizeFrame = null;
     instance.lineSize = { hasChanged: () => changed };
@@ -776,7 +784,7 @@ describe('ViewerLineRect.handleResize', () => {
     expect(frames).toHaveLength(1);
     expect(instance.mountCharts).not.toHaveBeenCalled();
 
-    frames[0]();
+    frames[0](0);
     expect(instance.mountCharts).toHaveBeenCalledTimes(1);
     expect(instance.mountCharts).toHaveBeenCalledWith(false);
   });
@@ -784,7 +792,7 @@ describe('ViewerLineRect.handleResize', () => {
   it('does not redraw when no pane changed size', () => {
     const instance = buildInstance(false);
     instance.handleResize();
-    frames[0]();
+    frames[0](0);
     expect(instance.mountCharts).not.toHaveBeenCalled();
   });
 });

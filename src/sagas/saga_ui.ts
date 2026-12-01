@@ -1,4 +1,5 @@
 import { put, takeEvery, select } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 
 import {
   UI, EDITPEAK, SHIFT, INTEGRATION, MULTIPLICITY, CYCLIC_VOLTA_METRY, HPLC_MS,
@@ -13,24 +14,34 @@ import {
   lcmsHandlePeakDelete,
   lcmsHandleIntegrationRm,
 } from './saga_lcms_ui';
+import type { AnyRecord, AppAction, RootState } from '../types/index';
 
-const getUiState = (state) => state.ui;
-const getCurveState = (state) => state.curve;
-const getHplcMsState = (state) => state.hplcMs;
-const getSubViewZoomActionType = () => UI.SWEEP.SELECT_ZOOMIN_SUBVIEW || UI.SWEEP.SELECT_ZOOMIN;
+export interface ShouldDisplayLcmsSubViewerParams {
+  isLcmsLayout: boolean;
+  payload?: AnyRecord | null;
+  sourceHint?: string | null;
+  uiSweepType: string;
+}
 
-const calcPeaks = (payload) => {
+const getUiState = (state: RootState): AnyRecord => state.ui;
+const getCurveState = (state: RootState): AnyRecord => state.curve;
+const getHplcMsState = (state: RootState): AnyRecord => state.hplcMs;
+const getSubViewZoomActionType = (): string => (
+  UI.SWEEP.SELECT_ZOOMIN_SUBVIEW || UI.SWEEP.SELECT_ZOOMIN
+);
+
+const calcPeaks = (payload: AnyRecord): AnyRecord[] => {
   const { xExtent, yExtent, dataPks } = payload;
   if (!dataPks) return [];
   const { xL, xU } = xExtent;
   const { yL, yU } = yExtent;
-  const peaks = dataPks.filter((p) => xL <= p.x && p.x <= xU && yL <= p.y && p.y <= yU);
+  const peaks = dataPks.filter((p: AnyRecord) => xL <= p.x && p.x <= xU && yL <= p.y && p.y <= yU);
   return peaks;
 };
 
-const getLayoutState = (state) => state.layout;
+const getLayoutState = (state: RootState): string => state.layout;
 
-function* selectUiSweep(action) {
+function* selectUiSweep(action: AppAction): Generator<unknown, null, any> {
   const uiState = yield select(getUiState);
   const { sweepType, zoom } = uiState;
   const { payload } = action;
@@ -96,7 +107,7 @@ function* selectUiSweep(action) {
   return null;
 }
 
-function* scrollUiWheel(action) {
+function* scrollUiWheel(action: AppAction): Generator<unknown, void, any> {
   const layoutState = yield select(getLayoutState);
   const { payload } = action;
   if (!payload?.xExtent || !payload?.yExtent) return;
@@ -106,7 +117,7 @@ function* scrollUiWheel(action) {
   const { yL, yU } = yExtent;
   const [yeL, yeU] = [yL + (yU - yL) * 0.1, yU - (yU - yL) * 0.1];
   const scale = direction ? 0.8 : 1.25;
-  let nextExtent = { xExtent: false, yExtent: false };
+  let nextExtent: AnyRecord = { xExtent: false, yExtent: false };
   let [nyeL, nyeU, h, nytL, nytU] = [0, 1, 1, 0, 1];
 
   switch (layoutState) {
@@ -148,25 +159,25 @@ function* scrollUiWheel(action) {
   }
 }
 
-const getUiSweepType = (state) => state.ui.sweepType;
+const getUiSweepType = (state: RootState): string => state.ui.sweepType;
 
 export const shouldDisplayLcmsSubViewerAt = ({
   isLcmsLayout,
   payload,
   sourceHint,
   uiSweepType,
-}) => (
+}: ShouldDisplayLcmsSubViewerParams): boolean => (
   isLcmsLayout
   && sourceHint === 'lcms_tic'
   && Number.isFinite(payload?.x)
-  && [
+  && ([
     LIST_UI_SWEEP_TYPE.ZOOMIN,
     LIST_UI_SWEEP_TYPE.ZOOMRESET,
     LIST_UI_SWEEP_TYPE.PEAK_GROUP_SELECT,
-  ].includes(uiSweepType)
+  ] as readonly string[]).includes(uiSweepType)
 );
 
-function* clickUiTarget(action) {
+function* clickUiTarget(action: AppAction): Generator<unknown, void, any> {
   const {
     payload, onPeak, voltammetryPeakIdx, onPecker, sourceHint, jcampIdx,
   } = action;
@@ -311,7 +322,7 @@ function* clickUiTarget(action) {
   }
 }
 
-const managerSagas = [
+const managerSagas: ForkEffect[] = [
   takeEvery(UI.CLICK_TARGET, clickUiTarget),
   takeEvery(UI.SWEEP.SELECT, selectUiSweep),
   takeEvery(UI.WHEEL.SCROLL, scrollUiWheel),

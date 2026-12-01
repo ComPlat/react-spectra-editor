@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _submit = require("./actions/submit");
@@ -28,8 +27,6 @@ var _list_layout = require("./constants/list_layout");
 var _ui = require("./actions/ui");
 var _with_styles = _interopRequireDefault(require("./helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable prefer-object-spread, default-param-last */
-
 const hasActiveZoom = sweepExtent => {
   if (!sweepExtent) return false;
   return !!(sweepExtent.xExtent || sweepExtent.yExtent);
@@ -42,6 +39,7 @@ const sameDatasetAs = (prevEntity, entity) => {
   const nextId = datasetIdOf(entity);
   return prevId == null || nextId == null || prevId === nextId;
 };
+
 // Whether the file asks for y to be drawn inverted (##$CSINVERTY), in either feature
 // shape: { editPeak, autoPeak } or the array the CV/SEC/AIF/CDS/GC extractors return.
 const requestsInvertedY = entity => {
@@ -348,8 +346,8 @@ class LayerInit extends _react.default.Component {
         canChangeDescription: canChangeDescription,
         onDescriptionChanged: onDescriptionChanged
       });
-    } else if (_format.default.isCyclicVoltaLayout(layout)) {
-      // eslint-disable-line
+    }
+    if (_format.default.isCyclicVoltaLayout(layout)) {
       return /*#__PURE__*/(0, _jsxRuntime.jsx)(_multi_jcamps_viewer.default, {
         multiEntities: [entity],
         entityFileNames: entityFileNames,
@@ -382,9 +380,7 @@ class LayerInit extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
@@ -404,55 +400,12 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   clearHplcMsStateAct: _hplc_ms.clearHplcMsState,
   restoreSweepExtentAct: _ui.restoreSweepExtent
 }, dispatch);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 LayerInit.defaultProps = {
   multiEntities: undefined,
   curveIdx: undefined,
-  sweepExtent: undefined
-};
-LayerInit.propTypes = {
-  entity: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  multiEntities: _propTypes.default.array,
-  // eslint-disable-line
-  curveIdx: _propTypes.default.number,
-  sweepExtent: _propTypes.default.object,
-  entityFileNames: _propTypes.default.array,
-  // eslint-disable-line
-  restoreSweepExtentAct: _propTypes.default.func.isRequired,
-  others: _propTypes.default.object.isRequired,
-  cLabel: _propTypes.default.string.isRequired,
-  xLabel: _propTypes.default.string.isRequired,
-  yLabel: _propTypes.default.string.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired,
-  exactMass: _propTypes.default.string.isRequired,
-  forecast: _propTypes.default.object.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  descriptions: _propTypes.default.array.isRequired,
-  resetInitCommonAct: _propTypes.default.func.isRequired,
-  resetInitNmrAct: _propTypes.default.func.isRequired,
-  resetInitMsAct: _propTypes.default.func.isRequired,
-  resetInitCommonWithIntergationAct: _propTypes.default.func.isRequired,
-  updateOperationAct: _propTypes.default.func.isRequired,
-  updateLayoutAct: _propTypes.default.func.isRequired,
-  seedInvertYAct: _propTypes.default.func.isRequired,
-  updateMetaPeaksAct: _propTypes.default.func.isRequired,
-  addOthersAct: _propTypes.default.func.isRequired,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func,
-  // eslint-disable-line
-  onLcmsPageRequest: _propTypes.default.func,
-  setAllCurvesAct: _propTypes.default.func.isRequired,
-  userManualLink: _propTypes.default.object,
-  // eslint-disable-line
-  resetDetectorAct: _propTypes.default.func.isRequired,
-  resetMultiplicityAct: _propTypes.default.func.isRequired,
-  updateDSCMetaDataAct: _propTypes.default.func.isRequired,
-  clearHplcMsStateAct: _propTypes.default.func.isRequired
-};
-LayerInit.defaultProps = {
+  sweepExtent: undefined,
   onLcmsPageRequest: null
 };
-var _default = exports.default = (0, _reactRedux.connect)(
-// eslint-disable-line
-mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerInit)); // eslint-disable-line
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(LayerInit));

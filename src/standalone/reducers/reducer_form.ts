@@ -1,9 +1,12 @@
 /* eslint-disable default-param-last */
 // import { FILE } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-const initialState = {};
+export type FormState = AnyRecord;
 
-const formReducer = (state = initialState, action) => {
+const initialState: FormState = {};
+
+const formReducer = (state: FormState = initialState, action: AppAction): FormState => {
   switch (action.type) {
     // case FILE.ADD_INIT:
     // case FILE.ADD_FAIL:

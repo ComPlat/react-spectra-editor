@@ -1,26 +1,29 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition */
 import React, { useEffect } from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Select, FormControl, MenuItem, InputLabel,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 
 import Scan from './r02_scan';
 import { updateLayout } from '../../actions/layout';
 import { setShiftRef } from '../../actions/shift';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { getListShift } from '../../constants/list_shift';
+import type { ShiftReference } from '../../constants/list_shift';
 import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       fieldShift: {
@@ -34,19 +37,19 @@ const styles = () => (
   )
 );
 
-const chemSubStyle = {
+const chemSubStyle: React.CSSProperties = {
   fontSize: '0.85em',
   position: 'relative',
   top: '0.24em',
   lineHeight: 1,
 };
 
-const renderReadableSubscript = (txt = '') => {
+const renderReadableSubscript = (txt = ''): React.ReactNode => {
   if (typeof txt !== 'string') return txt;
   const regex = /([A-Za-z])(\d+)/g;
   if (!regex.test(txt)) return txt;
   regex.lastIndex = 0;
-  const parts = [];
+  const parts: React.ReactNode[] = [];
   let cursor = 0;
   let match = regex.exec(txt);
   while (match) {
@@ -65,7 +68,11 @@ const renderReadableSubscript = (txt = '') => {
 };
 
 const shiftSelect = (
-  classes, layoutSt, setShiftRefAct, shiftSt, curveSt,
+  classes: Record<string, string>,
+  layoutSt: string,
+  setShiftRefAct: typeof setShiftRef,
+  shiftSt: AnyRecord,
+  curveSt: AnyRecord,
 ) => {
   if (Cfg.hideSolvent(layoutSt)) {
     return null;
@@ -80,7 +87,7 @@ const shiftSelect = (
   const isInList = listShift.some((r) => r.name === shiftRefName);
   const selectValue = isInList ? shiftRefName : '';
 
-  const onChange = (e) => {
+  const onChange = (e: SelectChangeEvent<string>) => {
     const name = e.target.value;
     const refObj = listShift.find((r) => r.name === name);
     if (refObj) {
@@ -113,8 +120,12 @@ const shiftSelect = (
   );
 };
 
-const layoutSelect = (classes, layoutSt, updateLayoutAct) => {
-  const onChange = (e) => updateLayoutAct(e.target.value);
+const layoutSelect = (
+  classes: Record<string, string>,
+  layoutSt: string,
+  updateLayoutAct: typeof updateLayout,
+) => {
+  const onChange = (e: SelectChangeEvent<string>) => updateLayoutAct(e.target.value);
 
   return (
     <FormControl
@@ -227,9 +238,9 @@ const layoutSelect = (classes, layoutSt, updateLayoutAct) => {
 
 const PLACEHOLDER = '- - -';
 
-const norm = (s) => (s || '').toString().toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
+const norm = (s: unknown): string => (s || '').toString().toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '');
 
-function solventKeyOf(feature) {
+function solventKeyOf(feature: AnyRecord): string {
   const r = feature?.metadata?.solventName ?? feature?.metadata?.solvent
     ?? feature?.meta?.solventName ?? feature?.meta?.solvent
     ?? feature?.solventName ?? feature?.solvent ?? null;
@@ -239,9 +250,9 @@ function solventKeyOf(feature) {
   return norm(raw || alt || '');
 }
 
-function pickBestRef(list, key) {
+function pickBestRef(list: ShiftReference[], key: string): ShiftReference | null {
   if (!key || !list?.length) return null;
-  const scored = [];
+  const scored: Array<{ r: ShiftReference; s: number }> = [];
   list.forEach((r) => {
     const nLabel = norm(r.label);
     const nName = norm(r.name);
@@ -260,7 +271,7 @@ function pickBestRef(list, key) {
   let cand = scored.filter((x) => x.s === max).map((x) => x.r);
   if (cand.length > 1) {
     const vals = cand.map((c) => (typeof c.value === 'number' ? c.value : null))
-      .filter((v) => v != null).sort((a, b) => a - b);
+      .filter((v): v is number => v != null).sort((a, b) => a - b);
     if (vals.length) {
       const m = vals[Math.floor(vals.length / 2)];
       cand = cand.slice().sort((a, b) => Math.abs((a.value ?? m) - m)
@@ -273,16 +284,30 @@ function pickBestRef(list, key) {
   return cand[0] || null;
 }
 
-function isRefUnset(shiftSt, curveIdx, list) {
+function isRefUnset(shiftSt: AnyRecord, curveIdx: number, list: ShiftReference[]): boolean {
   const name = shiftSt?.shifts?.[curveIdx]?.ref?.name || '';
   if (!name || name === PLACEHOLDER) return true;
   return !(list || []).some((r) => r.name === name);
 }
 
+interface LayoutOwnProps {
+  feature: AnyRecord;
+  hasEdit: boolean;
+}
+
+interface LayoutProps extends LayoutOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  setShiftRefAct: typeof setShiftRef;
+  updateLayoutAct: typeof updateLayout;
+  curveSt: AnyRecord;
+  shiftSt: AnyRecord;
+}
+
 const Layout = ({
   classes, feature, hasEdit, layoutSt,
   setShiftRefAct, updateLayoutAct, curveSt, shiftSt,
-}) => {
+}: LayoutProps) => {
   const { curveIdx } = curveSt;
   const list = getListShift(layoutSt) || [];
   const unset = isRefUnset(shiftSt, curveIdx, list);
@@ -302,31 +327,18 @@ const Layout = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    curveSt: state.curve,
-    shiftSt: state.shift,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  curveSt: state.curve as AnyRecord,
+  shiftSt: state.shift as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setShiftRefAct: setShiftRef,
     updateLayoutAct: updateLayout,
   }, dispatch)
 );
-
-Layout.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  hasEdit: PropTypes.bool.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  setShiftRefAct: PropTypes.func.isRequired,
-  updateLayoutAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-};
 
 export default connect(
   mapStateToProps,

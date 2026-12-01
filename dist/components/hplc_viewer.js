@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _material = require("@mui/material");
@@ -18,9 +17,9 @@ var _extractEntityLCMS = require("../helpers/extractEntityLCMS");
 var _list_graph = require("../constants/list_graph");
 var _with_styles = _interopRequireDefault(require("../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/default-props-match-prop-types,
-react/require-default-props, react/no-unused-prop-types, react/jsx-boolean-value,
-prefer-object-spread */
+/* eslint-disable react/jsx-boolean-value, prefer-object-spread,
+react/default-props-match-prop-types, react/no-unused-prop-types,
+react/static-property-placement, react/jsx-props-no-spreading */
 
 const styles = () => ({
   root: {
@@ -34,17 +33,19 @@ const styles = () => ({
     fontSize: '14px'
   }
 });
+const TypedPanelViewer = _index.default;
 class HPLCViewer extends _react.default.Component {
   // eslint-disable-line
+
   render() {
     const {
-      classes,
+      classes = {},
       curveState,
       operations,
       entityFileNames,
       entities,
       userManualLink,
-      molSvg,
+      molSvg = '',
       theoryMass,
       integrationState,
       hplcMsState,
@@ -111,8 +112,8 @@ class HPLCViewer extends _react.default.Component {
           }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.Grid, {
             item: true,
             xs: 3,
-            align: "center",
-            children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_index.default, {
+            align: 'center',
+            children: /*#__PURE__*/(0, _jsxRuntime.jsx)(TypedPanelViewer, {
               entities: entities,
               jcampIdx: curveIdx,
               entityFileNames: entityFileNames,
@@ -132,30 +133,6 @@ class HPLCViewer extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = state => ({
-  curveState: state.curve,
-  entities: state.curve.listCurves,
-  integrationState: state.integration.present,
-  hplcMsState: state.hplcMs
-});
-HPLCViewer.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  entityFileNames: _propTypes.default.array.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  curveState: _propTypes.default.object.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  forecast: _propTypes.default.object,
-  userManualLink: _propTypes.default.object,
-  entities: _propTypes.default.array,
-  theoryMass: _propTypes.default.string,
-  integrationState: _propTypes.default.object.isRequired,
-  hplcMsState: _propTypes.default.object.isRequired,
-  descriptions: _propTypes.default.array.isRequired,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func,
-  onLcmsPageRequest: _propTypes.default.func,
-  editorOnly: _propTypes.default.bool.isRequired
-};
 HPLCViewer.defaultProps = {
   entityFileNames: [],
   molSvg: '',
@@ -167,4 +144,10 @@ HPLCViewer.defaultProps = {
   onDescriptionChanged: () => {},
   onLcmsPageRequest: null
 };
+const mapStateToProps = state => ({
+  curveState: state.curve,
+  entities: state.curve.listCurves,
+  integrationState: state.integration.present,
+  hplcMsState: state.hplcMs
+});
 var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps), (0, _with_styles.default)(styles))(HPLCViewer);

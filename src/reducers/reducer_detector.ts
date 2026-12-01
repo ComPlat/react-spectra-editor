@@ -1,8 +1,18 @@
 /* eslint-disable no-case-declarations */
 /* eslint-disable default-param-last */
 import { SEC, MANAGER } from '../constants/action_type';
+import type { AppAction } from '../types/index';
 
-const initialState = {
+export interface DetectorCurve {
+  curveIdx: number;
+  selectedDetector: string;
+}
+
+export interface DetectorState {
+  curves: DetectorCurve[];
+}
+
+const initialState: DetectorState = {
   curves: [
     {
       curveIdx: 0,
@@ -11,10 +21,15 @@ const initialState = {
   ],
 };
 
-const findCurveIndex = (curves, targetCurveIdx) => curves.findIndex((curve) => curve.curveIdx
-=== targetCurveIdx);
+const findCurveIndex = (curves: DetectorCurve[], targetCurveIdx: number): number => (
+  curves.findIndex((curve) => curve.curveIdx === targetCurveIdx)
+);
 
-const updateOrAppendCurve = (curves, targetCurveIdx, newCurve) => {
+const updateOrAppendCurve = (
+  curves: DetectorCurve[],
+  targetCurveIdx: number,
+  newCurve: DetectorCurve,
+): DetectorCurve[] => {
   const existingCurveIndex = findCurveIndex(curves, targetCurveIdx);
 
   if (existingCurveIndex !== -1) {
@@ -24,7 +39,10 @@ const updateOrAppendCurve = (curves, targetCurveIdx, newCurve) => {
   return [...curves, newCurve];
 };
 
-const detectorReducer = (state = initialState, action) => {
+const detectorReducer = (
+  state: DetectorState = initialState,
+  action: AppAction,
+): DetectorState => {
   switch (action.type) {
     case SEC.UPDATE_DETECTOR:
       const { curveIdx, selectedDetector } = action.payload;

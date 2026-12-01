@@ -25,7 +25,7 @@ describe('host DOM hooks', () => {
       x: 0,
       y: 0,
       matrixTransform: () => ({ x: 0, y: 0 }),
-    }));
+    })) as unknown as typeof proto.createSVGPoint;
     proto.getScreenCTM = proto.getScreenCTM || (() => ({
       a: 1,
       b: 0,
@@ -36,7 +36,7 @@ describe('host DOM hooks', () => {
       inverse: () => ({
         a: 1, b: 0, c: 0, d: 1, e: 0, f: 0,
       }),
-    }));
+    })) as unknown as typeof proto.getScreenCTM;
   });
 
   // Asserted per entry rather than with toEqual on the whole object: renaming one of these
@@ -46,7 +46,7 @@ describe('host DOM hooks', () => {
     ['CMD_BAR', 'rse-cmd-bar'],
     ['LCMS_STACK', 'rse-lcms-stack'],
     ['LCMS_GRAPH_PANEL', 'rse-lcms-graph-panel'],
-  ])('pins the published class name for %s', (key, className) => {
+  ] as Array<[keyof typeof LIST_HOST_HOOK_CLASS, string]>)('pins the published class name for %s', (key, className) => {
     expect(LIST_HOST_HOOK_CLASS[key]).toEqual(className);
   });
 
@@ -56,7 +56,7 @@ describe('host DOM hooks', () => {
   // ViewerLineRect selects from six slices; the trade-off is that it is shared mutable
   // state, so the assertions below are on rendered DOM only, never on store contents.
   const theme = createTheme();
-  const withStore = (ui) => render(
+  const withStore = (ui: React.ReactNode) => render(
     <Provider store={store}>
       <ThemeProvider theme={theme}>{ui}</ThemeProvider>
     </Provider>,
@@ -90,10 +90,10 @@ describe('host DOM hooks', () => {
     expect(stack).toBeInTheDocument();
     // The three chart mounts the host's height rules act on must all be inside the stack,
     // otherwise a host rule scoped to the stack misses one of them.
-    expect(stack.querySelector('.d3Line')).toBeInTheDocument();
-    expect(stack.querySelector('.d3Multi')).toBeInTheDocument();
-    const panel = stack.querySelector(`.${LIST_HOST_HOOK_CLASS.LCMS_GRAPH_PANEL}`);
+    expect(stack?.querySelector('.d3Line')).toBeInTheDocument();
+    expect(stack?.querySelector('.d3Multi')).toBeInTheDocument();
+    const panel = stack?.querySelector(`.${LIST_HOST_HOOK_CLASS.LCMS_GRAPH_PANEL}`);
     expect(panel).toBeInTheDocument();
-    expect(panel.querySelector('.d3Rect')).toBeInTheDocument();
+    expect(panel?.querySelector('.d3Rect')).toBeInTheDocument();
   });
 });

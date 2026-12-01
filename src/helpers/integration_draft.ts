@@ -1,18 +1,24 @@
-let pendingIntegrationDraft = null;
+export interface PendingIntegrationDraft {
+  jcampIdx?: number;
+  dataLength?: number;
+  cancel?: () => void;
+}
+
+let pendingIntegrationDraft: PendingIntegrationDraft | null = null;
 
 const cancelMessage = 'You are currently creating an integration. Are you sure you want to cancel it?';
 
-const hasPendingIntegrationDraft = () => !!pendingIntegrationDraft;
+const hasPendingIntegrationDraft = (): boolean => !!pendingIntegrationDraft;
 
-const setPendingIntegrationDraft = (draft) => {
+const setPendingIntegrationDraft = (draft: PendingIntegrationDraft | null): void => {
   pendingIntegrationDraft = draft;
 };
 
-const forgetPendingIntegrationDraft = () => {
+const forgetPendingIntegrationDraft = (): void => {
   pendingIntegrationDraft = null;
 };
 
-const clearPendingIntegrationDraft = () => {
+const clearPendingIntegrationDraft = (): void => {
   const draft = pendingIntegrationDraft;
   pendingIntegrationDraft = null;
   if (draft && typeof draft.cancel === 'function') {
@@ -20,7 +26,7 @@ const clearPendingIntegrationDraft = () => {
   }
 };
 
-const confirmCancelPendingIntegration = () => {
+const confirmCancelPendingIntegration = (): boolean => {
   if (!hasPendingIntegrationDraft()) return true;
 
   const shouldCancel = typeof window === 'undefined'
@@ -36,7 +42,7 @@ const confirmCancelPendingIntegration = () => {
   return shouldCancel;
 };
 
-const isDraftForCurve = (jcampIdx, dataLength) => {
+const isDraftForCurve = (jcampIdx: number, dataLength: number): boolean => {
   if (!pendingIntegrationDraft) return false;
   return pendingIntegrationDraft.jcampIdx === jcampIdx
     && pendingIntegrationDraft.dataLength === dataLength;

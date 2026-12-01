@@ -1,9 +1,9 @@
 /* eslint-disable react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   FormControl, TextField,
@@ -11,6 +11,7 @@ import {
 
 import { selectMpyType } from '../../actions/multiplicity';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, WithStylesProps } from '../../types/index';
 
 const Styles = () => ({
   formControl: {
@@ -29,15 +30,28 @@ const Styles = () => ({
   },
 });
 
+export interface MpySelectOwnProps extends WithStylesProps {
+  target: AnyRecord;
+}
+
+interface MpySelectProps extends MpySelectOwnProps {
+  classes: Record<string, string>;
+  selectMpyTypeAct: typeof selectMpyType;
+}
+
 const MpySelect = ({
   classes, target, selectMpyTypeAct,
-}) => {
+}: MpySelectProps) => {
   const { mpyType, xExtent } = target;
-  const onBlur = (e) => selectMpyTypeAct({ xExtent, mpyType: e.target.value });
-  const onChange = (e) => selectMpyTypeAct({ xExtent, mpyType: e.target.value });
-  const onEnterPress = (e) => {
+  const onBlur = (e: React.FocusEvent<HTMLInputElement>) => (
+    selectMpyTypeAct({ xExtent, mpyType: e.target.value })
+  );
+  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => (
+    selectMpyTypeAct({ xExtent, mpyType: e.target.value })
+  );
+  const onEnterPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
-      selectMpyTypeAct({ xExtent, mpyType: e.target.value });
+      selectMpyTypeAct({ xExtent, mpyType: (e.target as HTMLInputElement).value });
     }
   };
 
@@ -62,21 +76,15 @@ const MpySelect = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = () => (
   {}
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     selectMpyTypeAct: selectMpyType,
   }, dispatch)
 );
-
-MpySelect.propTypes = {
-  classes: PropTypes.object.isRequired,
-  target: PropTypes.object.isRequired,
-  selectMpyTypeAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

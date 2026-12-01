@@ -1,22 +1,40 @@
-const collectCategories = (entity) => {
-  const categories = [];
+import type { AnyRecord } from '../../../types/index';
+
+export interface LcMsInfo {
+  kind: string;
+  polarity: string;
+}
+
+export interface SplitLcMsEntities {
+  ticEntities: AnyRecord[];
+  mzEntities: AnyRecord[];
+  uvvisEntities: AnyRecord[];
+  unknownEntities: AnyRecord[];
+  dataEntities: AnyRecord[];
+  allEntities: AnyRecord[];
+}
+
+const collectCategories = (entity: AnyRecord): unknown[] => {
+  const categories: unknown[] = [];
   if (Array.isArray(entity.features)) {
-    entity.features.forEach((feature) => {
-      if (feature?.csCategory) categories.push(...[].concat(feature.csCategory));
+    entity.features.forEach((feature: AnyRecord) => {
+      if (feature?.csCategory) {
+        categories.push(...([] as unknown[]).concat(feature.csCategory));
+      }
     });
   }
   if (entity.feature?.csCategory) {
-    categories.push(...[].concat(entity.feature.csCategory));
+    categories.push(...([] as unknown[]).concat(entity.feature.csCategory));
   }
   if (entity.csCategory) {
-    categories.push(...[].concat(entity.csCategory));
+    categories.push(...([] as unknown[]).concat(entity.csCategory));
   }
   return categories;
 };
 
-const getEntityValue = (entity, path, fallback = '') => {
+const getEntityValue = (entity: AnyRecord, path: string, fallback = ''): unknown => {
   const parts = path.split('.');
-  let current = entity;
+  let current: any = entity;
   for (let i = 0; i < parts.length; i += 1) {
     if (!current) return fallback;
     current = current[parts[i]];
@@ -24,9 +42,9 @@ const getEntityValue = (entity, path, fallback = '') => {
   return current ?? fallback;
 };
 
-const normalizeUnit = (value) => String(value || '').toUpperCase().replace(/\s+/g, '');
-const normalizeText = (value) => String(value || '').toUpperCase();
-const parseNumeric = (value) => {
+const normalizeUnit = (value: unknown): string => String(value || '').toUpperCase().replace(/\s+/g, '');
+const normalizeText = (value: unknown): string => String(value || '').toUpperCase();
+const parseNumeric = (value: unknown): number | null => {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   const text = String(value || '').trim();
   if (!text) return null;
@@ -36,22 +54,22 @@ const parseNumeric = (value) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
-const firstSpectrum = (entity) => (
+const firstSpectrum = (entity: AnyRecord): AnyRecord | null => (
   entity?.spectra?.[0] || entity?.feature || entity?.features?.[0] || null
 );
 
-const getFirstTicX = (entity) => {
+const getFirstTicX = (entity: AnyRecord): number | null => {
   const spectrum = firstSpectrum(entity);
   const x0 = spectrum?.data?.[0]?.x?.[0];
   return parseNumeric(x0);
 };
 
-const getMzPage = (entity) => {
+const getMzPage = (entity: AnyRecord): number | null => {
   const spectrum = firstSpectrum(entity);
   return parseNumeric(spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol);
 };
 
-export function getLcMsInfo(entity = {}) {
+export function getLcMsInfo(entity: AnyRecord = {}): LcMsInfo {
   if (entity.lcmsKind) {
     return {
       kind: entity.lcmsKind,
@@ -90,7 +108,7 @@ export function getLcMsInfo(entity = {}) {
     polarity = 'positive';
   }
 
-  let kind = null;
+  let kind: string | null = null;
   if (normalizedCategories.some((category) => category.includes('TIC'))) kind = 'tic';
   if (!kind && normalizedCategories.some((category) => category.includes('MZ'))) kind = 'mz';
   if (!kind && normalizedCategories.some((category) => category.includes('UVVIS'))) kind = 'uvvis';
@@ -149,8 +167,8 @@ export function getLcMsInfo(entity = {}) {
   return { kind: kind || 'unknown', polarity };
 }
 
-const alignMzPolarityWithTic = (ticEntities, mzEntities) => {
-  const ticByPolarity = {};
+const alignMzPolarityWithTic = (ticEntities: AnyRecord[], mzEntities: AnyRecord[]): void => {
+  const ticByPolarity: Record<string, number> = {};
   ticEntities.forEach((tic) => {
     const info = getLcMsInfo(tic);
     const x = getFirstTicX(tic);
@@ -166,7 +184,7 @@ const alignMzPolarityWithTic = (ticEntities, mzEntities) => {
     const entity = mzEntities[i];
     const mzPage = getMzPage(entity);
     if (mzPage != null) {
-      let nearestPolarity = null;
+      let nearestPolarity: string | null = null;
       let nearestDistance = Infinity;
       ticPolarityKeys.forEach((polarity) => {
         const ticX = ticByPolarity[polarity];
@@ -184,11 +202,11 @@ const alignMzPolarityWithTic = (ticEntities, mzEntities) => {
   }
 };
 
-export function splitAndReindexEntities(entities = []) {
-  const tic = [];
-  const mz = [];
-  const uvvis = [];
-  const unknown = [];
+export function splitAndReindexEntities(entities: AnyRecord[] = []): SplitLcMsEntities {
+  const tic: AnyRecord[] = [];
+  const mz: AnyRecord[] = [];
+  const uvvis: AnyRecord[] = [];
+  const unknown: AnyRecord[] = [];
 
   const normalizedEntities = entities.map((entity) => ({ ...entity }));
 
@@ -204,8 +222,8 @@ export function splitAndReindexEntities(entities = []) {
 
   alignMzPolarityWithTic(tic, mz);
 
-  const polarityRank = { positive: 0, negative: 1, neutral: 2 };
-  const byPolarity = (a, b) => {
+  const polarityRank: Record<string, number> = { positive: 0, negative: 1, neutral: 2 };
+  const byPolarity = (a: AnyRecord, b: AnyRecord): number => {
     const aInfo = getLcMsInfo(a);
     const bInfo = getLcMsInfo(b);
     return (polarityRank[aInfo.polarity] ?? 99) - (polarityRank[bInfo.polarity] ?? 99);
@@ -228,11 +246,11 @@ export function splitAndReindexEntities(entities = []) {
   };
 }
 
-export const isLcMsGroup = (entities = []) => {
+export const isLcMsGroup = (entities: AnyRecord[] = []): boolean => {
   if (!entities || !Array.isArray(entities) || entities.length === 0) {
     return false;
   }
-  const counts = { tic: 0, mz: 0, uvvis: 0 };
+  const counts: Record<string, number> = { tic: 0, mz: 0, uvvis: 0 };
   entities.forEach((e) => {
     const { kind } = getLcMsInfo(e);
     if (counts[kind] !== undefined) counts[kind] += 1;

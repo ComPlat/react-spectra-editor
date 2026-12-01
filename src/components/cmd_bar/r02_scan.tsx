@@ -1,14 +1,15 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Select, MenuItem, FormControl, InputLabel, Tooltip,
 } from '@mui/material';
+import type { SelectChangeEvent } from '@mui/material/Select';
 import CloudDoneOutlinedIcon from '@mui/icons-material/CloudDoneOutlined';
 import HowToRegOutlinedIcon from '@mui/icons-material/HowToRegOutlined';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
@@ -18,8 +19,9 @@ import {
 } from '../../actions/scan';
 import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {
       fieldScan: {
@@ -30,18 +32,21 @@ const styles = () => (
   )
 );
 
-const restoreIcon = (classes, hasEdit, isEdit) => (
+const restoreIcon = (classes: Record<string, string>, hasEdit: boolean, isEdit: boolean) => (
   hasEdit && isEdit
     ? <HowToRegOutlinedIcon className={classes.icon} />
     : <CloudDoneOutlinedIcon className={classes.icon} />
 );
 
-const restoreTp = (hasEdit, isEdit) => (
+const restoreTp = (hasEdit: boolean, isEdit: boolean): string => (
   hasEdit && isEdit ? 'User Defined Scan' : 'Auto Picked Scan'
 );
 
 const btnRestore = (
-  classes, hasEdit, isEdit, toggleEditAct,
+  classes: Record<string, string>,
+  hasEdit: boolean,
+  isEdit: boolean,
+  toggleEditAct: typeof toggleScanIsAuto,
 ) => (
   <Tooltip title={<span className="txt-sv-tp">{restoreTp(hasEdit, isEdit)}</span>}>
     <span>
@@ -61,7 +66,9 @@ const btnRestore = (
 );
 
 const btnRrfresh = (
-  classes, disabled, refreshAct,
+  classes: Record<string, string>,
+  disabled: boolean,
+  refreshAct: typeof resetScanTarget,
 ) => (
   <Tooltip title={<span className="txt-sv-tp">Refresh Scan</span>}>
     <span>
@@ -81,7 +88,10 @@ const btnRrfresh = (
 );
 
 const scanSelect = (
-  classes, feature, layoutSt, scanSt, onChange,
+  classes: Record<string, string>,
+  feature: AnyRecord,
+  scanSt: AnyRecord,
+  onChange: (e: SelectChangeEvent<number>) => void,
 ) => {
   const { target, count } = scanSt;
   if (!count) return null;
@@ -120,20 +130,34 @@ const scanSelect = (
   );
 };
 
+interface ScanOwnProps {
+  feature: AnyRecord;
+  hasEdit: boolean;
+}
+
+interface ScanProps extends ScanOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  scanSt: AnyRecord;
+  setScanTargetAct: typeof setScanTarget;
+  resetScanTargetAct: typeof resetScanTarget;
+  toggleScanIsAutoAct: typeof toggleScanIsAuto;
+}
+
 const Scan = ({
   classes, feature, hasEdit, layoutSt, scanSt,
   setScanTargetAct, resetScanTargetAct, toggleScanIsAutoAct,
-}) => {
+}: ScanProps) => {
   const isMs = ['MS'].indexOf(layoutSt) >= 0;
   if (!isMs) return null;
 
-  const onChange = (e) => setScanTargetAct(e.target.value);
+  const onChange = (e: SelectChangeEvent<number>) => setScanTargetAct(e.target.value);
 
   return (
     <span>
       {
         scanSelect(
-          classes, feature, layoutSt, scanSt, onChange,
+          classes, feature, scanSt, onChange,
         )
       }
       {
@@ -150,14 +174,12 @@ const Scan = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    scanSt: state.scan,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  scanSt: state.scan as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setScanTargetAct: setScanTarget,
     resetScanTargetAct: resetScanTarget,
@@ -165,18 +187,7 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-Scan.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  hasEdit: PropTypes.bool.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  scanSt: PropTypes.object.isRequired,
-  setScanTargetAct: PropTypes.func.isRequired,
-  resetScanTargetAct: PropTypes.func.isRequired,
-  toggleScanIsAutoAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Scan);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Scan));

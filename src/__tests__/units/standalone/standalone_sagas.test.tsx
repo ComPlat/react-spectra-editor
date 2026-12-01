@@ -7,12 +7,17 @@ import {
 import { encodeJcamp, installFetch, formEntries } from '../../fixtures/standalone_client';
 import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import irJcamp from '../../fixtures/ir_jcamp';
+import type { AnyRecord } from '../../../types/index';
 
-const convertRoute = (source) => ({
+const convertRoute = (source: string) => ({
   'file/convert': { status: true, jcamp: encodeJcamp(source), img: 'preview' },
 });
 
-const loadSpectrum = async (store, source = nmr1HJcamp, name = 'sample.jdx') => {
+const loadSpectrum = async (
+  store: ReturnType<typeof createClientStore>,
+  source = nmr1HJcamp,
+  name = 'sample.jdx',
+) => {
   store.dispatch({ type: FILE.ADD_INIT, payload: { file: new File(['raw'], name) } });
   await waitFor(() => expect(store.getState().file.src).toBeTruthy());
   store.dispatch({ type: FORM.SUBMIT, payload: {} });
@@ -33,10 +38,12 @@ describe('standalone client sagas', () => {
 
     expect(calls[0].url).toBe('/api/v1/chemspectra/file/convert');
     const { file } = store.getState();
-    expect(file.jcamp.layout).toBe('1H');
-    expect(file.jcamp.features).toBeDefined();
+    const jcamp = file.jcamp as AnyRecord;
+    const dst = file.dst as File;
+    expect(jcamp.layout).toBe('1H');
+    expect(jcamp.features).toBeDefined();
     expect(file.dst).toBeInstanceOf(File);
-    expect(file.dst.name).toBe('dst.jcamp');
+    expect(dst.name).toBe('dst.jcamp');
     expect(file.jcampList).toBeFalsy();
   });
 
@@ -52,7 +59,7 @@ describe('standalone client sagas', () => {
 
     const { file } = store.getState();
     expect(file.jcampList).toHaveLength(2);
-    expect(file.dstList.map((f) => f.name)).toEqual(['dst_0.jcamp', 'dst_1.jcamp']);
+    expect((file.dstList as File[]).map((f) => f.name)).toEqual(['dst_0.jcamp', 'dst_1.jcamp']);
   });
 
   it('rejects a file with an unsupported extension', async () => {
@@ -96,7 +103,7 @@ describe('standalone client sagas', () => {
       const { url, options } = calls[0];
       expect(url).toBe('/api/v1/chemspectra/file/save');
       expect(options.method).toBe('post');
-      const body = formEntries(options.body);
+      const body = formEntries(options.body) as AnyRecord;
       expect(Object.keys(body).sort()).toEqual([
         'cyclic_volta', 'dsc_meta_data', 'dst', 'filename', 'integration', 'mass',
         'molfile', 'multiplicity', 'peaks_str', 'predict', 'scan', 'shift_ref_name',
@@ -138,7 +145,7 @@ describe('standalone client sagas', () => {
         },
       });
       await waitFor(() => expect(calls).toHaveLength(1));
-      const body = formEntries(calls[0].options.body);
+      const body = formEntries(calls[0].options.body) as AnyRecord;
       expect(body.dst_list).toHaveLength(2);
     } finally {
       HTMLAnchorElement.prototype.click = click;
@@ -159,9 +166,9 @@ describe('standalone client sagas', () => {
     await waitFor(() => expect(store.getState().mol.mass).toBe(16.03));
     const file = new File(['raw'], 'sample.jdx');
     store.dispatch({ type: FORM.SUBMIT, payload: { file } });
-    const isConvert = (c) => c.url.endsWith('/chemspectra/file/convert');
+    const isConvert = (c: AnyRecord) => c.url.endsWith('/chemspectra/file/convert');
     await waitFor(() => expect(calls.some(isConvert)).toBe(true));
-    const form = formEntries(calls.find(isConvert).options.body);
+    const form = formEntries(calls.find(isConvert).options.body) as AnyRecord;
     expect(form.mass).toBe('16.03');
     expect(form.file).toBeInstanceOf(File);
   });

@@ -1,13 +1,19 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { getArea, getAbsoluteArea } from '../../helpers/integration';
 import { normalizeSpectrumId } from './utils';
+import type {
+  HplcMsState,
+  UvvisEditHistory,
+  UvvisEditSnapshot,
+} from './utils';
 import { persistLcmsUvvisWavelength } from './persistence';
+import type { AnyRecord, AppAction } from '../../types/index';
 
 const MAX_UVVIS_UNDO = 50;
 
-export const emptyUvvisHistory = () => ({ past: [], future: [] });
+export const emptyUvvisHistory = (): UvvisEditHistory => ({ past: [], future: [] });
 
-const captureUvvisEditSnapshot = (state) => {
+const captureUvvisEditSnapshot = (state: HplcMsState): UvvisEditSnapshot => {
   const { uvvis } = state;
   const { spectraList = [], selectedWaveLength, wavelengthIdx } = uvvis;
   return {
@@ -20,7 +26,10 @@ const captureUvvisEditSnapshot = (state) => {
   };
 };
 
-const restoreUvvisEditSnapshot = (state, snap) => {
+const restoreUvvisEditSnapshot = (
+  state: HplcMsState,
+  snap: UvvisEditSnapshot,
+): HplcMsState => {
   const { uvvis } = state;
   const newSpectraList = uvvis.spectraList.map((sp, i) => {
     const p = snap.spectraList[i];
@@ -46,7 +55,7 @@ const restoreUvvisEditSnapshot = (state, snap) => {
   };
 };
 
-export const recordUvvisEditBefore = (state) => {
+export const recordUvvisEditBefore = (state: HplcMsState): HplcMsState => {
   const hist = state.uvvisEditHistory || emptyUvvisHistory();
   const snap = captureUvvisEditSnapshot(state);
   const past = [...hist.past, snap].slice(-MAX_UVVIS_UNDO);
@@ -59,11 +68,11 @@ export const recordUvvisEditBefore = (state) => {
   };
 };
 
-export const uvvisUndo = (state) => {
+export const uvvisUndo = (state: HplcMsState): HplcMsState => {
   const hist = state.uvvisEditHistory || emptyUvvisHistory();
   if (!hist.past.length) return state;
   const past = [...hist.past];
-  const prior = past.pop();
+  const prior = past.pop()!;
   const currentSnap = captureUvvisEditSnapshot(state);
   const future = [currentSnap, ...hist.future];
   const restored = restoreUvvisEditSnapshot(state, prior);
@@ -73,7 +82,7 @@ export const uvvisUndo = (state) => {
   };
 };
 
-export const uvvisRedo = (state) => {
+export const uvvisRedo = (state: HplcMsState): HplcMsState => {
   const hist = state.uvvisEditHistory || emptyUvvisHistory();
   if (!hist.future.length) return state;
   const [next, ...restFuture] = hist.future;
@@ -85,12 +94,12 @@ export const uvvisRedo = (state) => {
   };
 };
 
-export const updateHplcMsPeaks = (state, action) => {
+export const updateHplcMsPeaks = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { spectrumId, peaks } = action.payload || {};
   const { uvvis } = state;
   const { spectraList = [], listWaveLength = [] } = uvvis;
   const normalizedSpectrumId = normalizeSpectrumId(spectrumId);
-  const spectrumIndex = listWaveLength
+  const spectrumIndex = (listWaveLength || [])
     .map((waveLength) => normalizeSpectrumId(waveLength))
     .indexOf(normalizedSpectrumId);
 
@@ -119,14 +128,14 @@ export const updateHplcMsPeaks = (state, action) => {
   };
 };
 
-export const updateWavelength = (state, action) => {
+export const updateWavelength = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { payload } = action;
   if (payload?.target) {
     const { value } = payload.target;
     const { uvvis } = state;
     const { listWaveLength = [], spectraList = [] } = uvvis;
     const normalizedValue = normalizeSpectrumId(value);
-    const normalizedWaveLengths = listWaveLength.map(
+    const normalizedWaveLengths = (listWaveLength || []).map(
       (waveLength) => normalizeSpectrumId(waveLength),
     );
     const wavelengthIdx = normalizedWaveLengths.indexOf(normalizedValue);
@@ -135,7 +144,7 @@ export const updateWavelength = (state, action) => {
       (spectrum, index) => normalizedWaveLengths[index] === normalizedValue,
     );
 
-    const next = {
+    const next: HplcMsState = {
       ...state,
       uvvis: {
         ...uvvis,
@@ -151,7 +160,7 @@ export const updateWavelength = (state, action) => {
   return state;
 };
 
-export const updateHplcMsIntegrations = (state, action) => {
+export const updateHplcMsIntegrations = (state: HplcMsState, action: AppAction): HplcMsState => {
   const {
     spectrumId, integration, remove, shift = 0,
   } = action.payload || {};
@@ -160,7 +169,7 @@ export const updateHplcMsIntegrations = (state, action) => {
   const { spectraList = [], listWaveLength = [] } = uvvis;
 
   const normalizedSpectrumId = normalizeSpectrumId(spectrumId);
-  const curveIdx = listWaveLength
+  const curveIdx = (listWaveLength || [])
     .map((waveLength) => normalizeSpectrumId(waveLength))
     .indexOf(normalizedSpectrumId);
   if (curveIdx === -1) {
@@ -173,7 +182,7 @@ export const updateHplcMsIntegrations = (state, action) => {
     return state;
   }
 
-  const getRange = (intg) => {
+  const getRange = (intg: AnyRecord): { xL: number | undefined; xU: number | undefined } => {
     const xL = intg?.xExtent?.xL ?? intg?.xL;
     const xU = intg?.xExtent?.xU ?? intg?.xU;
     return { xL, xU };
@@ -266,13 +275,13 @@ export const updateHplcMsIntegrations = (state, action) => {
   };
 };
 
-export const removeHplcMsPeak = (state, action) => {
+export const removeHplcMsPeak = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { spectrumId, peak } = action.payload || {};
   const { uvvis } = state;
   const { spectraList = [], listWaveLength = [] } = uvvis;
 
   const normalizedSpectrumId = normalizeSpectrumId(spectrumId);
-  const index = listWaveLength
+  const index = (listWaveLength || [])
     .map((waveLength) => normalizeSpectrumId(waveLength))
     .indexOf(normalizedSpectrumId);
   if (index === -1) return state;
@@ -307,7 +316,10 @@ export const removeHplcMsPeak = (state, action) => {
   };
 };
 
-export const clearIntegrationAllHplcMs = (state, action = {}) => {
+export const clearIntegrationAllHplcMs = (
+  state: HplcMsState,
+  action: Partial<AppAction> = {},
+): HplcMsState => {
   const { uvvis } = state;
 
   if (!uvvis || !Array.isArray(uvvis.spectraList)) {
@@ -334,7 +346,10 @@ export const clearIntegrationAllHplcMs = (state, action = {}) => {
   };
 };
 
-export const clearAllPeaksHplcMs = (state, action = {}) => {
+export const clearAllPeaksHplcMs = (
+  state: HplcMsState,
+  action: Partial<AppAction> = {},
+): HplcMsState => {
   const { uvvis } = state;
   if (!uvvis || !Array.isArray(uvvis.spectraList)) {
     return state;

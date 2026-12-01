@@ -1,8 +1,7 @@
-/* eslint-disable no-shadow, react/no-unused-prop-types */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import { SpectraEditor, FN } from '../../app';
 
 import { saveFileInit, refreshFileInit } from '../actions/action_file';
@@ -10,8 +9,15 @@ import { predictInit, predictToWriteInit } from '../actions/action_predict';
 import { updateDesc } from '../actions/action_desc';
 import { addOthersInit } from '../actions/action_jcamp';
 import { RmDollarSign } from '../utils/helper';
+import type { StandaloneRootState } from '../reducers/index';
+import type { FileState } from '../reducers/reducer_file';
+import type { MolState } from '../reducers/reducer_mol';
+import type { PredictState } from '../reducers/reducer_predict';
+import type { Point2D } from '../../helpers/converter';
+import type { CarbonMultiplicityState } from '../../helpers/carbonFeatures';
+import type { AnyRecord } from '../../types/index';
 
-const titleStyle = {
+const titleStyle: React.CSSProperties = {
   backgroundColor: '#f5f7fa',
   border: '1px solid #e4e7eb',
   borderRadius: 12,
@@ -20,14 +26,14 @@ const titleStyle = {
   textAlign: 'center',
 };
 
-const headingStyle = {
+const headingStyle: React.CSSProperties = {
   color: '#1f2933',
   fontSize: '1.75rem',
   fontWeight: 600,
   margin: '0 0 12px',
 };
 
-const leadStyle = {
+const leadStyle: React.CSSProperties = {
   color: '#52606d',
   fontSize: 16,
   lineHeight: 1.5,
@@ -35,11 +41,11 @@ const leadStyle = {
   maxWidth: 640,
 };
 
-const containerStyle = {
+const containerStyle: React.CSSProperties = {
   margin: '16px 0 0',
 };
 
-const editorStyle = {
+const editorStyle: React.CSSProperties = {
   border: '1px solid #cbd2d9',
   borderRadius: 8,
   boxSizing: 'border-box',
@@ -54,7 +60,7 @@ const editorStyle = {
   width: '100%',
 };
 
-const renderTitle = (editorOnly) => (
+const renderTitle = (editorOnly: boolean) => (
   <div style={titleStyle}>
     <h1 style={headingStyle}>Welcome to ChemSpectra</h1>
     <p style={leadStyle}>
@@ -74,22 +80,26 @@ const renderTitle = (editorOnly) => (
   </div>
 );
 
+interface CurveState {
+  curveIdx: number;
+}
+
 // The editor's submit button calls an operation with
 // { spectra_list: [perCurvePayload, ...], curveSt: { curveIdx } }. Each per-curve
 // payload already holds the selected shift, integration and multiplicity as single
 // entries. Pick the selected curve's payload and rebuild the index-keyed slices
 // ({ shifts: [] } etc.) that formatPks, formatMpy and the FN helpers read.
-const toSlice = (entry, key, curveIdx) => {
+const toSlice = (entry: AnyRecord | undefined, key: string, curveIdx: number) => {
   if (!entry || Array.isArray(entry[key])) return entry;
-  const list = [];
+  const list: AnyRecord[] = [];
   list[curveIdx] = entry;
   return { [key]: list };
 };
 
-const resolveOperationParams = (params) => {
-  const spectraList = Array.isArray(params?.spectra_list) ? params.spectra_list : [];
-  const curveIdx = params?.curveSt?.curveIdx ?? 0;
-  const spectrum = spectraList[curveIdx] || spectraList[0] || {};
+const resolveOperationParams = (params: AnyRecord): AnyRecord => {
+  const spectraList: AnyRecord[] = Array.isArray(params?.spectra_list) ? params.spectra_list : [];
+  const curveIdx: number = params?.curveSt?.curveIdx ?? 0;
+  const spectrum: AnyRecord = spectraList[curveIdx] || spectraList[0] || {};
   return {
     ...spectrum,
     shift: toSlice(spectrum.shift, 'shifts', curveIdx),
@@ -103,13 +113,13 @@ const resolveOperationParams = (params) => {
 // or multiplicity entry for (its lists shorter than the curve list) is saved with its peaks
 // as they are and with '{}', which the backend reads as "none", rather than with another
 // curve's data or the string "undefined".
-const buildSavePayload = (params, mass) => {
+const buildSavePayload = (params: AnyRecord, mass: number | false) => {
   const {
     peaks, shift, scan, thres, analysis, integration,
     multiplicity, waveLength, cyclicvoltaSt, curveSt,
     dscMetaData,
   } = resolveOperationParams(params);
-  const { curveIdx } = curveSt;
+  const { curveIdx } = curveSt as CurveState;
   const selectedShift = shift?.shifts?.[curveIdx];
   const fPeaks = selectedShift ? FN.rmRef(peaks, shift, curveIdx) : peaks;
 
@@ -128,8 +138,72 @@ const buildSavePayload = (params, mass) => {
   };
 };
 
-class Content extends React.Component {
-  constructor(props) {
+interface FormatPksParams {
+  peaks: Point2D[];
+  layout: string;
+  shift: AnyRecord;
+  isAscend: boolean;
+  decimal: number;
+  isIntensity: boolean;
+  integration: AnyRecord;
+  curveSt: CurveState;
+  waveLength: AnyRecord;
+}
+
+interface FormatMpyParams {
+  multiplicity: CarbonMultiplicityState;
+  integration: AnyRecord;
+  shift: AnyRecord;
+  isAscend: boolean;
+  decimal: number;
+  layout: string;
+  curveSt: CurveState;
+}
+
+interface CheckWriteOpParams {
+  peaks: Point2D[];
+  layout: string;
+  shift: AnyRecord;
+  isAscend: boolean;
+  decimal: number;
+}
+
+interface RefreshOpParams {
+  peaks: Point2D[];
+  scan: unknown;
+  shift: AnyRecord;
+  thres: unknown;
+  analysis: unknown;
+  integration: AnyRecord;
+  multiplicity: CarbonMultiplicityState;
+  curveSt: CurveState;
+}
+
+interface PredictOpParams {
+  peaks: Point2D[];
+  layout: string;
+  shift: AnyRecord;
+  multiplicity: CarbonMultiplicityState;
+  curveSt: CurveState;
+}
+
+interface ContentProps {
+  molSt: MolState;
+  fileSt: FileState;
+  predictSt: PredictState | boolean;
+  descSt: string;
+  othersSt: AnyRecord[];
+  saveFileInitAct: typeof saveFileInit;
+  refreshFileInitAct: typeof refreshFileInit;
+  predictInitAct: typeof predictInit;
+  predictToWriteInitAct: typeof predictToWriteInit;
+  updateDescAct: typeof updateDesc;
+  editorOnly: boolean;
+  addOthersInitAct: typeof addOthersInit;
+}
+
+class Content extends React.Component<ContentProps> {
+  constructor(props: ContentProps) {
     super(props);
 
     this.writeMpy = this.writeMpy.bind(this);
@@ -146,13 +220,18 @@ class Content extends React.Component {
     this.buildOthers = this.buildOthers.bind(this);
   }
 
-  getPeaksByLayout(peaks, layout, multiplicity, curveIdx = 0) {
+  getPeaksByLayout(
+    peaks: Point2D[],
+    layout: string,
+    multiplicity: CarbonMultiplicityState,
+    curveIdx = 0,
+  ) {
     if (['IR'].indexOf(layout) >= 0) return peaks;
     if (['13C'].indexOf(layout) >= 0) return FN.CarbonFeatures(peaks, multiplicity);
     const { multiplicities } = multiplicity;
     const selectedMultiplicity = multiplicities[curveIdx];
     const { stack, shift } = selectedMultiplicity;
-    const nmrMpyCenters = stack.map((stk) => {
+    const nmrMpyCenters = stack.map((stk: AnyRecord) => {
       const { mpyType } = stk;
       const centers = stk.peaks;
       return {
@@ -167,24 +246,24 @@ class Content extends React.Component {
 
   formatPks({
     peaks, layout, shift, isAscend, decimal, isIntensity, integration, curveSt, waveLength,
-  }) {
+  }: FormatPksParams): string {
     const { fileSt } = this.props;
     const { jcamp, jcampList } = fileSt;
-    let data = null;
+    let data: AnyRecord | null = null;
     if (jcamp) {
-      data = FN.buildData(jcamp);
-    } else {
+      data = FN.buildData(jcamp as AnyRecord);
+    } else if (jcampList) {
       const { curveIdx } = curveSt;
       const selectedJcamp = jcampList[curveIdx];
-      data = FN.buildData(selectedJcamp);
+      data = FN.buildData(selectedJcamp as AnyRecord);
     }
-    const { entity } = data;
-    const { features } = entity;
-    const { temperature } = entity;
+    const { entity } = data || {};
+    const { features } = entity || {};
+    const { temperature } = entity || {};
     const { maxY, minY } = Array.isArray(features) ? {} : (features.editPeak || features.autoPeak);
     const boundary = { maxY, minY };
     const { curveIdx: atIndex = 0 } = curveSt || {};
-    const body = FN.peaksBody({ peaks, layout, decimal, shift, isAscend, isIntensity, boundary, integration, atIndex, waveLength, temperature,}); //eslint-disable-line
+    const body = FN.peaksBody({ peaks, layout, decimal, shift, isAscend, isIntensity, boundary, integration, atIndex, waveLength, temperature }); // eslint-disable-line
     const wrapper = FN.peaksWrapper(layout, shift, atIndex);
     const desc = RmDollarSign(wrapper.head) + body + wrapper.tail;
     return desc;
@@ -192,12 +271,12 @@ class Content extends React.Component {
 
   formatMpy({
     multiplicity, integration, shift, isAscend, decimal, layout, curveSt,
-  }) {
+  }: FormatMpyParams): string {
     const { curveIdx } = curveSt;
     // obsv freq
     const { fileSt } = this.props;
-    const { entity } = FN.buildData(fileSt.jcamp);
-    const { features } = entity;
+    const { entity } = FN.buildData(fileSt.jcamp as AnyRecord);
+    const { features } = entity || {};
     const { observeFrequency } = Array.isArray(features)
       ? features[0]
       : (features.editPeak || features.autoPeak);
@@ -213,25 +292,25 @@ class Content extends React.Component {
     const ms = selectedMultiplicity.stack;
     const is = selectedIntegration.stack;
 
-    const macs = ms.map((m) => {
+    const macs = ms.map((m: AnyRecord) => {
       const { peaks, mpyType, xExtent } = m;
       const { xL, xU } = xExtent;
-      const it = is.filter((i) => i.xL === xL && i.xU === xU)[0] || { area: 0 };
+      const it = is.filter((i: AnyRecord) => i.xL === xL && i.xU === xU)[0] || { area: 0 };
       const area = (it.area * refFactor) / refArea;
       const center = FN.calcMpyCenter(peaks, shiftVal, mpyType);
-      const xs = m.peaks.map((p) => p.x).sort((a, b) => a - b);
+      const xs = m.peaks.map((p: AnyRecord) => p.x).sort((a: number, b: number) => a - b);
       const [aIdx, bIdx] = isAscend ? [0, xs.length - 1] : [xs.length - 1, 0];
       const mxA = mpyType === 'm' ? (xs[aIdx] - shiftVal).toFixed(decimal) : 0;
       const mxB = mpyType === 'm' ? (xs[bIdx] - shiftVal).toFixed(decimal) : 0;
       return {
         ...m, area, center, mxA, mxB,
       };
-    }).sort((a, b) => (isAscend ? a.center - b.center : b.center - a.center));
-    const str = macs.map((m) => {
+    }).sort((a: AnyRecord, b: AnyRecord) => (isAscend ? a.center - b.center : b.center - a.center));
+    const str = macs.map((m: AnyRecord) => {
       const c = m.center;
       const type = m.mpyType;
       const it = Math.round(m.area);
-      const js = m.js.map((j) => `J = ${j.toFixed(1)} Hz`).join(', ');
+      const js = m.js.map((j: number) => `J = ${j.toFixed(1)} Hz`).join(', ');
       const atomCount = layout === '1H' ? `, ${it}H` : '';
       const location = type === 'm' ? `${m.mxA}–${m.mxB}` : `${c.toFixed(decimal)}`;
       return m.js.length === 0
@@ -246,7 +325,7 @@ class Content extends React.Component {
     return `${layout} NMR (${freqStr}${solvent}ppm) δ = ${str}.`;
   }
 
-  writeMpy(params) {
+  writeMpy(params: AnyRecord): void {
     const {
       layout, shift, isAscend, decimal,
       multiplicity, integration, curveSt,
@@ -259,7 +338,7 @@ class Content extends React.Component {
     updateDescAct(desc);
   }
 
-  writePeak(params) {
+  writePeak(params: AnyRecord): void {
     const {
       peaks, layout, shift, isAscend, decimal, isIntensity, integration, curveSt, waveLength,
     } = resolveOperationParams(params);
@@ -272,7 +351,7 @@ class Content extends React.Component {
 
   checkWriteOp({
     peaks, layout, shift, isAscend, decimal,
-  }) {
+  }: CheckWriteOpParams): void {
     const {
       predictToWriteInitAct, molSt, fileSt,
     } = this.props;
@@ -289,14 +368,14 @@ class Content extends React.Component {
     });
   }
 
-  saveOp(params) {
+  saveOp(params: AnyRecord): void {
     const { saveFileInitAct, molSt } = this.props;
     saveFileInitAct(buildSavePayload(params, molSt.mass));
   }
 
   refreshOp({
     peaks, scan, shift, thres, analysis, integration, multiplicity, curveSt,
-  }) {
+  }: RefreshOpParams): void {
     const {
       refreshFileInitAct, molSt,
     } = this.props;
@@ -327,7 +406,7 @@ class Content extends React.Component {
 
   predictOp({
     peaks, layout, shift, multiplicity, curveSt,
-  }) {
+  }: PredictOpParams): void {
     const { predictInitAct, molSt, fileSt } = this.props;
     const molfile = molSt.src;
 
@@ -360,7 +439,8 @@ class Content extends React.Component {
     return predictObj;
   }
 
-  buildOpsByLayout(entity, editorOnly) { // eslint-disable-line
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  buildOpsByLayout(entity: AnyRecord, editorOnly: boolean) {
     let ops = [
       { name: 'write peaks', value: this.writePeak },
       { name: 'save', value: this.saveOp },
@@ -392,38 +472,38 @@ class Content extends React.Component {
 
     const {
       entity, xLabel, yLabel, isExist,
-    } = FN.buildData(fileSt.jcamp);
+    } = FN.buildData(fileSt.jcamp as AnyRecord);
 
     let currEntity = entity;
     let currXLabel = xLabel;
     let currYLabel = yLabel;
 
-    let multiEntities = [];
+    let multiEntities: AnyRecord[] = [];
     if (!isExist) {
       const { jcampList } = fileSt;
       if (!jcampList || jcampList.length === 0) return renderTitle(editorOnly);
       multiEntities = jcampList.map((jcamp) => {
         const {
-          entity, xLabel, yLabel,
-        } = FN.buildData(jcamp);
-        currEntity = entity;
-        currXLabel = xLabel;
-        currYLabel = yLabel;
-        return entity;
+          entity: itemEntity, xLabel: itemXLabel, yLabel: itemYLabel,
+        } = FN.buildData(jcamp as AnyRecord);
+        currEntity = itemEntity;
+        currXLabel = itemXLabel;
+        currYLabel = itemYLabel;
+        return itemEntity as AnyRecord;
       });
     }
 
     // if (!isExist) return renderTitle(editorOnly);
 
     const { svg } = molSt;
-    const operations = this.buildOpsByLayout(currEntity, editorOnly);
+    const operations = this.buildOpsByLayout(currEntity as AnyRecord, editorOnly);
     const forecast = this.buildForecast();
     const others = this.buildOthers();
 
     return (
       <div style={containerStyle}>
         <SpectraEditor
-          entity={currEntity}
+          entity={currEntity as AnyRecord}
           multiEntities={multiEntities}
           others={others}
           xLabel={currXLabel}
@@ -435,7 +515,7 @@ class Content extends React.Component {
         />
         <div>
           <textarea
-            rows="2"
+            rows={2}
             aria-label="Written peaks"
             placeholder="Written peaks and multiplicities appear here"
             style={editorStyle}
@@ -448,7 +528,7 @@ class Content extends React.Component {
   }
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     molSt: state.mol,
     fileSt: state.file,
@@ -458,7 +538,7 @@ const mapStateToProps = (state, props) => ( // eslint-disable-line
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     saveFileInitAct: saveFileInit,
     refreshFileInitAct: refreshFileInit,
@@ -468,24 +548,6 @@ const mapDispatchToProps = (dispatch) => (
     addOthersInitAct: addOthersInit,
   }, dispatch)
 );
-
-Content.propTypes = {
-  molSt: PropTypes.object.isRequired,
-  fileSt: PropTypes.object.isRequired,
-  predictSt: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.bool,
-  ]).isRequired,
-  descSt: PropTypes.string.isRequired,
-  othersSt: PropTypes.array.isRequired,
-  saveFileInitAct: PropTypes.func.isRequired,
-  refreshFileInitAct: PropTypes.func.isRequired,
-  predictInitAct: PropTypes.func.isRequired,
-  predictToWriteInitAct: PropTypes.func.isRequired,
-  updateDescAct: PropTypes.func.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-  addOthersInitAct: PropTypes.func.isRequired,
-};
 
 export { buildSavePayload }; // exported for tests
 

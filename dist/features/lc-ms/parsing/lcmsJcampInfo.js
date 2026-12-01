@@ -13,6 +13,6 @@ const readLcmsMzPageFromJcampInfo = info => {
   const scalar = Array.isArray(raw) ? raw[0] : raw;
   if (scalar == null || scalar === '') return null;
   const parsed = typeof scalar === 'number' && Number.isFinite(scalar) ? scalar : (0, _lcmsMsPage.parsePageValue)(String(scalar).trim());
-  return Number.isFinite(parsed) ? parsed : null;
+  return parsed !== null && Number.isFinite(parsed) ? parsed : null;
 };
 exports.readLcmsMzPageFromJcampInfo = readLcmsMzPageFromJcampInfo;

@@ -18,7 +18,7 @@ module.exports = {
     "react/no-array-index-key": "off",
     "react/forbid-prop-types": 0,
     "jsx-a11y/no-static-element-interactions": 0,
-    "react/jsx-filename-extension": [1, { "extensions": [".js", ".jsx", ".tsx"] }],
+    "react/jsx-filename-extension": [1, { "extensions": [".tsx"] }],
     "class-methods-use-this": 0,
     "import/no-extraneous-dependencies": ["error", { "devDependencies": true }],
     "import/extensions": ["error", "ignorePackages", {
@@ -51,6 +51,8 @@ module.exports = {
         "@typescript-eslint/no-shadow": "error",
         "no-use-before-define": "off",
         "@typescript-eslint/no-use-before-define": "error",
+        "react/prop-types": "off",
+        "react/require-default-props": "off",
       }
     }
   ]

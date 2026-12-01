@@ -143,7 +143,8 @@ class RectFocus {
     // not that there is nothing to draw. -Infinity keeps every bar's default color
     // instead of skipping enter/exit/transform entirely, which left the chart blank
     // on mount or stale (un-removed, un-repositioned) on a later update/zoom.
-    const yRef = this.tTrEndPts.length ? this.tTrEndPts[0].y : -Infinity;
+    const tTrEndPts = this.tTrEndPts || [];
+    const yRef = tTrEndPts.length ? tTrEndPts[0].y : -Infinity;
     const msMaxY = d3.max(this.data, row => row.y) || 0;
     const bars = this.bars.selectAll('rect').data(this.data);
     bars.exit().attr('class', 'exit').remove();
@@ -157,7 +158,7 @@ class RectFocus {
         msMaxY,
         xDigits: this.decimal
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '1.0');
       d3.select(`#bpt${Math.round(1000 * d.x)}`).style('fill', 'red');
@@ -167,20 +168,20 @@ class RectFocus {
         msMaxY,
         xDigits: this.decimal
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     });
   }
   drawThres() {
-    if (this.tTrEndPts.length > 0) {
-      this.thresLine.attr('d', this.pathCall(this.tTrEndPts));
-      this.thresLine.attr('visibility', 'visible');
+    if (this.tTrEndPts && this.tTrEndPts.length > 0) {
+      this.thresLine?.attr('d', this.pathCall(this.tTrEndPts));
+      this.thresLine?.attr('visibility', 'visible');
     } else {
-      this.thresLine.attr('visibility', 'hidden');
+      this.thresLine?.attr('visibility', 'hidden');
     }
   }
   drawGrid() {
-    this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
-    this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
   }
   mergedPeaks(editPeakSt) {
     if (!editPeakSt) return this.dataPks;

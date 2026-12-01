@@ -3,7 +3,21 @@
 // verifyTypePeakCount
 // ---------------------------------------------------------------
 
-const verifyTypePeakCount = (type, peaks) => {
+export interface VerifyMetaState {
+  peaks: {
+    deltaX: number;
+    observeFrequency: number;
+    [key: string]: any;
+  };
+  [key: string]: any;
+}
+
+export interface VerifyResult {
+  type: string;
+  js: number[];
+}
+
+const verifyTypePeakCount = (type: string, peaks: unknown[]): boolean => {
   const isBasicWrong = (type === 's' && peaks.length > 1)
     || (type === 'd' && peaks.length > 2)
     || (type === 't' && peaks.length > 3)
@@ -43,9 +57,9 @@ const allowedTolerance = 0.15;
 
 const faktor = 1.1;
 
-const passRuleIntervalCounts = (oivs, limit) => oivs.length === limit;
+const passRuleIntervalCounts = (oivs: number[], limit: number): boolean => oivs.length === limit;
 
-const getRuleParams = (oivs, metaSt) => {
+const getRuleParams = (oivs: number[], metaSt: VerifyMetaState) => {
   const { deltaX, observeFrequency } = metaSt.peaks;
   const sivs = [...oivs].sort((a, b) => b - a);
   const ref = sivs[0];
@@ -59,7 +73,12 @@ const getRuleParams = (oivs, metaSt) => {
   };
 };
 
-const verifyTypeT = (type, js, oivs, metaSt) => {
+const verifyTypeT = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 2)) return { type: 'm', js: [] };
   const { rsivs, tolerance } = getRuleParams(oivs, metaSt);
   const isT = Math.abs(rsivs[0] - rsivs[1]) < tolerance;
@@ -67,7 +86,12 @@ const verifyTypeT = (type, js, oivs, metaSt) => {
   return { type: 'm', js: [] };
 };
 
-const verifyTypeQ = (type, js, oivs, metaSt) => {
+const verifyTypeQ = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 3)) return { type: 'm', js: [] };
   const {
     roivs, rsivs, tolerance, observeFrequency,
@@ -85,7 +109,12 @@ const verifyTypeQ = (type, js, oivs, metaSt) => {
   return { type: 'm', js: [] };
 };
 
-const verifyTypeQuint = (type, js, oivs, metaSt) => {
+const verifyTypeQuint = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 4)) return { type: 'm', js: [] };
   const { rsivs, tolerance } = getRuleParams(oivs, metaSt);
   const isQuint = Math.abs(rsivs[0] - rsivs[3]) < tolerance;
@@ -93,7 +122,12 @@ const verifyTypeQuint = (type, js, oivs, metaSt) => {
   return { type: 'm', js: [] };
 };
 
-const verifyTypeH = (type, js, oivs, metaSt) => {
+const verifyTypeH = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 5)) return { type: 'm', js: [] };
   const {
     roivs, rsivs, tolerance, observeFrequency,
@@ -137,7 +171,12 @@ const verifyTypeH = (type, js, oivs, metaSt) => {
   return { type: 'm', js: [] };
 };
 
-const verifyTypeSept = (type, js, oivs, metaSt) => {
+const verifyTypeSept = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 6)) return { type: 'm', js: [] };
   const {
     roivs, rsivs, tolerance, observeFrequency,
@@ -163,7 +202,12 @@ const verifyTypeSept = (type, js, oivs, metaSt) => {
   return { type: 'm', js: [] };
 };
 
-const verifyTypeO = (type, js, oivs, metaSt) => {
+const verifyTypeO = (
+  type: string,
+  js: number[],
+  oivs: number[],
+  metaSt: VerifyMetaState,
+): VerifyResult => {
   if (!passRuleIntervalCounts(oivs, 7)) return { type: 'm', js: [] };
   const {
     roivs, rsivs, tolerance, observeFrequency,

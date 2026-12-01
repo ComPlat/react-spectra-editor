@@ -18,6 +18,7 @@ import dscJcamp from '../fixtures/dsc_jcamp';
 import cvJcamp from '../fixtures/cyclic_voltammetry_1';
 import plainJcamp from '../fixtures/plain_layout_jcamp';
 import hplcUvVisJcamp from '../fixtures/hplc_uvvis_jcamp';
+import type { AnyRecord } from '../../types/index';
 
 // Real reducers, sagas and LayerInit; only the SVG painting is stubbed. InitScale is
 // wrapped, not replaced, so each test can read the y range the focus actually drew with
@@ -35,7 +36,7 @@ vi.mock('../../helpers/init', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../helpers/init')>();
   return {
     ...actual,
-    InitScale: (...args: any[]) => {
+    InitScale: (...args: Parameters<typeof actual.InitScale>) => {
       const scales = actual.InitScale(...args);
       scaleCalls.push(scales);
       return scales;
@@ -90,7 +91,7 @@ const isDrawnInverted = () => {
   return top < bottom;
 };
 
-const mount = (store, entity, key = 'dataset-1') => render(
+const mount = (store: ReturnType<typeof buildStore>, entity: AnyRecord, key = 'dataset-1') => render(
   <Provider store={store}><LayerInit key={key} {...baseProps} entity={entity} /></Provider>,
 );
 
@@ -156,7 +157,7 @@ describe('LayerInit — a user toggle of the y-axis', () => {
     expect(entity.features.editPeak.data[0].x.length).toBeGreaterThan(0);
     mount(store, entity);
     act(() => { store.dispatch(toggleInvertY()); });
-    act(() => { store.dispatch(toggleThresholdIsEdit()); });
+    act(() => { store.dispatch(toggleThresholdIsEdit(undefined)); });
     expect(store.getState().yInverted).toBe(true);
     expect(isDrawnInverted()).toBe(true);
   });

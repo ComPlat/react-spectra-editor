@@ -1,10 +1,10 @@
 /* eslint-disable no-mixed-operators, react/function-component-definition,
-react/require-default-props, max-len */
+max-len */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import SvgFileZoomPan from '@complat/react-svg-file-zoom-pan';
 import ReactQuill from 'react-quill';
 
@@ -16,6 +16,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import Format from '../../helpers/format';
 import { updateDSCMetaData } from '../../actions/meta';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const ELECTRON_MASS = 0.000548579909065;
 
@@ -119,7 +120,7 @@ const simTitle = () => (
   'Simulated signals from NMRshiftDB'
 );
 
-const simContent = (nmrSimPeaks) => {
+const simContent = (nmrSimPeaks: number[] | undefined | null): string => {
   if (!Array.isArray(nmrSimPeaks) || nmrSimPeaks.length === 0) return '';
   return [...nmrSimPeaks].sort((a, b) => a - b).map((x) => Number(x).toFixed(2)).join(', ');
 };
@@ -128,32 +129,32 @@ const simPlaceholder = () => (
   'No simulated signals available.'
 );
 
-const normalizeQuillValue = (val) => {
+const normalizeQuillValue = (val: unknown): string => {
   if (!val) return '';
   if (val === '<p><br></p>' || val === '<p></p>') return '';
-  return val;
+  return val as string;
 };
 
-const formatMsExactMass = (exactMass) => {
+const formatMsExactMass = (exactMass: string): string | null => {
   const neutralMass = parseFloat(exactMass);
   if (Number.isNaN(neutralMass)) return null;
 
   return (neutralMass - ELECTRON_MASS).toFixed(6);
 };
 
-const chemSubStyle = {
+const chemSubStyle: React.CSSProperties = {
   fontSize: '0.85em',
   position: 'relative',
   top: '0.24em',
   lineHeight: 1,
 };
 
-const renderReadableSubscript = (txt = '') => {
+const renderReadableSubscript = (txt = ''): React.ReactNode => {
   if (typeof txt !== 'string') return txt;
   const regex = /([A-Za-z])(\d+)/g;
   if (!regex.test(txt)) return txt;
   regex.lastIndex = 0;
-  const parts = [];
+  const parts: React.ReactNode[] = [];
   let cursor = 0;
   let match = regex.exec(txt);
   while (match) {
@@ -171,14 +172,34 @@ const renderReadableSubscript = (txt = '') => {
   return parts;
 };
 
-const handleDescriptionChanged = (content, delta, source, editor, onDescriptionChanged) => {
+type DescriptionChangedHandler = (
+  content: string,
+  delta: unknown,
+  source: string,
+  editor: AnyRecord,
+) => void;
+
+const handleDescriptionChanged = (
+  content: string,
+  delta: unknown,
+  source: string,
+  editor: AnyRecord,
+  onDescriptionChanged?: DescriptionChangedHandler,
+) => {
   if (!onDescriptionChanged) return;
   onDescriptionChanged(normalizeQuillValue(content), delta, source, editor);
 };
 
+interface SECDataProps {
+  classes: Record<string, string>;
+  layout: string;
+  detector?: string | AnyRecord;
+  secData?: AnyRecord | null;
+}
+
 const SECData = ({
-  classes, layout, detector, secData,
-}) => {
+  classes, layout, detector = '', secData,
+}: SECDataProps) => {
   if (Format.isSECLayout(layout) && secData) {
     const {
       d, mn, mp, mw,
@@ -187,7 +208,7 @@ const SECData = ({
       <div>
         <div className={classNames(classes.rowRoot, classes.rowOdd)}>
           <span className={classNames(classes.tTxt, classes.tHead, 'txt-sv-panel-txt')}>Detector: </span>
-          <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{detector}</span>
+          <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{detector as React.ReactNode}</span>
         </div>
         <div className={classNames(classes.rowRoot, classes.rowEven)}>
           <span className={classNames(classes.tTxt, classes.tHead, 'txt-sv-panel-txt')}>D: </span>
@@ -211,31 +232,24 @@ const SECData = ({
   return null;
 };
 
-SECData.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layout: PropTypes.string.isRequired,
-  detector: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.object,
-  ]),
-  secData: PropTypes.object,
-};
-
-SECData.defaultProps = {
-  detector: '',
-};
+interface DSCDataProps {
+  classes: Record<string, string>;
+  layout: string;
+  dscMetaData?: AnyRecord;
+  updateAction: typeof updateDSCMetaData;
+}
 
 const DSCData = ({
   classes, layout, dscMetaData, updateAction,
-}) => {
+}: DSCDataProps) => {
   if (Format.isDSCLayout(layout) && dscMetaData !== undefined) {
     const {
       meltingPoint, tg,
     } = dscMetaData;
 
-    const onChange = (e) => {
+    const onChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       const { name, value } = e.target;
-      const dataToUpdate = { meltingPoint, tg };
+      const dataToUpdate: Record<string, unknown> = { meltingPoint, tg };
       dataToUpdate[name] = value;
       updateAction(dataToUpdate);
     };
@@ -256,24 +270,20 @@ const DSCData = ({
   return null;
 };
 
-DSCData.propTypes = {
-  classes: PropTypes.object.isRequired,
-  layout: PropTypes.string.isRequired,
-  dscMetaData: PropTypes.object,
-  updateAction: PropTypes.func.isRequired,
-};
-
 // LC/MS keeps its UV/VIS integrations per wavelength in the hplcMs store, not in
 // `integration`: one line per wavelength that has any.
-const lcmsAucLines = (hplcMsSt) => {
+const lcmsAucLines = (hplcMsSt?: AnyRecord | null): string[] => {
   const spectraList = hplcMsSt?.uvvis?.spectraList || [];
   const listWaveLength = hplcMsSt?.uvvis?.listWaveLength || [];
-  return spectraList.flatMap((spectrum, idx) => {
+  return (spectraList as AnyRecord[]).flatMap((spectrum: AnyRecord, idx: number) => {
     const integrations = spectrum?.integrations || [];
     if (integrations.length === 0) return [];
-    const areaOf = (integ) => integ.absoluteArea ?? integ.area ?? 0;
-    const sumArea = integrations.reduce((sum, integ) => sum + areaOf(integ), 0);
-    const values = integrations.map((integ) => {
+    const areaOf = (integ: AnyRecord): number => integ.absoluteArea ?? integ.area ?? 0;
+    const sumArea = (integrations as AnyRecord[]).reduce(
+      (sum: number, integ: AnyRecord) => sum + areaOf(integ),
+      0,
+    );
+    const values = (integrations as AnyRecord[]).map((integ: AnyRecord) => {
       const area = areaOf(integ);
       const percent = sumArea > 0 ? ((area * 100) / sumArea).toFixed(2) : '0.00';
       return `${area.toFixed(2)} (${percent}%)`;
@@ -282,12 +292,38 @@ const lcmsAucLines = (hplcMsSt) => {
   });
 };
 
+export interface InfoPanelOwnProps extends WithStylesProps {
+  expand: boolean;
+  feature?: AnyRecord | null;
+  integration?: AnyRecord | null;
+  editorOnly?: boolean;
+  molSvg?: string;
+  descriptions?: string | unknown[];
+  onExpand?: (event: React.SyntheticEvent, expanded: boolean) => void;
+  canChangeDescription?: boolean;
+  onDescriptionChanged?: DescriptionChangedHandler;
+  exactMass?: string | null;
+  entities?: AnyRecord[] | null;
+}
+
+interface InfoPanelProps extends InfoPanelOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  simulationSt: AnyRecord;
+  shiftSt: AnyRecord;
+  curveSt: AnyRecord;
+  detectorSt: AnyRecord;
+  metaSt: AnyRecord;
+  hplcMsSt?: AnyRecord | null;
+  updateDSCMetaDataAct: typeof updateDSCMetaData;
+}
+
 const InfoPanel = ({
   classes, expand, feature, integration, editorOnly, molSvg, descriptions,
   layoutSt, simulationSt, shiftSt, curveSt, exactMass,
   onExpand, canChangeDescription, onDescriptionChanged, detectorSt,
   metaSt, updateDSCMetaDataAct, entities, hplcMsSt,
-}) => {
+}: InfoPanelProps) => {
   if (!feature) return null;
   const msExactMass = Format.isMsLayout(layoutSt) && exactMass
     ? formatMsExactMass(exactMass)
@@ -306,8 +342,8 @@ const InfoPanel = ({
     || '';
   const displayTitle = title || entityTitle;
 
-  const getSelectedDetectorForCurve = (_detectorSt, targetCurveIdx) => {
-    const targetCurve = curves.find((curve) => curve.curveIdx === targetCurveIdx);
+  const getSelectedDetectorForCurve = (_detectorSt: AnyRecord, targetCurveIdx: number): string => {
+    const targetCurve = (curves as AnyRecord[]).find((curve) => curve.curveIdx === targetCurveIdx);
 
     return targetCurve?.selectedDetector?.name || '';
   };
@@ -316,7 +352,7 @@ const InfoPanel = ({
 
   // default detector from jcamp
   if (!selectedDetector && feature.detector) {
-    selectedDetector = feature.detector;
+    selectedDetector = feature.detector as string;
   }
 
   const { shifts } = shiftSt;
@@ -366,7 +402,7 @@ const InfoPanel = ({
             ? (
               <div className={classNames(classes.rowRoot, classes.rowEven)}>
                 <span className={classNames(classes.tTxt, classes.tHead, 'txt-sv-panel-txt')}>Freq : </span>
-                <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{ `${parseInt(observeFrequency, 10)} MHz` || ' - ' }</span>
+                <span className={classNames(classes.tTxt, 'txt-sv-panel-txt')}>{ `${parseInt(String(observeFrequency), 10)} MHz` || ' - ' }</span>
               </div>
             )
             : null
@@ -491,49 +527,23 @@ const InfoPanel = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    layoutSt: state.layout,
-    simulationSt: state.simulation,
-    shiftSt: state.shift,
-    curveSt: state.curve,
-    detectorSt: state.detector,
-    metaSt: state.meta,
-    hplcMsSt: state.hplcMs,
+    layoutSt: state.layout as string,
+    simulationSt: state.simulation as AnyRecord,
+    shiftSt: state.shift as AnyRecord,
+    curveSt: state.curve as AnyRecord,
+    detectorSt: state.detector as AnyRecord,
+    metaSt: state.meta as AnyRecord,
+    hplcMsSt: state.hplcMs as AnyRecord | undefined,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     updateDSCMetaDataAct: updateDSCMetaData,
   }, dispatch)
 );
-
-InfoPanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  expand: PropTypes.bool.isRequired,
-  feature: PropTypes.object,
-  integration: PropTypes.object,
-  editorOnly: PropTypes.bool.isRequired,
-  molSvg: PropTypes.string.isRequired,
-  descriptions: PropTypes.oneOfType([
-    PropTypes.string,
-    PropTypes.array,
-  ]).isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  simulationSt: PropTypes.object.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  onExpand: PropTypes.func,
-  canChangeDescription: PropTypes.bool.isRequired,
-  onDescriptionChanged: PropTypes.func,
-  exactMass: PropTypes.string,
-  detectorSt: PropTypes.object.isRequired,
-  metaSt: PropTypes.object.isRequired,
-  hplcMsSt: PropTypes.object,
-  updateDSCMetaDataAct: PropTypes.func.isRequired,
-  entities: PropTypes.array,
-};
 
 export default connect( // eslint-disable-line
   mapStateToProps, mapDispatchToProps,

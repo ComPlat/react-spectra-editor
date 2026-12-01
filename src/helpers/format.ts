@@ -1,11 +1,13 @@
 /* eslint-disable prefer-destructuring */
 /* eslint-disable no-mixed-operators, prefer-object-spread,
-function-paren-newline, no-unused-vars, default-param-last */
+function-paren-newline, no-unused-vars, @typescript-eslint/no-unused-vars, default-param-last */
 import { ToXY, IsSame } from './converter';
+import type { Point2D } from './converter';
 import { LIST_LAYOUT } from '../constants/list_layout';
 import { calcMpyCenter } from './multiplicity_calc';
+import type { AnyRecord } from '../types/index';
 
-const spectraDigit = (layout) => {
+const spectraDigit = (layout?: string | null): number => {
   switch (layout) {
     case LIST_LAYOUT.IR:
     case LIST_LAYOUT.RAMAN:
@@ -34,7 +36,7 @@ const spectraDigit = (layout) => {
   }
 };
 
-const fixDigit = (input, precision) => {
+const fixDigit = (input: unknown, precision?: number): string => {
   const output = Number(input) || 0.0;
   return output.toFixed(precision);
 };
@@ -43,13 +45,18 @@ const fixDigit = (input, precision) => {
  * Integer 0–20 for toFixed; invalid input uses fallback.
  * Default 3 preserves legacy cursor precision.
  */
-const clampDecimalPlaces = (value, fallback = 3) => {
+const clampDecimalPlaces = (value: unknown, fallback = 3): number => {
   const n = Number(value);
   if (!Number.isFinite(n)) return fallback;
   return Math.max(0, Math.min(20, Math.trunc(n)));
 };
 
-const buildData = (entity) => {
+const buildData = (entity?: AnyRecord | null): {
+  isExist: boolean;
+  entity?: AnyRecord;
+  xLabel?: string;
+  yLabel?: string;
+} => {
   if (!entity) return { isExist: false };
   const sp = entity && entity.spectrum;
   const xLabel = sp ? `X (${sp.xUnit})` : '';
@@ -59,25 +66,25 @@ const buildData = (entity) => {
   };
 };
 
-const toPeakStr = (peaks) => {
+const toPeakStr = (peaks: Array<{ x: number | string; y: number | string }>): string => {
   const arr = peaks.map((p) => `${p.x},${p.y}`);
   const str = arr.join('#');
   return str;
 };
 
-const extractUvvisLcmsPeaks = (hplcMsSt) => {
+const extractUvvisLcmsPeaks = (hplcMsSt?: AnyRecord | null): string => {
   if (!hplcMsSt?.uvvis) {
     return '{}';
   }
 
   const { listWaveLength = [], spectraList = [] } = hplcMsSt.uvvis;
-  const byWavelength = {};
+  const byWavelength: Record<string, Array<{ x: number; y: number }>> = {};
 
-  spectraList.forEach((spectrum, idx) => {
+  spectraList.forEach((spectrum: AnyRecord, idx: number) => {
     const wl = listWaveLength[idx];
     const wlKey = String(Math.round(wl));
 
-    (spectrum.peaks || []).forEach((p, n) => {
+    (spectrum.peaks || []).forEach((p: AnyRecord, n: number) => {
       if (!byWavelength[wlKey]) byWavelength[wlKey] = [];
       byWavelength[wlKey].push({ x: p.x, y: p.y });
     });
@@ -86,7 +93,7 @@ const extractUvvisLcmsPeaks = (hplcMsSt) => {
   return JSON.stringify(byWavelength);
 };
 
-const spectraOps = {
+const spectraOps: Record<string, { head: string; tail: string }> = {
   [LIST_LAYOUT.PLAIN]: { head: '', tail: '.' },
   [LIST_LAYOUT.H1]: { head: '1H', tail: '.' },
   [LIST_LAYOUT.C13]: { head: '13C', tail: '.' },
@@ -111,29 +118,45 @@ const spectraOps = {
   [LIST_LAYOUT.LC_MS]: { head: 'HPLC UV/VIS', tail: '' },
 };
 
-const shiftAnchorX = (selectedShift) => {
+const shiftAnchorX = (selectedShift?: AnyRecord | null): number | null => {
   if (!selectedShift) return null;
   const x = selectedShift.ref?.value ?? selectedShift.peak?.x;
   return x == null ? null : x;
 };
 
-const rmRef = (peaks, shift, atIndex = 0) => {
+const rmRef = <T extends { x: number }>(
+  peaks: T[],
+  shift?: AnyRecord | null,
+  atIndex = 0,
+): T[] => {
   if (!shift?.shifts) return peaks;
   const refValue = shiftAnchorX(shift.shifts[atIndex]);
   if (refValue == null) return peaks;
   return peaks.map(
     (p) => (IsSame(p.x, refValue) ? null : p),
-  ).filter((r) => r != null);
+  ).filter((r): r is T => r != null);
 };
 
-const isValidLcmsWavelengthLabel = (wl) => (
+const isValidLcmsWavelengthLabel = (wl: number): boolean => (
   Number.isFinite(wl) && wl > 0
 );
 
 const LCMS_INTEGRATION_EXPORT_MODES = ['percent', 'area', 'both'];
-const isLcmsIntegrationExportMode = (v) => LCMS_INTEGRATION_EXPORT_MODES.includes(v);
+const isLcmsIntegrationExportMode = (v: unknown): v is string => (
+  typeof v === 'string' && LCMS_INTEGRATION_EXPORT_MODES.includes(v)
+);
 
-const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
+export interface FormatedLcmsOptions {
+  lcmsIntegrationsExport?: string;
+  includeIntegrationArea?: boolean;
+}
+
+const formatedLCMS = (
+  hplcMsSt?: AnyRecord | null,
+  isAscend?: boolean,
+  decimal?: number | string | null,
+  options: FormatedLcmsOptions = {},
+): string => {
   if (!hplcMsSt?.uvvis) {
     return '';
   }
@@ -151,8 +174,10 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
   }
 
   let result = '\n';
-  const sections = [];
-  const parsedDecimal = Number.isFinite(decimal) ? decimal : Number.parseInt(decimal, 10);
+  const sections: string[] = [];
+  const parsedDecimal = Number.isFinite(decimal)
+    ? (decimal as number)
+    : Number.parseInt(String(decimal), 10);
   const resolvedDecimal = Number.isFinite(parsedDecimal) ? parsedDecimal : 3;
 
   const { listWaveLength = [], spectraList = [] } = hplcMsSt.uvvis || {};
@@ -160,7 +185,7 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
   const tic = hplcMsSt.tic;
   const threshold = hplcMsSt.threshold;
 
-  listWaveLength.forEach((wavelength, idx) => {
+  listWaveLength.forEach((wavelength: number, idx: number) => {
     const spectrum = spectraList[idx];
     if (!spectrum) {
       return;
@@ -178,16 +203,16 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
       return;
     }
 
-    const lines = [];
+    const lines: string[] = [];
     if (isValidLcmsWavelengthLabel(wavelength)) {
       lines.push(`Wavelength ${wavelength} nm:`);
     }
 
     if (hasPeaks) {
-      const sortedPeaks = [...peaks].sort((a, b) => b.y - a.y);
+      const sortedPeaks = [...peaks].sort((a: AnyRecord, b: AnyRecord) => b.y - a.y);
       const maxIntensity = sortedPeaks[0].y || 1;
 
-      const peakLines = sortedPeaks.map((peak) => {
+      const peakLines = sortedPeaks.map((peak: AnyRecord) => {
         const rt = peak.x.toFixed(resolvedDecimal);
         const percent = ((peak.y / maxIntensity) * 100).toFixed(1);
         return `${rt} min (${percent}%)`;
@@ -202,9 +227,9 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
         ? integrations?.[0]?.refArea
         : integrations?.[0]?.refArea ?? integrations?.[0]?.area;
       const refArea = refAreaCandidate && refAreaCandidate > 0 ? refAreaCandidate : 1;
-      const sortedIntegrations = [...entries].sort((a, b) => a.xL - b.xL);
+      const sortedIntegrations = [...entries].sort((a: AnyRecord, b: AnyRecord) => a.xL - b.xL);
 
-      const integrationLines = sortedIntegrations.map((integ) => {
+      const integrationLines = sortedIntegrations.map((integ: AnyRecord) => {
         const rt = integ.xL.toFixed(resolvedDecimal);
         const area = integ.area || integ.absoluteArea || 0;
         const percent = ((area / refArea) * 100).toFixed(1);
@@ -245,25 +270,25 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
     let currentIndex = -1;
     if (Number.isFinite(tic.currentPageValue) && pageValues.length > 0) {
       currentIndex = pageValues.findIndex(
-        (value) => Number.isFinite(value) && Math.abs(value - tic.currentPageValue) < 1e-6,
+        (value: number) => Number.isFinite(value) && Math.abs(value - tic.currentPageValue) < 1e-6,
       );
     }
     if (Array.isArray(tic[polarityKey]?.data?.x)) {
       const fallbackIndex = tic[polarityKey].data.x.findIndex(
-        (x) => Math.abs(x - tic.currentPageValue) < 1e-6,
+        (x: number) => Math.abs(x - tic.currentPageValue) < 1e-6,
       );
       if (currentIndex < 0) currentIndex = fallbackIndex;
     }
     if (currentIndex >= 0 && peaksByPage[currentIndex]) {
       const peaks = peaksByPage[currentIndex];
-      const maxIntensity = Math.max(...peaks.map((p) => p.y)) || 1;
+      const maxIntensity = Math.max(...peaks.map((p: AnyRecord) => p.y)) || 1;
       const thresholdValue = (threshold?.value != null) ? threshold.value : 5;
 
       const filtered = peaks.filter(
-        (peak) => (peak.y / maxIntensity) * 100 >= thresholdValue,
+        (peak: AnyRecord) => (peak.y / maxIntensity) * 100 >= thresholdValue,
       );
 
-      const sortedPeaks = [...filtered].sort((a, b) => {
+      const sortedPeaks = [...filtered].sort((a: AnyRecord, b: AnyRecord) => {
         if (isAscend) {
           return parseFloat(a.x) - parseFloat(b.x);
         }
@@ -281,7 +306,7 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
         : '';
       result += `MS (${label}), ${rtPart}m/z (≥${thresholdValue}%):\n`;
 
-      const lines = sortedPeaks.map((peak) => {
+      const lines = sortedPeaks.map((peak: AnyRecord) => {
         const mass = fixDigit(peak.x, resolvedDecimal);
         const percent = Math.round((peak.y / maxIntensity) * 100);
         return `${mass} (${percent}%)`;
@@ -299,28 +324,33 @@ const formatedLCMS = (hplcMsSt, isAscend, decimal, options = {}) => {
   return result;
 };
 
-const formatedMS = (peaks, maxY, decimal = 2, isAscend = true) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+const formatedMS = (
+  peaks: Array<{ x: number | string; y: number }>,
+  maxY: number,
+  decimal = 2,
+  isAscend = true,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, number> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: p.y });
+      orderedMap = Object.assign({}, orderedMap, { [x]: p.y });
     }
   });
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
 
-  return ordered.map((o) => `${o.x} (${parseInt((100 * o.y / maxY), 10)})`)
+  return ordered.map((o) => `${o.x} (${parseInt(String(100 * o.y / maxY), 10)})`)
     .join(', ');
 };
 
-const emLevel = (boundary, val, lowerIsStronger) => {
+const emLevel = (boundary: AnyRecord, val: number, lowerIsStronger: boolean): string => {
   const { maxY, minY } = boundary;
   const ratio = lowerIsStronger
     ? 100 * (val - minY) / (maxY - minY)
@@ -333,24 +363,29 @@ const emLevel = (boundary, val, lowerIsStronger) => {
 };
 
 const formatedEm = (
-  peaks, maxY, decimal = 2, isAscend = true,
-  isIntensity = false, boundary = {}, lowerIsStronger = false,
-) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+  peaks: Array<{ x: number | string; y: number }>,
+  maxY: number,
+  decimal = 2,
+  isAscend = true,
+  isIntensity = false,
+  boundary: AnyRecord = {},
+  lowerIsStronger = false,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, number> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: p.y });
+      orderedMap = Object.assign({}, orderedMap, { [x]: p.y });
     }
   });
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
 
   if (isIntensity) {
     return ordered.map((o) => `${o.x} (${emLevel(boundary, o.y, lowerIsStronger)})`)
@@ -361,24 +396,29 @@ const formatedEm = (
 };
 
 const formatedUvVis = (
-  peaks, maxY, decimal = 2, isAscend = true,
-  isIntensity = false, boundary = {}, lowerIsStronger = false,
-) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+  peaks: Array<{ x: number | string; y: number }>,
+  maxY: number,
+  decimal = 2,
+  isAscend = true,
+  isIntensity = false,
+  boundary: AnyRecord = {},
+  lowerIsStronger = false,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, number> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: p.y });
+      orderedMap = Object.assign({}, orderedMap, { [x]: p.y });
     }
   });
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
 
   // return ordered.map(o => `${o.x} (${o.y.toFixed(2)})`)
   //   .join(', ');
@@ -387,46 +427,56 @@ const formatedUvVis = (
 };
 
 const formatedEmissions = (
-  peaks, maxY, decimal = 2, isAscend = true,
-  isIntensity = false, boundary = {}, lowerIsStronger = false,
-) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+  peaks: Array<{ x: number | string; y: number }>,
+  maxY: number,
+  decimal = 2,
+  isAscend = true,
+  isIntensity = false,
+  boundary: AnyRecord = {},
+  lowerIsStronger = false,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, number> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: p.y });
+      orderedMap = Object.assign({}, orderedMap, { [x]: p.y });
     }
   });
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
   return ordered.map((o) => `${o.x} nm (${fixDigit(o.y, 2)} a.u.)`).join(', ');
 };
 
 const formatedDLSIntensity = (
-  peaks, maxY, decimal = 2, isAscend = true,
-  isIntensity = false, boundary = {}, lowerIsStronger = false,
-) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+  peaks: Array<{ x: number | string; y: number }>,
+  maxY: number,
+  decimal = 2,
+  isAscend = true,
+  isIntensity = false,
+  boundary: AnyRecord = {},
+  lowerIsStronger = false,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, string> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, decimal);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > Number(orderedMap[x]));
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: fixDigit(p.y, 2) });
+      orderedMap = Object.assign({}, orderedMap, { [x]: fixDigit(p.y, 2) });
     }
   });
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
   return ordered.map((o) => `${o.x} nm (${o.y} %)`).join(', ');
 };
 
@@ -434,13 +484,17 @@ const HPLC_RT_DECIMAL = 2;
 const HPLC_VALUE_DECIMAL = 2;
 const HPLC_RT_UNIT = 'min';
 
-const formatHplcRetentionTime = (rt) => (
+const formatHplcRetentionTime = (rt: number): string => (
   `${fixDigit(rt, HPLC_RT_DECIMAL)} ${HPLC_RT_UNIT}`
 );
 
-const formatHplcAuc = (area) => fixDigit(area, HPLC_VALUE_DECIMAL);
+const formatHplcAuc = (area: number): string => fixDigit(area, HPLC_VALUE_DECIMAL);
 
-const findHplcPeakRetentionTime = (feature, xL, xU) => {
+const findHplcPeakRetentionTime = (
+  feature: AnyRecord | undefined | null,
+  xL: number,
+  xU: number,
+): number => {
   if (!feature?.data?.[0]) {
     return (xL + xU) / 2;
   }
@@ -456,11 +510,15 @@ const findHplcPeakRetentionTime = (feature, xL, xU) => {
   return rt;
 };
 
-const isSameHplcRt = (a, b) => (
+const isSameHplcRt = (a: number, b: number): boolean => (
   fixDigit(a, HPLC_RT_DECIMAL) === fixDigit(b, HPLC_RT_DECIMAL)
 );
 
-const integrationApexRt = (inte, feature, peaks) => {
+const integrationApexRt = (
+  inte: AnyRecord,
+  feature?: AnyRecord | null,
+  peaks?: AnyRecord[] | null,
+): number | null => {
   if (feature?.data?.[0]) {
     return findHplcPeakRetentionTime(feature, inte.xL, inte.xU);
   }
@@ -473,9 +531,14 @@ const integrationApexRt = (inte, feature, peaks) => {
   ).x;
 };
 
-const findIntegrationForPeak = (peakX, stack, peaks, feature) => {
+const findIntegrationForPeak = (
+  peakX: number | string,
+  stack: AnyRecord[] | undefined | null,
+  peaks?: AnyRecord[] | null,
+  feature?: AnyRecord | null,
+): AnyRecord | null => {
   if (!Array.isArray(stack)) return null;
-  const x = parseFloat(peakX);
+  const x = parseFloat(String(peakX));
   return stack.find((s) => {
     if (s.xL > x || x > s.xU) return false;
     const apexRt = integrationApexRt(s, feature, peaks);
@@ -483,16 +546,19 @@ const findIntegrationForPeak = (peakX, stack, peaks, feature) => {
   }) || null;
 };
 
-const formatHplcAucPanel = (integration, feature) => {
+const formatHplcAucPanel = (
+  integration?: AnyRecord | null,
+  feature?: AnyRecord | null,
+): string => {
   if (!integration) return '';
   const stackIntegration = integration.stack;
   if (!Array.isArray(stackIntegration)) return '';
 
   const entries = stackIntegration
-    .filter((inte) => inte.absoluteArea)
-    .map((inte) => ({
+    .filter((inte: AnyRecord) => inte.absoluteArea)
+    .map((inte: AnyRecord) => ({
       rt: findHplcPeakRetentionTime(feature, inte.xL, inte.xU),
-      area: inte.absoluteArea,
+      area: inte.absoluteArea as number,
     }));
 
   if (entries.length === 0) return '';
@@ -509,14 +575,18 @@ const formatHplcAucPanel = (integration, feature) => {
 };
 
 const formatedHplcUvVis = (
-  peaks, decimal = 2, integration, feature, isAscend = false,
-) => {
-  let stack = [];
+  peaks: Array<{ x: number | string; y: number }>,
+  decimal = 2,
+  integration?: AnyRecord | null,
+  feature?: AnyRecord | null,
+  isAscend = false,
+): string => {
+  let stack: AnyRecord[] = [];
   if (integration) {
     stack = integration.stack;
   }
 
-  let bestByX = {};
+  let bestByX: Record<number, number> = {};
 
   peaks.forEach((p) => {
     const x = Number(p.x);
@@ -527,13 +597,13 @@ const formatedHplcUvVis = (
   });
 
   const sortFunc = isAscend
-    ? (a, b) => a.x - b.x
-    : (a, b) => b.x - a.x;
+    ? (a: { x: number; y: number }, b: { x: number; y: number }) => a.x - b.x
+    : (a: { x: number; y: number }, b: { x: number; y: number }) => b.x - a.x;
   const ordered = Object.keys(bestByX)
-    .map((k) => ({ x: parseFloat(k), y: bestByX[k] }))
+    .map((k) => ({ x: parseFloat(k), y: bestByX[Number(k)] }))
     .sort(sortFunc);
 
-  const arrResult = [];
+  const arrResult: string[] = [];
   ordered.forEach((o) => {
     const rt = formatHplcRetentionTime(o.x);
     const yVal = o.y.toFixed(HPLC_VALUE_DECIMAL);
@@ -548,41 +618,48 @@ const formatedHplcUvVis = (
 };
 
 const formatedXRD = (
-  peaks, isAscend = true, waveLength, temperature,
-) => {
-  const ascendFunc = (a, b) => parseFloat(a) - parseFloat(b);
-  const descendFunc = (a, b) => parseFloat(b) - parseFloat(a);
+  peaks: Array<{ x: number | string; y: number }>,
+  isAscend = true,
+  waveLength: { label: string; value: number | string; unit: string },
+  temperature: number | string,
+): string => {
+  const ascendFunc = (a: string, b: string) => parseFloat(a) - parseFloat(b);
+  const descendFunc = (a: string, b: string) => parseFloat(b) - parseFloat(a);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
-  let ordered = {};
+  let orderedMap: Record<string, number> = {};
 
   peaks.forEach((p) => {
     const x = fixDigit(p.x, 1);
-    const better = !ordered[x] || (p.y > ordered[x]);
+    const better = !orderedMap[x] || (p.y > orderedMap[x]);
     if (better) {
-      ordered = Object.assign({}, ordered, { [x]: p.y });
+      orderedMap = Object.assign({}, orderedMap, { [x]: p.y });
     }
   });
 
   const XRDSource = waveLength.label;
   const XRDWavelength = `${waveLength.value} ${waveLength.unit}`;
 
-  ordered = Object.keys(ordered).sort(sortFunc)
-    .map((k) => ({ x: k, y: ordered[k] }));
+  const ordered = Object.keys(orderedMap).sort(sortFunc)
+    .map((k) => ({ x: k, y: orderedMap[k] }));
   return `(${XRDSource}, ${XRDWavelength}, ${temperature} °C), 2θ [°] (d [nm]): ${ordered.map((o) => `${o.x} (${fixDigit(o.y, 2)})`).join(', ')}`;
 };
 
-const rmShiftFromPeaks = (peaks, shift, atIndex = 0) => {
+const rmShiftFromPeaks = (
+  peaks: Point2D[],
+  shift?: AnyRecord | null,
+  atIndex = 0,
+): Point2D[] => {
   const peaksXY = ToXY(peaks);
   if (!shift?.shifts) return peaks;
   const rmShiftX = shiftAnchorX(shift.shifts[atIndex]);
   if (rmShiftX == null) return peaks;
   const result = peaksXY.map((p) => {
-    const srcX = parseFloat(p[0]);
+    const srcX = parseFloat(String(p[0]));
     const x = IsSame(srcX, rmShiftX) ? null : srcX;
     if (!x) return null;
-    const y = parseFloat(p[1]);
+    const y = parseFloat(String(p[1]));
     return { x, y };
-  }).filter((r) => r != null);
+  }).filter((r): r is Point2D => r != null);
   return result;
 };
 
@@ -590,11 +667,11 @@ const peaksBody = ({
   peaks, layout, decimal, shift, isAscend,
   isIntensity = false, boundary = {},
   integration, atIndex = 0, waveLength, temperature, hplcMsSt = null, feature,
-}) => {
+}: AnyRecord): string => {
   const result = rmShiftFromPeaks(peaks, shift, atIndex);
 
-  const ascendFunc = (a, b) => parseFloat(a.x) - parseFloat(b.x);
-  const descendFunc = (a, b) => parseFloat(b.x) - parseFloat(a.x);
+  const ascendFunc = (a: AnyRecord, b: AnyRecord) => parseFloat(a.x) - parseFloat(b.x);
+  const descendFunc = (a: AnyRecord, b: AnyRecord) => parseFloat(b.x) - parseFloat(a.x);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
   const ordered = result.sort(sortFunc);
   const maxY = Math.max(...ordered.map((o) => o.y));
@@ -635,7 +712,11 @@ const peaksBody = ({
   return ordered.map((o) => fixDigit(o.x, decimal)).join(', ');
 };
 
-const peaksWrapper = (layout, shift, atIndex = 0) => {
+const peaksWrapper = (
+  layout: string,
+  shift?: AnyRecord | null,
+  atIndex = 0,
+): { head: string; tail: string } => {
   let solvTxt = '';
   const selectedShift = shift?.shifts ? shift.shifts[atIndex] : shift;
   if (selectedShift?.ref?.label) {
@@ -653,68 +734,78 @@ const peaksWrapper = (layout, shift, atIndex = 0) => {
   return { head: `${ops.head}${solvTxt} = `, tail: ops.tail };
 };
 
-const isNmrLayout = (layoutSt) => (
-  [LIST_LAYOUT.H1, LIST_LAYOUT.C13, LIST_LAYOUT.F19, LIST_LAYOUT.P31,
-    LIST_LAYOUT.N15, LIST_LAYOUT.Si29].indexOf(layoutSt) >= 0
+const isNmrLayout = (layoutSt?: string | null): boolean => (
+  ([LIST_LAYOUT.H1, LIST_LAYOUT.C13, LIST_LAYOUT.F19, LIST_LAYOUT.P31,
+    LIST_LAYOUT.N15, LIST_LAYOUT.Si29] as string[]).indexOf(layoutSt as string) >= 0
 );
-const is29SiLayout = (layoutSt) => (LIST_LAYOUT.Si29 === layoutSt);
-const is15NLayout = (layoutSt) => (LIST_LAYOUT.N15 === layoutSt);
-const is31PLayout = (layoutSt) => (LIST_LAYOUT.P31 === layoutSt);
-const is19FLayout = (layoutSt) => (LIST_LAYOUT.F19 === layoutSt);
-const is13CLayout = (layoutSt) => (LIST_LAYOUT.C13 === layoutSt);
-const is1HLayout = (layoutSt) => (LIST_LAYOUT.H1 === layoutSt);
-const isMsLayout = (layoutSt) => (LIST_LAYOUT.MS === layoutSt);
-const isPlainLayout = (layoutSt) => (LIST_LAYOUT.PLAIN === layoutSt);
+const is29SiLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.Si29 === layoutSt);
+const is15NLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.N15 === layoutSt);
+const is31PLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.P31 === layoutSt);
+const is19FLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.F19 === layoutSt);
+const is13CLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.C13 === layoutSt);
+const is1HLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.H1 === layoutSt);
+const isMsLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.MS === layoutSt);
+const isPlainLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.PLAIN === layoutSt);
 // The layout a RESETALL payload (a viewer's feature) asks for, or null to keep the
 // current one. PLAIN or missing only says the datatype was not recognised -- not a
 // layout choice -- so a viewer remounting under a layout picked by hand must not
 // reset it. Every reducer that takes a layout from RESETALL must use this.
-const resetAllLayout = (feature) => {
+const resetAllLayout = (feature?: AnyRecord | null): string | null => {
   const layout = feature?.operation?.layout;
   return (layout && layout !== LIST_LAYOUT.PLAIN) ? layout : null;
 };
-const isIrLayout = (layoutSt) => ([LIST_LAYOUT.IR, 'INFRARED'].indexOf(layoutSt) >= 0);
-const isRamanLayout = (layoutSt) => (LIST_LAYOUT.RAMAN === layoutSt);
-const isUvVisLayout = (layoutSt) => (LIST_LAYOUT.UVVIS === layoutSt);
-const isHplcUvVisLayout = (layoutSt) => (LIST_LAYOUT.HPLC_UVVIS === layoutSt);
-const isTGALayout = (layoutSt) => (LIST_LAYOUT.TGA === layoutSt);
-const isDSCLayout = (layoutSt) => (LIST_LAYOUT.DSC === layoutSt);
-const isXRDLayout = (layoutSt) => (LIST_LAYOUT.XRD === layoutSt);
-const isCyclicVoltaLayout = (layoutSt) => (LIST_LAYOUT.CYCLIC_VOLTAMMETRY === layoutSt);
-const isCDSLayout = (layoutSt) => (LIST_LAYOUT.CDS === layoutSt);
-const isSECLayout = (layoutSt) => (LIST_LAYOUT.SEC === layoutSt);
-const isGCLayout = (layoutSt) => (LIST_LAYOUT.GC === layoutSt);
-const isLCMsLayout = (layoutSt) => (LIST_LAYOUT.LC_MS === layoutSt);
-const isEmWaveLayout = (layoutSt) => (
-  [LIST_LAYOUT.IR, LIST_LAYOUT.RAMAN, LIST_LAYOUT.UVVIS,
-    LIST_LAYOUT.HPLC_UVVIS].indexOf(layoutSt) >= 0
+const isIrLayout = (layoutSt?: string | null): boolean => (
+  [LIST_LAYOUT.IR, 'INFRARED'].indexOf(layoutSt as string) >= 0
 );
-const hasMultiCurves = (layoutSt) => (
-  [
+const isRamanLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.RAMAN === layoutSt);
+const isUvVisLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.UVVIS === layoutSt);
+const isHplcUvVisLayout = (layoutSt?: string | null): boolean => (
+  LIST_LAYOUT.HPLC_UVVIS === layoutSt
+);
+const isTGALayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.TGA === layoutSt);
+const isDSCLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.DSC === layoutSt);
+const isXRDLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.XRD === layoutSt);
+const isCyclicVoltaLayout = (layoutSt?: string | null): boolean => (
+  LIST_LAYOUT.CYCLIC_VOLTAMMETRY === layoutSt
+);
+const isCDSLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.CDS === layoutSt);
+const isSECLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.SEC === layoutSt);
+const isGCLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.GC === layoutSt);
+const isLCMsLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.LC_MS === layoutSt);
+const isEmWaveLayout = (layoutSt?: string | null): boolean => (
+  ([LIST_LAYOUT.IR, LIST_LAYOUT.RAMAN, LIST_LAYOUT.UVVIS,
+    LIST_LAYOUT.HPLC_UVVIS] as string[]).indexOf(layoutSt as string) >= 0
+);
+const hasMultiCurves = (layoutSt?: string | null): boolean => (
+  ([
     LIST_LAYOUT.CYCLIC_VOLTAMMETRY, LIST_LAYOUT.SEC, LIST_LAYOUT.GC, LIST_LAYOUT.AIF,
-  ].indexOf(layoutSt) >= 0
+  ] as string[]).indexOf(layoutSt as string) >= 0
 );
-const isAIFLayout = (layoutSt) => (LIST_LAYOUT.AIF === layoutSt);
-const isEmissionsLayout = (layoutSt) => (LIST_LAYOUT.EMISSIONS === layoutSt);
-const isDLSACFLayout = (layoutSt) => (LIST_LAYOUT.DLS_ACF === layoutSt);
-const isDLSIntensityLayout = (layoutSt) => (LIST_LAYOUT.DLS_INTENSITY === layoutSt);
+const isAIFLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.AIF === layoutSt);
+const isEmissionsLayout = (layoutSt?: string | null): boolean => (
+  LIST_LAYOUT.EMISSIONS === layoutSt
+);
+const isDLSACFLayout = (layoutSt?: string | null): boolean => (LIST_LAYOUT.DLS_ACF === layoutSt);
+const isDLSIntensityLayout = (layoutSt?: string | null): boolean => (
+  LIST_LAYOUT.DLS_INTENSITY === layoutSt
+);
 
 // Layouts drawn ascending left-to-right; anything else gets the NMR/IR-style reversed
 // x-axis. Shared by every line/multi focus, so an entity keeps its axis direction
 // however many curves are selected. Keep in step with chem-spectra-app's
 // SpectrumTechnique.x_reversed, which draws the backend's preview image.
-const isNonReversedXLayout = (layoutSt) => (
-  [
+const isNonReversedXLayout = (layoutSt?: string | null): boolean => (
+  ([
     LIST_LAYOUT.UVVIS, LIST_LAYOUT.HPLC_UVVIS,
     LIST_LAYOUT.TGA, LIST_LAYOUT.DSC,
     LIST_LAYOUT.XRD, LIST_LAYOUT.CYCLIC_VOLTAMMETRY,
     LIST_LAYOUT.CDS, LIST_LAYOUT.DLS_ACF, LIST_LAYOUT.SEC, LIST_LAYOUT.GC,
     LIST_LAYOUT.EMISSIONS, LIST_LAYOUT.DLS_INTENSITY, LIST_LAYOUT.AIF,
     LIST_LAYOUT.PLAIN,
-  ].indexOf(layoutSt) >= 0
+  ] as string[]).indexOf(layoutSt as string) >= 0
 );
 
-const getNmrTyp = (layout) => {
+const getNmrTyp = (layout?: string | null): string => {
   switch (layout) {
     case LIST_LAYOUT.H1:
       return 'H';
@@ -734,9 +825,13 @@ const getNmrTyp = (layout) => {
 };
 
 const formatPeaksByPrediction = (
-  peaks, layout, isAscend, decimal, predictions = [],
-) => {
-  const pDict = {};
+  peaks: Array<{ x: number; [key: string]: any }>,
+  layout: string,
+  isAscend: boolean,
+  decimal: number,
+  predictions: Array<{ real: number; [key: string]: any }> = [],
+): string => {
+  const pDict: Record<string, number> = {};
   peaks.forEach((p) => {
     pDict[p.x.toFixed(decimal)] = 0;
   });
@@ -750,8 +845,8 @@ const formatPeaksByPrediction = (
 
   const typ = getNmrTyp(layout);
 
-  const ascendFunc = (a, b) => parseFloat(a.k) - parseFloat(b.k);
-  const descendFunc = (a, b) => parseFloat(b.k) - parseFloat(a.k);
+  const ascendFunc = (a: { k: string }, b: { k: string }) => parseFloat(a.k) - parseFloat(b.k);
+  const descendFunc = (a: { k: string }, b: { k: string }) => parseFloat(b.k) - parseFloat(a.k);
   const sortFunc = isAscend ? ascendFunc : descendFunc;
   const pArr = Object.keys(pDict).map((k) => {
     if (pDict[k] === 1) return { k, v: k };
@@ -762,18 +857,22 @@ const formatPeaksByPrediction = (
   return body;
 };
 
-const compareColors = (idx) => ['#ABB2B9', '#EDBB99', '#ABEBC6', '#D2B4DE', '#F9E79F'][idx % 5];
+const compareColors = (idx: number): string => (
+  ['#ABB2B9', '#EDBB99', '#ABEBC6', '#D2B4DE', '#F9E79F'][idx % 5]
+);
 
-const mutiEntitiesColors = (idx) => ['#2980b9', '#e4b423', '#8e44ad', '#2c3e50', '#6D214F', '#182C61', '#BDC581'][idx % 7];
+const mutiEntitiesColors = (idx: number): string => (
+  ['#2980b9', '#e4b423', '#8e44ad', '#2c3e50', '#6D214F', '#182C61', '#BDC581'][idx % 7]
+);
 
-const strNumberFixedDecimal = (number, decimal = -1) => {
+const strNumberFixedDecimal = (number: number, decimal = -1): string => {
   if (decimal <= 0) {
     return `${number}`;
   }
   return number.toFixed(Math.max(decimal, (number.toString().split('.')[1] || []).length));
 };
 
-const strNumberFixedLength = (number, maxLength = -1) => {
+const strNumberFixedLength = (number: number, maxLength = -1): string => {
   if (maxLength <= 0) {
     return `${number}`;
   }
@@ -792,9 +891,20 @@ const strNumberFixedLength = (number, maxLength = -1) => {
   return number.toFixed(lengthToFix);
 };
 
-const inlineNotation = (layout, data, sampleName = '') => {
+interface QuillOp {
+  insert: string;
+  attributes?: {
+    script: string;
+  };
+}
+
+const inlineNotation = (
+  layout: string,
+  data: AnyRecord,
+  sampleName = '',
+): { quillData: QuillOp[]; formattedString: string } => {
   let formattedString = '';
-  let quillData = [];
+  let quillData: QuillOp[] = [];
   const { scanRate, voltaData } = data;
   switch (layout) {
     case LIST_LAYOUT.CYCLIC_VOLTAMMETRY: {
@@ -803,11 +913,11 @@ const inlineNotation = (layout, data, sampleName = '') => {
       }
       let refString = '';
       let nonRefString = '';
-      let refOps = [];
-      const nonRefOps = [];
+      let refOps: QuillOp[] = [];
+      const nonRefOps: QuillOp[] = [];
       const { listPeaks, xyData } = voltaData;
       const { x } = xyData;
-      listPeaks.forEach((item) => {
+      listPeaks.forEach((item: AnyRecord) => {
         const {
           isRef, e12, max, min,
         } = item;
@@ -826,7 +936,7 @@ const inlineNotation = (layout, data, sampleName = '') => {
         } else {
           const delta = (max && min) ? strNumberFixedLength(Math.abs(max.x - min.x) * 1000, 3) : '0';
           nonRefString += `\nE1/2 = ([${sampleName}] , ΔEp) = ${e12Str} V (${delta} mV)`;
-          const currentNoneOps = [
+          const currentNoneOps: QuillOp[] = [
             { insert: '\nE' },
             { insert: '1/2', attributes: { script: 'sub' } },
             { insert: ` = ([${sampleName}] , ΔE` },

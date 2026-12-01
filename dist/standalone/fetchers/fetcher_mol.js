@@ -10,7 +10,7 @@ const convertMol = target => {
     mol
   } = target;
   const data = new FormData();
-  data.append('molfile', mol);
+  data.append('molfile', mol instanceof Blob ? mol : String(mol));
   const promise = fetch('/api/v1/chemspectra/molfile/convert', {
     credentials: 'same-origin',
     method: 'post',

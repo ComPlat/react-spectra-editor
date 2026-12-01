@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -18,7 +17,7 @@ var _edit_peak = require("../../actions/edit_peak");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/function-component-definition, no-unused-vars */
+/* eslint-disable react/function-component-definition */
 
 const styles = theme => ({
   chip: {
@@ -141,6 +140,7 @@ const peakList = (peaks, digits, cbAct, classes, isPos) => {
     })]
   });
 };
+const convert2PeakSingle = _chem.Convert2Peak;
 const PeakPanel = ({
   editPeakSt,
   layoutSt,
@@ -148,7 +148,6 @@ const PeakPanel = ({
   expand,
   onExapnd,
   rmFromPosListAct,
-  rmFromNegListAct,
   curveSt
 }) => {
   const {
@@ -176,7 +175,7 @@ const PeakPanel = ({
   const {
     feature
   } = selectedCurve;
-  const currentPeakOfCurve = (0, _chem.Convert2Peak)(feature);
+  const currentPeakOfCurve = convert2PeakSingle(feature);
   const filteredArray = currentPeakOfCurve.filter(element => neg.includes(element));
   const peaksData = [].concat(filteredArray).concat(pos);
   const digits = _format.default.isEmWaveLayout(layoutSt) ? 0 : 4;
@@ -213,9 +212,7 @@ const PeakPanel = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   editPeakSt: state.editPeak.present,
   layoutSt: state.layout,
   curveSt: state.curve
@@ -224,16 +221,6 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   rmFromPosListAct: _edit_peak.rmFromPosList,
   rmFromNegListAct: _edit_peak.rmFromNegList
 }, dispatch);
-PeakPanel.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  expand: _propTypes.default.bool.isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  onExapnd: _propTypes.default.func.isRequired,
-  rmFromPosListAct: _propTypes.default.func.isRequired,
-  rmFromNegListAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(
 // eslint-disable-line
 mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(PeakPanel)); // eslint-disable-line

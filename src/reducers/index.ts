@@ -47,4 +47,6 @@ const rootReducer = combineReducers({
   hplcMs: hplcMsReducer,
 });
 
+export type ReducerRootState = ReturnType<typeof rootReducer>;
+
 export default rootReducer;

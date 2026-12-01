@@ -1,10 +1,8 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 import React from 'react';
 import { connect } from 'react-redux';
-import { compose } from 'redux';
-import PropTypes from 'prop-types';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
 import { ActionCreators as UndoActionCreators } from 'redux-undo';
 
@@ -14,17 +12,26 @@ import UndoOutlinedIcon from '@mui/icons-material/UndoOutlined';
 
 import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
+import type { RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
+interface UndoRedoProps {
+  classes: Record<string, string>;
+  canUndo: boolean;
+  canRedo: boolean;
+  onUndoAct: () => void;
+  onRedoAct: () => void;
+}
+
 const UndoRedo = ({
   classes, canUndo, canRedo, onUndoAct, onRedoAct,
-}) => (
+}: UndoRedoProps) => (
   <span className={classes.group}>
     <Tooltip title={<span className="txt-sv-tp">Undo</span>}>
       <span>
@@ -59,41 +66,33 @@ const UndoRedo = ({
   </span>
 );
 
-const canUndoFunc = (state) => (
+const canUndoFunc = (state: RootState): boolean => (
   state.editPeak.past.length > 0
     || state.integration.past.length > 0
     || state.multiplicity.past.length > 0
 );
 
-const canRedoFunc = (state) => (
+const canRedoFunc = (state: RootState): boolean => (
   state.editPeak.future.length > 0
     || state.integration.future.length > 0
     || state.multiplicity.future.length > 0
 );
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    canUndo: canUndoFunc(state),
-    canRedo: canRedoFunc(state),
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  canUndo: canUndoFunc(state),
+  canRedo: canRedoFunc(state),
+});
 
-const mapDispatchToProps = (dispatch) => (
-  {
-    onUndoAct: () => dispatch(UndoActionCreators.undo()),
-    onRedoAct: () => dispatch(UndoActionCreators.redo()),
-  }
-);
+const mapDispatchToProps = (dispatch: Dispatch) => ({
+  onUndoAct: () => {
+    dispatch(UndoActionCreators.undo());
+  },
+  onRedoAct: () => {
+    dispatch(UndoActionCreators.redo());
+  },
+});
 
-UndoRedo.propTypes = {
-  classes: PropTypes.object.isRequired,
-  canUndo: PropTypes.bool.isRequired,
-  canRedo: PropTypes.bool.isRequired,
-  onUndoAct: PropTypes.func.isRequired,
-  onRedoAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(UndoRedo);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(UndoRedo));

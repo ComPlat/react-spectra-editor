@@ -130,7 +130,7 @@ class LineFocus {
     const sameLySt = prevLySt === this.layout;
     const sameItSt = prevItSt === nextItSt;
     const sameMySt = prevMySt === nextMySt;
-    const sameTePt = prevTePt === this.tTrEndPts.length;
+    const sameTePt = prevTePt === (this.tTrEndPts || []).length;
     const sameDtPk = prevDtPk === this.dataPks.length;
     const sameSfPk = prevSfPk === this.tSfPeaks || Array.isArray(prevSfPk) && Array.isArray(this.tSfPeaks) && prevSfPk.length === this.tSfPeaks.length && prevSfPk.every((peak, idx) => peak === this.tSfPeaks[idx]);
     const sameData = prevData === this.data.length;
@@ -156,7 +156,7 @@ class LineFocus {
     } = (0, _compass.TfRescale)(this);
     const prevXt = xt(1.1);
     const prevYt = yt(1.1);
-    const prevTePt = this.tTrEndPts.length;
+    const prevTePt = (this.tTrEndPts || []).length;
     const prevDtPk = this.dataPks.length;
     const prevSfPk = this.tSfPeaks;
     const prevData = this.data.length;
@@ -243,23 +243,23 @@ class LineFocus {
       yt
     } = (0, _compass.TfRescale)(this);
     this.updatePathCall(xt, yt);
-    this.path.attr('d', this.pathCall(this.data));
+    this.path?.attr('d', this.pathCall(this.data));
   }
   drawThres() {
-    if (this.tTrEndPts.length > 0) {
-      this.thresLineUp.attr('d', this.pathCall(this.tTrEndPts));
-      this.thresLineUp.attr('visibility', 'visible');
+    if (this.tTrEndPts && this.tTrEndPts.length > 0) {
+      this.thresLineUp?.attr('d', this.pathCall(this.tTrEndPts));
+      this.thresLineUp?.attr('visibility', 'visible');
       const [left, right] = this.tTrEndPts;
       const dwMirrorEndPts = [Object.assign({}, left, {
         y: -left.y
       }), Object.assign({}, right, {
         y: -right.y
       })];
-      this.thresLineDw.attr('d', this.pathCall(dwMirrorEndPts));
-      this.thresLineDw.attr('visibility', 'visible');
+      this.thresLineDw?.attr('d', this.pathCall(dwMirrorEndPts));
+      this.thresLineDw?.attr('visibility', 'visible');
     } else {
-      this.thresLineUp.attr('visibility', 'hidden');
-      this.thresLineDw.attr('visibility', 'hidden');
+      this.thresLineUp?.attr('visibility', 'hidden');
+      this.thresLineDw?.attr('visibility', 'hidden');
     }
   }
   drawGrid() {
@@ -268,8 +268,8 @@ class LineFocus {
       sameSfPk
     } = this.shouldUpdate;
     if (sameXY && sameSfPk) return;
-    this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
-    this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
   }
   onClickTarget(event, data) {
     event.stopPropagation();
@@ -342,7 +342,7 @@ class LineFocus {
         d,
         layout: this.layout
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '0.0');
       d3.select(`#bpt${Math.round(1000 * d.x)}`).style('fill', 'red');
@@ -350,7 +350,7 @@ class LineFocus {
         d,
         layout: this.layout
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     }).on('click', (event, d) => this.onClickTarget(event, d));
     const ignoreRef = _format.default.isHplcUvVisLayout(this.layout);
     if (ignoreRef) {
@@ -511,7 +511,7 @@ class LineFocus {
     const stack = hasMpy ? selectedMulti.stack : [];
     const smExtext = hasMpy ? selectedMulti.smExtext : false;
     const shift = hasMpy ? selectedMulti.shift : 0;
-    const hasValidExtent = extent => extent && Number.isFinite(extent.xL) && Number.isFinite(extent.xU);
+    const hasValidExtent = extent => !!extent && Number.isFinite(extent.xL) && Number.isFinite(extent.xU);
     const mpys = stack.filter(m => hasValidExtent(m?.xExtent));
     if (mpys.length === 0 || isDisable) {
       this.clearMtply();
@@ -528,7 +528,7 @@ class LineFocus {
     mpyt1.exit().attr('class', 'exit').remove();
     const mpyt2 = this.tags.mpyt2Path.selectAll('text').data(mpys);
     mpyt2.exit().attr('class', 'exit').remove();
-    let mPeaks = mpys.map(m => {
+    const nestedPeaks = mpys.map(m => {
       const {
         peaks,
         xExtent
@@ -538,7 +538,7 @@ class LineFocus {
         xExtent
       }));
     });
-    mPeaks = [].concat(...mPeaks);
+    const mPeaks = [].concat(...nestedPeaks);
     const mpyp = this.tags.mpypPath.selectAll('path').data(mPeaks);
     mpyp.exit().attr('class', 'exit').remove();
     const height = this.h;
@@ -622,7 +622,7 @@ class LineFocus {
       xt,
       yt
     } = (0, _compass.TfRescale)(this);
-    const ccp = this.ref.selectAll('path').data(this.tSfPeaks);
+    const ccp = this.ref.selectAll('path').data(this.tSfPeaks || []);
     ccp.exit().attr('class', 'exit').remove();
     const linePath = [{
       x: -0.5,
@@ -646,7 +646,7 @@ class LineFocus {
     if (!comparisons) return null;
     comparisons.forEach((c, idx) => {
       if (!c.show) return;
-      const path = (0, _mount.MountComparePath)(this, _format.default.compareColors(idx), idx); // #D5D8DC
+      const path = (0, _mount.MountComparePath)(this, _format.default.compareColors(idx), String(idx)); // #D5D8DC
       path.attr('d', this.pathCall(c.data));
     });
     return null;

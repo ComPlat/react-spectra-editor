@@ -1,5 +1,6 @@
+import React from 'react';
 import { vi } from 'vitest';
-import configureStore from 'redux-mock-store';
+import configureStore, { MockStoreEnhanced } from 'redux-mock-store';
 import { Provider } from 'react-redux';
 import { render, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -7,12 +8,15 @@ import Peak from '../../../../components/cmd_bar/03_peak';
 import { LIST_UI_SWEEP_TYPE } from '../../../../constants/list_ui';
 import { LIST_LAYOUT } from '../../../../constants/list_layout';
 import { extractAutoPeaks } from '../../../../helpers/extractPeaksEdit';
+import type { AnyRecord } from '../../../../types/index';
+
+type MockAppStore = MockStoreEnhanced<AnyRecord, any>;
 
 vi.mock('../../../../helpers/extractPeaksEdit', () => ({
   extractAutoPeaks: vi.fn(() => []),
 }));
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 const store = mockStore({
   ui: { sweepType: LIST_UI_SWEEP_TYPE.ZOOMIN },
   layout: LIST_LAYOUT.IR,
@@ -79,7 +83,7 @@ store.dispatch = vi.fn(dispatchMock);
 nmrStore.dispatch = vi.fn(dispatchMock);
 
 describe('<Peak />', () => {
-  let AppWrapper;
+  let AppWrapper: React.ComponentType<{ store: MockAppStore; children: React.ReactNode }>;
   beforeEach(() => {
     AppWrapper = function ProviderWrapper({ store: providerStore, children }) {
       return (
@@ -101,7 +105,7 @@ describe('<Peak />', () => {
     const { queryByTestId } = render(renderer);
     const renderResult = queryByTestId('Peak');
     expect(renderResult).toBeInTheDocument();
-    expect(renderResult.childElementCount).toEqual(4);
+    expect(renderResult?.childElementCount).toEqual(4);
   });
 
   it('render when does not hav Set reference button', async () => {
@@ -113,11 +117,12 @@ describe('<Peak />', () => {
     const { queryByTestId } = render(renderer);
     const renderResult = queryByTestId('Peak');
     expect(renderResult).toBeInTheDocument();
-    expect(renderResult.childElementCount).toEqual(3);
+    expect(renderResult?.childElementCount).toEqual(3);
   });
 
   it('Clear All Peaks uses the selected curve\'s shift offset, not curve 0\'s', () => {
-    extractAutoPeaks.mockClear();
+    const extractAutoPeaksMock = vi.mocked(extractAutoPeaks);
+    extractAutoPeaksMock.mockClear();
     const curveIdx = 2;
     const nonZeroCurveStore = mockStore({
       ui: { sweepType: LIST_UI_SWEEP_TYPE.ZOOMIN },
@@ -154,10 +159,12 @@ describe('<Peak />', () => {
       </AppWrapper>,
     );
 
-    fireEvent.click(container.querySelector('.btn-sv-bar-one'));
-    fireEvent.click(container.querySelector('.btn-sv-bar-yes'));
+    const btnOne = container.querySelector('.btn-sv-bar-one');
+    if (btnOne) fireEvent.click(btnOne);
+    const btnYes = container.querySelector('.btn-sv-bar-yes');
+    if (btnYes) fireEvent.click(btnYes);
 
-    expect(extractAutoPeaks).toHaveBeenCalledTimes(1);
-    expect(extractAutoPeaks.mock.calls[0][4]).toEqual(curveIdx);
+    expect(extractAutoPeaksMock).toHaveBeenCalledTimes(1);
+    expect(extractAutoPeaksMock.mock.calls[0][4]).toEqual(curveIdx);
   });
 });

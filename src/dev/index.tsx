@@ -12,10 +12,12 @@ import {
 import ReactQuill from 'react-quill';
 
 import { SpectraEditor, FN, store } from '../app';
+import type { LcmsPageRequest, SpectraOperation } from '../app';
 import { getLcMsInfo } from '../helpers/extractEntityLCMS';
 import { snapRtToAxis } from '../reducers/reducer_hplc_ms/utils';
 import { normalizeShiftForFormatting } from '../helpers/shift';
 import curveDisplayName from '../helpers/curve_name';
+import type { AnyRecord } from '../types/index';
 import nmr1HJcamp from '../__tests__/fixtures/nmr1h_jcamp';
 import nmr1H2Jcamp from '../__tests__/fixtures/nmr1h_2_jcamp';
 import nmr13CDeptJcamp from '../__tests__/fixtures/nmr13c_dept_jcamp';
@@ -68,17 +70,43 @@ import plainJcamp from '../__tests__/fixtures/plain_layout_jcamp';
 import { q1H, qIR, q13C } from '../__tests__/fixtures/qDescValue';
 import '../__tests__/style/svg.css';
 
-const pickSelectedSpectrumFromPayload = (payload) => {
+interface LcmsDemoRequest {
+  requestId: number;
+  retentionTime?: number | null;
+  polarity?: string;
+  trigger: string;
+  createdAt: number;
+}
+
+declare global {
+  interface Window {
+    __spectraStore?: typeof store;
+    __lcmsDemoRequests?: LcmsDemoRequest[];
+  }
+}
+
+interface DemoWriteIrState {
+  typ: string;
+  desc: string;
+  predictions: boolean | AnyRecord;
+  molecule: string;
+  showOthers: boolean;
+  descChanged: any;
+  lcmsDynamicMultiEntities: AnyRecord[] | null;
+  lcmsChemstationDynamicMultiEntities: AnyRecord[] | null;
+}
+
+const pickSelectedSpectrumFromPayload = (payload?: AnyRecord | null): AnyRecord => {
   const spectraList = payload?.spectra_list;
   if (!Array.isArray(spectraList)) return payload || {};
   if (spectraList.length === 0) return {};
-  const selectedIdx = Number.isFinite(payload?.curveSt?.curveIdx) ? payload.curveSt.curveIdx : 0;
+  const selectedIdx = Number.isFinite(payload?.curveSt?.curveIdx) ? payload?.curveSt?.curveIdx : 0;
   return spectraList[selectedIdx] || spectraList[0] || {};
 };
 
 // With several graphs, say which one the written text comes from (same name
 // as the graph selection panel). LC/MS panes are one measurement, not graphs.
-const withGraphName = (desc, payload, layout) => {
+const withGraphName = (desc: string, payload: AnyRecord, layout: string): string => {
   const { listCurves } = store.getState().curve;
   if (!desc || !Array.isArray(listCurves) || listCurves.length < 2) return desc;
   if (FN.isLCMsLayout(layout)) return desc;
@@ -133,9 +161,9 @@ const dlsAcfEntity = FN.ExtractJcamp(dlsAcfJcamp);
 const dlsIntensityEntity = FN.ExtractJcamp(dlsIntensityJcamp);
 const plainEntity = FN.ExtractJcamp(plainJcamp);
 
-const cloneData = (value) => JSON.parse(JSON.stringify(value));
+const cloneData = <T, >(value: T): T => JSON.parse(JSON.stringify(value));
 
-const parseNumericPage = (feature) => {
+const parseNumericPage = (feature?: AnyRecord | null): number | null => {
   const candidates = [feature?.pageValue, feature?.page, feature?.pageSymbol];
   for (let i = 0; i < candidates.length; i += 1) {
     const raw = candidates[i];
@@ -152,7 +180,7 @@ const parseNumericPage = (feature) => {
   return null;
 };
 
-const getCurveFeatures = (curve) => {
+const getCurveFeatures = (curve?: AnyRecord | null): AnyRecord[] => {
   if (Array.isArray(curve?.features)) return curve.features;
   if (curve?.features && typeof curve.features === 'object') {
     return Object.values(curve.features);
@@ -160,7 +188,10 @@ const getCurveFeatures = (curve) => {
   return [];
 };
 
-const selectClosestMsFeature = (retentionTime, polarity) => {
+const selectClosestMsFeature = (
+  retentionTime?: number | null,
+  polarity?: string | null,
+): { curve: AnyRecord; feature: AnyRecord } | null => {
   const featurePool = [
     ...getCurveFeatures(lcmsEntity).map((feature) => ({ curve: lcmsEntity, feature })),
     ...getCurveFeatures(lcmsEntity2).map((feature) => ({ curve: lcmsEntity2, feature })),
@@ -172,17 +203,20 @@ const selectClosestMsFeature = (retentionTime, polarity) => {
     : featurePool;
   const pool = filteredPool.length > 0 ? filteredPool : featurePool;
   if (pool.length === 0) return null;
-  if (!Number.isFinite(retentionTime)) return pool[0];
+  if (retentionTime == null || !Number.isFinite(retentionTime)) return pool[0];
   return pool.reduce((best, entry) => {
     const bestRt = parseNumericPage(best.feature);
     const currentRt = parseNumericPage(entry.feature);
-    if (!Number.isFinite(bestRt)) return entry;
-    if (!Number.isFinite(currentRt)) return best;
+    if (bestRt == null || !Number.isFinite(bestRt)) return entry;
+    if (currentRt == null || !Number.isFinite(currentRt)) return best;
     return Math.abs(currentRt - retentionTime) < Math.abs(bestRt - retentionTime) ? entry : best;
   }, pool[0]);
 };
 
-const buildLcmsStandaloneMultiEntities = (retentionTime, polarity) => {
+const buildLcmsStandaloneMultiEntities = (
+  retentionTime?: number | null,
+  polarity?: string | null,
+): AnyRecord[] => {
   const selected = selectClosestMsFeature(retentionTime, polarity);
   const selectedMsCurve = selected?.curve || lcmsEntity;
   const allFeatures = getCurveFeatures(selectedMsCurve);
@@ -215,14 +249,17 @@ const buildLcmsStandaloneMultiEntities = (retentionTime, polarity) => {
   const pol = polarity ? String(polarity).toLowerCase() : 'positive';
   const ticEntityForPolarity = pol === 'negative' ? multi[1] : multi[0];
   const ticXs = ticEntityForPolarity?.features?.[0]?.data?.[0]?.x || [];
-  const rtNum = Number.isFinite(retentionTime)
+  const rtNum = (retentionTime != null && Number.isFinite(retentionTime))
     ? retentionTime
     : parseNumericPage({
       pageValue: retentionTime,
       page: retentionTime,
       pageSymbol: retentionTime,
     });
-  const snapped = Array.isArray(ticXs) && ticXs.length > 0 && Number.isFinite(rtNum)
+  const snapped = Array.isArray(ticXs)
+    && ticXs.length > 0
+    && rtNum != null
+    && Number.isFinite(rtNum)
     ? snapRtToAxis(rtNum, ticXs)
     : null;
   if (snapped != null && Number.isFinite(snapped)) {
@@ -240,25 +277,25 @@ const buildLcmsStandaloneMultiEntities = (retentionTime, polarity) => {
   return multi;
 };
 
-const getInitialLcmsRetentionTime = () => {
+const getInitialLcmsRetentionTime = (): number | null => {
   const ticX = hplcMsTicPosEntity?.features?.[0]?.data?.[0]?.x;
   return Array.isArray(ticX) && Number.isFinite(ticX[0]) ? ticX[0] : null;
 };
 
-const selectClosestChemstationMzFeature = (retentionTime) => {
+const selectClosestChemstationMzFeature = (retentionTime?: number | null): AnyRecord | null => {
   const allFeatures = getCurveFeatures(hplcMsMzChemstationEntity);
   if (allFeatures.length === 0) return null;
-  if (!Number.isFinite(retentionTime)) return allFeatures[0];
+  if (retentionTime == null || !Number.isFinite(retentionTime)) return allFeatures[0];
   return allFeatures.reduce((best, feature) => {
     const bestRt = parseNumericPage(best);
     const currentRt = parseNumericPage(feature);
-    if (!Number.isFinite(bestRt)) return feature;
-    if (!Number.isFinite(currentRt)) return best;
+    if (bestRt == null || !Number.isFinite(bestRt)) return feature;
+    if (currentRt == null || !Number.isFinite(currentRt)) return best;
     return Math.abs(currentRt - retentionTime) < Math.abs(bestRt - retentionTime) ? feature : best;
   }, allFeatures[0]);
 };
 
-const buildChemstationStandaloneMultiEntities = (retentionTime) => {
+const buildChemstationStandaloneMultiEntities = (retentionTime?: number | null): AnyRecord[] => {
   const allFeatures = getCurveFeatures(hplcMsMzChemstationEntity);
   const selectedFeature = selectClosestChemstationMzFeature(retentionTime);
   const featureIdx = selectedFeature != null && allFeatures.indexOf(selectedFeature) >= 0
@@ -274,10 +311,13 @@ const buildChemstationStandaloneMultiEntities = (retentionTime) => {
     : [cloneData(allFeatures[safeIdx])];
 
   const ticXs = hplcMsTicChemstationEntity?.features?.[0]?.data?.[0]?.x || [];
-  const rtNum = Number.isFinite(retentionTime)
+  const rtNum = (retentionTime != null && Number.isFinite(retentionTime))
     ? retentionTime
     : parseNumericPage(msCurve.features[0]);
-  const snapped = Array.isArray(ticXs) && ticXs.length > 0 && Number.isFinite(rtNum)
+  const snapped = Array.isArray(ticXs)
+    && ticXs.length > 0
+    && rtNum != null
+    && Number.isFinite(rtNum)
     ? snapRtToAxis(rtNum, ticXs)
     : null;
   if (snapped != null && Number.isFinite(snapped)) {
@@ -298,13 +338,15 @@ const buildChemstationStandaloneMultiEntities = (retentionTime) => {
   ];
 };
 
-const getInitialChemstationRetentionTime = () => {
+const getInitialChemstationRetentionTime = (): number | null => {
   const ticX = hplcMsTicChemstationEntity?.features?.[0]?.data?.[0]?.x;
   return Array.isArray(ticX) && Number.isFinite(ticX[0]) ? ticX[0] : null;
 };
 
-class DemoWriteIr extends React.Component {
-  constructor(props) {
+class DemoWriteIr extends React.Component<Record<string, never>, DemoWriteIrState> {
+  private lcmsRequestCounter: number;
+
+  constructor(props: Record<string, never>) {
     super(props);
 
     this.state = {
@@ -336,16 +378,7 @@ class DemoWriteIr extends React.Component {
     this.lcmsRequestCounter = 0;
   }
 
-  onShowOthers(jcamp) { // eslint-disable-line
-    this.setState({ showOthers: true });
-  }
-
-  onDescriptionChanged(content) {
-    // console.log(content)
-    this.setState({ descChanged: content });
-  }
-
-  componentDidUpdate(_prevProps, prevState) {
+  componentDidUpdate(_prevProps: Record<string, never>, prevState: DemoWriteIrState) {
     const { typ } = this.state;
     const { typ: prevTyp } = prevState;
     if (typ === 'lcms' && prevTyp !== 'lcms') {
@@ -366,7 +399,7 @@ class DemoWriteIr extends React.Component {
     }
   }
 
-  handleLcmsPageRequest(request) {
+  handleLcmsPageRequest(request: LcmsPageRequest) {
     const { typ } = this.state;
     if (typ !== 'lcms' && typ !== 'lcms chemstation') return;
     const retentionTime = request?.retentionTime;
@@ -403,7 +436,16 @@ class DemoWriteIr extends React.Component {
     }, 250);
   }
 
-  onClick(typ) {
+  onShowOthers() {
+    this.setState({ showOthers: true });
+  }
+
+  onDescriptionChanged(content: any) {
+    // console.log(content)
+    this.setState({ descChanged: content });
+  }
+
+  onClick(typ: string) {
     return () => {
       const isLcms = typ === 'lcms';
       const isChemstation = typ === 'lcms chemstation';
@@ -426,14 +468,14 @@ class DemoWriteIr extends React.Component {
 
   // The entity of the curve the payload was written for, so a multi-curve
   // write uses that curve's own metadata (frequency, boundaries, ...).
-  entityForPayload(payload, layout) {
+  entityForPayload(payload: AnyRecord, layout: string): AnyRecord {
     const multiEntities = this.loadMultiEntities();
     const curveIdx = Number.isFinite(payload?.curveSt?.curveIdx) ? payload.curveSt.curveIdx : 0;
     if (FN.isLCMsLayout(layout) || multiEntities.length < 2) return this.loadEntity();
     return multiEntities[curveIdx] || this.loadEntity();
   }
 
-  loadEntity() {
+  loadEntity(): AnyRecord {
     const { typ } = this.state;
     switch (typ) {
       case 'nmr 1h':
@@ -500,7 +542,7 @@ class DemoWriteIr extends React.Component {
     }
   }
 
-  loadMultiEntities() {
+  loadMultiEntities(): AnyRecord[] {
     const {
       typ,
       lcmsDynamicMultiEntities,
@@ -586,14 +628,14 @@ class DemoWriteIr extends React.Component {
     };
   }
 
-  rmDollarSign(target) {
+  rmDollarSign(target: string): string {
     return target.replace(/\$/g, '');
   }
 
   formatPks({
     peaks, layout, shift, isAscend, decimal, isIntensity, integration, waveLength,
     cyclicvoltaSt, curveSt, entity: curveEntity,
-  }) {
+  }: AnyRecord): string {
     const entity = curveEntity || this.loadEntity();
     const safeLayout = layout || entity?.layout;
     const { features } = entity;
@@ -644,7 +686,7 @@ class DemoWriteIr extends React.Component {
 
   formatMpy({
     multiplicity, integration, shift, isAscend, decimal, layout, entity: curveEntity,
-  }) {
+  }: AnyRecord): string {
     // obsv freq
     const entity = curveEntity || this.loadEntity();
     const { features } = entity;
@@ -661,14 +703,14 @@ class DemoWriteIr extends React.Component {
     const ms = multiplicity.stack;
     const is = integration.stack;
 
-    const macs = ms.map((m) => {
+    const macs = ms.map((m: AnyRecord) => {
       const { peaks, mpyType, xExtent } = m;
       const { xL, xU } = xExtent;
-      const it = is.filter((i) => i.xL === xL && i.xU === xU)[0] || { area: 0 };
-      const area = it.area * refFactor / refArea; // eslint-disable-line
+      const it = is.filter((i: AnyRecord) => i.xL === xL && i.xU === xU)[0] || { area: 0 };
+      const area = (it.area * refFactor) / refArea;
       const center = FN.calcMpyCenter(peaks, shiftVal, mpyType);
       const safeCenter = Number.isFinite(center) ? center : 0;
-      const xs = m.peaks.map((p) => p.x).sort((a, b) => a - b);
+      const xs = m.peaks.map((p: AnyRecord) => p.x).sort((a: number, b: number) => a - b);
       const [aIdx, bIdx] = isAscend ? [0, xs.length - 1] : [xs.length - 1, 0];
       const hasValidRange = xs.length > 0 && Number.isFinite(shiftVal);
       const mxA = (mpyType === 'm' && hasValidRange)
@@ -680,12 +722,12 @@ class DemoWriteIr extends React.Component {
       return Object.assign({}, m, {
         area, center, mxA, mxB,
       });
-    }).sort((a, b) => (isAscend ? a.center - b.center : b.center - a.center));
-    const str = macs.map((m) => {
+    }).sort((a: AnyRecord, b: AnyRecord) => (isAscend ? a.center - b.center : b.center - a.center));
+    const str = macs.map((m: AnyRecord) => {
       const c = m.center;
       const type = m.mpyType;
       const it = Math.round(m.area);
-      const js = m.js.map((j) => `J = ${j.toFixed(1)} Hz`).join(', ');
+      const js = m.js.map((j: number) => `J = ${j.toFixed(1)} Hz`).join(', ');
       const atomCount = layout === '1H' ? `, ${it}H` : '';
       const location = type === 'm' ? `${m.mxA}–${m.mxB}` : `${c.toFixed(decimal)}`;
       return m.js.length === 0
@@ -701,7 +743,7 @@ class DemoWriteIr extends React.Component {
     return `${layout} NMR (${freqStr}${solvent}ppm) δ = ${str}.`;
   }
 
-  writeMpy(payload) {
+  writeMpy(payload: AnyRecord) {
     const {
       layout, shift, isAscend, decimal, multiplicity, integration,
     } = pickSelectedSpectrumFromPayload(payload);
@@ -713,20 +755,29 @@ class DemoWriteIr extends React.Component {
     this.setState({ desc: withGraphName(desc, payload, layout) });
   }
 
-  writePeak(payload) {
+  writePeak(payload: AnyRecord) {
     const {
       peaks, layout, shift, isAscend, decimal, isIntensity, integration, waveLength,
       cyclicvoltaSt, curveSt,
     } = pickSelectedSpectrumFromPayload(payload);
     const entity = this.entityForPayload(payload, layout);
     const desc = this.formatPks({
-      peaks, layout, shift, isAscend, decimal, isIntensity, integration, waveLength, // eslint-disable-line
-      cyclicvoltaSt, curveSt, entity, // eslint-disable-line
+      peaks,
+      layout,
+      shift,
+      isAscend,
+      decimal,
+      isIntensity,
+      integration,
+      waveLength,
+      cyclicvoltaSt,
+      curveSt,
+      entity,
     });
     this.setState({ desc: withGraphName(desc, payload, layout) });
   }
 
-  savePeaks(payload) {
+  savePeaks(payload: AnyRecord) {
     const {
       peaks, layout, shift, isAscend, decimal, isIntensity, waveLength,
     } = pickSelectedSpectrumFromPayload(payload);
@@ -751,7 +802,6 @@ class DemoWriteIr extends React.Component {
       temperature,
       hplcMsSt: store.getState().hplcMs,
     });
-    /*eslint-disable */
     let message = `Peaks: ${body}\n`;
     if (shift?.ref?.label) {
       const label = this.rmDollarSign(shift.ref.label);
@@ -760,22 +810,20 @@ class DemoWriteIr extends React.Component {
     }
     console.info(message); // eslint-disable-line no-console
     this.setState({ desc: message });
-    /*eslint-disable */
   }
 
   predictOp({
     multiplicity, curveSt,
-   }) {
+  }: AnyRecord) {
     const { curveIdx } = curveSt;
     const { multiplicities } = multiplicity;
     const selectedMultiplicity = multiplicities[curveIdx];
     const { stack, shift } = selectedMultiplicity;
-    const targets = stack.map((stk) => {
+    stack.forEach((stk: AnyRecord) => {
       const { mpyType, peaks } = stk;
-      return FN.CalcMpyCenter(peaks, shift, mpyType);
-    })
-    // console.log(targets)
-    const { molecule, typ } = this.state;
+      FN.CalcMpyCenter(peaks, shift, mpyType);
+    });
+    const { typ } = this.state;
     const predictions = { running: true };
 
     this.setState({ predictions });
@@ -786,24 +834,24 @@ class DemoWriteIr extends React.Component {
     }, 2000);
   }
 
-  updatInput(e) {
+  updatInput(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const molecule = e.target.value;
     this.setState({ molecule });
   }
 
   render() {
     const {
-      desc, predictions, molecule, typ,
+      desc, predictions, molecule, typ, descChanged,
     } = this.state;
     const entity = this.loadEntity();
-    const qDescVal = this.loadQuill();
-    
+    this.loadQuill();
+
     const multiEntities = this.loadMultiEntities();
 
-    let operations = [
+    let operations: SpectraOperation[] = [
       { name: 'write peaks', value: this.writePeak },
       { name: 'save', value: this.savePeaks },
-    ].filter(r => r.value);
+    ].filter((r) => Boolean(r.value));
     if (FN.isNmrLayout(entity.layout)) {
       operations = [
         { name: 'write multiplicity', value: this.writeMpy },
@@ -819,10 +867,10 @@ class DemoWriteIr extends React.Component {
       btnCb: this.predictOp,
       refreshCb,
       inputCb: this.updatInput,
-      molecule: molecule,
+      molecule,
       predictions,
-    }
-    
+    };
+
     const molSvg = ['nmr 1h', 'ir', 'cyclic volta'].indexOf(typ) >= 0 ? Phenylalanin.path : '';
     const others = this.loadOthers();
 
@@ -893,7 +941,7 @@ class DemoWriteIr extends React.Component {
             RAMAN
           </Button>
           <Button
-            id='btn-uv-vis'
+            id="btn-uv-vis"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('uv/vis')}
@@ -901,7 +949,7 @@ class DemoWriteIr extends React.Component {
             UV/VIS
           </Button>
           <Button
-            id='btn-hplc'
+            id="btn-hplc"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('hplc uv/vis')}
@@ -909,7 +957,7 @@ class DemoWriteIr extends React.Component {
             HPLC UV/VIS
           </Button>
           <Button
-            id='btn-tga'
+            id="btn-tga"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('tga')}
@@ -917,7 +965,7 @@ class DemoWriteIr extends React.Component {
             TGA
           </Button>
           <Button
-            id='btn-dsc'
+            id="btn-dsc"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('dsc')}
@@ -925,7 +973,7 @@ class DemoWriteIr extends React.Component {
             DSC
           </Button>
           <Button
-            id='btn-xrd'
+            id="btn-xrd"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('xrd')}
@@ -933,7 +981,7 @@ class DemoWriteIr extends React.Component {
             XRD
           </Button>
           <Button
-            id='btn-cv'
+            id="btn-cv"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('cyclic volta')}
@@ -948,7 +996,7 @@ class DemoWriteIr extends React.Component {
             CDS
           </Button>
           <Button
-            id='btn-sec'
+            id="btn-sec"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('sec')}
@@ -956,7 +1004,7 @@ class DemoWriteIr extends React.Component {
             SEC
           </Button>
           <Button
-            id='btn-sec'
+            id="btn-sec"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('gc')}
@@ -964,7 +1012,7 @@ class DemoWriteIr extends React.Component {
             GC
           </Button>
           <Button
-            id='btn-sod'
+            id="btn-sod"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('aif')}
@@ -1014,7 +1062,7 @@ class DemoWriteIr extends React.Component {
             LC/MS Chemstation
           </Button>
           <Button
-            id='btn-plain'
+            id="btn-plain"
             variant="contained"
             style={{ margin: '0 10px 0 10px' }}
             onClick={this.onClick('plain')}
@@ -1057,19 +1105,19 @@ class DemoWriteIr extends React.Component {
           others={others}
           editorOnly={false}
           descriptions={desc}
-          canChangeDescription={true}
+          canChangeDescription
           onDescriptionChanged={this.onDescriptionChanged}
           molSvg={molSvg}
-          exactMass={'123.0'}
-          userManualLink={{cv: "https://www.chemotion.net/chemotionsaurus/docs/eln/chemspectra/cvanalysis"}}
+          exactMass="123.0"
+          userManualLink={{ cv: 'https://www.chemotion.net/chemotionsaurus/docs/eln/chemspectra/cvanalysis' }}
           forecast={forecast}
           operations={operations}
         />
         <div>
           <span>Description Changed</span>
           <ReactQuill
-            className={'card-sv-quill'}
-            value={this.state.descChanged}
+            className="card-sv-quill"
+            value={descChanged}
             modules={{ toolbar: false }}
             readOnly
           />
@@ -1081,7 +1129,7 @@ class DemoWriteIr extends React.Component {
               placeholder="Description"
               multiline
               fullWidth
-              rows="2"
+              rows={2}
               margin="dense"
               value={desc}
             />
@@ -1094,9 +1142,10 @@ class DemoWriteIr extends React.Component {
 
 // - - - DOM - - -
 document.title = 'Spectra editor (dev page)';
-createRoot(document.getElementById('root')).render(<DemoWriteIr />);
+createRoot(document.getElementById('root') as HTMLElement).render(<DemoWriteIr />);
 
 if (typeof window !== 'undefined') {
+  // eslint-disable-next-line no-underscore-dangle
   window.__spectraStore = store;
   // eslint-disable-next-line no-underscore-dangle
   window.__lcmsDemoRequests = [];

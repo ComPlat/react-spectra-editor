@@ -1,11 +1,10 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import Tooltip from '@mui/material/Tooltip';
 
@@ -18,19 +17,36 @@ import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import TriBtn from './tri_btn';
 import { MuButton, commonStyle, focusStyle } from './common';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
+interface MultiplicityProps {
+  classes: Record<string, string>;
+  isFocusAddMpySt: boolean;
+  disableAddMpySt: boolean;
+  isFocusRmMpySt: boolean;
+  // eslint-disable-next-line react/no-unused-prop-types
+  disableRmMpySt: boolean;
+  isFocusAddPeakSt: boolean;
+  isFocusRmPeakSt: boolean;
+  disableMpyPeakSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  clearMpyAllAct: typeof clearMpyAll;
+  curveSt: AnyRecord;
+  multiplicitySt: AnyRecord;
+}
+
 const Multiplicity = ({
   classes, isFocusAddMpySt, disableAddMpySt, isFocusRmMpySt,
   isFocusAddPeakSt, isFocusRmPeakSt, disableMpyPeakSt,
   setUiSweepTypeAct, clearMpyAllAct, curveSt, multiplicitySt,
-}) => {
+}: MultiplicityProps) => {
   const onSweepMutAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD);
   const onOneMutAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_RM);
   const onPeakMutAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_ADD);
@@ -40,7 +56,7 @@ const Multiplicity = ({
   // with them by J+) are removed too, like J- does for a single multiplet.
   const onClearAll = () => {
     const stack = multiplicitySt?.multiplicities?.[curveIdx]?.stack || [];
-    const xExtents = stack.map((m) => m.xExtent).filter(Boolean);
+    const xExtents = stack.map((m: AnyRecord) => m.xExtent).filter(Boolean);
     clearMpyAllAct({ curveIdx, xExtents });
   };
 
@@ -123,41 +139,24 @@ const Multiplicity = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    isFocusAddMpySt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD,
-    disableAddMpySt: Cfg.btnCmdMpy(state.layout),
-    isFocusRmMpySt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_RM,
-    disableRmMpySt: Cfg.btnCmdMpy(state.layout),
-    isFocusAddPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_ADD,
-    isFocusRmPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_RM,
-    disableMpyPeakSt: Cfg.btnCmdMpyPeak(state.layout, state.multiplicity.present, state.curve.curveIdx),
-    curveSt: state.curve,
-    multiplicitySt: state.multiplicity.present,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  isFocusAddMpySt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_SWEEP_ADD,
+  disableAddMpySt: Cfg.btnCmdMpy(state.layout),
+  isFocusRmMpySt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_ONE_RM,
+  disableRmMpySt: Cfg.btnCmdMpy(state.layout),
+  isFocusAddPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_ADD,
+  isFocusRmPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.MULTIPLICITY_PEAK_RM,
+  disableMpyPeakSt: Cfg.btnCmdMpyPeak(state.layout, state.multiplicity.present, state.curve.curveIdx),
+  curveSt: state.curve as AnyRecord,
+  multiplicitySt: state.multiplicity.present as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
     clearMpyAllAct: clearMpyAll,
   }, dispatch)
 );
-
-Multiplicity.propTypes = {
-  classes: PropTypes.object.isRequired,
-  isFocusAddMpySt: PropTypes.bool.isRequired,
-  disableAddMpySt: PropTypes.bool.isRequired,
-  isFocusRmMpySt: PropTypes.bool.isRequired,
-  disableRmMpySt: PropTypes.bool.isRequired,
-  isFocusAddPeakSt: PropTypes.bool.isRequired,
-  isFocusRmPeakSt: PropTypes.bool.isRequired,
-  disableMpyPeakSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  clearMpyAllAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  multiplicitySt: PropTypes.object.isRequired,
-};
 
 export default connect(
   mapStateToProps,

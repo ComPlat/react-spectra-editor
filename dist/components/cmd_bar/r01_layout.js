@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireWildcard(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -364,9 +363,7 @@ const Layout = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   curveSt: state.curve,
   shiftSt: state.shift
@@ -375,14 +372,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setShiftRefAct: _shift.setShiftRef,
   updateLayoutAct: _layout.updateLayout
 }, dispatch);
-Layout.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  hasEdit: _propTypes.default.bool.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  setShiftRefAct: _propTypes.default.func.isRequired,
-  updateLayoutAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  shiftSt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Layout));

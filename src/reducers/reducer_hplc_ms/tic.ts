@@ -1,7 +1,9 @@
 /* eslint-disable prefer-object-spread */
 import { persistLcmsTicHints } from './persistence';
+import type { HplcMsState } from './utils';
+import type { AppAction } from '../../types/index';
 
-export const updateTic = (state, action) => {
+export const updateTic = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { polarity } = action.payload;
   persistLcmsTicHints(state.lcmsDatasetKey, { polarity });
   return {
@@ -13,7 +15,7 @@ export const updateTic = (state, action) => {
   };
 };
 
-export const updateCurrentPageValue = (state, action) => {
+export const updateCurrentPageValue = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { currentPageValue } = action.payload || {};
   persistLcmsTicHints(state.lcmsDatasetKey, { mzPage: currentPageValue });
   return {
@@ -25,7 +27,7 @@ export const updateCurrentPageValue = (state, action) => {
   };
 };
 
-export const updateThresholdValue = (state, action) => {
+export const updateThresholdValue = (state: HplcMsState, action: AppAction): HplcMsState => {
   const { payload } = action;
   if (payload) {
     const { value } = payload;
@@ -41,7 +43,7 @@ export const updateThresholdValue = (state, action) => {
   return state;
 };
 
-export const resetThresholdValue = (state) => ({
+export const resetThresholdValue = (state: HplcMsState): HplcMsState => ({
   ...state,
   threshold: {
     isEdit: true,

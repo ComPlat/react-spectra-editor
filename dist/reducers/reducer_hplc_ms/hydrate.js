@@ -242,7 +242,8 @@ const updateLcmsData = (state, action) => {
   };
   const metaRt = (0, _utils.readFiniteNumber)(meta.lcms_mz_page ?? meta.lcmsMzPage);
   const curveRt = rtHintFromMzCurve(selectedPolarity);
-  const uvvisRtHint = (0, _utils.readFiniteNumber)(uvvisCurve?.lcms_mz_page ?? uvvisCurve?.lcmsMzPage ?? uvvisCurve?.entity?.lcms_mz_page ?? uvvisCurve?.entity?.lcmsMzPage);
+  const uvvisCurveAny = uvvisCurve;
+  const uvvisRtHint = (0, _utils.readFiniteNumber)(uvvisCurveAny?.lcms_mz_page ?? uvvisCurveAny?.lcmsMzPage ?? uvvisCurveAny?.entity?.lcms_mz_page ?? uvvisCurveAny?.entity?.lcmsMzPage);
   const mzFeatureRt = rtFromMzFeature(selectedPolarity) ?? rtFromMzFeature('positive') ?? rtFromMzFeature('negative') ?? rtFromMzFeature('neutral');
   const fromHints = (0, _utils.pickFirstRtOnAxis)([metaRt, uvvisRtHint, curveRt], nextRtXs) ?? nextRtXs[0] ?? null;
   const persistedMzPage = (0, _utils.readFiniteNumber)(persistedTicHints?.mzPage);
@@ -255,7 +256,7 @@ const updateLcmsData = (state, action) => {
   } else if (snappedPersisted != null) {
     nextCurrentPageValue = snappedPersisted;
   }
-  if (Number.isFinite(mzFeatureRt)) {
+  if (mzFeatureRt != null && Number.isFinite(mzFeatureRt)) {
     nextCurrentPageValue = mzFeatureRt;
   }
   const sameDataset = nextDatasetKey != null && state.lcmsDatasetKey != null && nextDatasetKey === state.lcmsDatasetKey;

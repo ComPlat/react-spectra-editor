@@ -93,13 +93,16 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
     }
   }
   let best = null;
-  candidateEntries.forEach(({
-    entity,
-    index
-  }) => {
-    getLcmsPageCandidates(entity).forEach((spectrum, spectrumIndex) => {
+  for (let ci = 0; ci < candidateEntries.length; ci += 1) {
+    const {
+      entity,
+      index
+    } = candidateEntries[ci];
+    const candidates = getLcmsPageCandidates(entity);
+    for (let spectrumIndex = 0; spectrumIndex < candidates.length; spectrumIndex += 1) {
+      const spectrum = candidates[spectrumIndex];
       const pageValue = parsePageValue(spectrum?.pageValue ?? spectrum?.page ?? spectrum?.pageSymbol);
-      const distance = Number.isFinite(retentionTime) && Number.isFinite(pageValue) ? Math.abs(pageValue - retentionTime) : Number.POSITIVE_INFINITY;
+      const distance = typeof retentionTime === 'number' && typeof pageValue === 'number' && Number.isFinite(retentionTime) && Number.isFinite(pageValue) ? Math.abs(pageValue - retentionTime) : Number.POSITIVE_INFINITY;
       const hasExactMatch = Number.isFinite(distance) && distance <= tolerance;
       if (!best) {
         best = {
@@ -111,9 +114,7 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
           distance,
           hasExactMatch
         };
-        return;
-      }
-      if (hasExactMatch && !best.hasExactMatch) {
+      } else if (hasExactMatch && !best.hasExactMatch) {
         best = {
           entity,
           entityIndex: index,
@@ -123,9 +124,7 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
           distance,
           hasExactMatch
         };
-        return;
-      }
-      if (hasExactMatch === best.hasExactMatch && distance < best.distance) {
+      } else if (hasExactMatch === best.hasExactMatch && distance < best.distance) {
         best = {
           entity,
           entityIndex: index,
@@ -136,8 +135,9 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
           hasExactMatch
         };
       }
-    });
-  });
+    }
+  }
+  const hasFiniteRetentionTime = typeof retentionTime === 'number' && Number.isFinite(retentionTime);
   if (!best) {
     const fallbackEntity = candidateEntries[0]?.entity || mzEntities[0];
     const fallbackEntityIndex = candidateEntries[0]?.index ?? 0;
@@ -150,7 +150,7 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
       entityIndex: fallbackEntityIndex,
       spectrum: fallbackSpectrum,
       sourceFallback,
-      pageFallback: Number.isFinite(retentionTime)
+      pageFallback: hasFiniteRetentionTime
     };
   }
   return {
@@ -161,7 +161,7 @@ const selectLcmsMsPage = (entities = [], request = {}) => {
     entityIndex: best.entityIndex,
     spectrum: best.spectrum,
     sourceFallback,
-    pageFallback: Number.isFinite(retentionTime) && !best.hasExactMatch
+    pageFallback: hasFiniteRetentionTime && !best.hasExactMatch
   };
 };
 exports.selectLcmsMsPage = selectLcmsMsPage;
@@ -228,7 +228,7 @@ const buildLcmsMsPageJcamp = (entities = [], request = {}) => {
     pageChosen: {
       requested: retentionTimeRaw,
       selected: pageChosen,
-      numericRequested: Number.isFinite(retentionTime) ? retentionTime : null
+      numericRequested: typeof retentionTime === 'number' && Number.isFinite(retentionTime) ? retentionTime : null
     },
     hasPageHeader: pageHeader ? jcamp.includes(`##PAGE=${pageHeader}`) : false,
     fallbackApplied: sourceFallback || pageFallback

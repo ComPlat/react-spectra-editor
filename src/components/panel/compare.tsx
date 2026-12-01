@@ -1,10 +1,10 @@
 /* eslint-disable function-paren-newline, react/jsx-props-no-spreading,
 react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Accordion, AccordionSummary, Table, TableBody, TableCell, TableRow,
@@ -18,8 +18,11 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import Format from '../../helpers/format';
 import { rmOthersOne, toggleShow } from '../../actions/jcamp';
 import withStyles from '../../helpers/with_styles';
+import type {
+  AnyRecord, RootState, StylesOrCreator, WithStylesProps,
+} from '../../types/index';
 
-const styles = (theme) => ({
+const styles: StylesOrCreator = (theme) => ({
   panel: {
     backgroundColor: '#eee',
     display: 'table-row',
@@ -111,7 +114,7 @@ const styles = (theme) => ({
 
 const msgDefault = 'Add spectra to compare.';
 
-const tpHint = (classes) => (
+const tpHint = (classes: Record<string, string>) => (
   <span className={classNames(classes.tpCard)}>
     <p className={classNames(classes.tpLabel, 'txt-sv-tp')}>
       - Accept *.dx, *.jdx, *.JCAMP,
@@ -122,7 +125,7 @@ const tpHint = (classes) => (
   </span>
 );
 
-const content = (classes, desc) => (
+const content = (classes: Record<string, string>, desc: string) => (
   <Tooltip
     title={tpHint(classes)}
     placement="bottom"
@@ -134,7 +137,11 @@ const content = (classes, desc) => (
 );
 
 const inputOthers = (
-  classes, desc, onDropFiles, onFileChange, inputRef,
+  classes: Record<string, string>,
+  desc: string,
+  onDropFiles: (filesLike: FileList | null | undefined) => void,
+  onFileChange: React.ChangeEventHandler<HTMLInputElement>,
+  inputRef: React.RefObject<HTMLInputElement>,
 ) => (
   <div
     className={classNames(classes.baseDD)}
@@ -168,19 +175,22 @@ const inputOthers = (
 );
 
 const compareList = (
-  classes, jcampSt, rmOthersOneAct, toggleShowAct,
+  classes: Record<string, string>,
+  jcampSt: AnyRecord,
+  rmOthersOneAct: typeof rmOthersOne,
+  toggleShowAct: typeof toggleShow,
 ) => {
   const { selectedIdx, jcamps } = jcampSt;
   const selectedJcamp = jcamps[selectedIdx];
   const { others } = selectedJcamp;
 
-  const rows = others.map((o, idx) => (
+  const rows = others.map((o: AnyRecord, idx: number) => (
     {
       idx,
-      title: o.spectra[0].title,
+      title: o.spectra[0].title as string,
       color: Format.compareColors(idx),
       rmCb: () => rmOthersOneAct(idx),
-      isShow: o.show,
+      isShow: Boolean(o.show),
       toggleShowCb: () => toggleShowAct(idx),
     }
   ));
@@ -189,7 +199,14 @@ const compareList = (
     <Table className={classes.table}>
       <TableBody>
         {
-          rows.map((row) => (
+          rows.map((row: {
+            idx: number;
+            title: string;
+            color: string;
+            rmCb: () => void;
+            isShow: boolean;
+            toggleShowCb: () => void;
+          }) => (
             <TableRow key={row.idx} className={classes.tRow} hover>
               <TableCell
                 align="right"
@@ -227,22 +244,34 @@ const compareList = (
   );
 };
 
+interface ComparePanelOwnProps extends WithStylesProps {
+  expand: boolean;
+  onExapnd: (event: React.SyntheticEvent, expanded: boolean) => void;
+}
+
+interface ComparePanelProps extends ComparePanelOwnProps {
+  classes: Record<string, string>;
+  jcampSt: AnyRecord;
+  rmOthersOneAct: typeof rmOthersOne;
+  toggleShowAct: typeof toggleShow;
+}
+
 const ComparePanel = ({
   classes, expand, onExapnd, jcampSt,
   rmOthersOneAct, toggleShowAct,
-}) => {
-  const inputRef = React.useRef(null);
+}: ComparePanelProps) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
   const { selectedIdx, jcamps } = jcampSt;
   const selectedJcamp = jcamps[selectedIdx];
   const { addOthersCb } = selectedJcamp;
   const desc = msgDefault;
-  const onDropFiles = (filesLike) => {
+  const onDropFiles = (filesLike: FileList | null | undefined) => {
     if (!addOthersCb) return;
     const droppedFiles = Array.from(filesLike || []);
     if (droppedFiles.length === 0) return;
     addOthersCb({ jcamps: droppedFiles });
   };
-  const onFileChange = (event) => {
+  const onFileChange: React.ChangeEventHandler<HTMLInputElement> = (event) => {
     onDropFiles(event.target.files);
     if (inputRef.current) {
       inputRef.current.value = '';
@@ -281,27 +310,18 @@ const ComparePanel = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    jcampSt: state.jcamp,
+    jcampSt: state.jcamp as AnyRecord,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     rmOthersOneAct: rmOthersOne,
     toggleShowAct: toggleShow,
   }, dispatch)
 );
-
-ComparePanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  expand: PropTypes.bool.isRequired,
-  onExapnd: PropTypes.func.isRequired,
-  jcampSt: PropTypes.object.isRequired,
-  rmOthersOneAct: PropTypes.func.isRequired,
-  toggleShowAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps, mapDispatchToProps,

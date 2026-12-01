@@ -3,19 +3,48 @@ import { CURVE } from '../constants/action_type';
 import { extractParams } from '../helpers/extractParams';
 import { getLcMsInfo, isLcMsGroup } from '../helpers/extractEntityLCMS';
 import { LIST_LAYOUT } from '../constants/list_layout';
-
 import { Convert2MaxMinPeak } from '../helpers/chem';
 import Format from '../helpers/format';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface CurveItem extends AnyRecord {
+  layout: string;
+  lcmsKind: string;
+  lcmsPolarity: string | null;
+  topic: any;
+  feature: any;
+  hasEdit: any;
+  integration: any;
+  multiplicity: any;
+  simulation: any;
+  maxminPeak: any;
+  color: string;
+  curveIdx: number;
+  features: any;
+  entity: AnyRecord;
+  spectra: any;
+}
+
+export interface CurveState {
+  listCurves: CurveItem[];
+  curveIdx: number;
+  isShowAllCurve: boolean;
+  isNormalized: boolean;
+}
+
+const initialState: CurveState = {
   listCurves: [],
   curveIdx: 0,
   isShowAllCurve: false,
   isNormalized: false,
 };
 
-const resolveCurveIdx = (entitiesLength, state, explicitIdx) => {
-  if (Number.isFinite(explicitIdx)) {
+const resolveCurveIdx = (
+  entitiesLength: number,
+  state: CurveState,
+  explicitIdx?: number,
+): number => {
+  if (typeof explicitIdx === 'number' && Number.isFinite(explicitIdx)) {
     const maxIdx = Math.max(0, entitiesLength - 1);
     return Math.min(Math.max(0, explicitIdx), maxIdx);
   }
@@ -25,14 +54,14 @@ const resolveCurveIdx = (entitiesLength, state, explicitIdx) => {
   return 0;
 };
 
-const setAllCurves = (state, action) => {
+const setAllCurves = (state: CurveState, action: AppAction): CurveState => {
   // The payload is the array of entities; a host's initial curve index comes in `meta`.
   const { payload } = action;
   const explicitIdx = action.meta?.curveIdx;
   if (!Array.isArray(payload)) return { ...state, curveIdx: 0, listCurves: [] };
 
   const isLcmsGroup = isLcMsGroup(payload);
-  const entities = payload.map((entity, idx) => {
+  const entities: CurveItem[] = payload.map((entity: AnyRecord, idx: number) => {
     const lcmsInfo = getLcMsInfo(entity);
     const layout = (isLcmsGroup && lcmsInfo.kind !== 'unknown')
       ? LIST_LAYOUT.LC_MS
@@ -42,7 +71,7 @@ const setAllCurves = (state, action) => {
     });
     const {
       topic, feature, hasEdit, integration, multiplicity, features, entity: entityFromExtract, spectra,
-    } = extracted;
+    } = extracted as AnyRecord;
 
     let finalFeatures = features;
     if (!finalFeatures || (Array.isArray(finalFeatures) && finalFeatures.length === 0)) {
@@ -81,7 +110,7 @@ const setAllCurves = (state, action) => {
   };
 };
 
-const curveReducer = (state = initialState, action) => {
+const curveReducer = (state: CurveState = initialState, action: AppAction): CurveState => {
   switch (action.type) {
     case CURVE.SELECT_WORKING_CURVE:
       return Object.assign({}, state, { curveIdx: action.payload });

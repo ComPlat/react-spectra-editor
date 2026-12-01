@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _styles = require("@mui/material/styles");
@@ -20,7 +19,7 @@ var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable react/prop-types, react/require-default-props, max-len */
+/* eslint-disable max-len, react/no-unused-prop-types */
 
 const theme = (0, _styles.createTheme)({
   typography: {
@@ -66,10 +65,15 @@ class PanelViewer extends _react.default.Component {
     this.onToggleExpand = this.onToggleExpand.bind(this);
     this.handleDescriptionChanged = this.handleDescriptionChanged.bind(this);
   }
-  handleDescriptionChanged(content, delta, source, editor) {
+  handleDescriptionChanged(_content, _delta, source, editor) {
     if (source === 'user') {
       const contentChanged = editor.getContents();
-      this.props.onDescriptionChanged(contentChanged); // eslint-disable-line
+      const {
+        onDescriptionChanged
+      } = this.props;
+      if (onDescriptionChanged) {
+        onDescriptionChanged(contentChanged);
+      }
     }
   }
   onToggleExpand(input) {
@@ -160,30 +164,10 @@ class PanelViewer extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   curveSt: state.curve
 });
-PanelViewer.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  integration: _propTypes.default.object,
-  editorOnly: _propTypes.default.bool.isRequired,
-  molSvg: _propTypes.default.string.isRequired,
-  descriptions: _propTypes.default.array.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  canChangeDescription: _propTypes.default.bool.isRequired,
-  onDescriptionChanged: _propTypes.default.func,
-  entityFileNames: _propTypes.default.array,
-  userManualLink: _propTypes.default.object,
-  curveSt: _propTypes.default.object.isRequired,
-  subLayoutsInfo: _propTypes.default.object,
-  exactMass: _propTypes.default.string,
-  hideCyclicVolta: _propTypes.default.bool,
-  entities: _propTypes.default.array
-};
 PanelViewer.defaultProps = {
   integration: {}
 };

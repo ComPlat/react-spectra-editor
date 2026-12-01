@@ -1,11 +1,29 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import undoable from 'redux-undo';
+import type { UndoableOptions } from 'redux-undo';
+import type { AnyAction } from 'redux';
 import { EDITPEAK, MANAGER, CURVE } from '../constants/action_type';
-
 import { undoRedoConfig, undoRedoActions } from './undo_redo_config';
 import { almostEqual } from '../helpers/calc';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface EditPeakPoint extends AnyRecord {
+  x: number;
+  y?: number;
+}
+
+export interface CurveEditPeaks {
+  prevOffset: number;
+  pos: EditPeakPoint[];
+  neg: EditPeakPoint[];
+}
+
+export interface EditPeakState {
+  selectedIdx: number;
+  peaks: CurveEditPeaks[];
+}
+
+const initialState: EditPeakState = {
   selectedIdx: 0,
   peaks: [
     {
@@ -16,13 +34,13 @@ const initialState = {
   ],
 };
 
-const defaultEmptyPeaks = {
+const defaultEmptyPeaks: CurveEditPeaks = {
   prevOffset: 0,
   pos: [],
   neg: [],
 };
 
-const addToPos = (state, action) => {
+const addToPos = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { peaks } = state;
   const { payload } = action;
   const { dataToAdd, curveIdx } = payload;
@@ -58,7 +76,7 @@ const addToPos = (state, action) => {
   return state;
 };
 
-const rmFromPos = (state, action) => {
+const rmFromPos = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { selectedIdx, peaks } = state;
   const selectedEditPeaks = peaks[selectedIdx];
 
@@ -75,7 +93,7 @@ const rmFromPos = (state, action) => {
   return Object.assign({}, state, { peaks: newPeaks });
 };
 
-const addToNeg = (state, action) => {
+const addToNeg = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { peaks } = state;
   const { payload } = action;
   const { dataToAdd, curveIdx } = payload;
@@ -108,7 +126,7 @@ const addToNeg = (state, action) => {
   return state;
 };
 
-const rmFromNeg = (state, action) => {
+const rmFromNeg = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { selectedIdx, peaks } = state;
   const selectedEditPeaks = peaks[selectedIdx];
 
@@ -124,7 +142,7 @@ const rmFromNeg = (state, action) => {
   return Object.assign({}, state, { peaks: newPeaks });
 };
 
-const processShift = (state, action) => {
+const processShift = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { payload } = action;
   const { curveIdx } = action.payload;
   const { peaks } = state;
@@ -141,7 +159,7 @@ const processShift = (state, action) => {
   return Object.assign({}, state, { peaks: newPeaks });
 };
 
-const clearAllPeaks = (state, action) => {
+const clearAllPeaks = (state: EditPeakState, action: AppAction): EditPeakState => {
   const { curveIdx, dataPeaks } = action.payload;
   const { peaks } = state;
   let selectedEditPeaks = peaks[curveIdx];
@@ -159,7 +177,10 @@ const clearAllPeaks = (state, action) => {
   return Object.assign({}, state, { peaks: newPeaks, selectedIdx: curveIdx });
 };
 
-const editPeakReducer = (state = initialState, action) => {
+const editPeakReducer = (
+  state: EditPeakState = initialState,
+  action: AppAction,
+): EditPeakState => {
   switch (action.type) {
     case EDITPEAK.ADD_POSITIVE:
       return addToPos(state, action);
@@ -193,9 +214,9 @@ const editPeakReducer = (state = initialState, action) => {
   }
 };
 
-const undoableEditPeakReducer = undoable(
+const undoableEditPeakReducer = undoable<EditPeakState, AnyAction>(
   editPeakReducer,
-  undoRedoConfig,
+  undoRedoConfig as UndoableOptions<EditPeakState, AnyAction>,
 );
 
 export {

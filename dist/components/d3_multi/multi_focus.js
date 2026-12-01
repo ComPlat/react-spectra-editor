@@ -144,7 +144,7 @@ class MultiFocus {
     const sameXY = xt(1.1) === prevXt && prevYt === yt(1.1);
     const sameEpSt = prevEpSt === nextEpSt;
     const sameLySt = prevLySt === this.layout;
-    const sameTePt = prevTePt === this.tTrEndPts.length;
+    const sameTePt = prevTePt === (this.tTrEndPts || []).length;
     const sameDtPk = prevDtPk === this.dataPks.length;
     const sameSfPk = prevSfPk === this.tSfPeaks || Array.isArray(prevSfPk) && Array.isArray(this.tSfPeaks) && prevSfPk.length === this.tSfPeaks.length && prevSfPk.every((peak, idx) => peak === this.tSfPeaks[idx]);
     const sameData = prevData === this.data.length;
@@ -170,7 +170,7 @@ class MultiFocus {
     } = (0, _compass.TfRescale)(this);
     const prevXt = xt(1.1);
     const prevYt = yt(1.1);
-    const prevTePt = this.tTrEndPts.length;
+    const prevTePt = (this.tTrEndPts || []).length;
     const prevDtPk = this.dataPks.length;
     const prevSfPk = this.tSfPeaks;
     const prevData = this.data.length;
@@ -270,7 +270,7 @@ class MultiFocus {
     this.normRefMax = null;
     if (!this.isNormalized || _format.default.isCyclicVoltaLayout(layout)) return;
     const refMax = (0, _normalize.maxY)(this.data);
-    if (!(refMax > 0)) return;
+    if (refMax === null || !(refMax > 0)) return;
     this.normRefMax = refMax;
     this.otherLineData = this.otherLineData.map(entry => Object.assign({}, entry, {
       data: (0, _normalize.scaleToReference)(entry.data, refMax)
@@ -345,31 +345,33 @@ class MultiFocus {
       yt
     } = (0, _compass.TfRescale)(this);
     this.updatePathCall(xt, yt);
-    this.path.attr('d', this.pathCall(this.data));
-    this.path.style('stroke', this.pathColor);
+    this.path?.attr('d', this.pathCall(this.data));
+    this.path?.style('stroke', this.pathColor);
     if (this.layout === _list_layout.LIST_LAYOUT.AIF) {
-      this.path.attr('marker-mid', 'url(#arrow-left)');
+      this.path?.attr('marker-mid', 'url(#arrow-left)');
     } else {
-      this.path.attr('marker-mid', null);
+      this.path?.attr('marker-mid', null);
     }
   }
   drawThres() {
-    if (this.tTrEndPts.length > 0) {
-      this.thresLineUp.attr('d', this.pathCall(this.tTrEndPts));
-      this.thresLineUp.attr('visibility', 'visible');
+    if (this.tTrEndPts && this.tTrEndPts.length > 0) {
+      this.thresLineUp?.attr('d', this.pathCall(this.tTrEndPts));
+      this.thresLineUp?.attr('visibility', 'visible');
       const [left, right] = this.tTrEndPts;
       const dwMirrorEndPts = [Object.assign({}, left, {
         y: -left.y
       }), Object.assign({}, right, {
         y: -right.y
       })];
-      this.thresLineDw.attr('d', this.pathCall(dwMirrorEndPts));
-      this.thresLineDw.attr('visibility', 'visible');
+      this.thresLineDw?.attr('d', this.pathCall(dwMirrorEndPts));
+      this.thresLineDw?.attr('visibility', 'visible');
     } else {
-      this.thresLineUp.attr('visibility', 'hidden');
-      this.thresLineDw.attr('visibility', 'hidden');
+      this.thresLineUp?.attr('visibility', 'hidden');
+      this.thresLineDw?.attr('visibility', 'hidden');
     }
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   drawOtherLines(layout) {
     d3.selectAll('.line-clip-compare').remove();
     if (!this.otherLineData) return null;
@@ -379,7 +381,7 @@ class MultiFocus {
         color
       } = entry;
       const pathColor = color ? color : _format.default.mutiEntitiesColors(idx);
-      const path = (0, _mount.MountComparePath)(this, pathColor, idx, 0.4);
+      const path = (0, _mount.MountComparePath)(this, pathColor, String(idx), 0.4);
       path.attr('d', this.pathCall(data));
       if (this.layout === _list_layout.LIST_LAYOUT.AIF && this.isShowAllCurves === true) {
         path.attr('marker-mid', 'url(#arrow-left)');
@@ -395,8 +397,8 @@ class MultiFocus {
       sameYFactor
     } = this.shouldUpdate;
     if (sameXY && sameYFactor) return;
-    this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
-    this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+    this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
   }
   onClickTarget(event, data) {
     event.stopPropagation();
@@ -555,7 +557,7 @@ class MultiFocus {
         layout: this.layout,
         yFactor: this.yTransformFactor
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '0.0');
       d3.select(`#bpt${Math.round(1000 * d.x)}`).style('fill', 'red');
@@ -564,7 +566,7 @@ class MultiFocus {
         layout: this.layout,
         yFactor: this.yTransformFactor
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     }).on('click', (event, d) => this.onClickTarget(event, d));
     const ignoreRef = _format.default.isHplcUvVisLayout(this.layout);
     if (ignoreRef) {
@@ -622,7 +624,7 @@ class MultiFocus {
         layout: this.layout,
         yFactor: this.yTransformFactor
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '0.0');
       d3.select(`#bpt${Math.round(1000 * d.x)}`).style('fill', '#228B22');
@@ -631,7 +633,7 @@ class MultiFocus {
         layout: this.layout,
         yFactor: this.yTransformFactor
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     }).on('click', (event, d) => this.onClickPecker(event, d));
   }
   drawInteg(integrationState) {
@@ -783,7 +785,7 @@ class MultiFocus {
     const stack = hasMpy ? selectedMulti.stack : [];
     const smExtext = hasMpy ? selectedMulti.smExtext : false;
     const shift = hasMpy ? selectedMulti.shift : 0;
-    const hasValidExtent = extent => extent && Number.isFinite(extent.xL) && Number.isFinite(extent.xU);
+    const hasValidExtent = extent => !!extent && Number.isFinite(extent.xL) && Number.isFinite(extent.xU);
     const mpys = stack.filter(m => hasValidExtent(m?.xExtent));
     if (mpys.length === 0 || isDisable) {
       this.clearMtply();
@@ -800,7 +802,7 @@ class MultiFocus {
     mpyt1.exit().attr('class', 'exit').remove();
     const mpyt2 = this.tags.mpyt2Path.selectAll('text').data(mpys);
     mpyt2.exit().attr('class', 'exit').remove();
-    let mPeaks = mpys.map(m => {
+    const nestedPeaks = mpys.map(m => {
       const {
         peaks,
         xExtent
@@ -810,7 +812,7 @@ class MultiFocus {
         xExtent
       }));
     });
-    mPeaks = [].concat(...mPeaks);
+    const mPeaks = [].concat(...nestedPeaks);
     const mpyp = this.tags.mpypPath.selectAll('path').data(mPeaks);
     mpyp.exit().attr('class', 'exit').remove();
     const height = this.h;
@@ -894,7 +896,7 @@ class MultiFocus {
       xt,
       yt
     } = (0, _compass.TfRescale)(this);
-    const ccp = this.ref.selectAll('path').data(this.tSfPeaks);
+    const ccp = this.ref.selectAll('path').data(this.tSfPeaks || []);
     ccp.exit().attr('class', 'exit').remove();
     const linePath = [{
       x: -0.5,
@@ -992,7 +994,6 @@ class MultiFocus {
     editPeakSt,
     layoutSt,
     sweepExtentSt,
-    isUiAddIntgSt,
     isUiSplitIntgSt,
     isUiVisualSplitIntgSt,
     isUiNoBrushSt,
@@ -1035,6 +1036,8 @@ class MultiFocus {
       this.drawInteg(integrationSt);
       this.drawMtply(mtplySt);
     }
+    // Pre-existing call passes `(this, false, isUiNoBrushSt, this.uiSt, this.graphIndex)`
+    // instead of `MountBrush(focus, isUiAddIntgSt, isUiNoBrushSt, brushedClass)`.
     (0, _brush.default)(this, false, isUiNoBrushSt, this.uiSt, this.graphIndex);
     this.resetShouldUpdate(editPeakSt);
   }

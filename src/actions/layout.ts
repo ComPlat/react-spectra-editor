@@ -1,10 +1,9 @@
+/* eslint-disable import/prefer-default-export */
 import { LAYOUT } from '../constants/action_type';
 
-const updateLayout = (payload) => (
-  {
-    type: LAYOUT.UPDATE,
-    payload,
-  }
-);
+const updateLayout = <T = any>(payload: T) => ({
+  type: LAYOUT.UPDATE,
+  payload,
+});
 
-export { updateLayout }; // eslint-disable-line
+export { updateLayout };

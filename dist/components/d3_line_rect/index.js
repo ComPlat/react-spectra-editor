@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var d3 = _interopRequireWildcard(require("d3"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _material = require("@mui/material");
 var _ZoomInOutlined = _interopRequireDefault(require("@mui/icons-material/ZoomInOutlined"));
@@ -42,7 +41,8 @@ var _container_size = _interopRequireDefault(require("../../helpers/container_si
 var _jsxRuntime = require("react/jsx-runtime");
 var cache;
 function _interopRequireWildcard(e, t) { if (!t && e && e.__esModule) return e; var r, c, a = Object.defineProperty, n = { __proto__: null, default: e }; if (Object(e) !== e) return n; if (cache || "function" != typeof WeakMap || (cache = new WeakMap()), cache) { if (cache.has(e)) return cache.get(e); cache.set(e, n); } for (c in e) "default" !== c && {}.hasOwnProperty.call(e, c) && ((r = a && Object.getOwnPropertyDescriptor(e, c)) && (r.get || r.set) ? a(n, c, r) : n[c] = e[c]); return n; }
-/* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition */
+/* eslint-disable no-mixed-operators, prefer-object-spread, react/function-component-definition,
+react/no-unused-prop-types, react/static-property-placement */
 
 // Fallback viewBox, used only until the panes can be measured (and in jsdom, where
 // clientWidth/clientHeight are 0).
@@ -53,7 +53,6 @@ const H = Math.round(window.innerHeight * 0.90 * 0.8 / 3); // ROI
 // stops being meaningful; clamp rather than let a scale range invert.
 const MIN_PANE_W = 240;
 const MIN_PANE_H = 96;
-
 // Each chart svg carries `preserveAspectRatio="xMinYMin meet"`, so it is the viewBox
 // aspect - not the container - that decides how much of the pane the drawing fills. With
 // a viewBox derived once from `window.innerWidth` at module load, a pane proportionally
@@ -115,9 +114,9 @@ const foldTicXExtent = (layoutSt, ticEntities, extent) => (ticEntities || []).re
 const computeLcmsUnionXExtent = (layoutSt, uvvisSeed = [], ticEntities = []) => {
   if (uvvisSeed.length === 0) return null;
   const [uvvisXL, uvvisXU] = widenExtent([null, null], d3.extent(uvvisSeed, d => d.x));
-  if (uvvisXL === null) return null;
+  if (uvvisXL === null || uvvisXU === null) return null;
   const [ticXL, ticXU] = foldTicXExtent(layoutSt, ticEntities, [null, null]);
-  if (ticXL === null) return null;
+  if (ticXL === null || ticXU === null) return null;
   return {
     xL: Math.min(uvvisXL, ticXL),
     xU: Math.max(uvvisXU, ticXU)
@@ -379,7 +378,7 @@ class ViewerLineRect extends _react.default.Component {
     this.rectRef = /*#__PURE__*/_react.default.createRef();
     // Kept in step with the focus objects below: whatever sizes they were built from are
     // the sizes the svg viewBoxes must use, so the two are set together and never drift.
-    this.currentSizes = null;
+
     this.handleResize = this.handleResize.bind(this);
     this.resizeFrame = null;
     const fallback = {
@@ -629,7 +628,6 @@ class ViewerLineRect extends _react.default.Component {
       layoutSt,
       isUiAddIntgSt,
       isUiNoBrushSt,
-      integrationSt,
       isHidden,
       resetAllAct,
       uiSt,
@@ -680,7 +678,6 @@ class ViewerLineRect extends _react.default.Component {
       layoutSt,
       isUiNoBrushSt: true,
       sweepExtentSt: withSeededExtent(sweepExtent[0], seededXExtent),
-      integrationSt,
       isUiAddIntgSt,
       editPeakSt,
       hplcMsSt
@@ -878,7 +875,7 @@ class ViewerLineRect extends _react.default.Component {
   }
   render() {
     const {
-      classes,
+      classes = {},
       hplcMsSt,
       selectWavelengthAct,
       updateTicAct,
@@ -1024,6 +1021,12 @@ class ViewerLineRect extends _react.default.Component {
   }
 }
 exports.UnconnectedViewerLineRect = ViewerLineRect;
+ViewerLineRect.defaultProps = {
+  feature: {},
+  isHidden: false,
+  omitUvvisToolbarRow: false,
+  onLcmsPageRequest: null
+};
 const mapStateToProps = (state, props) => ({
   curveSt: state.curve,
   tTrEndPts: (0, _chem.ToThresEndPts)(state, props),
@@ -1050,43 +1053,6 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   uvvisRedoAct: _hplc_ms.uvvisRedo,
   seedLcmsUnionExtentAct: _ui.seedLcmsUnionExtent
 }, dispatch);
-ViewerLineRect.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  uiSt: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  ticEntities: _propTypes.default.array.isRequired,
-  uvvisEntities: _propTypes.default.array.isRequired,
-  mzEntities: _propTypes.default.array.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object,
-  tTrEndPts: _propTypes.default.array.isRequired,
-  isUiAddIntgSt: _propTypes.default.bool.isRequired,
-  isUiNoBrushSt: _propTypes.default.bool.isRequired,
-  resetAllAct: _propTypes.default.func.isRequired,
-  clickUiTargetAct: _propTypes.default.func.isRequired,
-  selectUiSweepAct: _propTypes.default.func.isRequired,
-  scrollUiWheelAct: _propTypes.default.func.isRequired,
-  isHidden: _propTypes.default.bool,
-  hplcMsSt: _propTypes.default.object.isRequired,
-  selectWavelengthAct: _propTypes.default.func.isRequired,
-  updateTicAct: _propTypes.default.func.isRequired,
-  selectCurveAct: _propTypes.default.func.isRequired,
-  zoomInAct: _propTypes.default.func.isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  updateCurrentPageValueAct: _propTypes.default.func.isRequired,
-  uvvisUndoAct: _propTypes.default.func.isRequired,
-  uvvisRedoAct: _propTypes.default.func.isRequired,
-  seedLcmsUnionExtentAct: _propTypes.default.func.isRequired,
-  omitUvvisToolbarRow: _propTypes.default.bool,
-  onLcmsPageRequest: _propTypes.default.func
-};
-ViewerLineRect.defaultProps = {
-  feature: {},
-  isHidden: false,
-  omitUvvisToolbarRow: false,
-  onLcmsPageRequest: null
-};
 
 // Unconnected class, exported for direct unit testing (e.g. maybeSeedUnionXExtent)
 // without mounting the full redux-connected component.

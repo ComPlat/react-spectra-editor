@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -74,15 +73,8 @@ const MpySelect = ({
     })
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{});
+const mapStateToProps = () => ({});
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   selectMpyTypeAct: _multiplicity.selectMpyType
 }, dispatch);
-MpySelect.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  target: _propTypes.default.object.isRequired,
-  selectMpyTypeAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(Styles)(MpySelect));

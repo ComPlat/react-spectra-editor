@@ -1,13 +1,20 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { SCAN, MANAGER } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface ScanState {
+  target: any;
+  count: number;
+  isAuto: boolean;
+}
+
+const initialState: ScanState = {
   target: false,
   count: 1,
   isAuto: true,
 };
 
-const setTarget = (state, payload) => (
+const setTarget = (state: ScanState, payload: any): ScanState => (
   Object.assign(
     {},
     state,
@@ -15,7 +22,7 @@ const setTarget = (state, payload) => (
   )
 );
 
-const resetAll = (state, payload) => {
+const resetAll = (state: ScanState, payload: AnyRecord): ScanState => {
   const { scanCount, scanEditTarget } = payload;
 
   return Object.assign(
@@ -29,7 +36,7 @@ const resetAll = (state, payload) => {
   );
 };
 
-const toggleIsAuto = (state) => (
+const toggleIsAuto = (state: ScanState): ScanState => (
   Object.assign(
     {},
     state,
@@ -40,7 +47,7 @@ const toggleIsAuto = (state) => (
   )
 );
 
-const scanReducer = (state = initialState, action) => {
+const scanReducer = (state: ScanState = initialState, action: AppAction): ScanState => {
   switch (action.type) {
     case SCAN.SET_TARGET:
     case SCAN.RESET_TARGET:

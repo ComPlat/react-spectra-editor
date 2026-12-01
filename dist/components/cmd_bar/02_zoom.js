@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _ZoomInOutlined = _interopRequireDefault(require("@mui/icons-material/ZoomInOutlined"));
 var _FindReplaceOutlined = _interopRequireDefault(require("@mui/icons-material/FindReplaceOutlined"));
 var _SwapVertOutlined = _interopRequireDefault(require("@mui/icons-material/SwapVertOutlined"));
@@ -73,7 +72,7 @@ const Zoom = ({
       children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
         children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_common.MuButton, {
           className: (0, _classnames.default)((0, _common.focusStyle)(isInvertedYSt, classes), 'btn-sv-bar-invert-y'),
-          onClick: toggleInvertYAct,
+          onClick: () => toggleInvertYAct(),
           children: /*#__PURE__*/(0, _jsxRuntime.jsx)(_SwapVertOutlined.default, {
             className: classes.icon
           })
@@ -82,23 +81,13 @@ const Zoom = ({
     }) : null]
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isfocusZoomSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.ZOOMIN,
   showInvertYSt: _cfg.default.showInvertY(state.layout),
-  isInvertedYSt: state.yInverted
+  isInvertedYSt: Boolean(state.yInverted)
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setUiSweepTypeAct: _ui.setUiSweepType,
   toggleInvertYAct: _invert_y.toggleInvertY
 }, dispatch);
-Zoom.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isfocusZoomSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  showInvertYSt: _propTypes.default.bool.isRequired,
-  isInvertedYSt: _propTypes.default.bool.isRequired,
-  toggleInvertYAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Zoom);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Zoom));

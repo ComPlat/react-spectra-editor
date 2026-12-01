@@ -9,6 +9,7 @@ import FN from '../../../fn';
 import BtnPredict from '../../../components/cmd_bar/r06_predict_btn';
 import nmr1HJcamp from '../../fixtures/nmr1h_jcamp';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
+import type { AnyRecord } from '../../../types/index';
 
 vi.mock('../../../helpers/extractPeaksEdit', () => ({
   extractPeaksEdit: () => [],
@@ -18,7 +19,7 @@ vi.mock('../../../helpers/extractPeaksEdit', () => ({
 // distinct values is the number of signals NMRshiftDB expects, as long as they are compared as
 // they come. Two different signals 0.003 ppm apart are still two signals.
 const SIMULATION = ['7.261', '7.264', '1.23', '1.23', '1.23'];
-const withSimulation = (jcamp, peaks) => jcamp.replace(
+const withSimulation = (jcamp: string, peaks: string[]) => jcamp.replace(
   /##\$CSSIMULATIONPEAKS=\n[\s\S]*?##END=/,
   `##$CSSIMULATIONPEAKS=\n${peaks.join('\n')}\n##END=`,
 );
@@ -31,7 +32,7 @@ describe('simulated NMR signals', () => {
 
   it('counts each distinct predicted shift as an expected signal', () => {
     const { simulation } = FN.ExtractJcamp(withSimulation(nmr1HJcamp, SIMULATION)).features;
-    const store = configureStore([])({
+    const store = configureStore<AnyRecord, any>([])({
       layout: LIST_LAYOUT.H1,
       simulation,
       editPeak: { present: {} },

@@ -6,9 +6,7 @@ Object.defineProperty(exports, "__esModule", {
 exports.setUiViewerType = exports.setUiSweepType = exports.selectUiSweep = exports.seedLcmsUnionExtent = exports.scrollUiWheel = exports.restoreSweepExtent = exports.displaySubViewerAt = exports.clickUiTarget = void 0;
 var _action_type = require("../constants/action_type");
 var _list_ui = require("../constants/list_ui");
-var _integration_draft = require("../helpers/integration_draft.js");
-// eslint-disable-line import/extensions
-
+var _integration_draft = require("../helpers/integration_draft");
 const keepIntegrationMode = (jcampIdx = 0) => ({
   type: _action_type.UI.SWEEP.SET_TYPE,
   payload: _list_ui.LIST_UI_SWEEP_TYPE.INTEGRATION_ADD,

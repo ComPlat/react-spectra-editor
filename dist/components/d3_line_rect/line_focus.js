@@ -97,7 +97,7 @@ class LineFocus {
     } = (0, _compass.TfRescale)(this);
     const sameXY = xt(1.1) === prevXt && prevYt === yt(1.1);
     const sameLySt = prevLySt === this.layout;
-    const sameTePt = prevTePt === this.tTrEndPts.length;
+    const sameTePt = prevTePt === (this.tTrEndPts || []).length;
     const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
     const sameItSt = prevItSt === currentSpectrum?.integrations?.length;
     const sameData = prevData === this.data.length;
@@ -135,7 +135,7 @@ class LineFocus {
     } = (0, _compass.TfRescale)(this);
     const prevXt = xt(1.1);
     const prevYt = yt(1.1);
-    const prevTePt = this.tTrEndPts.length;
+    const prevTePt = (this.tTrEndPts || []).length;
     const prevData = this.data.length;
     const prevLySt = this.layout;
     const currentSpectrum = hplcMsSt?.uvvis?.currentSpectrum;
@@ -229,10 +229,10 @@ class LineFocus {
     } = this.shouldUpdate;
     if (sameXY || !this.grid || !this.axisCall) return;
     if (this.grid.x && this.axisCall.x) {
-      this.grid.x.call(this.axisCall.x.tickSize(-this.h, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+      this.grid.x.call(this.axisCall.x.tickSize(-this.h)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
     }
     if (this.grid.y && this.axisCall.y) {
-      this.grid.y.call(this.axisCall.y.tickSize(-this.w, 0, 0)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
+      this.grid.y.call(this.axisCall.y.tickSize(-this.w)).selectAll('line').attr('stroke', '#ddd').attr('stroke-opacity', 0.6).attr('fill', 'none');
     }
   }
   drawPageMarker(hplcMsSt) {
@@ -420,14 +420,14 @@ class LineFocus {
         d,
         layout: this.layout
       };
-      this.tip.show(tipParams, event.target);
+      this.tip?.show(tipParams, event.target);
     }).on('mouseout', (event, d) => {
       d3.select(`#mpp${Math.round(1000 * d.x)}`).attr('stroke-opacity', '0.0');
       const tipParams = {
         d,
         layout: this.layout
       };
-      this.tip.hide(tipParams, event.target);
+      this.tip?.hide(tipParams, event.target);
     }).on('click', (event, d) => this.onClickTarget(event, d));
     if (_format.default.isLCMsLayout(this.layout)) {
       const bpTxt = this.tags.bpTxt.selectAll('text').data(dPks);

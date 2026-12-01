@@ -1,7 +1,7 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import Button from '@mui/material/Button';
 
@@ -11,6 +11,8 @@ import {
 import {
   submitForm,
 } from '../actions/action_form';
+import type { StandaloneRootState } from '../reducers/index';
+import type { FileState } from '../reducers/reducer_file';
 
 // `sx`, not a JSS class: MUI's own button styles would otherwise win.
 const btnSx = {
@@ -21,7 +23,7 @@ const btnSx = {
   textTransform: 'none',
 };
 
-const btnSubmit = (isValidExt, submitFormAct) => (
+const btnSubmit = (isValidExt: boolean, submitFormAct: typeof submitForm) => (
   <Button
     disabled={!isValidExt}
     variant="contained"
@@ -35,10 +37,15 @@ const btnSubmit = (isValidExt, submitFormAct) => (
   </Button>
 );
 
+interface InputFormProps {
+  fileSt: FileState;
+  submitFormAct: typeof submitForm;
+}
+
 function InputForm({
   fileSt,
   submitFormAct,
-}) {
+}: InputFormProps) {
   const { src } = fileSt;
   const isValidMsExt = VerifyMsExt(src);
   const isValidJcampExt = VerifyJcampExt(src);
@@ -49,22 +56,17 @@ function InputForm({
   );
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     fileSt: state.file,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     submitFormAct: submitForm,
   }, dispatch)
 );
-
-InputForm.propTypes = {
-  fileSt: PropTypes.object.isRequired,
-  submitFormAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

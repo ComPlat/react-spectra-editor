@@ -41,7 +41,7 @@ const pickFirstRtOnAxis = (candidates, xs) => {
   if (!Array.isArray(xs) || xs.length === 0) return null;
   for (let i = 0; i < candidates.length; i += 1) {
     const r = candidates[i];
-    if (Number.isFinite(r) && xs.some(x => Math.abs(x - r) < 1e-5)) {
+    if (typeof r === 'number' && Number.isFinite(r) && xs.some(x => Math.abs(x - r) < 1e-5)) {
       return r;
     }
   }
@@ -51,7 +51,9 @@ const pickFirstRtOnAxis = (candidates, xs) => {
 /** Align an RT (e.g. user click) onto the TIC axis after a data refresh. */
 exports.pickFirstRtOnAxis = pickFirstRtOnAxis;
 const snapRtToAxis = (rt, xs) => {
-  if (!Number.isFinite(rt) || !Array.isArray(xs) || xs.length === 0) return null;
+  if (typeof rt !== 'number' || !Number.isFinite(rt) || !Array.isArray(xs) || xs.length === 0) {
+    return null;
+  }
   const exact = xs.find(x => Math.abs(x - rt) < 1e-5);
   if (exact !== undefined) return exact;
   let best = xs[0];

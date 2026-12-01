@@ -5,10 +5,9 @@ Object.defineProperty(exports, "__esModule", {
   value: true
 });
 exports.focusStyle = exports.commonStyle = exports.TOOLBAR_GROUP_GAP = exports.MuButton = void 0;
-var _react = _interopRequireDefault(require("react"));
 var _styles = require("@mui/material/styles");
 var _Button = _interopRequireDefault(require("@mui/material/Button"));
-/* eslint-disable no-unused-vars, max-len, indent, react/function-component-definition, react/self-closing-comp, react/prop-types, react/jsx-props-no-spreading */
+/* eslint-disable max-len */
 
 const MuButton = exports.MuButton = (0, _styles.styled)(_Button.default)({
   border: '1px solid #ccc',
@@ -115,10 +114,8 @@ const commonStyle = exports.commonStyle = {
 };
 const focusStyle = (criteria, cls) => criteria ? [cls.btnHt] : [];
 
-// Gap between the buttons of a collapsible toolbar group. collapsible_toolbar_group.js has
+// Gap between the buttons of a collapsible toolbar group. collapsible_toolbar_group has
 // imported this since 422f0ab, but it was never defined, so the style got `gap: undefined`
 // and the groups rendered with no gap. 0 keeps that rendering; choose a real gap separately.
 exports.focusStyle = focusStyle;
 const TOOLBAR_GROUP_GAP = exports.TOOLBAR_GROUP_GAP = 0;
-
-// eslint-disable-line

@@ -1,8 +1,7 @@
-/* eslint-disable react/default-props-match-prop-types,
-react/require-default-props, react/no-unused-prop-types, react/jsx-boolean-value,
-prefer-object-spread */
+/* eslint-disable react/jsx-boolean-value, prefer-object-spread,
+react/default-props-match-prop-types, react/no-unused-prop-types,
+react/static-property-placement, react/jsx-props-no-spreading */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { compose } from 'redux';
 import {
@@ -10,12 +9,14 @@ import {
 } from '@mui/material';
 
 import PanelViewer from './panel/index';
+import type { PanelViewerOwnProps } from './panel/index';
 import CmdBar from './cmd_bar/index';
 import ViewerLineRect from './d3_line_rect/index';
 import LcMsUvToolsBar from './lc_ms_uv_tools_bar';
 import { splitAndReindexEntities } from '../helpers/extractEntityLCMS';
 import { LIST_HOST_HOOK_CLASS } from '../constants/list_graph';
 import withStyles from '../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../types/index';
 
 const styles = () => ({
   root: {
@@ -30,11 +31,42 @@ const styles = () => ({
   },
 });
 
-class HPLCViewer extends React.Component { // eslint-disable-line
-  render() {
+export interface HPLCViewerOwnProps extends WithStylesProps {
+  entityFileNames?: string[];
+  molSvg?: string;
+  operations: AnyRecord[];
+  forecast?: AnyRecord;
+  userManualLink?: AnyRecord;
+  entities?: AnyRecord[];
+  theoryMass?: string;
+  descriptions: AnyRecord[];
+  canChangeDescription: boolean;
+  onDescriptionChanged?: (...args: any[]) => void;
+  onLcmsPageRequest?: ((...args: any[]) => any) | null;
+  editorOnly: boolean;
+  cLabel?: string;
+  xLabel?: string;
+  yLabel?: string;
+}
+
+interface HPLCViewerStateProps {
+  curveState: AnyRecord;
+  entities: AnyRecord[];
+  integrationState: AnyRecord;
+  hplcMsState: AnyRecord;
+}
+
+type HPLCViewerProps = HPLCViewerOwnProps & HPLCViewerStateProps;
+
+const TypedPanelViewer = PanelViewer as unknown as React.ComponentType<PanelViewerOwnProps>;
+
+class HPLCViewer extends React.Component<HPLCViewerProps> { // eslint-disable-line
+  static defaultProps: Partial<HPLCViewerProps>;
+
+  render(): React.ReactElement {
     const {
-      classes, curveState, operations, entityFileNames,
-      entities, userManualLink, molSvg, theoryMass, integrationState, hplcMsState,
+      classes = {}, curveState, operations, entityFileNames,
+      entities, userManualLink, molSvg = '', theoryMass, integrationState, hplcMsState,
       descriptions, canChangeDescription, onDescriptionChanged, editorOnly, forecast,
       onLcmsPageRequest,
     } = this.props;
@@ -79,8 +111,8 @@ class HPLCViewer extends React.Component { // eslint-disable-line
                 onLcmsPageRequest={onLcmsPageRequest}
               />
             </Grid>
-            <Grid item xs={3} align="center">
-              <PanelViewer
+            <Grid item xs={3} {...({ align: 'center' } as AnyRecord)}>
+              <TypedPanelViewer
                 entities={entities}
                 jcampIdx={curveIdx}
                 entityFileNames={entityFileNames}
@@ -102,34 +134,6 @@ class HPLCViewer extends React.Component { // eslint-disable-line
   }
 }
 
-const mapStateToProps = (state) => (
-  {
-    curveState: state.curve,
-    entities: state.curve.listCurves,
-    integrationState: state.integration.present,
-    hplcMsState: state.hplcMs,
-  }
-);
-
-HPLCViewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  entityFileNames: PropTypes.array.isRequired,
-  molSvg: PropTypes.string.isRequired,
-  curveState: PropTypes.object.isRequired,
-  operations: PropTypes.array.isRequired,
-  forecast: PropTypes.object,
-  userManualLink: PropTypes.object,
-  entities: PropTypes.array,
-  theoryMass: PropTypes.string,
-  integrationState: PropTypes.object.isRequired,
-  hplcMsState: PropTypes.object.isRequired,
-  descriptions: PropTypes.array.isRequired,
-  canChangeDescription: PropTypes.bool.isRequired,
-  onDescriptionChanged: PropTypes.func,
-  onLcmsPageRequest: PropTypes.func,
-  editorOnly: PropTypes.bool.isRequired,
-};
-
 HPLCViewer.defaultProps = {
   entityFileNames: [],
   molSvg: '',
@@ -142,7 +146,16 @@ HPLCViewer.defaultProps = {
   onLcmsPageRequest: null,
 };
 
-export default compose(
+const mapStateToProps = (state: RootState): HPLCViewerStateProps => (
+  {
+    curveState: state.curve,
+    entities: state.curve.listCurves,
+    integrationState: state.integration.present,
+    hplcMsState: state.hplcMs,
+  }
+);
+
+export default compose<React.ComponentType<HPLCViewerOwnProps>>(
   connect(mapStateToProps),
   withStyles(styles),
 )(HPLCViewer);

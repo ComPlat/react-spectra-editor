@@ -1,11 +1,10 @@
-/* eslint-disable prefer-object-spread, function-paren-newline, no-unused-vars,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+/* eslint-disable prefer-object-spread, function-paren-newline,
+react/function-component-definition, max-len */
 import React from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import Tooltip from '@mui/material/Tooltip';
 import AddLocationOutlinedIcon from '@mui/icons-material/AddLocationOutlined';
@@ -20,13 +19,41 @@ import { clearAllPeaks } from '../../actions/edit_peak';
 import { extractAutoPeaks } from '../../helpers/extractPeaksEdit';
 import { clearAllPeaksHplcMs } from '../../actions/hplc_ms';
 import { LIST_LAYOUT } from '../../constants/list_layout';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
+
+interface PeakOwnProps {
+  feature: AnyRecord;
+  // eslint-disable-next-line react/no-unused-prop-types
+  jcampIdx?: unknown;
+}
+
+interface PeakProps extends PeakOwnProps {
+  classes: Record<string, string>;
+  isFocusAddPeakSt: boolean;
+  disableAddPeakSt: boolean;
+  isFocusRmPeakSt: boolean;
+  disableRmPeakSt: boolean;
+  isFocusSetRefSt: boolean;
+  disableSetRefSt: boolean;
+  setUiSweepTypeAct: typeof setUiSweepType;
+  isHandleMaxAndMinPeaksSt: boolean;
+  cyclicVoltaState: AnyRecord;
+  curveSt: AnyRecord;
+  clearAllPeaksAct: typeof clearAllPeaks;
+  // eslint-disable-next-line react/no-unused-prop-types
+  editPeakSt: AnyRecord;
+  thresSt: { value: number | boolean; [key: string]: any };
+  layoutSt: string;
+  shiftSt: AnyRecord;
+  clearAllPeaksHplcMsAct: typeof clearAllPeaksHplcMs;
+}
 
 const Peak = ({
   classes, setUiSweepTypeAct,
@@ -36,11 +63,17 @@ const Peak = ({
   isHandleMaxAndMinPeaksSt,
   cyclicVoltaState, curveSt,
   clearAllPeaksAct, feature,
-  editPeakSt, thresSt, shiftSt, layoutSt, clearAllPeaksHplcMsAct,
-}) => {
-  let onSweepPeakAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.PEAK_ADD);
-  let onSweepPeakDelete = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.PEAK_DELETE);
-  let onSweepAnchorShift = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT);
+  thresSt, shiftSt, layoutSt, clearAllPeaksHplcMsAct,
+}: PeakProps) => {
+  let onSweepPeakAdd: () => void = () => {
+    setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.PEAK_ADD);
+  };
+  let onSweepPeakDelete: () => void = () => {
+    setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.PEAK_DELETE);
+  };
+  let onSweepAnchorShift: () => void = () => {
+    setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT);
+  };
   const { curveIdx } = curveSt;
   const onClearAll = () => {
     if (layoutSt === LIST_LAYOUT.LC_MS) {
@@ -65,13 +98,23 @@ const Peak = ({
     if (spectra) {
       const { isWorkMaxPeak } = spectra;
       if (isWorkMaxPeak) {
-        onSweepPeakAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK, curveIdx);
-        onSweepPeakDelete = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK, curveIdx);
+        onSweepPeakAdd = () => {
+          setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK, curveIdx);
+        };
+        onSweepPeakDelete = () => {
+          setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK, curveIdx);
+        };
       } else {
-        onSweepPeakAdd = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK, curveIdx);
-        onSweepPeakDelete = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK, curveIdx);
+        onSweepPeakAdd = () => {
+          setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK, curveIdx);
+        };
+        onSweepPeakDelete = () => {
+          setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK, curveIdx);
+        };
       }
-      onSweepAnchorShift = () => setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF, curveIdx);
+      onSweepAnchorShift = () => {
+        setUiSweepTypeAct(LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF, curveIdx);
+      };
     }
   }
 
@@ -150,25 +193,26 @@ const Peak = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    isFocusAddPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_ADD || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK,
-    disableAddPeakSt: Cfg.btnCmdAddPeak(state.layout),
-    isFocusRmPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_DELETE || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK,
-    disableRmPeakSt: Cfg.btnCmdRmPeak(state.layout),
-    isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF,
-    disableSetRefSt: Cfg.btnCmdSetRef(state.layout),
-    isHandleMaxAndMinPeaksSt: !Cfg.hidePanelCyclicVolta(state.layout),
-    cyclicVoltaState: state.cyclicvolta,
-    curveSt: state.curve,
-    editPeakSt: state.editPeak.present,
-    thresSt: state.threshold.list[state.curve.curveIdx],
-    layoutSt: state.layout,
-    shiftSt: state.shift,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  isFocusAddPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_ADD || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK,
+  disableAddPeakSt: Cfg.btnCmdAddPeak(state.layout),
+  isFocusRmPeakSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.PEAK_DELETE || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK,
+  disableRmPeakSt: Cfg.btnCmdRmPeak(state.layout),
+  isFocusSetRefSt: state.ui.sweepType === LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT || state.ui.sweepType === LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF,
+  disableSetRefSt: Cfg.btnCmdSetRef(state.layout),
+  isHandleMaxAndMinPeaksSt: !Cfg.hidePanelCyclicVolta(state.layout),
+  cyclicVoltaState: state.cyclicvolta as AnyRecord,
+  curveSt: state.curve as AnyRecord,
+  editPeakSt: state.editPeak.present as AnyRecord,
+  thresSt: state.threshold.list[state.curve.curveIdx] as {
+    value: number | boolean;
+    [key: string]: any;
+  },
+  layoutSt: state.layout as string,
+  shiftSt: state.shift as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiSweepTypeAct: setUiSweepType,
     clearAllPeaksAct: clearAllPeaks,
@@ -176,28 +220,7 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-Peak.propTypes = {
-  classes: PropTypes.object.isRequired,
-  isFocusAddPeakSt: PropTypes.bool.isRequired,
-  disableAddPeakSt: PropTypes.bool.isRequired,
-  isFocusRmPeakSt: PropTypes.bool.isRequired,
-  disableRmPeakSt: PropTypes.bool.isRequired,
-  isFocusSetRefSt: PropTypes.bool.isRequired,
-  disableSetRefSt: PropTypes.bool.isRequired,
-  setUiSweepTypeAct: PropTypes.func.isRequired,
-  isHandleMaxAndMinPeaksSt: PropTypes.bool.isRequired,
-  cyclicVoltaState: PropTypes.object.isRequired,
-  curveSt: PropTypes.object.isRequired,
-  clearAllPeaksAct: PropTypes.func.isRequired,
-  feature: PropTypes.object.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  thresSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-  clearAllPeaksHplcMsAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Peak);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Peak));

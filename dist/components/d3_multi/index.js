@@ -8,7 +8,6 @@ exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _chem = require("../../helpers/chem");
 var _format = _interopRequireDefault(require("../../helpers/format"));
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
@@ -23,8 +22,7 @@ var _multi_focus = _interopRequireDefault(require("./multi_focus"));
 var _draw = require("../common/draw");
 var _normalize = require("../../helpers/normalize");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable no-mixed-operators, react/require-default-props,
-react/no-unused-prop-types */
+/* eslint-disable no-mixed-operators, react/no-unused-prop-types */
 
 // Fallback size, and the aspect used when the host leaves the height open - see
 // ContainerSize. 9/12 matches the `xs={9}` chart column of MultiJcampsViewer, the only
@@ -196,7 +194,7 @@ class ViewerMulti extends _react.default.Component {
     }
     // MultiFocus only normalises against a working curve with a positive peak; label
     // the axis as percent only when it does.
-    if (curveSt && curveSt.isNormalized && !_format.default.isCyclicVoltaLayout(props.layoutSt) && (0, _normalize.maxY)(props.seed) > 0) {
+    if (curveSt && curveSt.isNormalized && !_format.default.isCyclicVoltaLayout(props.layoutSt) && ((0, _normalize.maxY)(props.seed) ?? 0) > 0) {
       yyLabel = 'Normalized intensity in %';
     }
     return {
@@ -349,42 +347,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   addCylicVoltaMaxPeakAct: _cyclic_voltammetry.addCylicVoltaMaxPeak,
   addCylicVoltaMinPeakAct: _cyclic_voltammetry.addCylicVoltaMinPeak
 }, dispatch);
-ViewerMulti.propTypes = {
-  curveSt: _propTypes.default.object.isRequired,
-  uiSt: _propTypes.default.object.isRequired,
-  entities: _propTypes.default.array.isRequired,
-  seed: _propTypes.default.array.isRequired,
-  peak: _propTypes.default.array.isRequired,
-  xLabel: _propTypes.default.string.isRequired,
-  yLabel: _propTypes.default.string.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  tTrEndPts: _propTypes.default.array.isRequired,
-  tSfPeaks: _propTypes.default.array.isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  yInvertedSt: _propTypes.default.bool.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  mtplySt: _propTypes.default.object.isRequired,
-  sweepExtentSt: _propTypes.default.object.isRequired,
-  isUiAddIntgSt: _propTypes.default.bool.isRequired,
-  isUiSplitIntgSt: _propTypes.default.bool.isRequired,
-  isUiVisualSplitIntgSt: _propTypes.default.bool.isRequired,
-  isUiNoBrushSt: _propTypes.default.bool.isRequired,
-  resetAllAct: _propTypes.default.func.isRequired,
-  clickUiTargetAct: _propTypes.default.func.isRequired,
-  selectUiSweepAct: _propTypes.default.func.isRequired,
-  scrollUiWheelAct: _propTypes.default.func.isRequired,
-  splitIntegrationAct: _propTypes.default.func.isRequired,
-  addVisualSplitLineAct: _propTypes.default.func.isRequired,
-  removeVisualSplitLineAct: _propTypes.default.func.isRequired,
-  isHidden: _propTypes.default.bool,
-  cyclicvoltaSt: _propTypes.default.object.isRequired,
-  shiftSt: _propTypes.default.object.isRequired,
-  maxminPeakSt: _propTypes.default.object,
-  addNewCylicVoltaPairPeakAct: _propTypes.default.func.isRequired,
-  addCylicVoltaMaxPeakAct: _propTypes.default.func.isRequired,
-  addCylicVoltaMinPeakAct: _propTypes.default.func.isRequired,
-  cLabel: _propTypes.default.string,
-  axesUnitsSt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)(ViewerMulti);

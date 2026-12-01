@@ -1,22 +1,26 @@
 import { put, takeEvery, select } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 
 import { UI, MULTIPLICITY, MANAGER } from '../constants/action_type';
 import { calcMpyCoup } from '../helpers/multiplicity_calc';
+import type { MultiplicityMetaState } from '../helpers/multiplicity_calc';
 import { calcMpyManual } from '../helpers/multiplicity_manual';
+import type { ManualMultiplicityItem } from '../helpers/multiplicity_manual';
+import type { AnyRecord, AppAction, RootState } from '../types/index';
 
-const getMetaSt = (state) => state.meta;
-const getCurveSt = (state) => state.curve;
+const getMetaSt = (state: RootState): AnyRecord => state.meta;
+const getCurveSt = (state: RootState): AnyRecord => state.curve;
 
-const getMultiplicitySt = (state) => state.multiplicity.present;
+const getMultiplicitySt = (state: RootState): AnyRecord => state.multiplicity.present;
 
-const defaultEmptyMultiplicity = {
+const defaultEmptyMultiplicity: AnyRecord = {
   stack: [],
   shift: 0,
   smExtext: false,
   edited: false,
 };
 
-function* selectMpy(action) {
+function* selectMpy(action: AppAction): Generator<unknown, void, any> {
   const metaSt = yield select(getMetaSt);
   const mpySt = yield select(getMultiplicitySt);
 
@@ -37,8 +41,8 @@ function* selectMpy(action) {
   const { shift, stack } = selectedMulti;
   const { xL, xU } = xExtent;
   const { yL, yU } = yExtent;
-  let peaks = dataPks.filter((p) => xL <= p.x && p.x <= xU && yL <= p.y && p.y <= yU);
-  peaks = peaks.map((pk) => ({ x: pk.x + shift, y: pk.y }));
+  let peaks = dataPks.filter((p: AnyRecord) => xL <= p.x && p.x <= xU && yL <= p.y && p.y <= yU);
+  peaks = peaks.map((pk: AnyRecord) => ({ x: pk.x + shift, y: pk.y }));
   const newXExtemt = { xL: xL + shift, xU: xU + shift };
   const coupling = calcMpyCoup(peaks, metaSt);
   const m = {
@@ -58,7 +62,7 @@ function* selectMpy(action) {
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
 
-  const payload = Object.assign(  // eslint-disable-line
+  const payload = Object.assign( // eslint-disable-line
     {},
     mpySt,
     { multiplicities: newMultiplicities, selectedIdx: curveIdx },
@@ -70,7 +74,7 @@ function* selectMpy(action) {
   });
 }
 
-function* addUiPeakToStack(action) {
+function* addUiPeakToStack(action: AppAction): Generator<unknown, void, any> {
   const metaSt = yield select(getMetaSt);
   const mpySt = yield select(getMultiplicitySt);
   const curveSt = yield select(getCurveSt);
@@ -90,9 +94,9 @@ function* addUiPeakToStack(action) {
   if (x < xL || xU < x) return;
 
   let isDuplicate = false;
-  const newStack = stack.map((k) => {
+  const newStack = stack.map((k: AnyRecord) => {
     if (k.xExtent.xL === xL && k.xExtent.xU === xU) {
-      const existXs = k.peaks.map((pk) => pk.x);
+      const existXs = k.peaks.map((pk: AnyRecord) => pk.x);
       if (existXs.indexOf(newPeak.x) >= 0) {
         isDuplicate = true;
         return k;
@@ -113,7 +117,7 @@ function* addUiPeakToStack(action) {
   });
   if (isDuplicate) return;
 
-  const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack });  // eslint-disable-line
+  const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack }); // eslint-disable-line
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
 
@@ -125,15 +129,20 @@ function* addUiPeakToStack(action) {
   });
 }
 
-const rmPeakFromStack = (action, metaSt, mpySt, curveIdx = 0) => {
+const rmPeakFromStack = (
+  action: AppAction,
+  metaSt: MultiplicityMetaState,
+  mpySt: AnyRecord,
+  curveIdx = 0,
+): AnyRecord => {
   const { peak, xExtent } = action.payload;
   const { multiplicities } = mpySt;
   const selectedMulti = multiplicities[curveIdx];
 
   const { stack } = selectedMulti;
-  let newStack = stack.map((k) => {
+  let newStack: AnyRecord[] = stack.map((k: AnyRecord) => {
     if (k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU) {
-      const newPks = k.peaks.filter((pk) => pk.x !== peak.x);
+      const newPks = k.peaks.filter((pk: AnyRecord) => pk.x !== peak.x);
       const coupling = calcMpyCoup(newPks, metaSt);
       return Object.assign( // eslint-disable-line
         {},
@@ -147,25 +156,25 @@ const rmPeakFromStack = (action, metaSt, mpySt, curveIdx = 0) => {
     }
     return k;
   });
-  newStack = newStack.filter((k) => k.peaks.length !== 0);
+  newStack = newStack.filter((k: AnyRecord) => k.peaks.length !== 0);
 
   if (newStack.length === 0) {
-    const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack, smExtext: false });  // eslint-disable-line
+    const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack, smExtext: false }); // eslint-disable-line
     multiplicities[curveIdx] = newSelectedMulti;
-    return Object.assign({}, mpySt, { multiplicities });  // eslint-disable-line
+    return Object.assign({}, mpySt, { multiplicities }); // eslint-disable-line
   }
-  const noSmExtext = newStack.map((k) => (
+  const noSmExtext = newStack.map((k: AnyRecord): number => (
     (k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU) ? 1 : 0
-  )).reduce((a, s) => a + s) === 0;
+  )).reduce((a: number, s: number) => a + s) === 0;
   const newSmExtext = noSmExtext ? newStack[0].xExtent : xExtent;
 
-  const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack, smExtext: newSmExtext });  // eslint-disable-line
+  const newSelectedMulti = Object.assign({}, selectedMulti, { stack: newStack, smExtext: newSmExtext }); // eslint-disable-line
   const newMultiplicities = [...multiplicities];
   newMultiplicities[curveIdx] = newSelectedMulti;
-  return Object.assign({}, mpySt, { multiplicities: newMultiplicities });  // eslint-disable-line
+  return Object.assign({}, mpySt, { multiplicities: newMultiplicities }); // eslint-disable-line
 };
 
-function* rmPanelPeakFromStack(action) {
+function* rmPanelPeakFromStack(action: AppAction): Generator<unknown, void, any> {
   const metaSt = yield select(getMetaSt);
   const mpySt = yield select(getMultiplicitySt);
   const curveSt = yield select(getCurveSt);
@@ -180,7 +189,7 @@ function* rmPanelPeakFromStack(action) {
   });
 }
 
-function* rmUiPeakFromStack(action) {
+function* rmUiPeakFromStack(action: AppAction): Generator<unknown, void, any> {
   const metaSt = yield select(getMetaSt);
   const mpySt = yield select(getMultiplicitySt);
   const curveSt = yield select(getCurveSt);
@@ -192,7 +201,7 @@ function* rmUiPeakFromStack(action) {
 
   const peak = action.payload;
   const xExtent = selectedMulti.smExtext;
-  const newAction = Object.assign({}, action, { payload: { peak, xExtent } });  // eslint-disable-line
+  const newAction = Object.assign({}, action, { payload: { peak, xExtent } }); // eslint-disable-line
 
   const payload = rmPeakFromStack(newAction, metaSt, mpySt, curveIdx);
 
@@ -202,7 +211,7 @@ function* rmUiPeakFromStack(action) {
   });
 }
 
-function* resetInitNmr(action) {
+function* resetInitNmr(action: AppAction): Generator<unknown, void, any> {
   const { multiplicity } = action.payload;
   const curveSt = yield select(getCurveSt);
   const mpySt = yield select(getMultiplicitySt);
@@ -212,7 +221,7 @@ function* resetInitNmr(action) {
   // display stale data when the new entity has none saved.
   const newMultiplicities = new Array(curveIdx + 1).fill(defaultEmptyMultiplicity);
   newMultiplicities[curveIdx] = multiplicity || defaultEmptyMultiplicity;
-  const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities, selectedIdx: curveIdx });  // eslint-disable-line
+  const payload = Object.assign({}, mpySt, { multiplicities: newMultiplicities, selectedIdx: curveIdx }); // eslint-disable-line
 
   yield put({
     type: MULTIPLICITY.RESET_ALL_RDC,
@@ -240,7 +249,7 @@ function* resetInitNmr(action) {
   // });
 }
 
-function* resetOne(action) {
+function* resetOne(action: AppAction): Generator<unknown, void, any> {
   const xExtent = action.payload;
 
   const metaSt = yield select(getMetaSt);
@@ -252,7 +261,7 @@ function* resetOne(action) {
   const selectedMulti = multiplicities[curveIdx];
 
   const { stack } = selectedMulti;
-  const newStack = stack.map((k) => {
+  const newStack = stack.map((k: AnyRecord) => {
     if (k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU) {
       const { peaks } = k;
       const coupling = calcMpyCoup(peaks, metaSt);
@@ -280,7 +289,7 @@ function* resetOne(action) {
   });
 }
 
-function* selectMpyType(action) {
+function* selectMpyType(action: AppAction): Generator<unknown, void, any> {
   const mpySt = yield select(getMultiplicitySt);
   const metaSt = yield select(getMetaSt);
   const curveSt = yield select(getCurveSt);
@@ -291,7 +300,7 @@ function* selectMpyType(action) {
 
   const { mpyType, xExtent } = action.payload;
   const { stack } = selectedMulti;
-  const newStack = stack.map((k) => {
+  const newStack = stack.map((k: ManualMultiplicityItem) => {
     const isTargetStack = k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU;
     if (isTargetStack) return calcMpyManual(k, mpyType, metaSt);
     return k;
@@ -309,7 +318,7 @@ function* selectMpyType(action) {
   });
 }
 
-const multiplicitySagas = [
+const multiplicitySagas: ForkEffect[] = [
   takeEvery(UI.SWEEP.SELECT_MULTIPLICITY, selectMpy),
   takeEvery(MULTIPLICITY.PEAK_ADD_BY_UI_SAG, addUiPeakToStack),
   takeEvery(MULTIPLICITY.PEAK_RM_BY_PANEL, rmPanelPeakFromStack),

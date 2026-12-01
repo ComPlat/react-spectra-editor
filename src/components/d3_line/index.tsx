@@ -1,8 +1,8 @@
-/* eslint-disable no-mixed-operators */
+/* eslint-disable no-mixed-operators, react/no-unused-prop-types */
 import React from 'react';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
-import PropTypes from 'prop-types';
+import type { Dispatch } from 'redux';
 
 import {
   Topic2Seed, Feature2Peak, ToThresEndPts, ToShiftPeaks, ToFrequency,
@@ -14,7 +14,9 @@ import {
   addVisualSplitLine, removeVisualSplitLine, splitIntegration,
 } from '../../actions/integration';
 import LineFocus from './line_focus';
+import type { LineChartPoint } from './line_focus';
 import ContainerSize from '../../helpers/container_size';
+import type { Size } from '../../helpers/container_size';
 import {
   drawMain, drawLabel, drawDisplay, drawDestroy,
 } from '../common/draw';
@@ -22,18 +24,75 @@ import { LIST_UI_SWEEP_TYPE, LIST_NON_BRUSH_TYPES } from '../../constants/list_u
 import { LIST_ROOT_SVG_GRAPH } from '../../constants/list_graph';
 import Cfg from '../../helpers/cfg';
 import { addNewCylicVoltaPairPeak, addCylicVoltaMaxPeak, addCylicVoltaMinPeak } from '../../actions/cyclic_voltammetry';
+import type { EditPeakState, Point2D } from '../../helpers/converter';
+import type { AnyRecord, RootState } from '../../types/index';
 
 // Fallback size, and the aspect used when the host leaves the height open - see
 // ContainerSize.
 const W = Math.round(window.innerWidth * 0.90 * 9 / 12); // ROI
 const H = Math.round(window.innerHeight * 0.90 * 0.85); // ROI
 
-class ViewerLine extends React.Component {
-  constructor(props) {
+export interface ViewerLineOwnProps {
+  topic: AnyRecord;
+  feature: AnyRecord;
+  cLabel: string;
+  xLabel: string;
+  yLabel: string;
+  isHidden: boolean;
+  comparisons?: AnyRecord[];
+}
+
+interface ViewerLineStateProps {
+  seed: LineChartPoint[];
+  peak: Point2D[];
+  freq: boolean | number;
+  comparisons: AnyRecord[];
+  tTrEndPts: LineChartPoint[];
+  tSfPeaks: Point2D[];
+  editPeakSt: EditPeakState;
+  layoutSt: string;
+  yInvertedSt: boolean;
+  integrationSt: AnyRecord;
+  mtplySt: AnyRecord;
+  sweepExtentSt: AnyRecord;
+  isUiAddIntgSt: boolean;
+  isUiSplitIntgSt: boolean;
+  isUiVisualSplitIntgSt: boolean;
+  isUiNoBrushSt: boolean;
+  wavelength: AnyRecord;
+  axesUnitsSt: AnyRecord;
+  uiSt: AnyRecord;
+}
+
+interface ViewerLineDispatchProps {
+  resetAllAct: typeof resetAll;
+  clickUiTargetAct: typeof clickUiTarget;
+  selectUiSweepAct: typeof selectUiSweep;
+  scrollUiWheelAct: typeof scrollUiWheel;
+  splitIntegrationAct: typeof splitIntegration;
+  addVisualSplitLineAct: typeof addVisualSplitLine;
+  removeVisualSplitLineAct: typeof removeVisualSplitLine;
+  addNewCylicVoltaPairPeakAct: typeof addNewCylicVoltaPairPeak;
+  addCylicVoltaMaxPeakAct: typeof addCylicVoltaMaxPeak;
+  addCylicVoltaMinPeakAct: typeof addCylicVoltaMinPeak;
+}
+
+type ViewerLineProps = ViewerLineOwnProps & ViewerLineStateProps & ViewerLineDispatchProps;
+
+class ViewerLine extends React.Component<ViewerLineProps> {
+  rootKlass: string;
+
+  containerRef: React.RefObject<HTMLDivElement>;
+
+  focus: LineFocus;
+
+  size: ContainerSize;
+
+  constructor(props: ViewerLineProps) {
     super(props);
 
     this.rootKlass = `.${LIST_ROOT_SVG_GRAPH.LINE}`;
-    this.containerRef = React.createRef();
+    this.containerRef = React.createRef<HTMLDivElement>();
     this.focus = this.createFocus({ width: W, height: H });
 
     this.normChange = this.normChange.bind(this);
@@ -46,12 +105,12 @@ class ViewerLine extends React.Component {
     );
   }
 
-  componentDidMount() {
+  componentDidMount(): void {
     this.size.observe();
     this.mountChart(true);
   }
 
-  componentDidUpdate(prevProps) {
+  componentDidUpdate(prevProps: ViewerLineProps): void {
     const {
       seed, peak, cLabel, xLabel, yLabel, freq, comparisons,
       tTrEndPts, tSfPeaks, editPeakSt, layoutSt, integrationSt, mtplySt,
@@ -99,18 +158,18 @@ class ViewerLine extends React.Component {
     drawDisplay(this.rootKlass, isHidden);
   }
 
-  componentWillUnmount() {
+  componentWillUnmount(): void {
     drawDestroy(this.rootKlass);
     this.size.disconnect();
   }
 
-  handleResize() {
+  handleResize(): void {
     if (this.size.hasChanged()) this.mountChart(false);
   }
 
   // The focus lays its scales out once, from the size it is built with: a new size needs a
   // new focus.
-  createFocus(size) {
+  createFocus(size: Size): LineFocus {
     const {
       clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct, splitIntegrationAct,
       addVisualSplitLineAct, removeVisualSplitLineAct,
@@ -129,7 +188,7 @@ class ViewerLine extends React.Component {
 
   // Draws the chart from scratch at its container's size: on mount (resetting the feature's
   // edit state, as the first draw always has) and whenever the container is resized.
-  mountChart(shouldReset) {
+  mountChart(shouldReset: boolean): void {
     const {
       seed, peak, cLabel, xLabel, yLabel, feature, freq, comparisons,
       tTrEndPts, tSfPeaks, editPeakSt, layoutSt, integrationSt, mtplySt,
@@ -180,7 +239,7 @@ class ViewerLine extends React.Component {
     drawDisplay(this.rootKlass, isHidden);
   }
 
-  syncFocusActions() {
+  syncFocusActions(): void {
     if (!this.focus) return;
     const {
       clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct,
@@ -196,7 +255,7 @@ class ViewerLine extends React.Component {
     });
   }
 
-  normChange(prevProps) {
+  normChange(prevProps: ViewerLineProps): void {
     const { feature, resetAllAct } = this.props;
     const oldFeature = prevProps.feature;
     if (oldFeature !== feature) {
@@ -204,21 +263,21 @@ class ViewerLine extends React.Component {
     }
   }
 
-  render() {
+  render(): React.ReactElement {
     return (
       <div className={LIST_ROOT_SVG_GRAPH.LINE} ref={this.containerRef} />
     );
   }
 }
 
-const mapStateToProps = (state, props) => (
+const mapStateToProps = (state: RootState, props: ViewerLineOwnProps): ViewerLineStateProps => (
   {
-    seed: Topic2Seed(state, props),
-    peak: Feature2Peak(state, props),
-    freq: ToFrequency(state, props),
-    comparisons: GetComparisons(state, props),
-    tTrEndPts: ToThresEndPts(state, props),
-    tSfPeaks: ToShiftPeaks(state, props),
+    seed: Topic2Seed(state, props) as LineChartPoint[],
+    peak: Feature2Peak(state, props) as Point2D[],
+    freq: ToFrequency(state, props) as boolean | number,
+    comparisons: GetComparisons(state, props) as AnyRecord[],
+    tTrEndPts: ToThresEndPts(state, props) as LineChartPoint[],
+    tSfPeaks: ToShiftPeaks(state, props) as Point2D[],
     editPeakSt: state.editPeak.present,
     layoutSt: state.layout,
     yInvertedSt: Cfg.showInvertY(state.layout) && state.yInverted,
@@ -237,7 +296,7 @@ const mapStateToProps = (state, props) => (
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch): ViewerLineDispatchProps => (
   bindActionCreators({
     resetAllAct: resetAll,
     clickUiTargetAct: clickUiTarget,
@@ -252,41 +311,9 @@ const mapDispatchToProps = (dispatch) => (
   }, dispatch)
 );
 
-ViewerLine.propTypes = {
-  seed: PropTypes.array.isRequired,
-  peak: PropTypes.array.isRequired,
-  freq: PropTypes.oneOfType([
-    PropTypes.bool,
-    PropTypes.number,
-  ]).isRequired,
-  comparisons: PropTypes.array.isRequired,
-  uiSt: PropTypes.object.isRequired,
-  cLabel: PropTypes.string.isRequired,
-  xLabel: PropTypes.string.isRequired,
-  yLabel: PropTypes.string.isRequired,
-  feature: PropTypes.object.isRequired,
-  tTrEndPts: PropTypes.array.isRequired,
-  tSfPeaks: PropTypes.array.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  yInvertedSt: PropTypes.bool.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  mtplySt: PropTypes.object.isRequired,
-  sweepExtentSt: PropTypes.object.isRequired,
-  isUiAddIntgSt: PropTypes.bool.isRequired,
-  isUiSplitIntgSt: PropTypes.bool.isRequired,
-  isUiVisualSplitIntgSt: PropTypes.bool.isRequired,
-  isUiNoBrushSt: PropTypes.bool.isRequired,
-  resetAllAct: PropTypes.func.isRequired,
-  clickUiTargetAct: PropTypes.func.isRequired,
-  selectUiSweepAct: PropTypes.func.isRequired,
-  scrollUiWheelAct: PropTypes.func.isRequired,
-  splitIntegrationAct: PropTypes.func.isRequired,
-  addVisualSplitLineAct: PropTypes.func.isRequired,
-  removeVisualSplitLineAct: PropTypes.func.isRequired,
-  isHidden: PropTypes.bool.isRequired,
-  wavelength: PropTypes.object.isRequired,
-  axesUnitsSt: PropTypes.object.isRequired,
-};
-
-export default connect(mapStateToProps, mapDispatchToProps)(ViewerLine);
+export default connect<
+  ViewerLineStateProps,
+  ViewerLineDispatchProps,
+  ViewerLineOwnProps,
+  RootState
+>(mapStateToProps, mapDispatchToProps)(ViewerLine);

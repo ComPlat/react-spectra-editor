@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -97,7 +96,7 @@ const Threshold = ({
   isEditSt,
   curveSt,
   hplcMsSt,
-  layoutSt,
+  layoutSt = undefined,
   updateThresholdValueAct,
   resetThresholdValueAct,
   toggleThresholdIsEditAct
@@ -153,9 +152,7 @@ const Threshold = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   hideThresSt: _cfg.default.hideCmdThres(state.layout),
   isEditSt: state.threshold.list[state.curve.curveIdx].isEdit,
   thresValSt: parseFloat(state.threshold.list[state.curve.curveIdx].value) || 0,
@@ -168,21 +165,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   resetThresholdValueAct: _threshold.resetThresholdValue,
   toggleThresholdIsEditAct: _threshold.toggleThresholdIsEdit
 }, dispatch);
-Threshold.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  hasEdit: _propTypes.default.bool.isRequired,
-  hideThresSt: _propTypes.default.bool.isRequired,
-  isEditSt: _propTypes.default.bool.isRequired,
-  thresValSt: _propTypes.default.number.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  updateThresholdValueAct: _propTypes.default.func.isRequired,
-  resetThresholdValueAct: _propTypes.default.func.isRequired,
-  toggleThresholdIsEditAct: _propTypes.default.func.isRequired,
-  hplcMsSt: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string
-};
-Threshold.defaultProps = {
-  layoutSt: undefined
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Threshold));

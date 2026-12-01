@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _material = require("@mui/material");
 var _AddLocationOutlined = _interopRequireDefault(require("@mui/icons-material/AddLocationOutlined"));
@@ -21,8 +20,7 @@ var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _cyclic_voltammetry = require("../../actions/cyclic_voltammetry");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 
 const styles = () => Object.assign({
   field: {
@@ -167,9 +165,7 @@ const Pecker = ({
     })]
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   isFocusAddPeckerSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_PECKER,
   isFocusRmPeckerSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_PECKER,
@@ -182,16 +178,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setCylicVoltaRefFactorAct: _cyclic_voltammetry.setCylicVoltaRefFactor,
   setCylicVoltaRefAct: _cyclic_voltammetry.setCylicVoltaRef
 }, dispatch);
-Pecker.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  isFocusAddPeckerSt: _propTypes.default.bool.isRequired,
-  isFocusRmPeckerSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  isFocusSetRefSt: _propTypes.default.bool.isRequired,
-  cyclicVotaSt: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  setCylicVoltaRefFactorAct: _propTypes.default.func.isRequired,
-  setCylicVoltaRefAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Pecker);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Pecker));

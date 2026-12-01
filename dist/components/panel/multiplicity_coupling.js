@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _material = require("@mui/material");
 var _multiplicity = require("../../actions/multiplicity");
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
@@ -125,15 +124,8 @@ class MpyCoupling extends _react.default.Component {
     });
   }
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{});
+const mapStateToProps = () => ({});
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateMpyJAct: _multiplicity.updateMpyJ
 }, dispatch);
-MpyCoupling.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  row: _propTypes.default.object.isRequired,
-  updateMpyJAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(MpyCoupling));

@@ -1,4 +1,6 @@
-const VerifyJcampExt = (file) => {
+export type FileLike = { name?: string; size?: number } | false | null | undefined;
+
+const VerifyJcampExt = (file: FileLike): boolean => {
   const filename = file && file.name;
   if (!filename) return false;
   const last = filename.split('.').length - 1;
@@ -7,7 +9,7 @@ const VerifyJcampExt = (file) => {
   return acceptables.indexOf(ext.toLowerCase()) >= 0;
 };
 
-const VerifyMsExt = (file) => {
+const VerifyMsExt = (file: FileLike): boolean => {
   const filename = file && file.name;
   if (!filename) return false;
   const last = filename.split('.').length - 1;
@@ -16,7 +18,7 @@ const VerifyMsExt = (file) => {
   return acceptables.indexOf(ext.toLowerCase()) >= 0;
 };
 
-const VerifyMolExt = (mol) => {
+const VerifyMolExt = (mol: FileLike): boolean => {
   const molName = mol && mol.name;
   if (!molName) return false;
   const last = molName.split('.').length - 1;
@@ -28,7 +30,7 @@ const kb = 1024;
 const mb = 1024 * kb;
 const sizeLimit = 200 * mb;
 
-const VerifySize = (file) => {
+const VerifySize = (file: FileLike): boolean => {
   const filesize = file && file.size;
   if (!filesize) return false;
 

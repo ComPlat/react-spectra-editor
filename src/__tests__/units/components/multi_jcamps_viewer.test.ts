@@ -15,8 +15,8 @@ describe('seperatingSubLayout', () => {
 
   it('groups SEC and GC curves by unit', () => {
     const sec = seperatingSubLayout(entities, 'xUnit', LIST_LAYOUT.SEC);
-    expect(Object.keys(sec)).toEqual(['undefined', '1/CM']);
+    expect(Object.keys(sec!)).toEqual(['undefined', '1/CM']);
     const gc = seperatingSubLayout(entities, 'yUnit', LIST_LAYOUT.GC);
-    expect(gc.COUNTS).toEqual([entities[1]]);
+    expect(gc!.COUNTS).toEqual([entities[1]]);
   });
 });

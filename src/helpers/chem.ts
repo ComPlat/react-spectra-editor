@@ -16,18 +16,22 @@ import {
   parseChemstationPages,
   isChemstationLcms,
 } from '../features/lc-ms/parsing';
+import type { AnyRecord, RootState } from '../types/index';
 
-const canIntegrate = (layoutSt) => !(
+const canIntegrate = (layoutSt?: string | null): boolean => !(
   Format.isNmrLayout(layoutSt) || Format.isHplcUvVisLayout(layoutSt) || Format.isLCMsLayout(layoutSt)
 );
 
-const getTopic = (_, props) => props.topic;
+const getTopic = (_: RootState, props: AnyRecord): AnyRecord => props.topic;
 
-const getFeature = (_, props) => props.feature;
+const getFeature = (_: RootState, props: AnyRecord): AnyRecord => props.feature;
 
-const getLayout = (state, _) => state.layout; // eslint-disable-line
+const getLayout = (state: RootState, _: AnyRecord): string => state.layout; // eslint-disable-line
 
-const GetCyclicVoltaShiftOffset = (volammetryData = null, curveIdx = 0) => {
+const GetCyclicVoltaShiftOffset = (
+  volammetryData: AnyRecord | null = null,
+  curveIdx = 0,
+): number => {
   if (!volammetryData) return 0.0;
   const { spectraList } = volammetryData;
   const spectra = spectraList[curveIdx];
@@ -39,7 +43,7 @@ const GetCyclicVoltaShiftOffset = (volammetryData = null, curveIdx = 0) => {
   return e12 - val;
 };
 
-const getShiftOffset = (state, _) => { // eslint-disable-line
+const getShiftOffset = (state: RootState, _: AnyRecord): number => { // eslint-disable-line
   const {
     curve, layout, cyclicvolta,
   } = state;
@@ -51,8 +55,13 @@ const getShiftOffset = (state, _) => { // eslint-disable-line
   return shiftOffsetAtIndex(state.shift, curveIdx);
 };
 
-const calcXYK = (xs, ys, maxY, offset) => {
-  const sp = [];
+const calcXYK = (
+  xs: number[],
+  ys: number[],
+  maxY: number,
+  offset: number,
+): Array<{ x: number; y: number; k: number }> => {
+  const sp: Array<{ x: number; y: number; k: number }> = [];
   let k = 0;
   for (let i = 0; i < ys.length; i += 1) { // no-downsample
     const x = xs[i] - offset;
@@ -64,8 +73,13 @@ const calcXYK = (xs, ys, maxY, offset) => {
   return sp;
 };
 
-const calcXY = (xs, ys, maxY, offset) => {
-  const sp = [];
+const calcXY = (
+  xs: number[],
+  ys: number[],
+  maxY: number,
+  offset: number,
+): Array<{ x: number; y: number }> => {
+  const sp: Array<{ x: number; y: number }> = [];
   for (let i = 0; i < ys.length; i += 1) { // no-downsample
     const x = xs[i] - offset;
     const y = ys[i];
@@ -74,7 +88,12 @@ const calcXY = (xs, ys, maxY, offset) => {
   return sp;
 };
 
-const convertTopic = (topic, layout, feature, offset) => {
+const convertTopic = (
+  topic: AnyRecord | undefined | null,
+  layout: string | undefined | null,
+  feature: AnyRecord | undefined | null,
+  offset: number,
+): Array<{ x: number; y: number; k?: number }> => {
   if (!feature || !topic) return [];
   const { maxY } = feature || {};
   const xs = topic.x || [];
@@ -93,10 +112,16 @@ const Topic2Seed = createSelector(
   convertTopic,
 );
 
-const getOthers = (_, props) => props.comparisons;
+const getOthers = (_: RootState, props: AnyRecord): AnyRecord[] | undefined => props.comparisons;
 
-const calcRescaleXY = (xs, ys, minY, maxY, show) => {
-  const sp = [];
+const calcRescaleXY = (
+  xs: number[],
+  ys: number[],
+  minY: number,
+  maxY: number,
+  show: boolean,
+): { data: Array<{ x: number; y: number }>; show: boolean } | Array<{ x: number; y: number }> => {
+  const sp: Array<{ x: number; y: number }> = [];
   if (xs.length < 1) return sp;
   const [lowerY, upperY] = [Math.min(...ys), Math.max(...ys)];
   const faktor = (maxY - minY) / (upperY - lowerY);
@@ -108,7 +133,11 @@ const calcRescaleXY = (xs, ys, minY, maxY, show) => {
   return { data: sp, show };
 };
 
-const convertComparisons = (layout, comparisons, feature) => {
+const convertComparisons = (
+  layout: string | undefined | null,
+  comparisons: AnyRecord[] | undefined | null,
+  feature: AnyRecord,
+) => {
   const { minY, maxY } = feature;
   if (!comparisons || !(Format.isIrLayout(layout)
   || Format.isHplcUvVisLayout(layout) || Format.isXRDLayout(layout))) return [];
@@ -128,7 +157,10 @@ const GetComparisons = createSelector(
   convertComparisons,
 );
 
-const convertFrequency = (layout, feature) => {
+const convertFrequency = (
+  layout: string | undefined | null,
+  feature: AnyRecord,
+): number | false => {
   if (!Format.isNmrLayout(layout)) return false;
   const { observeFrequency } = feature;
   const freq = Array.isArray(observeFrequency) ? observeFrequency[0] : observeFrequency;
@@ -141,14 +173,20 @@ const ToFrequency = createSelector(
   convertFrequency,
 );
 
-const getThreshold = (state) => (
+const getThreshold = (state: RootState): number | false => (
   state.threshold ? state.threshold.list[state.curve.curveIdx].value * 1.0 : false
 );
 
-const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThreshold = false) => {
+const Convert2Peak = (
+  feature: AnyRecord | undefined | null,
+  threshold: number | boolean,
+  offset: number,
+  upThreshold: number | boolean = false,
+  lowThreshold: number | boolean = false,
+): Array<{ x: number; y: number }> => {
   if (feature?.operation?.layout === 'LC/MS') {
     if (feature.peaks?.length) {
-      return feature.peaks.map((p) => ({
+      return feature.peaks.map((p: AnyRecord) => ({
         x: p.x - (offset || 0),
         y: p.y,
       }));
@@ -158,10 +196,10 @@ const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThresh
     if (!data) return [];
 
     const { x, y } = data;
-    const peaks = [];
+    const peaks: Array<{ x: number; y: number }> = [];
     const maxIntensity = Math.max(...y);
 
-    const thresholdValue = threshold || 0;
+    const thresholdValue = (threshold as number) || 0;
     for (let i = 1; i < y.length - 1; i++) {
       const intensity = (y[i] / maxIntensity) * 100;
       if (intensity >= thresholdValue && y[i] > y[i - 1] && y[i] > y[i + 1]) {
@@ -175,7 +213,7 @@ const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThresh
     return peaks;
   }
 
-  const peak = [];
+  const peak: Array<{ x: number; y: number }> = [];
   if (!feature || !feature.data) return peak;
   const data = feature.data[0];
   const {
@@ -195,8 +233,8 @@ const Convert2Peak = (feature, threshold, offset, upThreshold = false, lowThresh
       lowerThresVal = 1.0;
     }
 
-    const yUpperThres = parseFloat(upperThresVal) / 100.0 * maxY;
-    const yLowerThres = parseFloat(lowerThresVal) / 100.0 * minY;
+    const yUpperThres = parseFloat(String(upperThresVal)) / 100.0 * maxY;
+    const yLowerThres = parseFloat(String(lowerThresVal)) / 100.0 * minY;
 
     const corrOffset = offset || 0.0;
     for (let i = 0; i < data.y.length; i += 1) {
@@ -231,8 +269,19 @@ const Feature2Peak = createSelector(
   Convert2Peak,
 );
 
-const Convert2MaxMinPeak = (layout, feature, offset) => {  // eslint-disable-line
-  const peaks = {
+interface MaxMinPeaksResult {
+  max: Array<{ x: number; y: number } | null>;
+  min: Array<{ x: number; y: number } | null>;
+  pecker: Array<{ x: number; y: number } | null>;
+  refIndex: number;
+}
+
+const Convert2MaxMinPeak = (
+  layout: string | undefined | null,
+  feature: AnyRecord | undefined | null,
+  offset: number, // eslint-disable-line @typescript-eslint/no-unused-vars
+): MaxMinPeaksResult | null => {  // eslint-disable-line
+  const peaks: MaxMinPeaksResult = {
     max: [], min: [], pecker: [], refIndex: -1,
   };
   if (!Format.isCyclicVoltaLayout(layout) || !feature || !feature.data) return null;  // eslint-disable-line
@@ -242,20 +291,20 @@ const Convert2MaxMinPeak = (layout, feature, offset) => {  // eslint-disable-lin
   } = feature;
 
   if (volammetryData && volammetryData.length > 0) {
-    const maxArr = volammetryData.map((peakData) => {
+    const maxArr = volammetryData.map((peakData: AnyRecord) => {
       // peaks.refIndex = peakData.isRef === true ? idx : -1;
       if (peakData.max.x === '') return null;
       return { x: Number(peakData.max.x), y: Number(peakData.max.y) };
     });
-    const minArr = volammetryData.map((peakData) => {
+    const minArr = volammetryData.map((peakData: AnyRecord) => {
       if (peakData.min.x === '') return null;
       return { x: Number(peakData.min.x), y: Number(peakData.min.y) };
     });
-    const peckerArr = volammetryData.map((peakData) => {
+    const peckerArr = volammetryData.map((peakData: AnyRecord) => {
       if (peakData.pecker.x === '') return null;
       return { x: Number(peakData.pecker.x), y: Number(peakData.pecker.y) };
     });
-    const refIndex = volammetryData.findIndex((peakData) => peakData.isRef === true);
+    const refIndex = volammetryData.findIndex((peakData: AnyRecord) => peakData.isRef === true);
 
     peaks.max = maxArr;
     peaks.min = minArr;
@@ -274,14 +323,17 @@ const Feature2MaxMinPeak = createSelector(
   Convert2MaxMinPeak,
 );
 
-const convertThresEndPts = (feature, threshold) => {
+const convertThresEndPts = (
+  feature: AnyRecord,
+  threshold: number | boolean,
+): Array<{ x: number; y: number }> => {
   const {
     maxY, maxX, minX, thresRef,
   } = feature;
 
   const thresVal = threshold || thresRef || 0;
   if (!thresVal || !feature.data) return [];
-  const yThres = thresVal * maxY / 100.0;
+  const yThres = (thresVal as number) * maxY / 100.0;
   const endPts = [{ x: minX - 200, y: yThres }, { x: maxX + 200, y: yThres }];
   return endPts;
 };
@@ -292,7 +344,7 @@ const ToThresEndPts = createSelector(
   convertThresEndPts,
 );
 
-const getShiftPeak = (state) => {
+const getShiftPeak = (state: RootState): AnyRecord | false => {
   const { curve, shift } = state;
   const { curveIdx } = curve;
   const { shifts } = shift;
@@ -303,7 +355,10 @@ const getShiftPeak = (state) => {
   return selectedShift.peak;
 };
 
-const convertSfPeaks = (peak, offset) => {
+const convertSfPeaks = (
+  peak: AnyRecord | false | null | undefined,
+  offset: number,
+): Array<{ x: number; y: number }> => {
   if (!peak || !peak.x) return [];
   return [{ x: peak.x - offset, y: peak.y }];
 };
@@ -317,7 +372,7 @@ const ToShiftPeaks = createSelector(
 // - - - - - - - - - - - - - - - - - - - - - -
 // ExtractJcamp
 // - - - - - - - - - - - - - - - - - - - - - -
-const readLayout = (jcamp) => {
+const readLayout = (jcamp: AnyRecord): string => {
   if (jcamp.dataType?.toUpperCase?.() === 'LC/MS') {
     return LIST_LAYOUT.LC_MS;
   }
@@ -392,17 +447,17 @@ const readLayout = (jcamp) => {
   return LIST_LAYOUT.PLAIN;
 };
 
-const extrSpectraShare = (spectra, layout) => (
+const extrSpectraShare = (spectra: AnyRecord[], layout: string): AnyRecord[] => (
   spectra.map((s) => Object.assign({ layout }, s)).filter((r) => r != null)
 );
 
-const extrSpectraMs = (jcamp, layout) => {
-  const csCategories = []
+const extrSpectraMs = (jcamp: AnyRecord, layout: string): AnyRecord[] => {
+  const csCategories = ([] as unknown[])
     .concat(jcamp?.info?.$CSCATEGORY || [])
     .map((c) => String(c).toUpperCase());
 
   const hasUvvisCategory = csCategories.some((c) => c.includes('UVVIS'));
-  const hasUvvisDataType = jcamp?.spectra?.some((s) => {
+  const hasUvvisDataType = jcamp?.spectra?.some((s: AnyRecord) => {
     const dt = String(s?.dataType || '').toUpperCase();
     return dt.includes('UV-VIS') || dt.includes('UVVIS') || dt.includes('HPLC UV');
   });
@@ -411,25 +466,25 @@ const extrSpectraMs = (jcamp, layout) => {
   const isUvvisData = hasUvvisCategory || hasUvvisDataType || hasUvvisJcampDataType;
 
   const hasTicCategory = csCategories.some((c) => c.includes('TIC'));
-  const hasTicDataType = jcamp?.spectra?.some((s) => {
+  const hasTicDataType = jcamp?.spectra?.some((s: AnyRecord) => {
     const dt = String(s?.dataType || '').toUpperCase();
     return dt.includes('MASS TIC') || dt.includes('TIC');
   });
   const hasTicJcampDataType = jcampDataType.includes('MASS TIC') || jcampDataType.includes('TIC');
   const isTicData = hasTicCategory || hasTicDataType || hasTicJcampDataType;
 
-  const getCategory = (idx) => csCategories[idx] || '';
+  const getCategory = (idx: number): string => csCategories[idx] || '';
 
-  const finalSpectra = [];
+  const finalSpectra: AnyRecord[] = [];
 
-  const parseIntegralsString = (raw) => {
+  const parseIntegralsString = (raw: unknown) => {
     if (raw == null) return [];
     let text = raw;
     if (Array.isArray(text)) text = text.join(' ');
     text = String(text).trim();
 
-    const groups = text.match(/\(([^)]+)\)/g) || [];
-    const out = [];
+    const groups = String(text).match(/\(([^)]+)\)/g) || [];
+    const out: AnyRecord[] = [];
     groups.forEach((g) => {
       const nums = g
         .replace(/[()]/g, '')
@@ -450,7 +505,7 @@ const extrSpectraMs = (jcamp, layout) => {
     return out;
   };
 
-  const pickIntegralsForPair = (raw, idx) => {
+  const pickIntegralsForPair = (raw: unknown, idx: number): unknown => {
     if (raw == null) return '';
     if (Array.isArray(raw)) return raw[idx] ?? '';
     if (typeof raw === 'string') return idx === 0 ? raw : '';
@@ -464,7 +519,7 @@ const extrSpectraMs = (jcamp, layout) => {
   // misclassify an unrelated X-axis. Resolve only the token ##SYMBOL= says
   // belongs to X, tolerating that common one-token UNITS/SYMBOL length
   // mismatch (units[0] is the unlabeled variable's unit, X starts at units[1]).
-  const resolveJcampXUnit = (jcampInfo) => {
+  const resolveJcampXUnit = (jcampInfo?: AnyRecord | null): string => {
     const { UNITS, SYMBOL } = jcampInfo || {};
     if (!UNITS || !SYMBOL) return '';
     const unitsString = Array.isArray(UNITS) ? UNITS[0] : UNITS;
@@ -481,10 +536,10 @@ const extrSpectraMs = (jcamp, layout) => {
   const jcampUnitsIndicatesMinutes = jcampUnitsField.includes('MINUTE');
   const jcampUnitsIndicatesSeconds = jcampUnitsField.includes('SECOND');
 
-  const getMaxAbsX = (data) => {
+  const getMaxAbsX = (data?: AnyRecord[] | null): number => {
     const xs = data?.[0]?.x;
     if (!Array.isArray(xs) || xs.length === 0) return 0;
-    return xs.reduce((max, value) => {
+    return xs.reduce((max: number, value: unknown) => {
       const abs = Math.abs(Number(value));
       return Number.isFinite(abs) && abs > max ? abs : max;
     }, 0);
@@ -501,7 +556,7 @@ const extrSpectraMs = (jcamp, layout) => {
   // PR applies the same rule to both the TIC and UVVIS panes. Widening this
   // threshold needs a real long-run fixture to weigh against short-run false
   // positives, not a speculative bump — see issue #619's review (S11).
-  const resolveSecToMinScale = (spectrum) => {
+  const resolveSecToMinScale = (spectrum?: AnyRecord | null): number => {
     const xUnitUpper = String(spectrum?.xUnit || '').toUpperCase();
     const isExplicitMinutes = xUnitUpper.includes('MINUTE') || jcampUnitsIndicatesMinutes;
     const isExplicitSeconds = xUnitUpper.includes('SECOND') || jcampUnitsIndicatesSeconds;
@@ -519,8 +574,8 @@ const extrSpectraMs = (jcamp, layout) => {
   // same jcamp.info.UNITS override, and fall back to the value's own
   // magnitude — the same ">60 minutes never happens" assumption as
   // resolveSecToMinScale above, and the same caveat applies.
-  const resolvePageMinuteScale = (pageValue) => {
-    if (!Number.isFinite(pageValue)) return 1;
+  const resolvePageMinuteScale = (pageValue: unknown): number => {
+    if (typeof pageValue !== 'number' || !Number.isFinite(pageValue)) return 1;
     if (jcampUnitsIndicatesMinutes) return 1;
     if (jcampUnitsIndicatesSeconds || Math.abs(pageValue) > 60) return 1 / 60;
     return 1;
@@ -529,27 +584,29 @@ const extrSpectraMs = (jcamp, layout) => {
   // Scale every data block's x, not only data[0]: a spectrum can carry more
   // than one block, and rebuilding `data` as [data[0]] would silently drop the
   // rest along with the conversion.
-  const scaleSpectrumDataX = (data, scale) => (data || []).map((block) => (
-    Array.isArray(block?.x)
-      ? Object.assign({}, block, { x: block.x.map((value) => value * scale) })
-      : block
-  ));
+  const scaleSpectrumDataX = (data: AnyRecord[] | undefined, scale: number) => (
+    (data || []).map((block) => (
+      Array.isArray(block?.x)
+        ? Object.assign({}, block, { x: block.x.map((value: number) => value * scale) })
+        : block
+    ))
+  );
 
   if (isUvvisData) {
     const spectraList = jcamp.spectra || [];
-    const uvvisSpectra = [];
-    const peakTablesByPage = new Map();
-    const hasPeakData = (table) => {
+    const uvvisSpectra: Array<{ spectrum: AnyRecord; idx: number }> = [];
+    const peakTablesByPage = new Map<any, { auto?: AnyRecord; edit?: AnyRecord; other?: AnyRecord }>();
+    const hasPeakData = (table?: AnyRecord | null): boolean => {
       const data = table?.data?.[0];
       if (!data) return false;
       if (Array.isArray(data)) return data.length >= 2;
       if (data?.x && data?.y) return data.x.length > 0 && data.y.length > 0;
       return false;
     };
-    const buildPeaks = (source) => {
+    const buildPeaks = (source: AnyRecord): Array<{ x: number; y: number }> => {
       if (!source) return [];
       if (Array.isArray(source)) {
-        const peaks = [];
+        const peaks: Array<{ x: number; y: number }> = [];
         for (let i = 0; i < source.length - 1; i += 2) {
           const x = Number(source[i]);
           const y = Number(source[i + 1]);
@@ -559,14 +616,14 @@ const extrSpectraMs = (jcamp, layout) => {
       }
       if (source?.x && source?.y) {
         const len = Math.min(source.x.length, source.y.length);
-        const peaks = new Array(len);
+        const peaks = new Array<{ x: number; y: number }>(len);
         for (let j = 0; j < len; j++) peaks[j] = { x: source.x[j], y: source.y[j] };
         return peaks;
       }
       return [];
     };
 
-    spectraList.forEach((s, idx) => {
+    spectraList.forEach((s: AnyRecord, idx: number) => {
       if (!s) return;
       const sDataType = String(s.dataType || '').toUpperCase();
       const isUvvisSpectrum = (s.dataType === 'LC/MS' && getCategory(idx).includes('UVVIS'))
@@ -593,16 +650,16 @@ const extrSpectraMs = (jcamp, layout) => {
     uvvisSpectra.forEach(({ spectrum }, pairIdx) => {
       const minuteScale = resolveSecToMinScale(spectrum);
       const needsSecToMin = minuteScale !== 1;
-      const scaleX = (value) => value * minuteScale;
+      const scaleX = (value: number): number => value * minuteScale;
       const pageKey = spectrum.pageValue ?? spectrum.page;
       const peakTable = peakTablesByPage.get(pageKey);
-      let selectedPeakTable = null;
+      let selectedPeakTable: AnyRecord | null = null;
       if (hasPeakData(peakTable?.edit)) {
-        selectedPeakTable = peakTable.edit;
+        selectedPeakTable = peakTable!.edit || null;
       } else if (hasPeakData(peakTable?.auto)) {
-        selectedPeakTable = peakTable.auto;
+        selectedPeakTable = peakTable!.auto || null;
       } else if (hasPeakData(peakTable?.other)) {
-        selectedPeakTable = peakTable.other;
+        selectedPeakTable = peakTable!.other || null;
       } else {
         selectedPeakTable = peakTable?.edit || peakTable?.auto || peakTable?.other || null;
       }
@@ -611,7 +668,7 @@ const extrSpectraMs = (jcamp, layout) => {
         ? scaleSpectrumDataX(spectrum.data, minuteScale)
         : spectrum.data;
 
-      const mainSpectrum = {
+      const mainSpectrum: AnyRecord = {
         ...spectrum,
         data: normalizedData,
         peaks: [],
@@ -635,7 +692,7 @@ const extrSpectraMs = (jcamp, layout) => {
       finalSpectra.push(mainSpectrum);
     });
   } else if (isTicData) {
-    (jcamp.spectra || []).forEach((s) => {
+    (jcamp.spectra || []).forEach((s: AnyRecord) => {
       const hasPoints = s?.data?.[0]?.x?.length > 0;
       if (hasPoints) {
         const minuteScale = resolveSecToMinScale(s);
@@ -650,7 +707,7 @@ const extrSpectraMs = (jcamp, layout) => {
     // precursor m/z, or a retention time already self-consistent within
     // that file), so leave it untouched outside the LC-MS group case.
     const isLcmsGroupLayout = layout === LIST_LAYOUT.LC_MS;
-    (jcamp.spectra || []).forEach((s) => {
+    (jcamp.spectra || []).forEach((s: AnyRecord) => {
       const hasPoints = s?.data?.[0]?.x?.length > 0;
       if (hasPoints) {
         let spectrum = s;
@@ -673,8 +730,8 @@ const extrSpectraMs = (jcamp, layout) => {
     const symbolString = Array.isArray(info.SYMBOL) ? info.SYMBOL[0] : info.SYMBOL;
     const units = String(unitsString).split(',');
     const symbols = String(symbolString).split(',');
-    let xUnit = null;
-    let yUnit = null;
+    let xUnit: string | null = null;
+    let yUnit: string | null = null;
     symbols.forEach((sym, idx) => {
       const curr = String(sym).replace(' ', '').toLowerCase();
       if (curr === 'x') xUnit = units[idx]?.trim?.() || null;
@@ -690,27 +747,29 @@ const extrSpectraMs = (jcamp, layout) => {
   return spectra;
 };
 
-const extrSpectraNi = (jcamp, layout) => {
+const extrSpectraNi = (jcamp: AnyRecord, layout: string): AnyRecord[] => {
   const categorys = jcamp.info.$CSCATEGORY || ['SPECTRUM'];
   const targetIdx = categorys.indexOf('SPECTRUM');
   const spectrum = extrSpectraShare(jcamp.spectra, layout)[targetIdx];
-  return [spectrum] || [jcamp.spectra[0]];
+  // Note: `[spectrum] || [jcamp.spectra[0]]` always evaluated to `[spectrum]` at runtime
+  // because an array literal is always truthy.
+  return [spectrum];
 };
 
-const calcThresRef = (s, peakUp) => {
+const calcThresRef = (s: AnyRecord | undefined | null, peakUp: boolean): number | null => {
   if (!s || !s.data || !Array.isArray(s.data) || !s.data[0] || !s.data[0].y) {
     return null;
   }
   const ys = s.data[0].y;
   if (!ys || !Array.isArray(ys) || ys.length === 0) return null;
-  const ref = peakUp ? Math.min(...ys.map((a) => Math.abs(a))) : Math.max(...ys);
+  const ref = peakUp ? Math.min(...ys.map((a: number) => Math.abs(a))) : Math.max(...ys);
   if (!s.maxY || s.maxY === 0) return null;
   return peakUp
     ? Math.floor(ref * 100 * 100 / s.maxY) / 100
     : Math.ceil(ref * 100 * 100 / s.maxY) / 100;
 };
 
-const calcUpperThres = (s) => {
+const calcUpperThres = (s: AnyRecord | undefined | null): number | null => {
   if (!s || !s.data || !Array.isArray(s.data) || !s.data[0] || !s.data[0].y) {
     return null;
   }
@@ -721,7 +780,7 @@ const calcUpperThres = (s) => {
   return Math.floor(ref * 100 * 100 / s.maxY) / 100;
 };
 
-const calcLowerThres = (s) => {
+const calcLowerThres = (s: AnyRecord | undefined | null): number | null => {
   if (!s || !s.data || !Array.isArray(s.data) || !s.data[0] || !s.data[0].y) {
     return null;
   }
@@ -732,14 +791,14 @@ const calcLowerThres = (s) => {
   return Math.ceil(ref * 100 * 100 / s.minY) / 100;
 };
 
-const extractShift = (s, jcamp) => {
+const extractShift = (s: AnyRecord | undefined | null, jcamp: AnyRecord) => {
   const shift = {
     selectX: false,
     solventName: false,
     solventValue: false,
   };
   if (!s) return shift;
-  if (s && s.sampleDescription) {
+  if (s.sampleDescription) {
     const desc = s.sampleDescription;
     const info = desc.split(/;|=/);
 
@@ -756,12 +815,12 @@ const extractShift = (s, jcamp) => {
   };
 };
 
-const extractVoltammetryData = (jcamp) => {
+const extractVoltammetryData = (jcamp: AnyRecord): AnyRecord[] | null => {
   const { info } = jcamp;
   if (!info.$CSCYCLICVOLTAMMETRYDATA) return null;
   const regx = /[^0-9.,E,e,-]/g;
   const rawData = info.$CSCYCLICVOLTAMMETRYDATA.split('\n');
-  const peakStack = rawData.map((line) => {
+  const peakStack = rawData.map((line: string) => {
     const splittedLine = line.replace(regx, '').split(',');
     const isRef = (splittedLine.length > 8 && splittedLine[8] === '1');
     return {
@@ -777,14 +836,22 @@ const extractVoltammetryData = (jcamp) => {
 };
 
 // A `##$CS...=true` record; one written in several blocks is parsed into an array.
-const isTrueRecord = (value) => [].concat(value ?? [])
+const isTrueRecord = (value: unknown): boolean => ([] as unknown[]).concat(value ?? [])
   .some((v) => String(v).trim().toLowerCase() === 'true');
 
-const buildPeakFeature = (jcamp, layout, peakUp, s, thresRef, upperThres = false, lowerThres = false) => {
+const buildPeakFeature = (
+  jcamp: AnyRecord,
+  layout: string,
+  peakUp: boolean,
+  s: AnyRecord,
+  thresRef: number | null,
+  upperThres: number | boolean | null = false,
+  lowerThres: number | boolean | null = false,
+): AnyRecord => {
   const { xType, info } = jcamp;
   const subTyp = xType ? ` - ${xType}` : '';
 
-  const baseFeature = {
+  const baseFeature: AnyRecord = {
     typ: s.dataType + subTyp,
     peakUp,
     thresRef,
@@ -822,7 +889,7 @@ const buildPeakFeature = (jcamp, layout, peakUp, s, thresRef, upperThres = false
   return Object.assign({}, baseFeature, s);
 };
 
-const maxArray = (arr) => {
+const maxArray = (arr: number[]): number => {
   let len = arr.length;
   let max = -Infinity;
 
@@ -832,8 +899,11 @@ const maxArray = (arr) => {
   return max;
 };
 
-const calcIntgRefArea = (spectra, stack) => {
-  if (stack.length === 0) return 1;
+const calcIntgRefArea = (
+  spectra: AnyRecord[],
+  stack: AnyRecord[],
+): { raw2realRatio?: number } => {
+  if (stack.length === 0) return 1 as unknown as { raw2realRatio?: number };
   const data = spectra[0].data[0];
 
   const xs = data.x;
@@ -847,10 +917,10 @@ const calcIntgRefArea = (spectra, stack) => {
   return { raw2realRatio };
 };
 
-const parseObservedIntegralGroups = (rawValue) => {
+const parseObservedIntegralGroups = (rawValue?: string | null): Record<number, string> => {
   if (!rawValue) return {};
   const tokenRegx = /[^A-Za-z0-9._-]/g;
-  const groupsByIdx = {};
+  const groupsByIdx: Record<number, string> = {};
   rawValue.split('\n').forEach((line) => {
     const cells = line.split(',').map((c) => c.replace(tokenRegx, ''));
     if (cells.length < 2) return;
@@ -862,16 +932,16 @@ const parseObservedIntegralGroups = (rawValue) => {
   return groupsByIdx;
 };
 
-const buildIntegFeature = (jcamp, spectra) => {
+const buildIntegFeature = (jcamp: AnyRecord, spectra: AnyRecord[]): AnyRecord => {
   const {
     $OBSERVEDINTEGRALS, $OBSERVEDMULTIPLETS, $OBSERVEDINTEGRALSGROUPS,
   } = jcamp.info;
   const regx = /[^0-9.,-]/g;
-  let stack = [];
+  let stack: AnyRecord[] = [];
   if ($OBSERVEDINTEGRALS) {
     const its = $OBSERVEDINTEGRALS.split('\n').slice(1);
     const groupsByIdx = parseObservedIntegralGroups($OBSERVEDINTEGRALSGROUPS);
-    const itStack = its.map((t, idx) => {
+    const itStack = its.map((t: string, idx: number) => {
       const ts = t.replace(regx, '').split(',');
       const item = {
         xL: parseFloat(ts[0]),
@@ -888,7 +958,7 @@ const buildIntegFeature = (jcamp, spectra) => {
   }
   if ($OBSERVEDMULTIPLETS) {
     const mps = $OBSERVEDMULTIPLETS.split('\n');
-    const mpStack = mps.map((m) => {
+    const mpStack = mps.map((m: string) => {
       const ms = m.replace(regx, '').split(',');
       return {
         xL: parseFloat(ms[1]),
@@ -899,7 +969,9 @@ const buildIntegFeature = (jcamp, spectra) => {
     stack = [...stack, ...mpStack];
   }
   const { raw2realRatio } = calcIntgRefArea(spectra, stack);
-  const mStack = stack.map((st) => Object.assign({}, st, { area: st.area * raw2realRatio }));
+  const mStack = stack.map((st) => (
+    Object.assign({}, st, { area: st.area * (raw2realRatio as number) })
+  ));
 
   return (
     {
@@ -921,43 +993,43 @@ const range = (head, tail, length) => {
 };
 */
 
-const buildSimFeature = (jcamp) => {
+const buildSimFeature = (jcamp: AnyRecord): { nmrSimPeaks: number[] } => {
   const { $CSSIMULATIONPEAKS } = jcamp.info;
   // Kept unrounded: equivalent atoms share a predicted value, so the distinct values are the
   // signals NMRshiftDB expects, and rounding would merge different signals that are close.
   const nmrSimPeaks = ($CSSIMULATIONPEAKS ? $CSSIMULATIONPEAKS.split('\n') : [])
-    .map((x) => parseFloat(x))
-    .filter((x) => Number.isFinite(x));
+    .map((x: string) => parseFloat(x))
+    .filter((x: number) => Number.isFinite(x));
   return {
     nmrSimPeaks,
   };
 };
 
-const buildMpyFeature = (jcamp) => {
+const buildMpyFeature = (jcamp: AnyRecord): AnyRecord => {
   const { $OBSERVEDMULTIPLETS, $OBSERVEDMULTIPLETSPEAKS } = jcamp.info;
   const regx = /[^A-Za-z0-9.,-]/g;
   const regxNum = /[^0-9.]/g;
-  let stack = [];
+  let stack: AnyRecord[] = [];
   if (!$OBSERVEDMULTIPLETSPEAKS) return { stack: [] };
   const allPeaks = $OBSERVEDMULTIPLETSPEAKS.split('\n').map(
-    (p) => p.replace(regx, '').split(','),
+    (p: string) => p.replace(regx, '').split(','),
   );
 
   if ($OBSERVEDMULTIPLETS) {
     const mp = $OBSERVEDMULTIPLETS.split('\n');
-    const mpStack = mp.map((m) => {
+    const mpStack = mp.map((m: string) => {
       const ms = m.replace(regx, '').split(',');
       const idx = ms[0];
-      let ys = [];
-      const peaks = allPeaks.map((p) => {
+      let ys: number[] = [];
+      const peaks = allPeaks.map((p: string[]) => {
         if (p[0] === idx) {
           ys = [...ys, parseFloat(p[2])];
           return { x: parseFloat(p[1]), y: parseFloat(p[2]) };
         }
         return null;
-      }).filter((r) => r != null);
-      let js = m.split(',');
-      js = js[js.length - 1].split(' ')
+      }).filter((r: AnyRecord | null): r is AnyRecord => r != null);
+      const rawJs = m.split(',');
+      const js = rawJs[rawJs.length - 1].split(' ')
         .map((j) => parseFloat(j.replace(regxNum, '')))
         .filter(Boolean);
 
@@ -987,15 +1059,20 @@ const buildMpyFeature = (jcamp) => {
   );
 };
 
-const isPeakTable = (s) => (
+const isPeakTable = (s: AnyRecord): boolean => (
   s.dataType && (
     s.dataType.includes('PEAKTABLE')
       || s.dataType.includes('PEAK ASSIGNMENTS')
   )
 );
 
-const extrFeaturesNi = (jcamp, layout, peakUp, spectra) => {
-  const nfs = {};
+const extrFeaturesNi = (
+  jcamp: AnyRecord,
+  layout: string,
+  peakUp: boolean,
+  spectra: AnyRecord[],
+): AnyRecord => {
+  const nfs: AnyRecord = {};
   const category = jcamp.info.$CSCATEGORY;
   if (category) {
     const idxEditPeak = category.indexOf('EDIT_PEAK');
@@ -1017,12 +1094,12 @@ const extrFeaturesNi = (jcamp, layout, peakUp, spectra) => {
   }
 
   // workaround for legacy design
-  const features = jcamp.spectra.map((s) => {
+  const features = jcamp.spectra.map((s: AnyRecord) => {
     const thresRef = calcThresRef(s, peakUp);
     return isPeakTable(s)
       ? buildPeakFeature(jcamp, layout, peakUp, s, thresRef)
       : null;
-  }).filter((r) => r != null);
+  }).filter((r: AnyRecord | null) => r != null);
 
   const integration = buildIntegFeature(jcamp, spectra);
   const multiplicity = buildMpyFeature(jcamp);
@@ -1033,7 +1110,12 @@ const extrFeaturesNi = (jcamp, layout, peakUp, spectra) => {
   };
 };
 
-const getBoundary = (s) => {
+const getBoundary = (s: AnyRecord): {
+  maxX: number;
+  minX: number;
+  maxY: number;
+  minY: number;
+} => {
   const { x, y } = s.data[0];
   // Math.max/min of an empty array is -Infinity/+Infinity: an empty (0-point)
   // peak-table block must not give its feature infinite bounds.
@@ -1051,16 +1133,25 @@ const getBoundary = (s) => {
   };
 };
 
-const extrFeaturesXrd = (jcamp, layout, peakUp) => {
+type XrdFeaturesList = AnyRecord[] & {
+  editPeak?: AnyRecord;
+  autoPeak?: AnyRecord;
+};
+
+const extrFeaturesXrd = (
+  jcamp: AnyRecord,
+  layout: string,
+  peakUp: boolean,
+): XrdFeaturesList => {
   const base = jcamp.spectra[0];
 
-  const features = jcamp.spectra.map((s) => {
+  const features: XrdFeaturesList = jcamp.spectra.map((s: AnyRecord) => {
     const upperThres = Format.isXRDLayout(layout) ? 100 : calcUpperThres(s);
     const lowerThres = Format.isXRDLayout(layout) ? 100 : calcLowerThres(s);
     const cpo = buildPeakFeature(jcamp, layout, peakUp, s, 100, upperThres, lowerThres);
     const bnd = getBoundary(s);
     return Object.assign({}, base, cpo, bnd);
-  }).filter((r) => r != null);
+  }).filter((r: AnyRecord | null): r is AnyRecord => r != null);
 
   const category = jcamp.info.$CSCATEGORY;
   if (category) {
@@ -1081,16 +1172,20 @@ const extrFeaturesXrd = (jcamp, layout, peakUp) => {
   return features;
 };
 
-const extrFeaturesCylicVolta = (jcamp, layout, peakUp) => {
+const extrFeaturesCylicVolta = (
+  jcamp: AnyRecord,
+  layout: string,
+  peakUp: boolean,
+): AnyRecord[] => {
   const base = jcamp.spectra[0];
 
-  const features = jcamp.spectra.map((s) => {
+  const features = jcamp.spectra.map((s: AnyRecord) => {
     const upperThres = Format.isXRDLayout(layout) ? 100 : calcUpperThres(s);
     const lowerThres = Format.isXRDLayout(layout) ? 100 : calcLowerThres(s);
     const cpo = buildPeakFeature(jcamp, layout, peakUp, s, 100, upperThres, lowerThres);
     const bnd = getBoundary(s);
     let detector = '';
-    let secData = null;
+    let secData: AnyRecord | null = null;
     if (Format.isSECLayout(layout)) {
       const { info } = jcamp;
       detector = info.$DETECTOR ? info.$DETECTOR : '';
@@ -1102,12 +1197,17 @@ const extrFeaturesCylicVolta = (jcamp, layout, peakUp) => {
       };
     }
     return Object.assign({}, base, cpo, bnd, { detector, secData });
-  }).filter((r) => r != null);
+  }).filter((r: AnyRecord | null) => r != null);
 
   return features;
 };
 
-const extrFeaturesMs = (jcamp, layout, peakUp, spectra) => {
+const extrFeaturesMs = (
+  jcamp: AnyRecord,
+  layout: string,
+  peakUp: boolean,
+  spectra: AnyRecord[],
+): AnyRecord[] => {
   const thresRef = (jcamp.info && jcamp.info.$CSTHRESHOLD * 100) || 5;
   const features = spectra.map((s) => {
     if (!s.data || !s.data[0] || !s.data[0].x || !s.data[0].y) {
@@ -1115,12 +1215,12 @@ const extrFeaturesMs = (jcamp, layout, peakUp, spectra) => {
     }
     const cpo = buildPeakFeature(jcamp, layout, peakUp, s, +thresRef.toFixed(4));
     const bnd = getBoundary(s);
-    return Object.assign({}, cpo, bnd);
-  }).filter((r) => r != null);
+    return Object.assign({}, cpo, bnd) as AnyRecord;
+  }).filter((r): r is AnyRecord => r != null);
   return features;
 };
 
-const extractTemperature = (jcamp) => {
+const extractTemperature = (jcamp: AnyRecord): string => {
   if ('$CSAUTOMETADATA' in jcamp.info) {
     const match = jcamp.info.$CSAUTOMETADATA.match(/TEMPERATURE=([\d.]+)/);
     if (match !== null) {
@@ -1131,11 +1231,14 @@ const extractTemperature = (jcamp) => {
   return 'xxx';
 };
 
-const normalizeXyData = (raw) => {
+const normalizeXyData = (raw: AnyRecord | unknown[] | null | undefined): {
+  x: number[];
+  y: number[];
+} | null => {
   if (!raw) return null;
   if (Array.isArray(raw)) {
     if (raw.length === 0) return null;
-    const first = raw[0];
+    const first = raw[0] as AnyRecord | unknown[];
     if (first && typeof first === 'object' && !Array.isArray(first)) {
       const x = Array.isArray(first.x) ? first.x : [];
       const y = Array.isArray(first.y) ? first.y : [];
@@ -1143,10 +1246,10 @@ const normalizeXyData = (raw) => {
     }
     if (Array.isArray(first)) {
       if (raw.length === 2 && Array.isArray(raw[0]) && Array.isArray(raw[1])) {
-        return { x: raw[0], y: raw[1] };
+        return { x: raw[0] as number[], y: raw[1] as number[] };
       }
-      const x = [];
-      const y = [];
+      const x: number[] = [];
+      const y: number[] = [];
       raw.forEach((pair) => {
         if (!Array.isArray(pair) || pair.length < 2) return;
         const xVal = Number(pair[0]);
@@ -1159,14 +1262,18 @@ const normalizeXyData = (raw) => {
       if (x.length || y.length) return { x, y };
     }
   } else if (typeof raw === 'object') {
-    const x = Array.isArray(raw.x) ? raw.x : [];
-    const y = Array.isArray(raw.y) ? raw.y : [];
+    const rawObj = raw as AnyRecord;
+    const x = Array.isArray(rawObj.x) ? rawObj.x : [];
+    const y = Array.isArray(rawObj.y) ? rawObj.y : [];
     if (x.length || y.length) return { x, y };
   }
   return null;
 };
 
-const ensureSpectrumData = (spectrum, source) => {
+const ensureSpectrumData = (
+  spectrum: AnyRecord | undefined | null,
+  source?: AnyRecord | null,
+): AnyRecord | undefined | null => {
   if (!spectrum) return spectrum;
   const result = { ...spectrum };
   let normalized = normalizeXyData(result.data);
@@ -1179,8 +1286,8 @@ const ensureSpectrumData = (spectrum, source) => {
   return result;
 };
 
-const ExtractJcamp = (source) => {
-  const jcamp = Jcampconverter.convert(
+const ExtractJcamp = (source: string | ArrayBuffer): AnyRecord => {
+  const jcamp: AnyRecord = Jcampconverter.convert(
     source,
     {
       xy: true,
@@ -1196,17 +1303,17 @@ const ExtractJcamp = (source) => {
 
   const hasNtuples = jcamp.ntuples && Array.isArray(jcamp.ntuples) && jcamp.ntuples.length > 0;
   const hasSpectra = jcamp.spectra && Array.isArray(jcamp.spectra) && jcamp.spectra.length > 0;
-  const hasNtupleData = hasNtuples && jcamp.ntuples.some((ntuple) => (
+  const hasNtupleData = hasNtuples && jcamp.ntuples.some((ntuple: AnyRecord) => (
     !!normalizeXyData(ntuple?.data) || !!normalizeXyData({ x: ntuple?.x, y: ntuple?.y })
   ));
-  const hasSpectraData = hasSpectra && jcamp.spectra.some((spectrum) => (
+  const hasSpectraData = hasSpectra && jcamp.spectra.some((spectrum: AnyRecord) => (
     !!normalizeXyData(spectrum?.data) || !!normalizeXyData({ x: spectrum?.x, y: spectrum?.y })
   ));
 
   if (hasNtuples && hasNtupleData) {
     if (hasSpectra && jcamp.spectra.length === 1 && jcamp.ntuples.length > 1) {
       const singleSpectrum = jcamp.spectra[0];
-      jcamp.spectra = jcamp.ntuples.map((ntuple) => {
+      jcamp.spectra = jcamp.ntuples.map((ntuple: AnyRecord) => {
         const spectrum = {
           ...singleSpectrum,
           ...ntuple,
@@ -1221,7 +1328,7 @@ const ExtractJcamp = (source) => {
         return spectrum;
       });
     } else if (!hasSpectra || !hasSpectraData || jcamp.spectra.length < jcamp.ntuples.length) {
-      jcamp.spectra = jcamp.ntuples.map((ntuple) => {
+      jcamp.spectra = jcamp.ntuples.map((ntuple: AnyRecord) => {
         const spectrum = {
           ...ntuple,
           dataType: jcamp.dataType || ntuple.dataType,
@@ -1247,7 +1354,7 @@ const ExtractJcamp = (source) => {
     ? extrSpectraMs(jcamp, layout)
     : extrSpectraNi(jcamp, layout);
 
-  let features = {};
+  let features: AnyRecord | AnyRecord[] = {};
   if (Format.isMsLayout(layout) || Format.isLCMsLayout(layout)) {
     features = extrFeaturesMs(jcamp, layout, peakUp, spectra);
   } else if (Format.isXRDLayout(layout)) {
@@ -1292,7 +1399,7 @@ const ExtractJcamp = (source) => {
   return { spectra, features, layout };
 };
 
-const Convert2Scan = (feature, scanSt) => {
+const Convert2Scan = (feature: AnyRecord, scanSt: AnyRecord) => {
   const { scanAutoTarget, scanEditTarget } = feature;
   const { target, isAuto } = scanSt;
   const hasEdit = !!scanEditTarget;
@@ -1300,12 +1407,16 @@ const Convert2Scan = (feature, scanSt) => {
   return target || defaultIdx;
 };
 
-const Convert2Thres = (feature, thresSt) => {
+const Convert2Thres = (feature: AnyRecord, thresSt: AnyRecord) => {
   const value = thresSt.value || feature.thresRef;
   return value;
 };
 
-const Convert2DValue = (doubleTheta, lambda = 0.15406, isRadian = true) => {
+const Convert2DValue = (
+  doubleTheta: number,
+  lambda = 0.15406,
+  isRadian = true,
+): number => {
   let theta = doubleTheta / 2;
   if (isRadian) {
     theta = (theta / 180) * Math.PI;
@@ -1315,19 +1426,29 @@ const Convert2DValue = (doubleTheta, lambda = 0.15406, isRadian = true) => {
   return dValue;
 };
 
-const GetCyclicVoltaRatio = (y_max_peak, y_min_peak, y_pecker) => {
+const GetCyclicVoltaRatio = (
+  y_max_peak: number,
+  y_min_peak: number,
+  y_pecker: number,
+): number => {
   const firstExpr = Math.abs(y_min_peak) / Math.abs(y_max_peak);
   const secondExpr = 0.485 * Math.abs(y_pecker) / Math.abs(y_max_peak);
   const ratio = firstExpr + secondExpr + 0.086;
   return ratio;
 };
 
-const GetCyclicVoltaPeakSeparate = (x_max_peak, x_min_peak) => {
+const GetCyclicVoltaPeakSeparate = (
+  x_max_peak: number,
+  x_min_peak: number,
+): number => {
   const delta = Math.abs(x_max_peak - x_min_peak);
   return delta;
 };
 
-const GetCyclicVoltaPreviousShift = (cyclicVolta, curveIdx) => {
+const GetCyclicVoltaPreviousShift = (
+  cyclicVolta: AnyRecord | undefined | null,
+  curveIdx: number,
+): number => {
   if (!cyclicVolta) {
     return 0.0;
   }

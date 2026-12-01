@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _ScopedCssBaseline = _interopRequireDefault(require("@mui/material/ScopedCssBaseline"));
 var _styles = require("@mui/material/styles");
@@ -73,9 +72,6 @@ function FullVersion({
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_input_form.default, {})]
   });
 }
-FullVersion.propTypes = {
-  classes: _propTypes.default.object.isRequired
-};
 const editortext = classes => /*#__PURE__*/(0, _jsxRuntime.jsx)("p", {
   className: (0, _classnames.default)(classes.slotText, 'txt-sv-etext'),
   children: "Add a spectrum file (*.dx, *.jdx, *.JCAMP, *.zip from Bruker, *.RAW from Thermo Fisher, *.mz(X)ML) and click Submit. One 1D spectrum at a time; 2D spectra are not supported."
@@ -91,9 +87,6 @@ function EditorVersion({
     }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_input_form.default, {})]
   });
 }
-EditorVersion.propTypes = {
-  classes: _propTypes.default.object.isRequired
-};
 function Frame({
   classes,
   editorOnly
@@ -112,8 +105,4 @@ function Frame({
     })
   });
 }
-Frame.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired
-};
 var _default = exports.default = (0, _with_styles.default)(styles)(Frame);

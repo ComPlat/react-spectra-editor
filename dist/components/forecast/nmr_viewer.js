@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -16,6 +15,8 @@ var _nmr_comps = require("./nmr_comps");
 var _forecast = require("../../helpers/forecast");
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _jsxRuntime = require("react/jsx-runtime");
+/* eslint-disable react/function-component-definition */
+
 const Styles = () => ({
   root: {
     overflowX: 'hidden',
@@ -59,7 +60,7 @@ const Styles = () => ({
 const sectionTable = (classes, pds) => {
   const renderMsg = (0, _comps.notToRenderAnalysis)(pds);
   if (renderMsg) return renderMsg;
-  const dict = pds.output && pds.output.result && pds.output.result[0];
+  const dict = pds?.output && pds.output.result && pds.output.result[0];
   if (!dict) return /*#__PURE__*/(0, _jsxRuntime.jsx)("div", {});
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.Paper, {
     className: classes.tableRoot,
@@ -73,10 +74,9 @@ const sectionTable = (classes, pds) => {
   });
 };
 const NmrViewer = ({
-  // eslint-disable-line
   classes,
   molecule,
-  inputCb,
+  inputCb = false,
   forecastSt,
   curveIdx
 }) => /*#__PURE__*/(0, _jsxRuntime.jsxs)("div", {
@@ -98,21 +98,9 @@ const NmrViewer = ({
     })]
   }), (0, _comps.sectionInput)(classes, molecule, inputCb), (0, _nmr_comps.SectionReference)(classes)]
 });
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   forecastSt: state.forecast,
   curveIdx: state.curve.curveIdx
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({}, dispatch);
-NmrViewer.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  molecule: _propTypes.default.string.isRequired,
-  inputCb: _propTypes.default.oneOfType([_propTypes.default.func, _propTypes.default.bool]),
-  forecastSt: _propTypes.default.object.isRequired,
-  curveIdx: _propTypes.default.number.isRequired
-};
-NmrViewer.defaultProps = {
-  inputCb: false
-};
 var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(Styles))(NmrViewer);

@@ -4,7 +4,7 @@ const MOL = {
   ADD_FAIL: 'MOL_ADD_FAIL',
   CONVERT_DONE: 'MOL_CONVERT_DONE',
   CONVERT_FAIL: 'MOL_CONVERT_FAIL',
-};
+} as const;
 
 const FILE = {
   ADD_INIT: 'FILE_ADD_INIT',
@@ -16,11 +16,11 @@ const FILE = {
   SAVE_DONE: 'FILE_SAVE_DONE',
   SAVE_FAIL: 'FILE_SAVE_FAIL',
   REFRESH_INIT: 'FILE_REFRESH_INIT',
-};
+} as const;
 
 const NOTICE = {
   MANUAL_CLEAR: 'NOTICE_MANUAL_CLEAR',
-};
+} as const;
 
 const PREDICT = {
   PREDICT_INIT: 'PREDICT_PREDICT_INIT',
@@ -30,20 +30,20 @@ const PREDICT = {
   PREDICT_TO_WRITE_DONE: 'PREDICT_PREDICT_TO_WRITE_DONE',
   ADD_PRED_JSON_INIT: 'PREDICT_ADD_PRED_JSON_INIT',
   ADD_PRED_JSON_FAIL: 'PREDICT_ADD_PRED_JSON_FAIL',
-};
+} as const;
 
 const FORM = {
   SUBMIT: 'FORM_SUBMIT',
-};
+} as const;
 
 const DESC = {
   UPDATE: 'DESC_UPDATE',
-};
+} as const;
 
 const JCAMP = {
   ADD_OTHERS_INIT: 'JCAMP_ADD_OTHERS_INIT',
   ADD_OTHERS_RDC: 'JCAMP_ADD_OTHERS_RDC',
-};
+} as const;
 
 export {
   MOL,

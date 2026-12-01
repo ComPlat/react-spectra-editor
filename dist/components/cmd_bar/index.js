@@ -7,8 +7,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
-var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _viewer = _interopRequireDefault(require("./01_viewer"));
@@ -31,7 +29,7 @@ var _list_graph = require("../../constants/list_graph");
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props */
+react/function-component-definition */
 
 const styles = () => Object.assign({}, {
   cardFlex: {
@@ -101,9 +99,9 @@ const CmdBar = ({
   jcampIdx,
   hideThreshold,
   hideMainEditTools,
-  showNormalize,
+  showNormalize = false,
   layoutSt,
-  prependLcMsToolbar
+  prependLcMsToolbar = null
 }) => {
   const isCvLayout = _format.default.isCyclicVoltaLayout(layoutSt);
   const hideIntegration = isCvLayout || _cfg.default.btnCmdIntg(layoutSt);
@@ -161,27 +159,7 @@ const CmdBar = ({
     })]
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout
 });
-CmdBar.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  forecast: _propTypes.default.object.isRequired,
-  hasEdit: _propTypes.default.bool.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  editorOnly: _propTypes.default.bool.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  jcampIdx: _propTypes.default.any,
-  hideThreshold: _propTypes.default.bool,
-  hideMainEditTools: _propTypes.default.bool,
-  showNormalize: _propTypes.default.bool,
-  prependLcMsToolbar: _propTypes.default.node
-};
-CmdBar.defaultProps = {
-  showNormalize: false,
-  prependLcMsToolbar: null
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _with_styles.default)(styles))(CmdBar);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps)((0, _with_styles.default)(styles)(CmdBar));

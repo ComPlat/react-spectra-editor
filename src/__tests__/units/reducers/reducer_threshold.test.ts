@@ -1,7 +1,7 @@
 import thresholdReducer from '../../../reducers/reducer_threshold';
 import { MANAGER } from '../../../constants/action_type';
 
-const thres = (value) => ({
+const thres = (value: number | boolean) => ({
   isEdit: true, value, upper: false, lower: false,
 });
 

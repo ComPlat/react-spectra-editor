@@ -35,18 +35,18 @@ vi.mock('../../../components/d3_rect/rect_focus', () => ({
 // fixes the container's height (the ELN pane): it keeps that height while empty.
 // Otherwise the height is the chart's own - the svg's plus a 4px inline baseline gap, as
 // measured in Chrome - and the container collapses to 0 while empty.
-const stubLayout = (rootClass, { width, bounded }) => {
-  const isChartRoot = (el) => el.classList && el.classList.contains(rootClass);
-  const svgHeight = (el) => {
-    const vb = el.querySelector('svg') && el.querySelector('svg').getAttribute('viewBox');
+const stubLayout = (rootClass: string, { width, bounded }: { width: number; bounded: number }) => {
+  const isChartRoot = (el: HTMLElement) => el.classList && el.classList.contains(rootClass);
+  const svgHeight = (el: HTMLElement) => {
+    const vb = el.querySelector('svg') && el.querySelector('svg')?.getAttribute('viewBox');
     if (!vb) return 0;
     const [, , w, h] = vb.split(' ').map(Number);
     return Math.round((width * h) / w) + 4;
   };
-  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw() {
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function cw(this: HTMLElement) {
     return isChartRoot(this) ? width : 0;
   });
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch() {
+  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function ch(this: HTMLElement) {
     if (!isChartRoot(this)) return 0;
     return bounded || svgHeight(this);
   });
@@ -56,13 +56,13 @@ const stubLayout = (rootClass, { width, bounded }) => {
 // pane by the host with `xMinYMin meet`, it was fitted to the pane's height and left the
 // rest of its width blank, next to the panel - where the multi-curve chart filled it.
 describe.each([
-  ['<ViewerLine />', ViewerLine, 'd3Line', nmr1hJcamp],
-  ['<ViewerRect />', ViewerRect, 'd3Rect', msJcamp],
-])('%s chart size', (_name, Viewer, rootClass, jcamp) => {
+  ['<ViewerLine />', ViewerLine as React.ComponentType<any>, 'd3Line', nmr1hJcamp],
+  ['<ViewerRect />', ViewerRect as React.ComponentType<any>, 'd3Rect', msJcamp],
+] as Array<[string, React.ComponentType<any>, string, string]>)('%s chart size', (_name, Viewer, rootClass, jcamp) => {
   const entity = ExtractJcamp(jcamp);
   const { threshold, scan } = store.getState();
   const { topic, feature } = extractParams(entity, threshold, scan);
-  const viewBox = (container) => container.querySelector(`.${rootClass} svg`).getAttribute('viewBox');
+  const viewBox = (container: HTMLElement) => container.querySelector(`.${rootClass} svg`)?.getAttribute('viewBox') ?? '';
 
   const renderViewer = (cLabel = '') => (
     <Provider store={store}>

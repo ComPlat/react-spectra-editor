@@ -5,10 +5,52 @@
  * This library implements the J analyser described by Cobas et al in the paper:
  * A two-stage approach to automatic determination of 1H NMR coupling constants
  */
+
+export interface JAnalyzerPeak {
+  x: number;
+  intensity: number;
+  width: number;
+}
+
+export interface JAnalyzerCoupling {
+  coupling: number;
+  multiplicity: string;
+}
+
+export interface JAnalyzerSignal {
+  nbPeaks?: number;
+  observe: number;
+  nucleus?: string;
+  peaks: JAnalyzerPeak[];
+  delta1?: number;
+  peaksComp?: JAnalyzerPeak[];
+  mask?: boolean[];
+  mask2?: boolean[];
+  maskPattern?: boolean[];
+  multiplicity?: string;
+  pattern?: string;
+  symRank?: number;
+  asymmetric?: boolean;
+  startX?: number;
+  stopX?: number;
+  nmrJs?: JAnalyzerCoupling[];
+}
+
+interface PeakRanges {
+  values: number[][];
+  currentIndex: number[];
+  active: number;
+}
+
+interface IdealPatternPeak {
+  x: number;
+  intensity: number;
+}
+
 const patterns = ['s', 'd', 't', 'q', 'quint', 'h', 'sept', 'o', 'n'];
-let symRatio = 1.5;
-let maxErrorIter1 = 2.5; // Hz
-let maxErrorIter2 = 1; // Hz
+const symRatio = 1.5;
+const maxErrorIter1 = 2.5; // Hz
+const maxErrorIter2 = 1; // Hz
 
 export default {
   /**
@@ -17,49 +59,52 @@ export default {
    * @param {object} signal
    * @private
    */
-  compilePattern: function(signal) {
+  compilePattern(signal: JAnalyzerSignal): void {
     signal.multiplicity = 'm';
     // 1.1 symmetrize
     // It will add a set of peaks(signal.peaksComp) to the signal that will be used during
     // the compilation process. The unit of those peaks will be in Hz
     signal.symRank = symmetrizeChoiseBest(signal, maxErrorIter1, 1);
     signal.asymmetric = true;
+    let i: number;
+    let j: number;
+    let n: number;
+    let P1: number;
+    let n2: number;
+    let maxFlagged: number;
     // Is the signal symmetric?
-    if (signal.symRank >= 0.95 && signal.peaksComp.length < 32) {
+    if (signal.symRank >= 0.95 && signal.peaksComp!.length < 32) {
       signal.asymmetric = false;
-      var i, j, n, P1, n2, maxFlagged;
       let k = 1;
-      let Jc = [];
+      let Jc: number[] = [];
 
       // Loop over the possible number of coupling contributing to the multiplet
       for (n = 0; n < 9; n++) {
         // 1.2 Normalize. It makes a deep copy of the peaks before to modify them.
-        let peaks = normalize(signal, n);
+        const peaks = normalize(signal, n);
         // signal.peaksCompX = peaks;
         let validPattern = false; // It will change to true, when we find the good patter
         // Lets check if the signal could be a singulet.
         if (peaks.length === 1 && n === 0) {
           validPattern = true;
-        } else {
-          if (peaks.length <= 1) {
-            continue;
-          }
+        } else if (peaks.length <= 1) {
+          continue;
         }
         // 1.3 Establish a range for the Heights Hi [peaks.intensity*0.85,peaks.intensity*1.15];
-        let ranges = getRanges(peaks);
+        const ranges = getRanges(peaks);
         n2 = Math.pow(2, n);
 
         // 1.4 Find a combination of integer heights Hi, one from each Si, that sums to 2^n.
-        let heights = null;
+        let heights: number[] | null = null;
         let counter = 1;
         while (
-          !validPattern &&
-          (heights = getNextCombination(ranges, n2)) !== null &&
-          counter < 400
+          !validPattern
+          && (heights = getNextCombination(ranges, n2)) !== null
+          && counter < 400
         ) {
           // 2.1 Number the components of the multiplet consecutively from 1 to 2n,
           // starting at peak 1
-          let numbering = new Array(heights.length);
+          const numbering: number[][] = new Array(heights.length);
           k = 1;
           for (i = 0; i < heights.length; i++) {
             numbering[i] = new Array(heights[i]);
@@ -110,7 +155,7 @@ export default {
             }
           }
           // Calculate the ideal patter by using the extracted j-couplings
-          let pattern = idealPattern(Jc);
+          const pattern = idealPattern(Jc);
           // Compare the ideal pattern with the proposed intensities.
           // All the intensities have to match to accept the multiplet
           validPattern = true;
@@ -127,8 +172,8 @@ export default {
       }
     }
     // Before to return, change the units of peaksComp from Hz to PPM again
-    for (i = 0; i < signal.peaksComp.length; i++) {
-      signal.peaksComp[i].x /= signal.observe;
+    for (i = 0; i < signal.peaksComp!.length; i++) {
+      signal.peaksComp![i].x /= signal.observe;
     }
   },
 };
@@ -139,10 +184,10 @@ export default {
  * @param {*} signal
  * @param {*} Jc
  */
-function updateSignal(signal, Jc) {
+function updateSignal(signal: JAnalyzerSignal, Jc: number[]): void {
   // Update the limits of the signal
-  let peaks = signal.peaksComp; // Always in Hz
-  let nbPeaks = peaks.length;
+  const peaks = signal.peaksComp!; // Always in Hz
+  const nbPeaks = peaks.length;
   signal.startX = peaks[0].x / signal.observe - peaks[0].width;
   signal.stopX =
     peaks[nbPeaks - 1].x / signal.observe + peaks[nbPeaks - 1].width;
@@ -168,17 +213,15 @@ function updateSignal(signal, Jc) {
  * @return {string}
  * @private
  */
-function abstractPattern(signal, Jc) {
-  let tol = 0.05;
-  let i;
+function abstractPattern(signal: JAnalyzerSignal, Jc: number[]): string {
+  const tol = 0.05;
+  let i: number;
   let pattern = '';
   let cont = 1;
-  let newNmrJs = [];
+  const newNmrJs: JAnalyzerCoupling[] = [];
 
   if (Jc && Jc.length > 0) {
-    Jc.sort(function(a, b) {
-      return Math.abs(b) - Math.abs(a);
-    });
+    Jc.sort((a, b) => Math.abs(b) - Math.abs(a));
 
     for (i = 0; i < Jc.length - 1; i++) {
       if (Math.abs(Jc[i] - Jc[i + 1]) < tol) {
@@ -211,10 +254,11 @@ function abstractPattern(signal, Jc) {
  * @return {*[]}
  * @private
  */
-function idealPattern(Jc) {
-  let hsum = Math.pow(2, Jc.length);
-  let i, j;
-  let pattern = [{ x: 0, intensity: hsum }];
+function idealPattern(Jc: number[]): IdealPatternPeak[] {
+  const hsum = Math.pow(2, Jc.length);
+  let i: number;
+  let j: number;
+  const pattern: IdealPatternPeak[] = [{ x: 0, intensity: hsum }];
   // To split the initial height
   for (i = 0; i < Jc.length; i++) {
     for (j = pattern.length - 1; j >= 0; j--) {
@@ -227,9 +271,7 @@ function idealPattern(Jc) {
     }
   }
   // To sum the heights in the same positions
-  pattern.sort(function compare(a, b) {
-    return a.x - b.x;
-  });
+  pattern.sort((a, b) => a.x - b.x);
   for (j = pattern.length - 2; j >= 0; j--) {
     if (Math.abs(pattern[j].x - pattern[j + 1].x) < 0.1) {
       pattern[j].intensity += pattern[j + 1].intensity;
@@ -246,11 +288,12 @@ function idealPattern(Jc) {
  * @return {*}
  * @private
  */
-function getNextCombination(ranges, value) {
-  let half = Math.ceil(ranges.values.length * 0.5);
-  let lng = ranges.values.length;
+function getNextCombination(ranges: PeakRanges, value: number): number[] | null {
+  const half = Math.ceil(ranges.values.length * 0.5);
+  const lng = ranges.values.length;
   let sum = 0;
-  let i, ok;
+  let i: number;
+  let ok: boolean;
   while (sum !== value) {
     // Update the indexes to point at the next possible combination
     ok = false;
@@ -264,12 +307,11 @@ function getNextCombination(ranges, value) {
         // In this case, there is no more possible combinations
         if (ranges.active + 1 === half) {
           return null;
-        } else {
-          // If this happens we need to try the next active peak
-          ranges.currentIndex[ranges.active] = 0;
-          ok = false;
-          ranges.active++;
         }
+        // If this happens we need to try the next active peak
+        ranges.currentIndex[ranges.active] = 0;
+        ok = false;
+        ranges.active++;
       } else {
         ranges.active = 0;
       }
@@ -285,7 +327,7 @@ function getNextCombination(ranges, value) {
   }
   // If the sum is equal to the expected value, fill the array to return
   if (sum === value) {
-    let heights = new Array(lng);
+    const heights: number[] = new Array(lng);
     for (i = 0; i < half; i++) {
       heights[i] = ranges.values[i][ranges.currentIndex[i]];
       heights[lng - i - 1] = ranges.values[i][ranges.currentIndex[i]];
@@ -302,10 +344,11 @@ function getNextCombination(ranges, value) {
  * @return {{values: Array, currentIndex: Array, active: number}}
  * @private
  */
-function getRanges(peaks) {
-  let ranges = new Array(peaks.length);
-  let currentIndex = new Array(peaks.length);
-  let min, max;
+function getRanges(peaks: JAnalyzerPeak[]): PeakRanges {
+  const ranges: number[][] = new Array(peaks.length);
+  const currentIndex: number[] = new Array(peaks.length);
+  let min: number;
+  let max: number;
   ranges[0] = [1];
   ranges[peaks.length - 1] = [1];
   currentIndex[0] = -1;
@@ -319,8 +362,9 @@ function getRanges(peaks) {
     }
     currentIndex[i] = 0;
   }
-  return { values: ranges, currentIndex: currentIndex, active: 0 };
+  return { values: ranges, currentIndex, active: 0 };
 }
+
 /**
  * Performs a symmetrization of the signal by using different aproximations to the center.
  * It will return the result of the symmetrization that removes less peaks from the signal
@@ -330,22 +374,21 @@ function getRanges(peaks) {
  * @return {*}
  * @private
  */
-function symmetrizeChoiseBest(signal, maxError, iteration) {
-  let symRank1 = symmetrize(signal, maxError, iteration);
-  let tmpPeaks = signal.peaksComp;
-  let tmpMask = signal.mask;
-  let cs = signal.delta1;
+function symmetrizeChoiseBest(signal: JAnalyzerSignal, maxError: number, iteration: number): number {
+  const symRank1 = symmetrize(signal, maxError, iteration);
+  const tmpPeaks = signal.peaksComp!;
+  const tmpMask = signal.mask;
+  const cs = signal.delta1;
   signal.delta1 =
     (signal.peaks[0].x + signal.peaks[signal.peaks.length - 1].x) / 2;
-  let symRank2 = symmetrize(signal, maxError, iteration);
-  if (signal.peaksComp.length > tmpPeaks.length) {
+  const symRank2 = symmetrize(signal, maxError, iteration);
+  if (signal.peaksComp!.length > tmpPeaks.length) {
     return symRank2;
-  } else {
-    signal.delta1 = cs;
-    signal.peaksComp = tmpPeaks;
-    signal.mask = tmpMask;
-    return symRank1;
   }
+  signal.delta1 = cs;
+  signal.peaksComp = tmpPeaks;
+  signal.mask = tmpMask;
+  return symRank1;
 }
 
 /**
@@ -357,10 +400,15 @@ function symmetrizeChoiseBest(signal, maxError, iteration) {
  * @return {number}
  * @private
  */
-function symmetrize(signal, maxError, iteration) {
+function symmetrize(signal: JAnalyzerSignal, maxError: number, iteration: number): number {
   // Before to symmetrize we need to keep only the peaks that possibly conforms the multiplete
-  let max, min, avg, ratio, avgWidth, i;
-  let peaks = new Array(signal.peaks.length);
+  let max: number;
+  let min: number;
+  let avg: number;
+  let ratio: number;
+  let avgWidth: number;
+  let i: number;
+  const peaks: JAnalyzerPeak[] = new Array(signal.peaks.length);
   // Make a deep copy of the peaks and convert PPM ot HZ
   for (i = 0; i < peaks.length; i++) {
     peaks[i] = {
@@ -383,12 +431,12 @@ function symmetrize(signal, maxError, iteration) {
     }
   }
   signal.peaksComp = peaks;
-  let nbPeaks = peaks.length;
-  let mask = new Array(nbPeaks);
+  const nbPeaks = peaks.length;
+  const mask: boolean[] = new Array(nbPeaks);
   signal.mask = mask;
   let left = 0;
   let right = peaks.length - 1;
-  let cs = signal.delta1 * signal.observe;
+  let cs = (signal.delta1 as number) * signal.observe;
   let middle = [(peaks[0].x + peaks[nbPeaks - 1].x) / 2, 1];
   maxError = error(Math.abs(cs - middle[0]));
   let heightSum = 0;
@@ -419,8 +467,8 @@ function symmetrize(signal, maxError, iteration) {
           left--;
         }
       } else {
-        let diffL = Math.abs(peaks[left].x - cs);
-        let diffR = Math.abs(peaks[right].x - cs);
+        const diffL = Math.abs(peaks[left].x - cs);
+        const diffR = Math.abs(peaks[right].x - cs);
 
         if (Math.abs(diffL - diffR) < maxError) {
           avg = Math.min(peaks[left].intensity, peaks[right].intensity);
@@ -431,14 +479,12 @@ function symmetrize(signal, maxError, iteration) {
             middle[0] + (peaks[right].x + peaks[left].x) / 2,
             middle[1] + 1,
           ];
+        } else if (Math.max(diffL, diffR) === diffR) {
+          mask[right] = false;
+          left--;
         } else {
-          if (Math.max(diffL, diffR) === diffR) {
-            mask[right] = false;
-            left--;
-          } else {
-            mask[left] = false;
-            right++;
-          }
+          mask[left] = false;
+          right++;
         }
       }
     }
@@ -485,10 +531,8 @@ function symmetrize(signal, maxError, iteration) {
       weight += peaks[i].intensity;
     }
     symFactor /= weight;
-  } else {
-    if (peaks.length === 1) {
-      symFactor = 1;
-    }
+  } else if (peaks.length === 1) {
+    symFactor = 1;
   }
   let newSumHeights = 0;
   for (i = 0; i < peaks.length; i++) {
@@ -498,26 +542,26 @@ function symmetrize(signal, maxError, iteration) {
   // Sometimes we need a second opinion after the first symmetrization.
   if (symFactor > 0.8 && symFactor < 0.97 && iteration < 2) {
     return symmetrize(signal, maxErrorIter2, 2);
-  } else {
-    // Center the given pattern at cs and symmetrize x
-    if (peaks.length > 1) {
-      let dxi;
-      for (i = Math.ceil(peaks.length / 2) - 1; i >= 0; i--) {
-        dxi = (peaks[i].x - peaks[peaks.length - 1 - i].x) / 2.0;
-        peaks[i].x = cs + dxi;
-        peaks[peaks.length - 1 - i].x = cs - dxi;
-      }
+  }
+  // Center the given pattern at cs and symmetrize x
+  if (peaks.length > 1) {
+    let dxi: number;
+    for (i = Math.ceil(peaks.length / 2) - 1; i >= 0; i--) {
+      dxi = (peaks[i].x - peaks[peaks.length - 1 - i].x) / 2.0;
+      peaks[i].x = cs + dxi;
+      peaks[peaks.length - 1 - i].x = cs - dxi;
     }
   }
   return symFactor;
 }
+
 /**
  * Error validator
  * @param {number} value
  * @return {number}
  * @private
  */
-function error(value) {
+function error(value: number): number {
   let maxError = value * 2.5;
   if (maxError < 0.75) {
     maxError = 0.75;
@@ -527,6 +571,7 @@ function error(value) {
   }
   return maxError;
 }
+
 /**
  * @private
  * 2 stages normalizarion of the peaks heights to Math.pow(2,n).
@@ -535,26 +580,27 @@ function error(value) {
  * @param {number} n
  * @return {*}
  */
-function normalize(signal, n) {
+function normalize(signal: JAnalyzerSignal, n: number): JAnalyzerPeak[] {
   // Perhaps this is slow
-  let peaks = JSON.parse(JSON.stringify(signal.peaksComp));
+  const peaks: JAnalyzerPeak[] = JSON.parse(JSON.stringify(signal.peaksComp));
   let norm = 0;
   let norm2 = 0;
-  for (var i = 0; i < peaks.length; i++) {
+  let i: number;
+  for (i = 0; i < peaks.length; i++) {
     norm += peaks[i].intensity;
   }
   norm = Math.pow(2, n) / norm;
   signal.mask2 = JSON.parse(JSON.stringify(signal.mask));
 
-  let index = signal.mask2.length - 1;
+  let index = signal.mask2!.length - 1;
   for (i = peaks.length - 1; i >= 0; i--) {
     peaks[i].intensity *= norm;
-    while (index >= 0 && signal.mask2[index] === false) {
+    while (index >= 0 && signal.mask2![index] === false) {
       index--;
     }
     if (peaks[i].intensity < 0.75) {
       peaks.splice(i, 1);
-      signal.mask2[index] = false;
+      signal.mask2![index] = false;
     } else {
       norm2 += peaks[i].intensity;
     }
@@ -574,10 +620,11 @@ function normalize(signal, n) {
  * @param {Array} mask
  * @return {number}
  */
-function chemicalShift(peaks, mask) {
+function chemicalShift(peaks: JAnalyzerPeak[], mask?: boolean[]): number {
   let sum = 0;
   let cs = 0;
-  let i, area;
+  let i: number;
+  let area: number;
   if (mask) {
     for (i = 0; i < peaks.length; i++) {
       if (mask[i] === true) {
@@ -602,6 +649,6 @@ function chemicalShift(peaks, mask) {
  * @return {number}
  * @private
  */
-function getArea(peak) {
+function getArea(peak: JAnalyzerPeak): number {
   return Math.abs(peak.intensity * peak.width * 1.57); // 1.772453851);
 }

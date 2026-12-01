@@ -4,8 +4,29 @@ import {
   LIST_UI_VIEWER_TYPE,
   LIST_UI_SWEEP_TYPE,
 } from '../constants/list_ui';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface SweepExtent {
+  xExtent: any;
+  yExtent: any;
+}
+
+export interface UiZoomState {
+  graphIndex: number;
+  sweepExtent: SweepExtent[];
+  sweepTypes: string[];
+}
+
+export interface UiState {
+  viewer: string;
+  sweepType: any;
+  sweepExtent: any;
+  jcampIdx: number;
+  subViewerAt: { x: number | null; y: number | null; [key: string]: any };
+  zoom: UiZoomState;
+}
+
+const initialState: UiState = {
   viewer: LIST_UI_VIEWER_TYPE.SPECTRUM,
   sweepType: LIST_UI_SWEEP_TYPE.ZOOMIN,
   sweepExtent: { xExtent: false, yExtent: false },
@@ -26,7 +47,7 @@ const initialState = {
   },
 };
 
-const updateSweepType = (state, action) => {
+const updateSweepType = (state: UiState, action: AppAction): UiState => {
   const { payload } = action;
   const { graphIndex, sweepType } = payload;
   if (!sweepType) {
@@ -67,7 +88,7 @@ const updateSweepType = (state, action) => {
   });
 };
 
-const updateZoom = (state, action) => {
+const updateZoom = (state: UiState, action: AppAction): UiState => {
   const { payload } = action;
   const {
     graphIndex, zoomValue, lcmsSyncX, keepGraphIndex,
@@ -84,11 +105,11 @@ const updateZoom = (state, action) => {
   sweepExtent[graphIndex] = newSweepExtent;
   if (lcmsSyncX != null && zoomValue && zoomValue.xExtent) {
     const otherIdx = lcmsSyncX;
-    const otherGraph = sweepExtent[otherIdx] || {};
+    const otherGraph: AnyRecord = sweepExtent[otherIdx] || {};
     sweepExtent[otherIdx] = Object.assign({}, otherGraph, {
       xExtent: zoomValue.xExtent,
       yExtent: false,
-    });
+    }) as SweepExtent;
   }
   // A user zoom moves the "which pane is being zoomed" pointer that
   // saga_lcms_ui reads back on the next brush; a background seed writes slot 0
@@ -102,7 +123,7 @@ const updateZoom = (state, action) => {
   });
 };
 
-const resetZoom = (state, action) => {
+const resetZoom = (state: UiState, action: AppAction): UiState => {
   const { payload } = action;
   const { graphIndex } = payload || {};
   if (graphIndex === undefined) {
@@ -114,8 +135,11 @@ const resetZoom = (state, action) => {
   const sweepExtent = Array.isArray(zoom.sweepExtent) ? [...zoom.sweepExtent] : [];
   const indicesToReset = (graphIndex === 0 || graphIndex === 1) ? [0, 1] : [graphIndex];
   indicesToReset.forEach((idx) => {
-    const selectedGraph = sweepExtent[idx] || {};
-    sweepExtent[idx] = Object.assign({}, selectedGraph, { xExtent: false, yExtent: false });
+    const selectedGraph: AnyRecord = sweepExtent[idx] || {};
+    sweepExtent[idx] = Object.assign({}, selectedGraph, {
+      xExtent: false,
+      yExtent: false,
+    }) as SweepExtent;
   });
   return Object.assign({}, state, {
     zoom: {
@@ -131,7 +155,7 @@ const resetZoom = (state, action) => {
   });
 };
 
-const uiReducer = (state = initialState, action) => {
+const uiReducer = (state: UiState = initialState, action: AppAction): UiState => {
   switch (action.type) {
     case UI.VIEWER.SET_TYPE:
       return Object.assign({}, state, {

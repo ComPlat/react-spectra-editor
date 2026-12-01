@@ -1,7 +1,17 @@
 /* eslint-disable default-param-last */
 import { FILE, MOL } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-const initialState = {
+export interface FileState {
+  src: File | false;
+  dst: File | false;
+  jcamp: AnyRecord | string | false;
+  img: string | false;
+  jcampList: Array<AnyRecord | string> | false;
+  dstList: File[] | false;
+}
+
+const initialState: FileState = {
   src: false,
   dst: false,
   jcamp: false,
@@ -10,13 +20,12 @@ const initialState = {
   dstList: false,
 };
 
-const updateConversion = (state, action) => {
+const updateConversion = (state: FileState, action: AppAction): FileState => {
   const { payload } = action;
   const {
     file, dst, jcamp, img, jcampList, dstList,
   } = payload;
   return {
-
     ...state,
     src: file,
     dst,
@@ -27,11 +36,10 @@ const updateConversion = (state, action) => {
   };
 };
 
-const insertFile = (state, action) => {
+const insertFile = (state: FileState, action: AppAction): FileState => {
   const { payload } = action;
   const { file } = payload;
   return {
-
     ...state,
     src: file,
     dst: false,
@@ -42,7 +50,7 @@ const insertFile = (state, action) => {
   };
 };
 
-const fileReducer = (state = initialState, action) => {
+const fileReducer = (state: FileState = initialState, action: AppAction): FileState => {
   switch (action.type) {
     case FILE.ADD_DONE:
       return insertFile(state, action);

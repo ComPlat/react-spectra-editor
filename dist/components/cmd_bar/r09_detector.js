@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
@@ -38,11 +37,11 @@ const detectorSelect = (classes, detectorSt, curveSt, layoutSt, updateDetectorAc
   const {
     curves
   } = detectorSt;
-  const getSelectedDetectorForCurve = (_detectorSt, targetCurveIdx) => {
+  const getSelectedDetectorForCurve = targetCurveIdx => {
     const targetCurve = curves.find(curve => curve.curveIdx === targetCurveIdx);
     return targetCurve ? targetCurve.selectedDetector : '';
   };
-  const selectedDetector = getSelectedDetectorForCurve(detectorSt, curveIdx);
+  const selectedDetector = getSelectedDetectorForCurve(curveIdx);
   const onChange = e => updateDetectorAct({
     curveIdx,
     selectedDetector: e.target.value
@@ -87,9 +86,7 @@ const Detector = ({
     children: detectorSelect(classes, detectorSt, curveSt, layoutSt, updateDetectorAct)
   });
 };
-const mapStateToProps = (state, _props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   detectorSt: state.detector,
   curveSt: state.curve,
   layoutSt: state.layout
@@ -97,11 +94,4 @@ const mapStateToProps = (state, _props) => (
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   updateDetectorAct: _detector.updateDetector
 }, dispatch);
-Detector.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  updateDetectorAct: _propTypes.default.func.isRequired,
-  detectorSt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Detector));

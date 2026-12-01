@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -171,7 +170,7 @@ const compareList = (classes, jcampSt, rmOthersOneAct, toggleShowAct) => {
     title: o.spectra[0].title,
     color: _format.default.compareColors(idx),
     rmCb: () => rmOthersOneAct(idx),
-    isShow: o.show,
+    isShow: Boolean(o.show),
     toggleShowCb: () => toggleShowAct(idx)
   }));
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_material.Table, {
@@ -273,21 +272,11 @@ const ComparePanel = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   jcampSt: state.jcamp
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   rmOthersOneAct: _jcamp.rmOthersOne,
   toggleShowAct: _jcamp.toggleShow
 }, dispatch);
-ComparePanel.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  expand: _propTypes.default.bool.isRequired,
-  onExapnd: _propTypes.default.func.isRequired,
-  jcampSt: _propTypes.default.object.isRequired,
-  rmOthersOneAct: _propTypes.default.func.isRequired,
-  toggleShowAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(ComparePanel));

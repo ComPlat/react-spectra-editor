@@ -1,13 +1,14 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { compose, bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
 
 import {
   Snackbar, SnackbarContent, IconButton,
 } from '@mui/material';
+import type { Theme } from '@mui/material/styles';
 import CloseIcon from '@mui/icons-material/Close';
 import {
   green, amber,
@@ -20,8 +21,15 @@ import InfoIcon from '@mui/icons-material/Info';
 
 import withStyles from '../../helpers/with_styles';
 import { manualClear } from '../actions/action_notice';
+import type { StandaloneRootState } from '../reducers/index';
+import type { NoticeState, NoticeVariant } from '../reducers/reducer_notice';
+import type { WithStylesProps } from '../../types/index';
 
-const stylesBar = (theme) => ({
+interface LegacySpacing {
+  unit?: number;
+}
+
+const stylesBar = (theme: Theme) => ({
   success: {
     backgroundColor: green[600],
   },
@@ -39,7 +47,7 @@ const stylesBar = (theme) => ({
   },
   iconVariant: {
     opacity: 0.9,
-    marginRight: theme.spacing.unit,
+    marginRight: (theme.spacing as unknown as LegacySpacing).unit,
   },
   message: {
     display: 'flex',
@@ -54,7 +62,16 @@ const variantIcon = {
   info: InfoIcon,
 };
 
-function BarContent(props) {
+interface BarContentProps extends WithStylesProps {
+  classes: Record<string, string>;
+  className: string;
+  message: React.ReactNode;
+  onClose: (event?: React.SyntheticEvent | Event, reason?: string) => void;
+  open: boolean;
+  variant: NoticeVariant;
+}
+
+function BarContent(props: BarContentProps) {
   const {
     classes, className, message, onClose, variant, open, ...other
   } = props;
@@ -100,15 +117,6 @@ function BarContent(props) {
   );
 }
 
-BarContent.propTypes = {
-  classes: PropTypes.object.isRequired,
-  className: PropTypes.string.isRequired,
-  message: PropTypes.node.isRequired,
-  onClose: PropTypes.func.isRequired,
-  open: PropTypes.bool.isRequired,
-  variant: PropTypes.oneOf(['success', 'warning', 'error', 'info']).isRequired,
-};
-
 const BarContentWrapper = withStyles(stylesBar)(BarContent);
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -116,13 +124,19 @@ const BarContentWrapper = withStyles(stylesBar)(BarContent);
 // Notice
 //
 // - - - - - - - - - - - - - - - - - - - - - - - - - - -
-const stylesNotice = (theme) => ({
+const stylesNotice = (theme: Theme) => ({
   margin: {
-    margin: theme.spacing.unit,
+    margin: (theme.spacing as unknown as LegacySpacing).unit,
   },
 });
 
-function BarContentMain(variant, className, message, open, onClose) {
+function BarContentMain(
+  variant: NoticeVariant,
+  className: string,
+  message: React.ReactNode,
+  open: boolean,
+  onClose: (event?: React.SyntheticEvent | Event, reason?: string) => void,
+) {
   return (
     <BarContentWrapper
       variant={variant}
@@ -134,9 +148,15 @@ function BarContentMain(variant, className, message, open, onClose) {
   );
 }
 
+interface NoticeProps extends WithStylesProps {
+  classes: Record<string, string>;
+  noticeSt: NoticeState;
+  manualClearAct: typeof manualClear;
+}
+
 function Notice({
   classes, noticeSt, manualClearAct,
-}) {
+}: NoticeProps) {
   const { status, message } = noticeSt;
 
   return (
@@ -156,25 +176,19 @@ function Notice({
   );
 }
 
-const mapStateToProps = (state) => (
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     noticeSt: state.notice,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     manualClearAct: manualClear,
   }, dispatch)
 );
 
-Notice.propTypes = {
-  classes: PropTypes.object.isRequired,
-  noticeSt: PropTypes.object.isRequired,
-  manualClearAct: PropTypes.func.isRequired,
-};
-
-export default compose(
+export default compose<React.ComponentType<WithStylesProps>>(
   withStyles(stylesNotice),
   connect(mapStateToProps, mapDispatchToProps),
 )(Notice);

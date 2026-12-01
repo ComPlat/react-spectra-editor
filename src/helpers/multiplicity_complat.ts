@@ -1,12 +1,13 @@
 import { getInterval, groupInterval } from './multiplicity';
+import type { PeakX } from './multiplicity';
 
-const calcMpyComplat = (origPeaks) => {
+const calcMpyComplat = (origPeaks: PeakX[]): { type: string; js: number[] } => {
   const peaks = origPeaks.sort((a, b) => a.x - b.x);
   const count = peaks.length;
   const itvs = getInterval(peaks);
   const gitvs = groupInterval(itvs);
   let type = 'm';
-  let js = [];
+  let js: number[] = [];
   switch (count) {
     case 1:
       type = 's';

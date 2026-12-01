@@ -2,22 +2,35 @@
 import {
   PREDICT, FORM, FILE, MOL,
 } from '../constants/action_type';
+import type { AnyRecord, AppAction } from '../../types/index';
 
-const initialState = {
+export interface PredictState {
+  outline: {
+    code?: number;
+    text?: string;
+    [key: string]: any;
+  };
+  output: {
+    result: AnyRecord[];
+    [key: string]: any;
+  };
+  [key: string]: any;
+}
+
+const initialState: PredictState = {
   outline: {},
   output: { result: [] },
 };
 
-const updatePredict = (state, action) => {
+const updatePredict = (state: PredictState, action: AppAction): PredictState => {
   const { payload } = action;
   return {
-
     ...state,
     ...payload,
   };
 };
 
-const predictReducer = (state = initialState, action) => {
+const predictReducer = (state: PredictState = initialState, action: AppAction): PredictState => {
   switch (action.type) {
     case PREDICT.PREDICT_INIT:
     case PREDICT.PREDICT_TO_WRITE_INIT:

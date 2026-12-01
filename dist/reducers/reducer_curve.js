@@ -20,7 +20,7 @@ const initialState = {
   isNormalized: false
 };
 const resolveCurveIdx = (entitiesLength, state, explicitIdx) => {
-  if (Number.isFinite(explicitIdx)) {
+  if (typeof explicitIdx === 'number' && Number.isFinite(explicitIdx)) {
     const maxIdx = Math.max(0, entitiesLength - 1);
     return Math.min(Math.max(0, explicitIdx), maxIdx);
   }

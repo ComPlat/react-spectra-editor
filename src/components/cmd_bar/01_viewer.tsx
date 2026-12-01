@@ -1,9 +1,9 @@
 /* eslint-disable prefer-object-spread, react/function-component-definition */
 import React from 'react';
 import { connect } from 'react-redux';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import classNames from 'classnames';
-import PropTypes from 'prop-types';
 
 import SpellcheckOutlinedIcon from '@mui/icons-material/SpellcheckOutlined';
 import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
@@ -14,19 +14,34 @@ import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle, focusStyle } from './common';
 import { LIST_UI_VIEWER_TYPE } from '../../constants/list_ui';
+import type { RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
   )
 );
 
+interface ViewerOwnProps {
+  // eslint-disable-next-line react/no-unused-prop-types
+  editorOnly?: boolean;
+}
+
+interface ViewerProps extends ViewerOwnProps {
+  classes: Record<string, string>;
+  isfocusSpectrumSt: boolean;
+  isfocusAnalysisSt: boolean;
+  hideCmdAnaViewerSt: boolean;
+  disableCmdAnaViewerSt: boolean;
+  setUiViewerTypeAct: typeof setUiViewerType;
+}
+
 const Viewer = ({
   classes, isfocusSpectrumSt, isfocusAnalysisSt,
   hideCmdAnaViewerSt, disableCmdAnaViewerSt,
   setUiViewerTypeAct,
-}) => {
+}: ViewerProps) => {
   const onViewSpectrum = () => setUiViewerTypeAct(LIST_UI_VIEWER_TYPE.SPECTRUM);
   const onViewAnalysis = () => setUiViewerTypeAct(LIST_UI_VIEWER_TYPE.ANALYSIS);
 
@@ -70,31 +85,21 @@ const Viewer = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    isfocusSpectrumSt: state.ui.viewer === LIST_UI_VIEWER_TYPE.SPECTRUM,
-    isfocusAnalysisSt: state.ui.viewer === LIST_UI_VIEWER_TYPE.ANALYSIS,
-    hideCmdAnaViewerSt: Cfg.hideCmdAnaViewer(state.layout) || props.editorOnly,
-    disableCmdAnaViewerSt: Cfg.btnCmdAnaViewer(state.layout),
-  }
-);
+const mapStateToProps = (state: RootState, props: ViewerOwnProps) => ({
+  isfocusSpectrumSt: state.ui.viewer === LIST_UI_VIEWER_TYPE.SPECTRUM,
+  isfocusAnalysisSt: state.ui.viewer === LIST_UI_VIEWER_TYPE.ANALYSIS,
+  hideCmdAnaViewerSt: (Cfg.hideCmdAnaViewer as (layoutSt?: string) => boolean)(state.layout)
+    || Boolean(props.editorOnly),
+  disableCmdAnaViewerSt: Cfg.btnCmdAnaViewer(state.layout),
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiViewerTypeAct: setUiViewerType,
   }, dispatch)
 );
 
-Viewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  isfocusSpectrumSt: PropTypes.bool.isRequired,
-  isfocusAnalysisSt: PropTypes.bool.isRequired,
-  hideCmdAnaViewerSt: PropTypes.bool.isRequired,
-  disableCmdAnaViewerSt: PropTypes.bool.isRequired,
-  setUiViewerTypeAct: PropTypes.func.isRequired,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(Viewer);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(Viewer));

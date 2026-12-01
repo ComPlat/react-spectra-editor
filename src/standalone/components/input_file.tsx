@@ -1,8 +1,8 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import Dropzone from 'react-dropzone';
 import classNames from 'classnames';
 
@@ -10,6 +10,8 @@ import Tooltip from '@mui/material/Tooltip';
 
 import withStyles from '../../helpers/with_styles';
 import { addFileInit } from '../actions/action_file';
+import type { StandaloneRootState } from '../reducers/index';
+import type { WithStylesProps } from '../../types/index';
 
 import { dropBox, hint } from './styles';
 
@@ -18,7 +20,7 @@ const styles = () => ({
   hint,
 });
 
-const tpHint = (classes) => (
+const tpHint = (classes: Record<string, string>) => (
   <ul className={classNames(classes.hint, 'txt-sv-tp')}>
     <li>*.dx, *.jdx, *.JCAMP, *.RAW, *.mz(X)ML, *.cdf</li>
     <li>*.zip (Bruker FID folder)</li>
@@ -28,7 +30,7 @@ const tpHint = (classes) => (
 
 const msgDefault = 'Add Spectrum';
 
-const content = (classes, desc) => (
+const content = (classes: Record<string, string>, desc: string) => (
   <Tooltip
     title={tpHint(classes)}
     placement="bottom"
@@ -37,16 +39,21 @@ const content = (classes, desc) => (
   </Tooltip>
 );
 
+interface InputFileProps extends WithStylesProps {
+  classes: Record<string, string>;
+  srcFileSt: File | false;
+  addFileInitAct: typeof addFileInit;
+}
+
 function InputFile({
   classes, srcFileSt, addFileInitAct,
-}) {
+}: InputFileProps) {
   const fileName = srcFileSt && srcFileSt.name;
-  const onDrop = (files) => addFileInitAct({ file: files[0] });
+  const onDrop = (files: File[]) => addFileInitAct({ file: files[0] });
   const desc = fileName || msgDefault;
 
   return (
     <Dropzone
-      className="dropbox"
       onDrop={onDrop}
       disabled={false}
     >
@@ -65,26 +72,17 @@ function InputFile({
   );
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     srcFileSt: state.file.src,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     addFileInitAct: addFileInit,
   }, dispatch)
 );
-
-InputFile.propTypes = {
-  classes: PropTypes.object.isRequired,
-  srcFileSt: PropTypes.oneOfType([
-    PropTypes.object,
-    PropTypes.bool,
-  ]).isRequired,
-  addFileInitAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

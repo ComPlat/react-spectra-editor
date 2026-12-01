@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.ChemSpectraClient = ChemSpectraClient;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _store = _interopRequireDefault(require("./store"));
 var _frame = _interopRequireDefault(require("./frame"));
@@ -17,10 +16,9 @@ const getStore = () => {
   if (!store) store = (0, _store.default)();
   return store;
 };
-
 // - - - React - - -
 function ChemSpectraClient({
-  editorOnly
+  editorOnly = false
 }) {
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactRedux.Provider, {
     store: getStore(),
@@ -29,11 +27,5 @@ function ChemSpectraClient({
     })
   });
 }
-ChemSpectraClient.propTypes = {
-  editorOnly: _propTypes.default.bool
-};
-ChemSpectraClient.defaultProps = {
-  editorOnly: false
-};
 
 // eslint-disable-line

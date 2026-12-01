@@ -8,7 +8,6 @@ exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _chem = require("../../helpers/chem");
 var _manager = require("../../actions/manager");
 var _ui = require("../../actions/ui");
@@ -17,7 +16,7 @@ var _container_size = _interopRequireDefault(require("../../helpers/container_si
 var _draw = require("../common/draw");
 var _list_ui = require("../../constants/list_ui");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable no-mixed-operators */
+/* eslint-disable no-mixed-operators, react/no-unused-prop-types */
 
 // Fallback size, and the aspect used when the host leaves the height open - see
 // ContainerSize.
@@ -168,23 +167,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   selectUiSweepAct: _ui.selectUiSweep,
   scrollUiWheelAct: _ui.scrollUiWheel
 }, dispatch);
-ViewerRect.propTypes = {
-  seed: _propTypes.default.array.isRequired,
-  peak: _propTypes.default.array.isRequired,
-  decimalSt: _propTypes.default.oneOfType([_propTypes.default.number, _propTypes.default.string]).isRequired,
-  cLabel: _propTypes.default.string.isRequired,
-  xLabel: _propTypes.default.string.isRequired,
-  yLabel: _propTypes.default.string.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  tTrEndPts: _propTypes.default.array.isRequired,
-  tSfPeaks: _propTypes.default.array.isRequired,
-  sweepExtentSt: _propTypes.default.object.isRequired,
-  isUiAddIntgSt: _propTypes.default.bool.isRequired,
-  isUiNoBrushSt: _propTypes.default.bool.isRequired,
-  resetAllAct: _propTypes.default.func.isRequired,
-  clickUiTargetAct: _propTypes.default.func.isRequired,
-  selectUiSweepAct: _propTypes.default.func.isRequired,
-  scrollUiWheelAct: _propTypes.default.func.isRequired,
-  isHidden: _propTypes.default.bool.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)(ViewerRect);

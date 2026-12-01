@@ -9,10 +9,11 @@ import { ExtractJcamp } from '../../../../helpers/chem';
 
 import cyclicVoltaJcamp1 from '../../../fixtures/cyclic_voltammetry_1';
 import { LIST_LAYOUT } from '../../../../constants/list_layout';
+import type { AnyRecord } from '../../../../types/index';
 
 const cyclicVoltaEntity1 = ExtractJcamp(cyclicVoltaJcamp1);
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 const store = mockStore({
   ui: {
     sweepType: LIST_UI_SWEEP_TYPE.ZOOMIN,
@@ -60,7 +61,7 @@ const dispatchMock = () => Promise.resolve({});
 store.dispatch = vi.fn(dispatchMock);
 
 describe('<CyclicVoltammetryPanel />', () => {
-  function TestComponent({ store: providerStore }) {
+  function TestComponent({ store: providerStore }: { store: typeof store }) {
     const { features } = cyclicVoltaEntity1;
     return (
       <Provider store={providerStore}>

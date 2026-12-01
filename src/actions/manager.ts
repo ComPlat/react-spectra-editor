@@ -1,39 +1,29 @@
 import { MANAGER } from '../constants/action_type';
 
-const resetAll = (payload) => (
-  {
-    type: MANAGER.RESETALL,
-    payload,
-  }
-);
+const resetAll = <T = any>(payload?: T) => ({
+  type: MANAGER.RESETALL,
+  payload,
+});
 
-const resetInitCommon = (payload) => (
-  {
-    type: MANAGER.RESET_INIT_COMMON,
-    payload,
-  }
-);
+const resetInitCommon = <T = any>(payload?: T) => ({
+  type: MANAGER.RESET_INIT_COMMON,
+  payload,
+});
 
-const resetInitNmr = (payload) => (
-  {
-    type: MANAGER.RESET_INIT_NMR,
-    payload,
-  }
-);
+const resetInitNmr = <T = any>(payload: T) => ({
+  type: MANAGER.RESET_INIT_NMR,
+  payload,
+});
 
-const resetInitMs = (payload) => (
-  {
-    type: MANAGER.RESET_INIT_MS,
-    payload,
-  }
-);
+const resetInitMs = <T = any>(payload: T) => ({
+  type: MANAGER.RESET_INIT_MS,
+  payload,
+});
 
-const resetInitCommonWithIntergation = (payload) => (
-  {
-    type: MANAGER.RESET_INIT_COMMON_WITH_INTERGATION,
-    payload,
-  }
-);
+const resetInitCommonWithIntergation = <T = any>(payload: T) => ({
+  type: MANAGER.RESET_INIT_COMMON_WITH_INTERGATION,
+  payload,
+});
 
 const resetDetector = () => ({
   type: MANAGER.RESET_DETECTOR,
@@ -51,4 +41,4 @@ export {
   resetInitCommonWithIntergation,
   resetDetector,
   resetMultiplicity,
-}; // eslint-disable-line
+};

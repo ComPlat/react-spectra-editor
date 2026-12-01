@@ -1,8 +1,9 @@
+/* eslint-disable react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators, compose } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Table, TableBody, Paper, Grid,
@@ -12,9 +13,13 @@ import {
   sectionInput, sectionSvg,
   notToRenderAnalysis,
 } from './comps';
+import type { InputFuncCb } from './comps';
 import { IrTableHeader, IrTableBodyRow } from './ir_comps';
+import type { IrFgRow } from './ir_comps';
 import { curvePredictions } from '../../helpers/forecast';
+import type { ForecastStateLike, PredictionsShape } from '../../helpers/forecast';
 import withStyles from '../../helpers/with_styles';
+import type { AnyRecord, RootState, WithStylesProps } from '../../types/index';
 
 const Styles = () => ({
   root: {
@@ -57,13 +62,16 @@ const Styles = () => ({
   },
 });
 
-const sectionTable = (classes, pds) => {
+const sectionTable = (
+  classes: Record<string, string>,
+  pds?: PredictionsShape | null,
+): React.ReactElement | null => {
   const renderMsg = notToRenderAnalysis(pds);
   if (renderMsg) return renderMsg;
 
-  if (!pds.output || !pds.output.result || !pds.output.result[0]) return null;
+  if (!pds || !pds.output || !pds.output.result || !pds.output.result[0]) return null;
 
-  const { fgs } = pds.output.result[0];
+  const { fgs } = pds.output.result[0] as AnyRecord;
   if (!fgs) return null;
   return (
     <Paper className={classes.tableRoot}>
@@ -71,9 +79,11 @@ const sectionTable = (classes, pds) => {
         { IrTableHeader(classes) }
         <TableBody>
           {
-            fgs.sort((a, b) => b.confidence - a.confidence).map((fg, idx) => (
-              IrTableBodyRow(classes, idx, fg)
-            ))
+            (fgs as IrFgRow[])
+              .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))
+              .map((fg, idx) => (
+                IrTableBodyRow(classes, idx, fg)
+              ))
           }
         </TableBody>
       </Table>
@@ -81,9 +91,20 @@ const sectionTable = (classes, pds) => {
   );
 };
 
-const IrViewer = ({ // eslint-disable-line
-  classes, molecule, inputCb, forecastSt, curveIdx,
-}) => (
+interface IrViewerOwnProps extends WithStylesProps {
+  molecule: string;
+  inputCb?: InputFuncCb;
+}
+
+interface IrViewerProps extends IrViewerOwnProps {
+  classes: Record<string, string>;
+  forecastSt: ForecastStateLike;
+  curveIdx: number;
+}
+
+const IrViewer = ({
+  classes, molecule, inputCb = false, forecastSt, curveIdx,
+}: IrViewerProps) => (
   <div className={classNames(classes.root, 'card-forecast-viewer')}>
     <Grid className={classNames(classes.container)} container>
       <Grid item xs={4}>
@@ -99,34 +120,19 @@ const IrViewer = ({ // eslint-disable-line
   </div>
 );
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    forecastSt: state.forecast,
-    curveIdx: state.curve.curveIdx,
+    forecastSt: state.forecast as ForecastStateLike,
+    curveIdx: state.curve.curveIdx as number,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
   }, dispatch)
 );
 
-IrViewer.propTypes = {
-  classes: PropTypes.object.isRequired,
-  molecule: PropTypes.string.isRequired,
-  inputCb: PropTypes.oneOfType([
-    PropTypes.func,
-    PropTypes.bool,
-  ]),
-  forecastSt: PropTypes.object.isRequired,
-  curveIdx: PropTypes.number.isRequired,
-};
-
-IrViewer.defaultProps = {
-  inputCb: false,
-};
-
-export default compose(
+export default compose<React.ComponentType<IrViewerOwnProps>>(
   connect(mapStateToProps, mapDispatchToProps),
   withStyles(Styles),
 )(IrViewer);

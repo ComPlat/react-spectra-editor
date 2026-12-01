@@ -1,9 +1,7 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props */
+react/function-component-definition */
 import React from 'react';
 import { connect } from 'react-redux';
-import { compose } from 'redux';
-import PropTypes from 'prop-types';
 
 import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
@@ -25,8 +23,9 @@ import Normalize from './r11_normalize';
 import Format from '../../helpers/format';
 import { LIST_HOST_HOOK_CLASS } from '../../constants/list_graph';
 import Cfg from '../../helpers/cfg';
+import type { AnyRecord, RootState, StylesMap } from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     {
@@ -91,12 +90,30 @@ const styles = () => (
   )
 );
 
+interface CmdBarOwnProps {
+  feature: AnyRecord;
+  forecast: AnyRecord;
+  hasEdit: boolean;
+  operations: AnyRecord[];
+  editorOnly: boolean;
+  jcampIdx?: unknown;
+  hideThreshold?: boolean;
+  hideMainEditTools?: boolean;
+  showNormalize?: boolean;
+  prependLcMsToolbar?: React.ReactNode;
+}
+
+interface CmdBarProps extends CmdBarOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+}
+
 const CmdBar = ({
   classes, feature, hasEdit, forecast, operations, editorOnly, jcampIdx, hideThreshold,
-  hideMainEditTools, showNormalize,
+  hideMainEditTools, showNormalize = false,
   layoutSt,
-  prependLcMsToolbar,
-}) => {
+  prependLcMsToolbar = null,
+}: CmdBarProps) => {
   const isCvLayout = Format.isCyclicVoltaLayout(layoutSt);
   const hideIntegration = isCvLayout || Cfg.btnCmdIntg(layoutSt);
   const hideMultiplicity = isCvLayout || Cfg.btnCmdMpy(layoutSt);
@@ -163,33 +180,10 @@ const CmdBar = ({
   );
 };
 
-const mapStateToProps = (state, _) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+});
 
-CmdBar.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  forecast: PropTypes.object.isRequired,
-  hasEdit: PropTypes.bool.isRequired,
-  operations: PropTypes.array.isRequired,
-  editorOnly: PropTypes.bool.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  jcampIdx: PropTypes.any,
-  hideThreshold: PropTypes.bool,
-  hideMainEditTools: PropTypes.bool,
-  showNormalize: PropTypes.bool,
-  prependLcMsToolbar: PropTypes.node,
-};
-
-CmdBar.defaultProps = {
-  showNormalize: false,
-  prependLcMsToolbar: null,
-};
-
-export default compose(
-  connect(mapStateToProps, null),
-  withStyles(styles),
-)(CmdBar);
+export default connect(
+  mapStateToProps,
+)(withStyles(styles)(CmdBar));

@@ -4,6 +4,20 @@
 
 import SG from 'ml-savitzky-golay-generalized';
 
+export interface PeakIntervalBound {
+  x: number;
+  index: number;
+}
+
+interface PeakIntervalEntity {
+  spectra: Array<{
+    data: Array<{
+      x: number[];
+      y: number[];
+    }>;
+  }>;
+}
+
 const options = {
   sgOptions: {
     windowSize: 9,
@@ -19,7 +33,10 @@ const options = {
   derivativeThreshold: -1,
 };
 
-const getPeakIntervals = (entity) => {
+const getPeakIntervals = (entity: PeakIntervalEntity): {
+  intervalL: PeakIntervalBound[];
+  intervalR: PeakIntervalBound[];
+} => {
   const data = entity.spectra[0].data[0];
 
   const X = data.x;
@@ -49,12 +66,12 @@ const getPeakIntervals = (entity) => {
       maxY = Math.abs(Y[i]);
     }
   }
-  let lastMax = null;
-  let lastMin = null;
-  const minddY = new Array(Y.length - 2);
-  const intervalL = new Array(Y.length);
-  const intervalR = new Array(Y.length);
-  const broadMask = new Array(Y.length - 2);
+  let lastMax: PeakIntervalBound | null = null;
+  let lastMin: PeakIntervalBound | null = null;
+  const minddY = new Array<number>(Y.length - 2);
+  const intervalL = new Array<PeakIntervalBound>(Y.length);
+  const intervalR = new Array<PeakIntervalBound>(Y.length);
+  const broadMask = new Array<boolean>(Y.length - 2);
   let minddYLen = 0;
   let intervalLLen = 0;
   let intervalRLen = 0;

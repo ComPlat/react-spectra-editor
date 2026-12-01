@@ -1,4 +1,5 @@
 import { calcMpyCenter, calcMpyCoup, calcMpyJStr } from '../../../helpers/multiplicity_calc';
+import type { MultiplicityMetaState } from '../../../helpers/multiplicity_calc';
 
 describe('Test calculate multiplicity', () => {
   type PointData = {x: number, y: number}
@@ -72,7 +73,7 @@ describe('Test calculate multiplicity', () => {
   describe('Test calculate coup of multiplicty', () => {
     // TODO: need more tests
     it('Do not have any peak', () => {
-      const coup = calcMpyCoup([], null);
+      const coup = calcMpyCoup([], null as unknown as MultiplicityMetaState);
       const expectedCoup = { type: '', js: '' };
       expect(coup).toEqual(expectedCoup);
     });

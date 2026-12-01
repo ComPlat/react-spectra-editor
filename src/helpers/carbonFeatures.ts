@@ -1,6 +1,32 @@
 import { calcMpyCenter } from './multiplicity_calc';
+import type { MultiplicityPeak } from './multiplicity_calc';
 
-const carbonFeatures = (peaksEdit, multiplicitySt) => {
+export interface CarbonFeatureStackItem {
+  peaks: MultiplicityPeak[];
+  mpyType: string;
+  [key: string]: any;
+}
+
+export interface CarbonMultiplicityState {
+  selectedIdx: number;
+  multiplicities: Array<{
+    stack: CarbonFeatureStackItem[];
+    shift: number;
+    [key: string]: any;
+  }>;
+  [key: string]: any;
+}
+
+export interface CarbonFeaturePoint {
+  x: number;
+  y: number;
+  [key: string]: any;
+}
+
+const carbonFeatures = (
+  peaksEdit: CarbonFeaturePoint[],
+  multiplicitySt: CarbonMultiplicityState,
+): CarbonFeaturePoint[] => {
   const { selectedIdx, multiplicities } = multiplicitySt;
   const selectedMultiplicity = multiplicities[selectedIdx];
   const { stack, shift } = selectedMultiplicity;
@@ -10,7 +36,7 @@ const carbonFeatures = (peaksEdit, multiplicitySt) => {
       y: 0,
     };
   });
-  let targetIdxs = [];
+  let targetIdxs: number[] = [];
   stack.forEach((stk) => { // find peak idxs to be removed
     stk.peaks.forEach((p) => {
       let targetIdx = -1;
@@ -25,7 +51,7 @@ const carbonFeatures = (peaksEdit, multiplicitySt) => {
       targetIdxs = [...targetIdxs, targetIdx];
     });
   });
-  let features = [...nmrMpyCenters];
+  let features: CarbonFeaturePoint[] = [...nmrMpyCenters];
   peaksEdit.forEach((pe, idx) => {
     if (targetIdxs.indexOf(idx) < 0) { features = [...features, pe]; }
   });

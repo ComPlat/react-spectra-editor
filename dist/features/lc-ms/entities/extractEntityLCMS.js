@@ -11,7 +11,9 @@ const collectCategories = entity => {
   const categories = [];
   if (Array.isArray(entity.features)) {
     entity.features.forEach(feature => {
-      if (feature?.csCategory) categories.push(...[].concat(feature.csCategory));
+      if (feature?.csCategory) {
+        categories.push(...[].concat(feature.csCategory));
+      }
     });
   }
   if (entity.feature?.csCategory) {

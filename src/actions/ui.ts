@@ -1,6 +1,27 @@
 import { UI } from '../constants/action_type';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
-import { confirmCancelPendingIntegration } from '../helpers/integration_draft.js'; // eslint-disable-line import/extensions
+import { confirmCancelPendingIntegration } from '../helpers/integration_draft';
+import type { AnyRecord } from '../types/index';
+
+export interface ClickUiTargetAction<T = any> {
+  type: typeof UI.CLICK_TARGET;
+  payload: T;
+  onPeak: boolean | undefined;
+  voltammetryPeakIdx: number | boolean;
+  onPecker: boolean;
+  sourceHint: string | null;
+  jcampIdx?: number;
+}
+
+export interface SubViewerPosition {
+  x: number | null;
+  y: number | null;
+}
+
+export interface LcmsXExtent {
+  xL: number;
+  xU: number;
+}
 
 const keepIntegrationMode = (jcampIdx = 0) => ({
   type: UI.SWEEP.SET_TYPE,
@@ -8,7 +29,7 @@ const keepIntegrationMode = (jcampIdx = 0) => ({
   jcampIdx,
 });
 
-const setUiViewerType = (payload) => {
+const setUiViewerType = <T = any>(payload: T) => {
   if (!confirmCancelPendingIntegration()) {
     return keepIntegrationMode();
   }
@@ -19,7 +40,7 @@ const setUiViewerType = (payload) => {
   };
 };
 
-const setUiSweepType = (payload, jcampIdx = 0) => {
+const setUiSweepType = <T = any>(payload: T, jcampIdx = 0) => {
   if (
     payload !== LIST_UI_SWEEP_TYPE.INTEGRATION_ADD
     && !confirmCancelPendingIntegration()
@@ -34,29 +55,30 @@ const setUiSweepType = (payload, jcampIdx = 0) => {
   };
 };
 
-const selectUiSweep = (payload) => (
-  {
-    type: UI.SWEEP.SELECT,
-    payload,
-  }
-);
+const selectUiSweep = <T = any>(payload: T) => ({
+  type: UI.SWEEP.SELECT,
+  payload,
+});
 
-const scrollUiWheel = (payload) => (
-  {
-    type: UI.WHEEL.SCROLL,
-    payload,
-  }
-);
+const scrollUiWheel = <T = any>(payload: T) => ({
+  type: UI.WHEEL.SCROLL,
+  payload,
+});
 
-const restoreSweepExtent = (payload) => (
-  {
-    type: UI.SWEEP.SELECT_ZOOMIN,
-    payload,
-  }
-);
+const restoreSweepExtent = <T = any>(payload: T) => ({
+  type: UI.SWEEP.SELECT_ZOOMIN,
+  payload,
+});
 
-const clickUiTarget = (payload, onPeak, voltammetryPeakIdx, jcampIdx, onPecker, sourceHint) => {
-  const action = {
+const clickUiTarget = <T = any>(
+  payload: T,
+  onPeak?: boolean,
+  voltammetryPeakIdx?: number | boolean,
+  jcampIdx?: number,
+  onPecker?: boolean,
+  sourceHint?: string | null,
+): ClickUiTargetAction<T> => {
+  const action: ClickUiTargetAction<T> = {
     type: UI.CLICK_TARGET,
     payload,
     onPeak,
@@ -70,7 +92,7 @@ const clickUiTarget = (payload, onPeak, voltammetryPeakIdx, jcampIdx, onPecker, 
   return action;
 };
 
-const displaySubViewerAt = (payload) => ({
+const displaySubViewerAt = (payload?: SubViewerPosition | null) => ({
   type: UI.SUB_VIEWER.DISPLAY_VIEWER_AT,
   payload: payload == null ? { x: null, y: null } : payload,
 });
@@ -85,11 +107,11 @@ const displaySubViewerAt = (payload) => ({
 // that back to decide which pane the NEXT brush belongs to. Seeding is a
 // background write to slot 0, so letting it move the pointer would re-attribute
 // a pending TIC zoom (sweepTypes[1] === ZOOMIN) to the UVVIS pane.
-const seedLcmsUnionExtent = (xExtent) => ({
+const seedLcmsUnionExtent = (xExtent: LcmsXExtent | [number, number] | AnyRecord) => ({
   type: UI.SWEEP.SELECT_ZOOMIN,
   payload: {
     graphIndex: 0,
-    zoomValue: { xExtent, yExtent: false },
+    zoomValue: { xExtent, yExtent: false as const },
     lcmsSyncX: 1,
     keepGraphIndex: true,
   },

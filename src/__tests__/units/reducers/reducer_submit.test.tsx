@@ -4,7 +4,9 @@ import { LIST_LAYOUT } from '../../../constants/list_layout';
 import Format from '../../../helpers/format';
 
 describe('reducer_submit', () => {
-  const afterPick = (layout) => submitReducer(undefined, { type: LAYOUT.UPDATE, payload: layout });
+  const afterPick = (layout: string) => (
+    submitReducer(undefined, { type: LAYOUT.UPDATE, payload: layout })
+  );
 
   it('RESETALL takes the precision of a recognised feature layout', () => {
     const state = submitReducer(afterPick(LIST_LAYOUT.H1), {

@@ -1,7 +1,5 @@
-/* eslint-disable react/function-component-definition, react/require-default-props,
-react/jsx-props-no-spreading */
+/* eslint-disable react/function-component-definition, react/jsx-props-no-spreading */
 import React, { useState } from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
@@ -9,10 +7,11 @@ import Tooltip from '@mui/material/Tooltip';
 
 import withStyles from '../../helpers/with_styles';
 import { MuButton, TOOLBAR_GROUP_GAP } from './common';
+import type { StylesMap } from '../../types/index';
 
 const COLLAPSE_THRESHOLD = 4;
 
-const styles = () => ({
+const styles = (): StylesMap => ({
   groupItemsShell: {
     display: 'inline-flex',
     overflow: 'hidden',
@@ -42,11 +41,18 @@ const styles = () => ({
   },
 });
 
-const countItems = (children) => React.Children.toArray(children).length;
+const countItems = (children: React.ReactNode): number => React.Children.toArray(children).length;
+
+interface CollapsibleToolbarGroupProps extends React.HTMLAttributes<HTMLSpanElement> {
+  classes: Record<string, string>;
+  className?: string;
+  children?: React.ReactNode;
+  collapseThreshold?: number;
+}
 
 const CollapsibleToolbarGroup = ({
-  classes, className, children, collapseThreshold, ...rest
-}) => {
+  classes, className, children, collapseThreshold = COLLAPSE_THRESHOLD, ...rest
+}: CollapsibleToolbarGroupProps) => {
   const itemCount = countItems(children);
   const isCollapsible = itemCount > collapseThreshold;
   const [expanded, setExpanded] = useState(false);
@@ -86,17 +92,6 @@ const CollapsibleToolbarGroup = ({
       </span>
     </span>
   );
-};
-
-CollapsibleToolbarGroup.propTypes = {
-  classes: PropTypes.object.isRequired,
-  className: PropTypes.string,
-  children: PropTypes.node,
-  collapseThreshold: PropTypes.number,
-};
-
-CollapsibleToolbarGroup.defaultProps = {
-  collapseThreshold: COLLAPSE_THRESHOLD,
 };
 
 export default withStyles(styles)(CollapsibleToolbarGroup);

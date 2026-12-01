@@ -19,7 +19,7 @@ const maxY = data => {
 exports.maxY = maxY;
 const scaleToReference = (data, refMax) => {
   const curMax = maxY(data);
-  if (!(refMax > 0) || !(curMax > 0)) return data;
+  if (!(refMax > 0) || !(curMax != null && curMax > 0)) return data;
   const factor = refMax / curMax;
   return data.map(d => ({
     ...d,

@@ -18,7 +18,7 @@ const curvePredictions = (forecastSt, curveIdx) => {
   const byCurve = forecastSt && forecastSt.predictionsByCurve || {};
   if (Object.prototype.hasOwnProperty.call(byCurve, curveIdx)) return byCurve[curveIdx];
   if (Object.keys(byCurve).length > 0) return EMPTY_PREDICTIONS;
-  return forecastSt && forecastSt.predictions;
+  return forecastSt ? forecastSt.predictions : undefined;
 };
 exports.curvePredictions = curvePredictions;
 const hasCurvePredictions = forecastSt => Object.keys(forecastSt && forecastSt.predictionsByCurve || {}).length > 0;

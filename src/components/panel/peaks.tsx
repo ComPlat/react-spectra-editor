@@ -1,9 +1,9 @@
-/* eslint-disable react/function-component-definition, no-unused-vars */
+/* eslint-disable react/function-component-definition */
 import React from 'react';
-import PropTypes from 'prop-types';
 import classNames from 'classnames';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Accordion, AccordionSummary, Divider, Typography,
@@ -16,8 +16,11 @@ import { Convert2Peak } from '../../helpers/chem';
 import { rmFromPosList, rmFromNegList } from '../../actions/edit_peak';
 import Format from '../../helpers/format';
 import withStyles from '../../helpers/with_styles';
+import type {
+  AnyRecord, RootState, StylesOrCreator, WithStylesProps,
+} from '../../types/index';
 
-const styles = (theme) => ({
+const styles: StylesOrCreator = (theme) => ({
   chip: {
     margin: '1px 0 1px 0',
   },
@@ -74,7 +77,19 @@ const styles = (theme) => ({
   },
 });
 
-const createData = (classes, idx, x, y, cb, digits) => (
+interface PeakPoint {
+  x: number;
+  y: number;
+}
+
+const createData = (
+  classes: Record<string, string>,
+  idx: number,
+  x: number,
+  y: number,
+  cb: () => void,
+  digits: number,
+) => (
   {
     idx: idx + 1,
     x: x.toFixed(digits),
@@ -83,7 +98,13 @@ const createData = (classes, idx, x, y, cb, digits) => (
   }
 );
 
-const peakList = (peaks, digits, cbAct, classes, isPos) => {
+const peakList = (
+  peaks: PeakPoint[],
+  digits: number,
+  cbAct: typeof rmFromPosList,
+  classes: Record<string, string>,
+  isPos: boolean,
+) => {
   const rows = peaks.map((pp, idx) => {
     const onDelete = () => cbAct(pp);
     return createData(classes, idx, pp.x, pp.y, onDelete, digits);
@@ -116,10 +137,29 @@ const peakList = (peaks, digits, cbAct, classes, isPos) => {
   );
 };
 
+interface PeakPanelOwnProps extends WithStylesProps {
+  expand: boolean;
+  onExapnd: (event: React.SyntheticEvent, expanded: boolean) => void;
+}
+
+interface PeakPanelProps extends PeakPanelOwnProps {
+  classes: Record<string, string>;
+  editPeakSt: AnyRecord;
+  layoutSt: string;
+  rmFromPosListAct: typeof rmFromPosList;
+  // eslint-disable-next-line react/no-unused-prop-types
+  rmFromNegListAct?: typeof rmFromNegList;
+  curveSt: AnyRecord;
+}
+
+const convert2PeakSingle = Convert2Peak as (
+  feature: AnyRecord | undefined | null,
+) => PeakPoint[];
+
 const PeakPanel = ({
   editPeakSt, layoutSt, classes, expand, onExapnd,
-  rmFromPosListAct, rmFromNegListAct, curveSt,
-}) => {
+  rmFromPosListAct, curveSt,
+}: PeakPanelProps) => {
   const { curveIdx, listCurves } = curveSt;
   const { peaks } = editPeakSt;
   if (curveIdx >= peaks.length) {
@@ -136,10 +176,10 @@ const PeakPanel = ({
     return null;
   }
   const { feature } = selectedCurve;
-  const currentPeakOfCurve = Convert2Peak(feature);
+  const currentPeakOfCurve = convert2PeakSingle(feature);
   const filteredArray = currentPeakOfCurve.filter((element) => neg.includes(element));
 
-  const peaksData = [].concat(filteredArray).concat(pos);
+  const peaksData: PeakPoint[] = ([] as PeakPoint[]).concat(filteredArray).concat(pos);
 
   const digits = Format.isEmWaveLayout(layoutSt) ? 0 : 4;
 
@@ -174,31 +214,20 @@ const PeakPanel = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: RootState) => (
   {
-    editPeakSt: state.editPeak.present,
-    layoutSt: state.layout,
-    curveSt: state.curve,
+    editPeakSt: state.editPeak.present as AnyRecord,
+    layoutSt: state.layout as string,
+    curveSt: state.curve as AnyRecord,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     rmFromPosListAct: rmFromPosList,
     rmFromNegListAct: rmFromNegList,
   }, dispatch)
 );
-
-PeakPanel.propTypes = {
-  classes: PropTypes.object.isRequired,
-  expand: PropTypes.bool.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  onExapnd: PropTypes.func.isRequired,
-  rmFromPosListAct: PropTypes.func.isRequired,
-  rmFromNegListAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object.isRequired,
-};
 
 export default connect( // eslint-disable-line
   mapStateToProps, mapDispatchToProps,

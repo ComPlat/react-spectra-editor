@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _AddLocationOutlined = _interopRequireDefault(require("@mui/icons-material/AddLocationOutlined"));
 var _ui = require("../../actions/ui");
@@ -23,9 +22,8 @@ var _extractPeaksEdit = require("../../helpers/extractPeaksEdit");
 var _hplc_ms = require("../../actions/hplc_ms");
 var _list_layout = require("../../constants/list_layout");
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable prefer-object-spread, function-paren-newline, no-unused-vars,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+/* eslint-disable prefer-object-spread, function-paren-newline,
+react/function-component-definition, max-len */
 
 const styles = () => Object.assign({}, _common.commonStyle);
 const Peak = ({
@@ -42,15 +40,20 @@ const Peak = ({
   curveSt,
   clearAllPeaksAct,
   feature,
-  editPeakSt,
   thresSt,
   shiftSt,
   layoutSt,
   clearAllPeaksHplcMsAct
 }) => {
-  let onSweepPeakAdd = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.PEAK_ADD);
-  let onSweepPeakDelete = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.PEAK_DELETE);
-  let onSweepAnchorShift = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT);
+  let onSweepPeakAdd = () => {
+    setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.PEAK_ADD);
+  };
+  let onSweepPeakDelete = () => {
+    setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.PEAK_DELETE);
+  };
+  let onSweepAnchorShift = () => {
+    setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.ANCHOR_SHIFT);
+  };
   const {
     curveIdx
   } = curveSt;
@@ -82,13 +85,23 @@ const Peak = ({
         isWorkMaxPeak
       } = spectra;
       if (isWorkMaxPeak) {
-        onSweepPeakAdd = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK, curveIdx);
-        onSweepPeakDelete = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK, curveIdx);
+        onSweepPeakAdd = () => {
+          setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK, curveIdx);
+        };
+        onSweepPeakDelete = () => {
+          setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK, curveIdx);
+        };
       } else {
-        onSweepPeakAdd = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK, curveIdx);
-        onSweepPeakDelete = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK, curveIdx);
+        onSweepPeakAdd = () => {
+          setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK, curveIdx);
+        };
+        onSweepPeakDelete = () => {
+          setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK, curveIdx);
+        };
       }
-      onSweepAnchorShift = () => setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF, curveIdx);
+      onSweepAnchorShift = () => {
+        setUiSweepTypeAct(_list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_SET_REF, curveIdx);
+      };
     }
   }
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
@@ -154,9 +167,7 @@ const Peak = ({
     }) : null]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isFocusAddPeakSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.PEAK_ADD || state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MAX_PEAK || state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_ADD_MIN_PEAK,
   disableAddPeakSt: _cfg.default.btnCmdAddPeak(state.layout),
   isFocusRmPeakSt: state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.PEAK_DELETE || state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MAX_PEAK || state.ui.sweepType === _list_ui.LIST_UI_SWEEP_TYPE.CYCLIC_VOLTA_RM_MIN_PEAK,
@@ -176,24 +187,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   clearAllPeaksAct: _edit_peak.clearAllPeaks,
   clearAllPeaksHplcMsAct: _hplc_ms.clearAllPeaksHplcMs
 }, dispatch);
-Peak.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isFocusAddPeakSt: _propTypes.default.bool.isRequired,
-  disableAddPeakSt: _propTypes.default.bool.isRequired,
-  isFocusRmPeakSt: _propTypes.default.bool.isRequired,
-  disableRmPeakSt: _propTypes.default.bool.isRequired,
-  isFocusSetRefSt: _propTypes.default.bool.isRequired,
-  disableSetRefSt: _propTypes.default.bool.isRequired,
-  setUiSweepTypeAct: _propTypes.default.func.isRequired,
-  isHandleMaxAndMinPeaksSt: _propTypes.default.bool.isRequired,
-  cyclicVoltaState: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object.isRequired,
-  clearAllPeaksAct: _propTypes.default.func.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  thresSt: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  shiftSt: _propTypes.default.object.isRequired,
-  clearAllPeaksHplcMsAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Peak);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Peak));

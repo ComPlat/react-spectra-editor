@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -128,7 +127,7 @@ const createData = (idx, xExtent, peaks, shift, smExtext, mpyType, js, onClick, 
   center: (0, _multiplicity_calc.calcMpyCenter)(peaks, shift, mpyType),
   jStr: (0, _multiplicity_calc.calcMpyJStr)(js),
   mpyType,
-  isCheck: smExtext.xL === xExtent.xL && smExtext.xU === xExtent.xU
+  isCheck: Boolean(smExtext && smExtext.xL === xExtent.xL && smExtext.xU === xExtent.xU)
 });
 const pkList = (classes, row, shift, digits, rmMpyPeakByPanelAct) => row.peaks.map(pk => {
   const {
@@ -285,9 +284,7 @@ const MultiplicityPanel = ({
     })]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   integrationSt: state.integration.present,
   multiplicitySt: state.multiplicity.present,
   curveSt: state.curve
@@ -297,14 +294,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   rmMpyPeakByPanelAct: _multiplicity.rmMpyPeakByPanel,
   resetMpyOneAct: _multiplicity.resetMpyOne
 }, dispatch);
-MultiplicityPanel.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  expand: _propTypes.default.bool.isRequired,
-  onExapnd: _propTypes.default.func.isRequired,
-  multiplicitySt: _propTypes.default.object.isRequired,
-  clickMpyOneAct: _propTypes.default.func.isRequired,
-  rmMpyPeakByPanelAct: _propTypes.default.func.isRequired,
-  resetMpyOneAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(MultiplicityPanel));

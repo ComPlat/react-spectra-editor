@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _index = _interopRequireDefault(require("./components/d3_line/index"));
@@ -14,7 +13,7 @@ var _index2 = _interopRequireDefault(require("./components/d3_rect/index"));
 var _forecast_viewer = _interopRequireDefault(require("./components/forecast_viewer"));
 var _format = _interopRequireDefault(require("./helpers/format"));
 var _jsxRuntime = require("react/jsx-runtime");
-/* eslint-disable prefer-object-spread, default-param-last, react/function-component-definition */
+/* eslint-disable react/function-component-definition */
 
 const extractLayout = (forecast, layoutSt) => {
   const safeForecast = forecast && typeof forecast === 'object' ? forecast : {};
@@ -99,20 +98,8 @@ const Content = ({
     isHidden: false
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({}, dispatch);
-Content.propTypes = {
-  topic: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  cLabel: _propTypes.default.string.isRequired,
-  xLabel: _propTypes.default.string.isRequired,
-  yLabel: _propTypes.default.string.isRequired,
-  forecast: _propTypes.default.object.isRequired,
-  operations: _propTypes.default.array.isRequired,
-  layoutSt: _propTypes.default.string.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps))(Content);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)(Content);

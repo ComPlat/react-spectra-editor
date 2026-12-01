@@ -1,6 +1,7 @@
 /* eslint-disable default-param-last */
 import { HPLC_MS, CURVE, THRESHOLD } from '../../constants/action_type';
 import { normalizeLcmsIntegrationsExport } from './utils';
+import type { HplcMsState } from './utils';
 import { updateLcmsData } from './hydrate';
 import {
   uvvisUndo,
@@ -18,8 +19,9 @@ import {
   updateThresholdValue,
   resetThresholdValue,
 } from './tic';
+import type { AppAction } from '../../types/index';
 
-export const initialState = {
+export const initialState: HplcMsState = {
   uvvis: {
     listWaveLength: null,
     selectedWaveLength: null,
@@ -64,12 +66,15 @@ export const initialState = {
   layout: 'LC/MS',
 };
 
-const clearState = (state) => ({
+const clearState = (state: HplcMsState): HplcMsState => ({
   ...initialState,
   lcmsIntegrationsExport: state?.lcmsIntegrationsExport ?? initialState.lcmsIntegrationsExport,
 });
 
-const hplcMsReducer = (state = initialState, action) => {
+const hplcMsReducer = (
+  state: HplcMsState = initialState,
+  action: AppAction,
+): HplcMsState => {
   switch (action.type) {
     case HPLC_MS.SET_LCMS_INTEGRATIONS_EXPORT: {
       const next = normalizeLcmsIntegrationsExport(

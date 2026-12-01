@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
@@ -25,7 +24,7 @@ var _forecast = require("../../helpers/forecast");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
 max-len, react/function-component-definition,
-function-call-argument-newline, react/require-default-props */
+function-call-argument-newline */
 
 const styles = () => Object.assign({}, _common.commonStyle, {
   tTxt: {
@@ -83,7 +82,7 @@ const onClickReady = (forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analy
     });
   };
 };
-const onClickUnknown = (feature, forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analysis, integrationSt, multiplicitySt, curveSt) => {
+const onClickUnknown = (forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analysis, integrationSt, multiplicitySt, curveSt) => {
   const {
     refreshCb
   } = forecast;
@@ -194,7 +193,7 @@ const BtnPredict = ({
     realCount = stack.length;
   }
   if (is13Cor1H && simuCount === 0) {
-    const onClickUnknownCb = onClickUnknown(feature, forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analysis, integrationSt, multiplicitySt, curveSt);
+    const onClickUnknownCb = onClickUnknown(forecast, peaksEdit, layoutSt, scan, shiftSt, thres, analysis, integrationSt, multiplicitySt, curveSt);
     return renderBtnUnknown(classes, onClickUnknownCb);
   }
   const predictable = isIr || simuCount >= realCount && realCount > 0;
@@ -203,9 +202,7 @@ const BtnPredict = ({
   const btnWidthCls = isIr ? classes.btnWidthIr : classes.btnWidthNmr;
   return renderBtnPredict(classes, isIr, realCount, uniqCount, simuCount, color, btnWidthCls, onClick);
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   simulationSt: state.simulation,
   editPeakSt: state.editPeak.present,
@@ -220,20 +217,4 @@ const mapStateToProps = (state, props) => (
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setUiViewerTypeAct: _ui.setUiViewerType
 }, dispatch);
-BtnPredict.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  forecast: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  simulationSt: _propTypes.default.object.isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  scanSt: _propTypes.default.object.isRequired,
-  shiftSt: _propTypes.default.object.isRequired,
-  thresSt: _propTypes.default.object.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  multiplicitySt: _propTypes.default.object.isRequired,
-  forecastSt: _propTypes.default.object.isRequired,
-  setUiViewerTypeAct: _propTypes.default.func.isRequired,
-  curveSt: _propTypes.default.object
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(BtnPredict);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(BtnPredict));

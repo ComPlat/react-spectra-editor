@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _reactDropzone = _interopRequireDefault(require("react-dropzone"));
@@ -57,7 +56,7 @@ function InputPredJson({
     const file = files[0];
     const reader = new FileReader();
     reader.onload = () => {
-      const str = reader.result;
+      const str = typeof reader.result === 'string' ? reader.result : '';
       const prediction = (0, _util_predict.parsePredictionJson)(str);
       if (prediction) {
         addPredJsonInitAct(prediction);
@@ -68,7 +67,6 @@ function InputPredJson({
     reader.readAsBinaryString(file);
   };
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_reactDropzone.default, {
-    className: "dropbox",
     onDrop: onDrop,
     children: ({
       getRootProps,
@@ -82,19 +80,11 @@ function InputPredJson({
     })
   });
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   predictSt: state.predict
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   addPredJsonInitAct: _action_predict.addPredJsonInit,
   addPredJsonFailAct: _action_predict.addPredJsonFail
 }, dispatch);
-InputPredJson.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  predictSt: _propTypes.default.object.isRequired,
-  addPredJsonInitAct: _propTypes.default.func.isRequired,
-  addPredJsonFailAct: _propTypes.default.func.isRequired
-};
 var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(InputPredJson));

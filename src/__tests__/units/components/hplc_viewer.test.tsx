@@ -8,9 +8,16 @@ import { createTheme, ThemeProvider } from '@mui/material/styles';
 
 import HPLCViewer from '../../../components/hplc_viewer';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
+import type { AnyRecord } from '../../../types/index';
 
 vi.mock('../../../components/cmd_bar/index', () => ({
-  default: function MockCmdBar({ editorOnly, hideThreshold }) {
+  default: function MockCmdBar({
+    editorOnly,
+    hideThreshold,
+  }: {
+    editorOnly?: boolean;
+    hideThreshold?: boolean;
+  }) {
     return (
       <div data-testid="cmd-bar">
         {editorOnly ? 'editorOnly' : 'editable'}
@@ -22,7 +29,15 @@ vi.mock('../../../components/cmd_bar/index', () => ({
 }));
 
 vi.mock('../../../components/d3_line_rect/index', () => ({
-  default: function MockD3LineRect({ ticEntities, uvvisEntities, mzEntities }) {
+  default: function MockD3LineRect({
+    ticEntities,
+    uvvisEntities,
+    mzEntities,
+  }: {
+    ticEntities?: AnyRecord[];
+    uvvisEntities?: AnyRecord[];
+    mzEntities?: AnyRecord[];
+  }) {
     return (
       <div data-testid="viewer-line-rect">
         tic:
@@ -37,7 +52,7 @@ vi.mock('../../../components/d3_line_rect/index', () => ({
 }));
 
 vi.mock('../../../components/panel/index', () => ({
-  default: function MockPanel({ integration }) {
+  default: function MockPanel({ integration }: { integration?: AnyRecord }) {
     return (
       <div data-testid="panel-viewer">
         {integration ? 'hasIntegration' : 'noIntegration'}
@@ -46,10 +61,10 @@ vi.mock('../../../components/panel/index', () => ({
   },
 }));
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 const theme = createTheme();
 
-const renderWithStore = (state, extraProps = {}) => {
+const renderWithStore = (state: AnyRecord, extraProps: AnyRecord = {}) => {
   const store = mockStore(state);
   return render(
     <Provider store={store}>

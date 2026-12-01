@@ -7,6 +7,6 @@ import { createRoot } from 'react-dom/client';
 import { ChemSpectraClient } from './standalone/index';
 import './__tests__/style/svg.css';
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById('root') as HTMLElement).render(
   <ChemSpectraClient editorOnly={import.meta.env.VITE_STANDALONE_EDITOR_ONLY === 'true'} />,
 );

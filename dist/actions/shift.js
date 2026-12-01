@@ -14,6 +14,4 @@ const rmShiftPeak = () => ({
   type: _action_type.SHIFT.RM_PEAK,
   payload: null
 });
-
-// eslint-disable-line
 exports.rmShiftPeak = rmShiftPeak;

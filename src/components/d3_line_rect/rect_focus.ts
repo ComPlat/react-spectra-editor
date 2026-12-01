@@ -1,4 +1,5 @@
 import * as d3 from 'd3';
+import type { D3Tip } from 'd3-tip';
 import {
   InitScale, InitAxisCall, InitTip,
 } from '../../helpers/init';
@@ -9,12 +10,110 @@ import {
 } from '../../helpers/mount';
 import { TfRescale, MountCompass } from '../../helpers/compass';
 import { PksEdit } from '../../helpers/converter';
+import type { EditPeakState, Point2D } from '../../helpers/converter';
 import { LIST_LAYOUT } from '../../constants/list_layout';
 import { LIST_ROOT_SVG_GRAPH, LIST_BRUSH_SVG_GRAPH } from '../../constants/list_graph';
 import { resolveXExtent } from '../../helpers/resolve_extent';
+import type { AnyRecord } from '../../types/index';
+
+declare const InstallTrigger: unknown;
+
+export interface LcmsRectFocusProps {
+  W: number;
+  H: number;
+  clickUiTargetAct: (...args: any[]) => any;
+  selectUiSweepAct: (...args: any[]) => any;
+  scrollUiWheelAct: (...args: any[]) => any;
+  graphIndex?: number;
+  uiSt?: AnyRecord;
+}
+
+export interface LcmsRectFocusRenderParams {
+  filterSeed: Point2D[];
+  filterPeak: Point2D[];
+  tTrEndPts: Point2D[];
+  tSfPeaks?: Point2D[];
+  layoutSt?: string | null;
+  sweepExtentSt?: AnyRecord;
+  isUiAddIntgSt?: boolean;
+  isUiNoBrushSt: boolean;
+  uiSt?: AnyRecord;
+}
 
 class RectFocus {
-  constructor(props) {
+  graphIndex: number | undefined;
+
+  uiSt?: AnyRecord;
+
+  rootKlass: string;
+
+  brushClass: string;
+
+  margin: { t: number; b: number; l: number; r: number };
+
+  w: number;
+
+  h: number;
+
+  clickUiTargetAct: (...args: any[]) => any;
+
+  selectUiSweepAct: (...args: any[]) => any;
+
+  scrollUiWheelAct: (...args: any[]) => any;
+
+  brush: d3.BrushBehavior<unknown>;
+
+  brushX: d3.BrushBehavior<unknown>;
+
+  axis: AnyRecord | null;
+
+  thresLine: d3.Selection<SVGPathElement, unknown, HTMLElement, any> | null;
+
+  grid: AnyRecord | null;
+
+  ref: d3.Selection<SVGGElement, unknown, HTMLElement, any> | null;
+
+  ccPattern: AnyRecord | null;
+
+  data: Point2D[];
+
+  dataPks: Point2D[];
+
+  tTrEndPts: Point2D[] | null;
+
+  tSfPeaks: Point2D[] | null | undefined;
+
+  root: any;
+
+  svg: any;
+
+  bars: d3.Selection<SVGGElement, unknown, HTMLElement, any> | null;
+
+  scales: {
+    x: d3.ScaleLinear<number, number>;
+    y: d3.ScaleLinear<number, number>;
+  };
+
+  axisCall: {
+    x: d3.Axis<d3.NumberValue>;
+    y: d3.Axis<d3.NumberValue>;
+  };
+
+  pathCall: d3.Line<Point2D> | null;
+
+  tip: D3Tip | null;
+
+  factor: number;
+
+  currentExtent: AnyRecord | null;
+
+  layout: string;
+
+  xOnlyBrush?: boolean;
+
+  isFirefox: boolean;
+
+  constructor(props: LcmsRectFocusProps) {
     const {
       W, H, clickUiTargetAct, selectUiSweepAct, scrollUiWheelAct, graphIndex, uiSt,
     } = props;
@@ -68,12 +167,18 @@ class RectFocus {
     this.isFirefox = typeof InstallTrigger !== 'undefined';
   }
 
-  setTip() {
+  setTip(): void {
     this.tip = InitTip();
     this.root.call(this.tip);
   }
 
-  setDataParams(data, peaks, tTrEndPts, tSfPeaks, layout = null) {
+  setDataParams(
+    data: Point2D[],
+    peaks: Point2D[],
+    tTrEndPts: Point2D[],
+    tSfPeaks?: Point2D[] | null,
+    layout: string | null = null,
+  ): void {
     this.data = [...data];
     this.dataPks = [...peaks];
     this.tTrEndPts = tTrEndPts;
@@ -89,13 +194,13 @@ class RectFocus {
     this.scales.x.domain([xL, xU]);
   }
 
-  updatePathCall(xt, yt) {
-    this.pathCall = d3.line()
+  updatePathCall(xt: d3.ScaleLinear<number, number>, yt: d3.ScaleLinear<number, number>): void {
+    this.pathCall = d3.line<Point2D>()
       .x((d) => xt(d.x))
       .y((d) => yt(d.y));
   }
 
-  setConfig(sweepExtentSt) {
+  setConfig(sweepExtentSt?: AnyRecord): void {
     // Domain Calculate
     let { xExtent, yExtent } = sweepExtentSt || { xExtent: false, yExtent: false };
 
@@ -109,7 +214,7 @@ class RectFocus {
       xExtent = { xL: Math.max(0, fitXL - padding), xU: fitXU + padding };
       const btm = 0; // MS baseline is always 0.
       const rawTop = d3.max(this.data, (d) => d.y);
-      const top = Number.isFinite(rawTop) ? rawTop : 1; // same empty-data guard, for y
+      const top = Number.isFinite(rawTop) ? (rawTop as number) : 1; // same empty-data guard, for y
       const height = top - btm;
       yExtent = {
         yL: (btm - this.factor * height),
@@ -130,16 +235,16 @@ class RectFocus {
     this.currentExtent = { xExtent, yExtent };
   }
 
-  posHeight(gnd, val) {
+  posHeight(gnd: number, val: number): number {
     const h = gnd - val;
     return h >= 0 ? h : 0;
   }
 
-  barColor(y, yRef) {
+  barColor(y: number, yRef: number): string {
     return y >= yRef ? 'steelblue' : '#aaa';
   }
 
-  drawBar() {
+  drawBar(): void {
     if (!this.bars) {
       return;
     }
@@ -152,8 +257,9 @@ class RectFocus {
     // not that there is nothing to draw. -Infinity keeps every bar's default color
     // instead of skipping enter/exit/transform entirely, which left the chart blank
     // on mount or stale (un-removed, un-repositioned) on a later update/zoom.
-    const yRef = this.tTrEndPts.length ? this.tTrEndPts[0].y : -Infinity;
-    const bars = this.bars.selectAll('rect')
+    const tTrEndPts = this.tTrEndPts || [];
+    const yRef = tTrEndPts.length ? tTrEndPts[0].y : -Infinity;
+    const bars = this.bars.selectAll<SVGRectElement, Point2D>('rect')
       .data(this.data);
 
     bars.exit()
@@ -170,50 +276,50 @@ class RectFocus {
       .attr('height', (d) => this.posHeight(gnd, yt(d.y)))
       .attr('id', (d) => `mpp${Math.round(1000 * d.x)}`)
       .attr('transform', (d) => `translate(${xt(d.x)}, ${yt(d.y)})`)
-      .on('mouseover', (event, d) => {
+      .on('mouseover', (event: any, d: Point2D) => {
         d3.select(`#mpp${Math.round(1000 * d.x)}`)
           .attr('stroke-opacity', '1.0');
         d3.select(`#bpt${Math.round(1000 * d.x)}`)
           .style('fill', 'blue');
         const tipParams = { d, layout: this.layout };
-        this.tip.show(tipParams, event.target);
+        this.tip?.show(tipParams, event.target);
       })
-      .on('mouseout', (event, d) => {
+      .on('mouseout', (event: any, d: Point2D) => {
         d3.select(`#mpp${Math.round(1000 * d.x)}`)
           .attr('stroke-opacity', '1.0');
         d3.select(`#bpt${Math.round(1000 * d.x)}`)
           .style('fill', 'red');
         const tipParams = { d, layout: this.layout };
-        this.tip.hide(tipParams, event.target);
+        this.tip?.hide(tipParams, event.target);
       });
   }
 
-  drawThres() {
-    if (this.thresLine && this.tTrEndPts.length > 0) {
-      this.thresLine.attr('d', this.pathCall(this.tTrEndPts));
+  drawThres(): void {
+    if (this.thresLine && this.tTrEndPts && this.tTrEndPts.length > 0) {
+      this.thresLine.attr('d', this.pathCall!(this.tTrEndPts));
       this.thresLine.attr('visibility', 'visible');
     } else if (this.thresLine) {
       this.thresLine.attr('visibility', 'hidden');
     }
   }
 
-  drawGrid() {
+  drawGrid(): void {
     if (!this.grid) return;
     this.grid.x.call(this.axisCall.x
-      .tickSize(-this.h, 0, 0))
+      .tickSize(-this.h))
       .selectAll('line')
       .attr('stroke', '#ddd')
       .attr('stroke-opacity', 0.6)
       .attr('fill', 'none');
     this.grid.y.call(this.axisCall.y
-      .tickSize(-this.w, 0, 0))
+      .tickSize(-this.w))
       .selectAll('line')
       .attr('stroke', '#ddd')
       .attr('stroke-opacity', 0.6)
       .attr('fill', 'none');
   }
 
-  mergedPeaks(editPeakSt) {
+  mergedPeaks(editPeakSt?: EditPeakState | null): Point2D[] {
     if (!editPeakSt) return this.dataPks;
     this.dataPks = PksEdit(this.dataPks, editPeakSt);
     return this.dataPks;
@@ -222,7 +328,7 @@ class RectFocus {
   create({
     filterSeed, filterPeak, tTrEndPts, tSfPeaks, layoutSt,
     sweepExtentSt, isUiAddIntgSt, isUiNoBrushSt,
-  }) {
+  }: LcmsRectFocusRenderParams): void {
     this.svg = d3.select(this.brushClass);
     MountMainFrame(this, 'focus');
     MountClip(this);
@@ -247,13 +353,13 @@ class RectFocus {
       this.drawThres();
       this.drawGrid();
     }
-    MountBrush(this, isUiAddIntgSt, isUiNoBrushSt, this.brushClass);
+    MountBrush(this, Boolean(isUiAddIntgSt), isUiNoBrushSt, this.brushClass);
   }
 
   update({
     filterSeed, filterPeak, tTrEndPts, tSfPeaks, layoutSt,
     sweepExtentSt, isUiAddIntgSt, isUiNoBrushSt, uiSt,
-  }) {
+  }: LcmsRectFocusRenderParams): void {
     this.root = d3.select(this.rootKlass).selectAll('.focus-main');
     this.setDataParams(filterSeed, filterPeak, tTrEndPts, tSfPeaks, layoutSt);
     this.uiSt = uiSt;
@@ -264,7 +370,7 @@ class RectFocus {
       this.drawThres();
       this.drawGrid();
     }
-    MountBrush(this, isUiAddIntgSt, isUiNoBrushSt, this.brushClass);
+    MountBrush(this, Boolean(isUiAddIntgSt), isUiNoBrushSt, this.brushClass);
   }
 }
 

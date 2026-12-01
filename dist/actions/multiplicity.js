@@ -34,6 +34,4 @@ const updateMpyJ = payload => ({
   type: _action_type.MULTIPLICITY.UPDATE_J,
   payload
 });
-
-// eslint-disable-line
 exports.updateMpyJ = updateMpyJ;

@@ -1,15 +1,16 @@
 /* eslint-disable prefer-object-spread, function-paren-newline,
 max-len, react/function-component-definition,
-function-call-argument-newline, react/require-default-props */
+function-call-argument-newline */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import classNames from 'classnames';
-import { bindActionCreators, compose } from 'redux';
+import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 
 import {
   Tooltip, Button,
 } from '@mui/material';
+import type { ButtonProps } from '@mui/material/Button';
 import GpsFixedOutlinedIcon from '@mui/icons-material/GpsFixedOutlined';
 import HelpOutlineOutlinedIcon from '@mui/icons-material/HelpOutlineOutlined';
 
@@ -17,13 +18,18 @@ import withStyles from '../../helpers/with_styles';
 import { commonStyle } from './common';
 import Format from '../../helpers/format';
 import { carbonFeatures } from '../../helpers/carbonFeatures';
+import type { CarbonMultiplicityState } from '../../helpers/carbonFeatures';
 import { extractPeaksEdit } from '../../helpers/extractPeaksEdit';
+import type { EditPeakState } from '../../helpers/converter';
 import { setUiViewerType } from '../../actions/ui';
 import { LIST_UI_VIEWER_TYPE } from '../../constants/list_ui';
 import { Convert2Scan, Convert2Thres } from '../../helpers/chem';
 import { curvePredictions, hasCurvePredictions } from '../../helpers/forecast';
+import type {
+  AnyRecord, RootState, StylesMap, WithStylesProps,
+} from '../../types/index';
 
-const styles = () => (
+const styles = (): StylesMap => (
   Object.assign(
     {},
     commonStyle,
@@ -59,18 +65,26 @@ const MuPredictButton = withStyles({
     lineHeight: '20px',
     padding: 0,
   },
-})(Button);
+})(Button as React.ComponentType<ButtonProps & WithStylesProps>);
 
-const onClickFail = (layoutSt, simuCount, realCount) => {
+const onClickFail = (layoutSt: string, simuCount: number, realCount: number) => {
   const feature = Format.is13CLayout(layoutSt) ? 'peak' : 'multiplet';
 
   return () => alert(`Selected ${feature} count (${realCount}) must be larger than 0, and must be eqal or less than simulated count (${simuCount}).`); // eslint-disable-line
 };
 
 const onClickReady = (
-  forecast, peaksEdit, layoutSt, scan, shiftSt, thres,
-  analysis, integrationSt, multiplicitySt, setUiViewerTypeAct,
-  curveSt,
+  forecast: AnyRecord,
+  peaksEdit: AnyRecord[],
+  layoutSt: string,
+  scan: unknown,
+  shiftSt: AnyRecord,
+  thres: unknown,
+  analysis: AnyRecord,
+  integrationSt: AnyRecord,
+  multiplicitySt: AnyRecord,
+  setUiViewerTypeAct: typeof setUiViewerType,
+  curveSt: AnyRecord,
 ) => {
   const { btnCb } = forecast;
   if (!btnCb) {
@@ -97,8 +111,16 @@ const onClickReady = (
 };
 
 const onClickUnknown = (
-  feature, forecast, peaksEdit, layoutSt, scan, shiftSt, thres,
-  analysis, integrationSt, multiplicitySt, curveSt,
+  forecast: AnyRecord,
+  peaksEdit: AnyRecord[],
+  layoutSt: string,
+  scan: unknown,
+  shiftSt: AnyRecord,
+  thres: unknown,
+  analysis: AnyRecord,
+  integrationSt: AnyRecord,
+  multiplicitySt: AnyRecord,
+  curveSt: AnyRecord,
 ) => {
   const { refreshCb } = forecast;
   if (!refreshCb) {
@@ -120,7 +142,13 @@ const onClickUnknown = (
   );
 };
 
-const counterText = (classes, isIr, realCount, uniqCount, simuCount) => (
+const counterText = (
+  classes: Record<string, string>,
+  isIr: boolean,
+  realCount: number,
+  uniqCount: number,
+  simuCount: number,
+) => (
   isIr
     ? null
     : (
@@ -131,7 +159,14 @@ const counterText = (classes, isIr, realCount, uniqCount, simuCount) => (
 );
 
 const renderBtnPredict = (
-  classes, isIr, realCount, uniqCount, simuCount, color, btnWidthCls, onClick,
+  classes: Record<string, string>,
+  isIr: boolean,
+  realCount: number,
+  uniqCount: number,
+  simuCount: number,
+  color: string,
+  btnWidthCls: string,
+  onClick: () => void,
 ) => (
   <Tooltip
     title={
@@ -164,7 +199,8 @@ const renderBtnPredict = (
 );
 
 const renderBtnUnknown = (
-  classes, onClick,
+  classes: Record<string, string>,
+  onClick: () => void,
 ) => (
   <Tooltip
     title={
@@ -197,12 +233,32 @@ const renderBtnUnknown = (
   </Tooltip>
 );
 
+interface BtnPredictOwnProps {
+  feature: AnyRecord;
+  forecast: AnyRecord;
+}
+
+interface BtnPredictProps extends BtnPredictOwnProps {
+  classes: Record<string, string>;
+  layoutSt: string;
+  simulationSt: AnyRecord;
+  editPeakSt: EditPeakState;
+  scanSt: AnyRecord;
+  shiftSt: AnyRecord;
+  thresSt: { value: number | boolean; [key: string]: any };
+  integrationSt: AnyRecord;
+  multiplicitySt: CarbonMultiplicityState;
+  forecastSt: AnyRecord;
+  setUiViewerTypeAct: typeof setUiViewerType;
+  curveSt: AnyRecord;
+}
+
 const BtnPredict = ({
   classes, feature, forecast,
   layoutSt, simulationSt, editPeakSt, scanSt, shiftSt, thresSt,
   integrationSt, multiplicitySt, forecastSt,
   setUiViewerTypeAct, curveSt,
-}) => {
+}: BtnPredictProps) => {
   const is13Cor1H = Format.is13CLayout(layoutSt) || Format.is1HLayout(layoutSt);
   const isIr = Format.isIrLayout(layoutSt);
   if (!(is13Cor1H || isIr)) return null;
@@ -229,7 +285,7 @@ const BtnPredict = ({
 
   if (is13Cor1H && simuCount === 0) {
     const onClickUnknownCb = onClickUnknown(
-      feature, forecast, peaksEdit, layoutSt, scan, shiftSt, thres,
+      forecast, peaksEdit, layoutSt, scan, shiftSt, thres,
       analysis, integrationSt, multiplicitySt, curveSt,
     );
     return renderBtnUnknown(classes, onClickUnknownCb);
@@ -256,45 +312,29 @@ const BtnPredict = ({
   );
 };
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
-  {
-    layoutSt: state.layout,
-    simulationSt: state.simulation,
-    editPeakSt: state.editPeak.present,
-    scanSt: state.scan,
-    shiftSt: state.shift,
-    thresSt: state.threshold.list[state.curve.curveIdx],
-    integrationSt: state.integration.present,
-    multiplicitySt: state.multiplicity.present,
-    curveSt: state.curve,
-    forecastSt: state.forecast,
-  }
-);
+const mapStateToProps = (state: RootState) => ({
+  layoutSt: state.layout as string,
+  simulationSt: state.simulation as AnyRecord,
+  editPeakSt: state.editPeak.present as EditPeakState,
+  scanSt: state.scan as AnyRecord,
+  shiftSt: state.shift as AnyRecord,
+  thresSt: state.threshold.list[state.curve.curveIdx] as {
+    value: number | boolean;
+    [key: string]: any;
+  },
+  integrationSt: state.integration.present as AnyRecord,
+  multiplicitySt: state.multiplicity.present as CarbonMultiplicityState,
+  curveSt: state.curve as AnyRecord,
+  forecastSt: state.forecast as AnyRecord,
+});
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     setUiViewerTypeAct: setUiViewerType,
   }, dispatch)
 );
 
-BtnPredict.propTypes = {
-  classes: PropTypes.object.isRequired,
-  feature: PropTypes.object.isRequired,
-  forecast: PropTypes.object.isRequired,
-  layoutSt: PropTypes.string.isRequired,
-  simulationSt: PropTypes.object.isRequired,
-  editPeakSt: PropTypes.object.isRequired,
-  scanSt: PropTypes.object.isRequired,
-  shiftSt: PropTypes.object.isRequired,
-  thresSt: PropTypes.object.isRequired,
-  integrationSt: PropTypes.object.isRequired,
-  multiplicitySt: PropTypes.object.isRequired,
-  forecastSt: PropTypes.object.isRequired,
-  setUiViewerTypeAct: PropTypes.func.isRequired,
-  curveSt: PropTypes.object,
-};
-
-export default compose(
-  connect(mapStateToProps, mapDispatchToProps),
-  withStyles(styles),
-)(BtnPredict);
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps,
+)(withStyles(styles)(BtnPredict));

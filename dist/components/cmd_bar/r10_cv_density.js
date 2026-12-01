@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
 var _redux = require("redux");
@@ -155,16 +154,6 @@ const CvDensityControls = ({
       })]
     })]
   });
-};
-CvDensityControls.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  areaValue: _propTypes.default.oneOfType([_propTypes.default.number, _propTypes.default.string]).isRequired,
-  areaUnit: _propTypes.default.string.isRequired,
-  useCurrentDensity: _propTypes.default.bool.isRequired,
-  setAreaValueAct: _propTypes.default.func.isRequired,
-  setAreaUnitAct: _propTypes.default.func.isRequired,
-  toggleDensityAct: _propTypes.default.func.isRequired
 };
 const mapStateToProps = state => ({
   layoutSt: state.layout,

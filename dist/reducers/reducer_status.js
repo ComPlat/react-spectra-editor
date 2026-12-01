@@ -10,6 +10,7 @@ var _action_type = require("../constants/action_type");
 const initialState = {
   btnSubmit: false
 };
+const legacyEditPeak = _action_type.EDITPEAK;
 const statusReducer = (state = initialState, action) => {
   switch (action.type) {
     case _action_type.STATUS.TOGGLEBTNSUBMIT:
@@ -23,10 +24,10 @@ const statusReducer = (state = initialState, action) => {
       } // !state.btnSubmit
       );
     case _action_type.STATUS.ENABLEBTNALL:
-    case _action_type.EDITPEAK.ADDPOSITIVE:
-    case _action_type.EDITPEAK.RMPOSITIVE:
-    case _action_type.EDITPEAK.ADDNEGATIVE:
-    case _action_type.EDITPEAK.RMNEGATIVE:
+    case legacyEditPeak.ADDPOSITIVE:
+    case legacyEditPeak.RMPOSITIVE:
+    case legacyEditPeak.ADDNEGATIVE:
+    case legacyEditPeak.RMNEGATIVE:
     case _action_type.THRESHOLD.UPDATE_VALUE:
     case _action_type.THRESHOLD.RESET_VALUE:
       return Object.assign({}, state, {

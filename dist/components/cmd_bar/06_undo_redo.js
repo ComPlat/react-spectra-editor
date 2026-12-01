@@ -7,8 +7,6 @@ Object.defineProperty(exports, "__esModule", {
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
-var _redux = require("redux");
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reduxUndo = require("redux-undo");
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
@@ -18,8 +16,7 @@ var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
 var _common = require("./common");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, react/require-default-props, max-len,
-react/no-unused-prop-types */
+react/function-component-definition, max-len */
 
 const styles = () => Object.assign({}, _common.commonStyle);
 const UndoRedo = ({
@@ -64,21 +61,16 @@ const UndoRedo = ({
 });
 const canUndoFunc = state => state.editPeak.past.length > 0 || state.integration.past.length > 0 || state.multiplicity.past.length > 0;
 const canRedoFunc = state => state.editPeak.future.length > 0 || state.integration.future.length > 0 || state.multiplicity.future.length > 0;
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   canUndo: canUndoFunc(state),
   canRedo: canRedoFunc(state)
 });
 const mapDispatchToProps = dispatch => ({
-  onUndoAct: () => dispatch(_reduxUndo.ActionCreators.undo()),
-  onRedoAct: () => dispatch(_reduxUndo.ActionCreators.redo())
+  onUndoAct: () => {
+    dispatch(_reduxUndo.ActionCreators.undo());
+  },
+  onRedoAct: () => {
+    dispatch(_reduxUndo.ActionCreators.redo());
+  }
 });
-UndoRedo.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  canUndo: _propTypes.default.bool.isRequired,
-  canRedo: _propTypes.default.bool.isRequired,
-  onUndoAct: _propTypes.default.func.isRequired,
-  onRedoAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(UndoRedo);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(UndoRedo));

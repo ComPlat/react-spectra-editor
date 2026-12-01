@@ -1,10 +1,12 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import { Dialog, CircularProgress, Typography } from '@mui/material';
 
 import withStyles from '../../helpers/with_styles';
+import type { StandaloneRootState } from '../reducers/index';
+import type { WithStylesProps } from '../../types/index';
 
 const styles = () => ({
   card: {
@@ -15,9 +17,14 @@ const styles = () => ({
   },
 });
 
+interface LoadingProps extends WithStylesProps {
+  loadingSt: boolean;
+  classes: Record<string, string>;
+}
+
 // A steady spinner: the default one grows and shrinks its arc, which reads as starting over
 // during a long conversion.
-function Loading({ loadingSt, classes }) {
+function Loading({ loadingSt, classes }: LoadingProps) {
   return (
     <Dialog open={loadingSt}>
       <div className={classes.card} role="status">
@@ -29,21 +36,16 @@ function Loading({ loadingSt, classes }) {
   );
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     loadingSt: state.loading,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
   }, dispatch)
 );
-
-Loading.propTypes = {
-  loadingSt: PropTypes.bool.isRequired,
-  classes: PropTypes.object.isRequired,
-};
 
 export default connect(
   mapStateToProps,

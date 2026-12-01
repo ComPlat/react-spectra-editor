@@ -2,12 +2,13 @@ import * as d3 from 'd3';
 import LineFocus from '../../../components/d3_line/line_focus';
 import MultiFocus from '../../../components/d3_multi/multi_focus';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
+import type { AnyRecord } from '../../../types/index';
 
 // Opening a spectrum without multiplets after one with multiplets must not leave the
 // previous multiplet bars, peak markers and labels on the chart (#341).
-const buildFocus = (Focus, extra = {}) => {
+const buildFocus = (Focus: { prototype: AnyRecord }, extra: AnyRecord = {}) => {
   const svg = d3.select(document.body).append('svg');
-  const tags = {};
+  const tags: AnyRecord = {};
   ['mpybPath', 'mpyt1Path', 'mpyt2Path', 'mpypPath'].forEach((k) => {
     tags[k] = svg.append('g').attr('class', k);
   });
@@ -24,13 +25,13 @@ const buildFocus = (Focus, extra = {}) => {
   });
 };
 
-const multiplet = (xL, xU) => ({
+const multiplet = (xL: number, xU: number) => ({
   xExtent: { xL, xU },
   mpyType: 'd',
   peaks: [{ x: xL + 0.01, y: 1 }, { x: xU - 0.01, y: 1 }],
 });
 const stack = [multiplet(7.9, 8.0), multiplet(7.1, 7.2)];
-const count = (focus) => ['.mpyb', '.mpyp', '.mpyt1', '.mpyt2']
+const count = (focus: AnyRecord) => ['.mpyb', '.mpyp', '.mpyt1', '.mpyt2']
   .reduce((n, sel) => n + focus.svg.selectAll(sel).size(), 0);
 
 describe('drawMtply clears the multiplicity layers when there is nothing to draw', () => {

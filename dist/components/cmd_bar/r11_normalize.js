@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _HeightOutlined = _interopRequireDefault(require("@mui/icons-material/HeightOutlined"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _curve = require("../../actions/curve");
@@ -46,17 +45,10 @@ const Normalize = ({
     })
   });
 };
-const mapStateToProps = (state, _) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   isNormalizedSt: !!state.curve.isNormalized
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   setCurvesNormalizedAct: _curve.setCurvesNormalized
 }, dispatch);
-Normalize.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  isNormalizedSt: _propTypes.default.bool.isRequired,
-  setCurvesNormalizedAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Normalize);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Normalize));

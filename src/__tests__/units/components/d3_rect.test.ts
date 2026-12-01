@@ -18,7 +18,7 @@ describe('RectFocus.drawBar with an empty threshold-endpoint list (B7 / S4, d3_r
     const root = document.createElement('div');
     const rf = Object.create(RectFocus.prototype);
     rf.bars = d3.select(root);
-    rf.scales = { x: (v) => v, y: (v) => v }; // TfRescale reads focus.scales.{x,y}
+    rf.scales = { x: (v: number) => v, y: (v: number) => v }; // TfRescale reads focus.scales.{x,y}
     rf.updatePathCall = () => {}; // stub out the d3 path update
     rf.data = [{ x: 1, y: 2 }, { x: 2, y: 3 }]; // bars present
     rf.tTrEndPts = []; // cleared/absent threshold → empty endpoints

@@ -6,10 +6,8 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = exports.computeCvYScaleFactor = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _reactRedux = require("react-redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _redux = require("redux");
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _PlayCircleOutline = _interopRequireDefault(require("@mui/icons-material/PlayCircleOutline"));
 var _chem = require("../../helpers/chem");
@@ -21,8 +19,7 @@ var _shift = require("../../helpers/shift");
 var _forecast = require("../../helpers/forecast");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable prefer-object-spread, function-paren-newline,
-react/function-component-definition, function-call-argument-newline,
-react/require-default-props */
+react/function-component-definition, function-call-argument-newline */
 
 const styles = () => Object.assign({}, _common.commonStyle);
 const getAxesSelection = (axesUnitsSt, curveIdx) => {
@@ -58,7 +55,7 @@ const buildCvAxisYLabel = (yLabel, cyclicvoltaSt) => {
 };
 const computeCvYScaleFactor = (feature, cyclicvoltaSt) => {
   if (!cyclicvoltaSt?.useCurrentDensity) return 1.0;
-  const rawArea = (cyclicvoltaSt.areaValue === '' ? 1.0 : cyclicvoltaSt.areaValue) || 1.0;
+  const rawArea = Number(cyclicvoltaSt.areaValue === '' ? 1.0 : cyclicvoltaSt.areaValue) || 1.0;
   const areaUnit = cyclicvoltaSt.areaUnit || 'cm²';
   const safeArea = rawArea > 0 ? rawArea : 1.0;
   // areaInCm2 already converts mm² → cm², so factor is A/cm². Do NOT divide by 100 again.
@@ -78,7 +75,7 @@ const defaultThreshold = {
   lower: false
 };
 const LCMS_INTEGRATIONS_EXPORT_MODES = ['percent', 'area', 'both'];
-const isLcmsIntegrationsExportMode = v => LCMS_INTEGRATIONS_EXPORT_MODES.includes(v);
+const isLcmsIntegrationsExportMode = v => typeof v === 'string' && LCMS_INTEGRATIONS_EXPORT_MODES.includes(v);
 const resolveLcmsIntegrationsExportForSubmit = (analysis, hplcMsSt) => {
   if (isLcmsIntegrationsExportMode(analysis?.lcmsIntegrationsExport)) {
     return analysis.lcmsIntegrationsExport;
@@ -195,7 +192,7 @@ const onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, for
     curves = curves.filter(c => c.lcmsKind === 'uvvis');
     if (curves.length === 0) curves = defaultCurves;
   }
-  const fallbackIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt.curveIdx : 0;
+  const fallbackIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt?.curveIdx : 0;
   const indicesToSend = curves.length > 0 ? curves.map((_, index) => index) : [fallbackIdx];
   let lcmsGlobalFields = null;
   if (layoutSt === 'LC/MS') {
@@ -204,7 +201,7 @@ const onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, for
       lcms_peaks: (0, _extractPeaksEdit.formatLcmsPeaksForBackend)(hplcMsSt),
       lcms_integrals: (0, _extractPeaksEdit.formatLcmsIntegralsForBackend)(hplcMsSt),
       lcms_integrations_export: lcmsIntegrationsExport,
-      lcms_peaks_text: _format.default.formatedLCMS(hplcMsSt, isAscend, decimalSt, {
+      lcms_peaks_text: _format.default.formatedLCMS(hplcMsSt, isAscend, Number(decimalSt), {
         lcmsIntegrationsExport
       }),
       lcms_uvvis_wavelength: hplcMsSt?.uvvis?.selectedWaveLength ?? null,
@@ -243,7 +240,7 @@ const onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, for
     }
     return spectrumPayload;
   });
-  const selectedIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt.curveIdx : 0;
+  const selectedIdx = Number.isFinite(curveSt?.curveIdx) ? curveSt?.curveIdx : 0;
   const selectedSpectrumPayload = spectraList[selectedIdx] || spectraList[0] || {};
   const payload = {
     ...selectedSpectrumPayload,
@@ -254,7 +251,7 @@ const onClickCb = (operationValue, isAscend, isIntensity, layoutSt, shiftSt, for
   }
   if (Number.isFinite(curveSt?.curveIdx)) {
     payload.curveSt = {
-      curveIdx: curveSt.curveIdx
+      curveIdx: curveSt?.curveIdx
     };
   }
   if (sweepExtentSt?.xExtent || sweepExtentSt?.yExtent) {
@@ -284,7 +281,7 @@ const BtnSubmit = ({
   axesUnitsSt,
   detectorSt,
   metaSt,
-  hplcMsSt,
+  hplcMsSt = {},
   sweepExtentSt,
   disabled,
   className,
@@ -313,7 +310,7 @@ const BtnSubmit = ({
     axisDisplay,
     cvDisplay
   };
-  if (!operation) return null;
+  if (!operation || typeof operation === 'boolean') return null;
   return /*#__PURE__*/(0, _jsxRuntime.jsx)(_Tooltip.default, {
     title: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
       className: "txt-sv-tp",
@@ -330,9 +327,7 @@ const BtnSubmit = ({
     })
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   editPeakSt: state.editPeak.present,
   thresList: state.threshold.list,
   layoutSt: state.layout,
@@ -349,38 +344,7 @@ const mapStateToProps = (state, props) => (
   axesUnitsSt: state.axesUnits,
   detectorSt: state.detector,
   metaSt: state.meta,
-  hplcMsSt: state.hplcMs,
+  hplcMsSt: state.hplcMs || {},
   sweepExtentSt: state.ui.sweepExtent
 });
-BtnSubmit.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  isAscend: _propTypes.default.bool.isRequired,
-  isIntensity: _propTypes.default.bool.isRequired,
-  operation: _propTypes.default.oneOfType([_propTypes.default.object, _propTypes.default.bool]).isRequired,
-  editPeakSt: _propTypes.default.object.isRequired,
-  thresList: _propTypes.default.array.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  shiftSt: _propTypes.default.object.isRequired,
-  scanSt: _propTypes.default.object.isRequired,
-  forecastSt: _propTypes.default.object.isRequired,
-  decimalSt: _propTypes.default.number.isRequired,
-  integrationSt: _propTypes.default.object.isRequired,
-  multiplicitySt: _propTypes.default.object.isRequired,
-  waveLengthSt: _propTypes.default.object.isRequired,
-  cyclicvoltaSt: _propTypes.default.object.isRequired,
-  curveSt: _propTypes.default.object,
-  curveList: _propTypes.default.array.isRequired,
-  axesUnitsSt: _propTypes.default.object.isRequired,
-  detectorSt: _propTypes.default.object.isRequired,
-  metaSt: _propTypes.default.object.isRequired,
-  hplcMsSt: _propTypes.default.object,
-  sweepExtentSt: _propTypes.default.object,
-  disabled: _propTypes.default.bool,
-  className: _propTypes.default.string,
-  children: _propTypes.default.node
-};
-BtnSubmit.defaultProps = {
-  hplcMsSt: {}
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, null), (0, _with_styles.default)(styles))(BtnSubmit);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps)((0, _with_styles.default)(styles)(BtnSubmit));

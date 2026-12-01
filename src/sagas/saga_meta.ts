@@ -1,9 +1,11 @@
 import { put, takeEvery } from 'redux-saga/effects';
+import type { ForkEffect } from 'redux-saga/effects';
 
 import { META } from '../constants/action_type';
 import { getPeakIntervals } from '../third_party/peakInterval';
+import type { AppAction } from '../types/index';
 
-function* updateMetaPeaks(action) {
+function* updateMetaPeaks(action: AppAction): Generator<unknown, void, any> {
   const { payload } = action;
   const { intervalL, intervalR } = getPeakIntervals(payload);
   const { observeFrequency, data } = payload.spectra[0];
@@ -19,7 +21,7 @@ function* updateMetaPeaks(action) {
   });
 }
 
-function* updateMetaData(action) {
+function* updateMetaData(action: AppAction): Generator<unknown, void, any> {
   yield put({
     type: META.UPDATE_META_DATA_RDC,
     payload: {
@@ -28,7 +30,7 @@ function* updateMetaData(action) {
   });
 }
 
-const metaSagas = [
+const metaSagas: ForkEffect[] = [
   takeEvery(META.UPDATE_PEAKS, updateMetaPeaks),
   takeEvery(META.UPDATE_META_DATA, updateMetaData),
 ];

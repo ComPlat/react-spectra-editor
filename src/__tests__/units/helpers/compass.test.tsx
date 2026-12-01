@@ -3,12 +3,18 @@ import { vi } from 'vitest';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
 import { ClickCompass } from '../../../helpers/compass';
 
-const mockGetIntegrationSplitTargetFromEvent = vi.hoisted(() => vi.fn(() => ({
-  splitX: 5,
-  target: {
-    xL: 0, xU: 10, area: 5, absoluteArea: 5,
-  },
-})));
+const mockGetIntegrationSplitTargetFromEvent = vi.hoisted(() => {
+  const fn: (...args: unknown[]) => {
+    splitX: number;
+    target: { xL: number; xU: number; area: number; absoluteArea: number };
+  } = () => ({
+    splitX: 5,
+    target: {
+      xL: 0, xU: 10, area: 5, absoluteArea: 5,
+    },
+  });
+  return vi.fn(fn);
+});
 
 vi.mock('../../../helpers/integration_split', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../helpers/integration_split')>();

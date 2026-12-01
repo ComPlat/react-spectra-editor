@@ -4,9 +4,23 @@ import {
 } from '../constants/action_type';
 import { getListShift, LIST_SHIFT_1H } from '../constants/list_shift';
 import { CalcResidualX, RealPts, defaultEmptyShift } from '../helpers/shift';
+import type { ShiftPeak, ShiftRef } from '../helpers/shift';
+import type { AnyRecord, AppAction } from '../types/index';
+
+export interface CurveShift {
+  ref: ShiftRef | false;
+  peak: ShiftPeak | false | null;
+  enable?: boolean;
+  [key: string]: any;
+}
+
+export interface ShiftState {
+  selectedIdx: number;
+  shifts: CurveShift[];
+}
 
 const shiftNone = LIST_SHIFT_1H[0];
-const normalizeShiftName = (input) => (
+const normalizeShiftName = (input: unknown): string => (
   (input || '')
     .toString()
     .normalize('NFKD')
@@ -20,7 +34,7 @@ const normalizeShiftName = (input) => (
 //   enable: true,
 // };
 
-const initialState = {
+const initialState: ShiftState = {
   selectedIdx: 0,
   shifts: [
     {
@@ -31,14 +45,14 @@ const initialState = {
   ],
 };
 
-const resetRef = (payload) => {
+const resetRef = (payload: AnyRecord): ShiftRef => {
   const { shift, layout } = payload;
   if (!shift || !shift.solventName || !shift.solventValue) return shiftNone;
 
   const name = shift.solventName;
   const normalizedName = normalizeShiftName(name);
-  let target = false;
-  const listShift = getListShift(layout);
+  let target: ShiftRef | false = false;
+  const listShift: ShiftRef[] = getListShift(layout);
   listShift.forEach((l) => {
     if (normalizeShiftName(l.name) === normalizedName) {
       target = l;
@@ -47,7 +61,7 @@ const resetRef = (payload) => {
   return target || shiftNone;
 };
 
-const resetEnable = (payload) => {
+const resetEnable = (payload: AnyRecord): boolean => {
   const { typ } = payload.operation;
   switch (typ) {
     case 'NMR':
@@ -57,14 +71,14 @@ const resetEnable = (payload) => {
   }
 };
 
-const resetShift = (state, action) => {
+const resetShift = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { curvesInfo } = payload;
   const { isMultiCurve, curveIdx, numberOfCurve } = curvesInfo;
 
   const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
@@ -91,10 +105,10 @@ const resetShift = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 
-const updateShift = (state, action) => {  // eslint-disable-line
+const updateShift = (state: ShiftState, action: AppAction): ShiftState => {  // eslint-disable-line
   const { selectedIdx, shifts } = state;
   let selectedShift = shifts[selectedIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
@@ -112,12 +126,12 @@ const updateShift = (state, action) => {  // eslint-disable-line
   return Object.assign({}, state, { shifts, selectedIdx });
 };
 
-const setRef = (state, action) => {
+const setRef = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
   const { shifts } = state;
   let selectedShift = shifts[curveIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
@@ -135,22 +149,22 @@ const setRef = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 
-const setPeak = (state, action) => {
+const setPeak = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
   const { shifts } = state;
   let selectedShift = shifts[curveIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
   const resX = CalcResidualX(
-    selectedShift.ref,
+    selectedShift.ref as ShiftRef,
     selectedShift.peak,
     dataToSet,
   );
   const trueApex = RealPts([dataToSet], resX)[0];
-  const isSamePt = selectedShift.peak.x === trueApex.x;
+  const isSamePt = (selectedShift.peak as AnyRecord).x === trueApex.x;
   const truePeak = trueApex && trueApex.x && !isSamePt ? trueApex : false;
 
   const newShift = Object.assign(
@@ -167,10 +181,10 @@ const setPeak = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 
-const removePeak = (state, action) => { // eslint-disable-line
+const removePeak = (state: ShiftState, action: AppAction): ShiftState => { // eslint-disable-line
   const { selectedIdx, shifts } = state;
   let selectedShift = shifts[selectedIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
@@ -188,17 +202,17 @@ const removePeak = (state, action) => { // eslint-disable-line
   return Object.assign({}, state, { shifts, selectedIdx });
 };
 
-const addNegative = (state, action) => {
+const addNegative = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToAdd, curveIdx } = payload;
   const { shifts } = state;
 
   let selectedShift = shifts[curveIdx];
-  if (selectedShift === false || selectedShift === undefined) {
+  if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
-  const rmApex = selectedShift.peak.x === dataToAdd.x;
+  const rmApex = (selectedShift.peak as AnyRecord).x === dataToAdd.x;
 
   if (!rmApex) {
     return state;
@@ -217,7 +231,7 @@ const addNegative = (state, action) => {
   return Object.assign({}, state, { shifts, selectedIdx: curveIdx });
 };
 
-const shiftReducer = (state = initialState, action) => {
+const shiftReducer = (state: ShiftState = initialState, action: AppAction): ShiftState => {
   switch (action.type) {
     case SHIFT.SET_REF:
       return setRef(state, action);

@@ -6,7 +6,6 @@ Object.defineProperty(exports, "__esModule", {
 });
 exports.default = void 0;
 var _react = _interopRequireDefault(require("react"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _classnames = _interopRequireDefault(require("classnames"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
@@ -62,7 +61,7 @@ const btnRrfresh = (classes, disabled, refreshAct) => /*#__PURE__*/(0, _jsxRunti
     })
   })
 });
-const scanSelect = (classes, feature, layoutSt, scanSt, onChange) => {
+const scanSelect = (classes, feature, scanSt, onChange) => {
   const {
     target,
     count
@@ -109,12 +108,10 @@ const Scan = ({
   if (!isMs) return null;
   const onChange = e => setScanTargetAct(e.target.value);
   return /*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
-    children: [scanSelect(classes, feature, layoutSt, scanSt, onChange), btnRrfresh(classes, false, resetScanTargetAct), btnRestore(classes, hasEdit, !scanSt.isAuto, toggleScanIsAutoAct)]
+    children: [scanSelect(classes, feature, scanSt, onChange), btnRrfresh(classes, false, resetScanTargetAct), btnRestore(classes, hasEdit, !scanSt.isAuto, toggleScanIsAutoAct)]
   });
 };
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout,
   scanSt: state.scan
 });
@@ -123,14 +120,4 @@ const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({
   resetScanTargetAct: _scan.resetScanTarget,
   toggleScanIsAutoAct: _scan.toggleScanIsAuto
 }, dispatch);
-Scan.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  feature: _propTypes.default.object.isRequired,
-  hasEdit: _propTypes.default.bool.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  scanSt: _propTypes.default.object.isRequired,
-  setScanTargetAct: _propTypes.default.func.isRequired,
-  resetScanTargetAct: _propTypes.default.func.isRequired,
-  toggleScanIsAutoAct: _propTypes.default.func.isRequired
-};
-var _default = exports.default = (0, _redux.compose)((0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps), (0, _with_styles.default)(styles))(Scan);
+var _default = exports.default = (0, _reactRedux.connect)(mapStateToProps, mapDispatchToProps)((0, _with_styles.default)(styles)(Scan));

@@ -1,25 +1,19 @@
 import { SCAN } from '../constants/action_type';
 
-const setScanTarget = (payload) => (
-  {
-    type: SCAN.SET_TARGET,
-    payload,
-  }
-);
+const setScanTarget = <T = any>(payload: T) => ({
+  type: SCAN.SET_TARGET,
+  payload,
+});
 
-const resetScanTarget = () => (
-  {
-    type: SCAN.SET_TARGET,
-    payload: false,
-  }
-);
+const resetScanTarget = () => ({
+  type: SCAN.SET_TARGET,
+  payload: false as const,
+});
 
-const toggleScanIsAuto = (payload) => (
-  {
-    type: SCAN.TOGGLE_ISAUTO,
-    payload,
-  }
-);
+const toggleScanIsAuto = <T = any>(payload: T) => ({
+  type: SCAN.TOGGLE_ISAUTO,
+  payload,
+});
 
 export {
   setScanTarget, resetScanTarget, toggleScanIsAuto,

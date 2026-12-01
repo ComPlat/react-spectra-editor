@@ -1,12 +1,37 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import undoable from 'redux-undo';
+import type { UndoableOptions } from 'redux-undo';
+import type { AnyAction } from 'redux';
 import {
   UI, EDITPEAK, INTEGRATION, MULTIPLICITY, MANAGER, CURVE,
 } from '../constants/action_type';
-
 import { undoRedoConfig, undoRedoActions } from './undo_redo_config';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface MultiplicityExtent extends AnyRecord {
+  xL: number;
+  xU: number;
+}
+
+export interface MultiplicityItem extends AnyRecord {
+  xExtent: MultiplicityExtent;
+  mpyType?: string;
+  js?: number[];
+}
+
+export interface CurveMultiplicity {
+  stack: MultiplicityItem[];
+  shift: number;
+  smExtext: MultiplicityExtent | false;
+  edited: boolean;
+}
+
+export interface MultiplicityState {
+  selectedIdx: number;
+  multiplicities: CurveMultiplicity[];
+}
+
+const initialState: MultiplicityState = {
   selectedIdx: 0,
   multiplicities: [
     {
@@ -18,20 +43,20 @@ const initialState = {
   ],
 };
 
-const defaultEmptyMultiplicity = {
+const defaultEmptyMultiplicity: CurveMultiplicity = {
   stack: [],
   shift: 0,
   smExtext: false,
   edited: false,
 };
 
-const setShift = (state, action) => {
+const setShift = (state: MultiplicityState, action: AppAction): MultiplicityState => {
   const { prevOffset, curveIdx } = action.payload;
   const targetIdx = Number.isFinite(curveIdx) ? curveIdx : state.selectedIdx;
 
   const { multiplicities } = state;
   let selectedMulti = multiplicities[targetIdx];
-  if (selectedMulti === false || selectedMulti === undefined) {
+  if ((selectedMulti as unknown) === false || selectedMulti === undefined) {
     selectedMulti = defaultEmptyMultiplicity;
   }
 
@@ -41,7 +66,7 @@ const setShift = (state, action) => {
   return Object.assign({}, state, { multiplicities: newMultiplicities, selectedIdx: targetIdx });
 };
 
-const rmFromStack = (state, action) => {
+const rmFromStack = (state: MultiplicityState, action: AppAction): MultiplicityState => {
   const { dataToRemove, curveIdx } = action.payload;
 
   const { multiplicities } = state;
@@ -73,7 +98,7 @@ const rmFromStack = (state, action) => {
   return Object.assign({}, state, { multiplicities: newMultiplicities, selectedIdx: curveIdx });
 };
 
-const updateMpyJ = (state, action) => {
+const updateMpyJ = (state: MultiplicityState, action: AppAction): MultiplicityState => {
   const { payload } = action;
   const { xExtent, value } = payload;
   if (!value && value !== '') return state;
@@ -83,7 +108,7 @@ const updateMpyJ = (state, action) => {
 
   const { stack } = selectedMulti;
   const regx = /[^0-9.,-]/g;
-  const js = value.replace(regx, '').split(',').map((j) => parseFloat(j)).filter((j) => j);
+  const js = (value as string).replace(regx, '').split(',').map((j) => parseFloat(j)).filter((j) => j);
 
   const newStack = stack.map((k) => {
     if (k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU) {
@@ -103,7 +128,7 @@ const updateMpyJ = (state, action) => {
   return Object.assign({}, state, { multiplicities: newMultiplicities });
 };
 
-const clickMpyOne = (state, action) => {
+const clickMpyOne = (state: MultiplicityState, action: AppAction): MultiplicityState => {
   const { payload } = action;
   const { curveIdx, payloadData } = payload;
 
@@ -116,7 +141,7 @@ const clickMpyOne = (state, action) => {
   return Object.assign({}, state, { multiplicities: newMultiplicities, selectedIdx: curveIdx });
 };
 
-const clearAll = (state, action) => {
+const clearAll = (state: MultiplicityState, action: AppAction): MultiplicityState => {
   const { payload } = action;
   const { curveIdx } = payload;
   const { multiplicities } = state;
@@ -127,7 +152,10 @@ const clearAll = (state, action) => {
   return Object.assign({}, state, { multiplicities: newMultiplicities });
 };
 
-const multiplicityReducer = (state = initialState, action) => {
+const multiplicityReducer = (
+  state: MultiplicityState = initialState,
+  action: AppAction,
+): MultiplicityState => {
   switch (action.type) {
     case EDITPEAK.SHIFT:
       return setShift(state, action);
@@ -163,9 +191,9 @@ const multiplicityReducer = (state = initialState, action) => {
   }
 };
 
-const undoableMultiplicityReducer = undoable(
+const undoableMultiplicityReducer = undoable<MultiplicityState, AnyAction>(
   multiplicityReducer,
-  undoRedoConfig,
+  undoRedoConfig as UndoableOptions<MultiplicityState, AnyAction>,
 );
 
 export default undoableMultiplicityReducer;

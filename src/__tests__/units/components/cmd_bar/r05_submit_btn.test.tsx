@@ -1,3 +1,4 @@
+import React from 'react';
 import { vi } from 'vitest';
 import configureStore from 'redux-mock-store';
 import { Provider } from 'react-redux';
@@ -7,6 +8,7 @@ import '@testing-library/jest-dom';
 import BtnSubmit, { computeCvYScaleFactor } from '../../../../components/cmd_bar/r05_submit_btn';
 import Format from '../../../../helpers/format';
 import { defaultEmptyShift } from '../../../../helpers/shift';
+import type { AnyRecord } from '../../../../types/index';
 
 vi.mock('../../../../helpers/extractPeaksEdit', () => ({
   extractPeaksEdit: () => [{ x: 1, y: 2 }],
@@ -15,9 +17,9 @@ vi.mock('../../../../helpers/extractPeaksEdit', () => ({
   getLcmsMzPageData: () => ({ mzPageDataMock: true }),
 }));
 
-const mockStore = configureStore([]);
+const mockStore = configureStore<AnyRecord, any>([]);
 
-const buildBaseState = (overrides = {}) => ({
+const buildBaseState = (overrides: AnyRecord = {}): AnyRecord => ({
   editPeak: { present: { selectedIdx: 0, peaks: [{ pos: [], neg: [] }] } },
   threshold: {
     list: [{
@@ -42,7 +44,7 @@ const buildBaseState = (overrides = {}) => ({
   ...overrides,
 });
 
-const renderBtnSubmit = (state, operationValue) => {
+const renderBtnSubmit = (state: AnyRecord, operationValue: (payload: AnyRecord) => void) => {
   const store = mockStore(state);
   const feature = {
     xUnit: 'ppm', yUnit: 'intensity', scanAutoTarget: 1, thresRef: 3,
@@ -58,7 +60,7 @@ const renderBtnSubmit = (state, operationValue) => {
     </Provider>,
   );
   const button = view.container.querySelector('.btn-sv-bar-submit');
-  fireEvent.click(button);
+  if (button) fireEvent.click(button);
   return view;
 };
 
@@ -190,7 +192,7 @@ describe('<BtnSubmit payload contract />', () => {
     renderBtnSubmit(state, operationValue);
 
     const { spectra_list: spectraList } = operationValue.mock.calls[0][0];
-    spectraList.forEach((entry) => {
+    spectraList.forEach((entry: AnyRecord) => {
       expect(entry.analysis).toEqual({ outline: {}, output: { result: [] } });
       expect(entry).not.toHaveProperty('keepPred');
     });
@@ -223,7 +225,7 @@ describe('<BtnSubmit payload contract />', () => {
     const uvvisFeature = {
       xUnit: 'min', yUnit: 'mAU', scanAutoTarget: 1, thresRef: 3,
     };
-    let formatedLcmsSpy;
+    let formatedLcmsSpy: ReturnType<typeof vi.spyOn>;
 
     beforeEach(() => {
       formatedLcmsSpy = vi.spyOn(Format, 'formatedLCMS').mockReturnValue('lcms_head_text');
@@ -254,7 +256,7 @@ describe('<BtnSubmit payload contract />', () => {
 
       const payload = operationValue.mock.calls[0][0];
       expect(payload.spectra_list).toHaveLength(2);
-      payload.spectra_list.forEach((entry) => {
+      payload.spectra_list.forEach((entry: AnyRecord) => {
         expect(entry.lcms_peaks).toEqual([{ peakMock: true }]);
         expect(entry.lcms_integrals).toEqual([{ integralMock: true }]);
         expect(entry.lcms_integrations_export).toBe('percent');

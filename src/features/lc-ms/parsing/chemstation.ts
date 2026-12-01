@@ -1,7 +1,11 @@
+import type { AnyRecord } from '../../../types/index';
 import { parsePageValue } from './lcmsMsPage';
 import { normalizeLcMsMode } from './lcmsCategory';
 
-export const parseChemstationPages = (source, jcamp) => {
+export const parseChemstationPages = (
+  source: unknown,
+  jcamp?: AnyRecord | null,
+): AnyRecord[] => {
   if (typeof source !== 'string') return [];
   const parts = source.split(/##PAGE=/);
   if (parts.length <= 1) return [];
@@ -12,7 +16,7 @@ export const parseChemstationPages = (source, jcamp) => {
   const xUnit = info.XUNITS || baseSpectrum?.xUnit || jcamp?.xUnit || '';
   const yUnit = info.YUNITS || baseSpectrum?.yUnit || jcamp?.yUnit || '';
 
-  const spectra = [];
+  const spectra: AnyRecord[] = [];
   for (let i = 1; i < parts.length; i += 1) {
     const block = parts[i];
     const lines = block.split(/\r?\n/);
@@ -23,8 +27,8 @@ export const parseChemstationPages = (source, jcamp) => {
       (line) => line.startsWith('##DATA TABLE') || line.startsWith('##XYDATA'),
     );
     if (dataStart >= 0) {
-      const x = [];
-      const y = [];
+      const x: number[] = [];
+      const y: number[] = [];
       for (let j = dataStart + 1; j < lines.length; j += 1) {
         const rawLine = lines[j].trim();
         if (rawLine) {
@@ -64,20 +68,23 @@ const TIC_TOKEN = /\bTIC\b/;
 
 // A JCAMP label repeated across blocks arrives from jcampconverter as an array
 // rather than a string, so every record read here is normalised to a list.
-const upperList = (value) => []
+const upperList = (value: unknown): string[] => ([] as unknown[])
   .concat(value == null ? [] : value)
   .map((entry) => String(entry).toUpperCase());
 
-const upperTokens = (value) => upperList(value)
-  .reduce((acc, entry) => acc.concat(entry.split(/[,;]/)), [])
+const upperTokens = (value: unknown): string[] => upperList(value)
+  .reduce<string[]>((acc, entry) => acc.concat(entry.split(/[,;]/)), [])
   .map((token) => token.trim())
   .filter(Boolean);
 
-export const isChemstationLcms = (source, jcamp) => {
+export const isChemstationLcms = (
+  source: unknown,
+  jcamp?: AnyRecord | null,
+): boolean => {
   if (typeof source !== 'string') return false;
 
   const info = jcamp?.info || {};
-  const spectra = Array.isArray(jcamp?.spectra) ? jcamp.spectra : [];
+  const spectra: AnyRecord[] = Array.isArray(jcamp?.spectra) ? jcamp.spectra : [];
   // jcampconverter leaves the root `dataType` undefined and canonicalises
   // `##DATA TYPE` to info.DATATYPE, which may be an array on repeat.
   const dataTypes = upperList(jcamp?.dataType ?? info.DATATYPE);

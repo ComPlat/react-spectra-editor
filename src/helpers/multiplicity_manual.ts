@@ -1,12 +1,35 @@
 /* eslint-disable prefer-object-spread, default-param-last, no-mixed-operators */
 import { mpyBasicPatterns, getInterval } from './multiplicity';
+import type { PeakX } from './multiplicity';
 
-const isTypeM = (mpyType) => mpyType === 'm';
-const isTypeBasic = (mpyType) => mpyBasicPatterns.slice(1).indexOf(mpyType) >= 0;
+export interface ManualMultiplicityItem {
+  peaks: PeakX[];
+  mpyType?: string;
+  js?: number[];
+  [key: string]: any;
+}
 
-const outputTypeM = (k) => Object.assign({}, k, { mpyType: 'm', js: [] });
+export interface ManualMultiplicityMeta {
+  peaks: {
+    observeFrequency?: number;
+    [key: string]: any;
+  };
+  [key: string]: any;
+}
 
-const outputTypeBasic = (k, mpyType, ivs, freq) => {
+const isTypeM = (mpyType: string): boolean => mpyType === 'm';
+const isTypeBasic = (mpyType: string): boolean => mpyBasicPatterns.slice(1).indexOf(mpyType) >= 0;
+
+const outputTypeM = <T extends ManualMultiplicityItem>(
+  k: T,
+): T & { mpyType: string; js: number[] } => Object.assign({}, k, { mpyType: 'm', js: [] });
+
+const outputTypeBasic = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   const numIvs = ivs.length || 1;
   const js = [
     freq * ivs.reduce((sum, x) => sum + x) / numIvs,
@@ -14,7 +37,12 @@ const outputTypeBasic = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js });
 };
 
-const outputTypeDD = (k, mpyType, ivs, freq) => {
+const outputTypeDD = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 2) {
     const js = [
       freq * (ivs[0]),
@@ -25,7 +53,12 @@ const outputTypeDD = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const outputTypeDT = (k, mpyType, ivs, freq) => {
+const outputTypeDT = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 4) {
     const js = [
       freq * (ivs[0]),
@@ -36,7 +69,12 @@ const outputTypeDT = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const outputTypeTD = (k, mpyType, ivs, freq) => {
+const outputTypeTD = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 2) {
     const js = [
       freq * (ivs[0]),
@@ -47,7 +85,12 @@ const outputTypeTD = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const outputTypeDQ = (k, mpyType, ivs, freq) => {
+const outputTypeDQ = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 2) {
     const js = [
       freq * (ivs[0]),
@@ -58,7 +101,12 @@ const outputTypeDQ = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const outputTypeQD = (k, mpyType, ivs, freq) => {
+const outputTypeQD = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 2) {
     const js = [
       freq * (ivs[0]),
@@ -69,7 +117,12 @@ const outputTypeQD = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const outputTypeDDD = (k, mpyType, ivs, freq) => {
+const outputTypeDDD = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  ivs: number[],
+  freq: number,
+): T & { mpyType: string; js: number[] } => {
   if (ivs.length >= 3) {
     const js = [
       freq * (ivs[0]),
@@ -81,7 +134,11 @@ const outputTypeDDD = (k, mpyType, ivs, freq) => {
   return Object.assign({}, k, { mpyType, js: [] });
 };
 
-const calcMpyManual = (k, mpyType, metaSt) => {
+const calcMpyManual = <T extends ManualMultiplicityItem>(
+  k: T,
+  mpyType: string,
+  metaSt: ManualMultiplicityMeta,
+): T & { mpyType: string; js: number[] } => {
   const { observeFrequency } = metaSt.peaks;
   const freq = observeFrequency || 1.0;
   const ivs = getInterval(k.peaks);

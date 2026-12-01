@@ -9,7 +9,6 @@ var _react = _interopRequireDefault(require("react"));
 var _reactRedux = require("react-redux");
 var _redux = require("redux");
 var _classnames = _interopRequireDefault(require("classnames"));
-var _propTypes = _interopRequireDefault(require("prop-types"));
 var _Tooltip = _interopRequireDefault(require("@mui/material/Tooltip"));
 var _cfg = _interopRequireDefault(require("../../helpers/cfg"));
 var _with_styles = _interopRequireDefault(require("../../helpers/with_styles"));
@@ -85,27 +84,31 @@ class TriBtn extends _react.default.Component {
       cb();
       this.onToggle(e);
     };
-    return /*#__PURE__*/(0, _jsxRuntime.jsxs)("span", {
-      disabled: _cfg.default.btnCmdMpy(layoutSt) && _cfg.default.btnCmdIntg(layoutSt),
-      children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-        className: (0, _classnames.default)(classes.txtLabel, 'txt-sv-bar-desc'),
-        children: "Delete ALL?"
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_common.MuButton, {
-        className: (0, _classnames.default)('btn-sv-bar-yes'),
-        onClick: onExec,
-        children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-          className: (0, _classnames.default)(classes.txt, classes.btnYes, 'txt-sv-bar-yes'),
-          children: "Y"
-        })
-      }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_common.MuButton, {
-        className: (0, _classnames.default)('btn-sv-bar-no'),
-        onClick: this.onToggle,
-        children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
-          className: (0, _classnames.default)(classes.txt, classes.btnNo, 'txt-sv-bar-no'),
-          children: "N"
-        })
-      })]
-    });
+    return (
+      /*#__PURE__*/
+      // eslint-disable-next-line react/jsx-props-no-spreading
+      (0, _jsxRuntime.jsxs)("span", {
+        disabled: _cfg.default.btnCmdMpy(layoutSt) && _cfg.default.btnCmdIntg(layoutSt),
+        children: [/*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+          className: (0, _classnames.default)(classes.txtLabel, 'txt-sv-bar-desc'),
+          children: "Delete ALL?"
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_common.MuButton, {
+          className: (0, _classnames.default)('btn-sv-bar-yes'),
+          onClick: onExec,
+          children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+            className: (0, _classnames.default)(classes.txt, classes.btnYes, 'txt-sv-bar-yes'),
+            children: "Y"
+          })
+        }), /*#__PURE__*/(0, _jsxRuntime.jsx)(_common.MuButton, {
+          className: (0, _classnames.default)('btn-sv-bar-no'),
+          onClick: this.onToggle,
+          children: /*#__PURE__*/(0, _jsxRuntime.jsx)("span", {
+            className: (0, _classnames.default)(classes.txt, classes.btnNo, 'txt-sv-bar-no'),
+            children: "N"
+          })
+        })]
+      })
+    );
   }
   render() {
     const {
@@ -114,20 +117,10 @@ class TriBtn extends _react.default.Component {
     return !toggled ? this.renderStageOne() : this.renderStageTwo();
   }
 }
-const mapStateToProps = (state, props) => (
-// eslint-disable-line
-{
+const mapStateToProps = state => ({
   layoutSt: state.layout
 });
 const mapDispatchToProps = dispatch => (0, _redux.bindActionCreators)({}, dispatch);
-TriBtn.propTypes = {
-  classes: _propTypes.default.object.isRequired,
-  layoutSt: _propTypes.default.string.isRequired,
-  content: _propTypes.default.object.isRequired,
-  cb: _propTypes.default.func.isRequired,
-  children: _propTypes.default.node.isRequired,
-  isClearAllDisabled: _propTypes.default.bool
-};
 TriBtn.defaultProps = {
   isClearAllDisabled: false
 };

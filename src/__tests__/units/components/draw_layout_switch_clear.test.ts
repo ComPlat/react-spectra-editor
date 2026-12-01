@@ -2,15 +2,16 @@ import * as d3 from 'd3';
 import LineFocus from '../../../components/d3_line/line_focus';
 import MultiFocus from '../../../components/d3_multi/multi_focus';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
+import type { AnyRecord } from '../../../types/index';
 
 // The editor keeps one chart while the host opens one spectrum after another. What an
 // HPLC UV/Vis spectrum draws (peak labels, areas under the curve) must not stay on the
 // chart when the next spectrum is NMR, and the reverse.
 const TAGS = ['pPath', 'bpTxt', 'igbPath', 'igcPath', 'igtPath', 'aucPath', 'peckerPath'];
 
-const buildFocus = (Focus, extra = {}) => {
+const buildFocus = (Focus: { prototype: AnyRecord }, extra: AnyRecord = {}) => {
   const svg = d3.select(document.body).append('svg');
-  const tags = {};
+  const tags: AnyRecord = {};
   TAGS.forEach((k) => { tags[k] = svg.append('g').attr('class', k); });
   const focus = Object.create(Focus.prototype);
   return Object.assign(focus, {
@@ -41,9 +42,9 @@ const integrationSt = {
   }],
 };
 
-const count = (focus, sel) => focus.svg.selectAll(sel).size();
+const count = (focus: AnyRecord, sel: string) => focus.svg.selectAll(sel).size();
 
-describe.each([['LineFocus', LineFocus], ['MultiFocus', MultiFocus]])('%s', (_, Focus) => {
+describe.each([['LineFocus', LineFocus], ['MultiFocus', MultiFocus]])('%s', (_name, Focus) => {
   afterEach(() => { document.body.innerHTML = ''; });
 
   it('removes the HPLC peak labels when the next spectrum is NMR', () => {

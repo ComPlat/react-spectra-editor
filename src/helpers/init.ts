@@ -1,8 +1,42 @@
 import d3Tip from 'd3-tip';
+import type { D3Tip } from 'd3-tip';
 import * as d3 from 'd3';
 import FN from './format';
 
-const InitScale = (target, reverse = true, reverseY = false) => {
+export interface ScaleTarget {
+  w: number;
+  h: number;
+}
+
+export interface PathTarget {
+  scales: {
+    x: d3.ScaleLinear<number, number>;
+    y: d3.ScaleLinear<number, number>;
+  };
+}
+
+export interface PeakTipDatum {
+  x: number;
+  y: number;
+  [key: string]: any;
+}
+
+export interface PeakTipOptions {
+  d: PeakTipDatum;
+  layout?: string | null;
+  yFactor?: number;
+  xDigits?: number | string | null;
+  msMaxY?: number;
+}
+
+const InitScale = (
+  target: ScaleTarget,
+  reverse = true,
+  reverseY = false,
+): {
+  x: d3.ScaleLinear<number, number>;
+  y: d3.ScaleLinear<number, number>;
+} => {
   const xRange = reverse ? [target.w, 0] : [0, target.w];
   const x = d3.scaleLinear()
     .range(xRange);
@@ -11,24 +45,29 @@ const InitScale = (target, reverse = true, reverseY = false) => {
   return { x, y };
 };
 
-const InitAxisCall = (count) => {
+const InitAxisCall = (count: number): {
+  x: d3.Axis<d3.NumberValue>;
+  y: d3.Axis<d3.NumberValue>;
+} => {
   const yAxisFormat = d3.format('.2n');
-  const xAxisCall = d3.axisBottom()
+  const axisBottom = d3.axisBottom as () => d3.Axis<d3.NumberValue>;
+  const axisLeft = d3.axisLeft as () => d3.Axis<d3.NumberValue>;
+  const xAxisCall = axisBottom()
     .ticks(10);
-  const yAxisCall = d3.axisLeft()
+  const yAxisCall = axisLeft()
     .ticks(count)
     .tickFormat(yAxisFormat);
   return { x: xAxisCall, y: yAxisCall };
 };
 
-const InitPathCall = (target) => {
-  const line = d3.line()
+const InitPathCall = (target: PathTarget): d3.Line<PeakTipDatum> => {
+  const line = d3.line<PeakTipDatum>()
     .x((d) => target.scales.x(d.x))
     .y((d) => target.scales.y(d.y));
   return line;
 };
 
-const tpStyle = () => {
+const tpStyle = (): string => {
   const stBorder = ' border: 2px solid #aaa;';
   const stBorderRadius = ' border-radius: 5px;';
   const stBackground = ' background: #555;';
@@ -43,7 +82,7 @@ const tpStyle = () => {
   return style;
 };
 
-const tpDiv = (d, digits, yFactor = 1) => (
+const tpDiv = (d: PeakTipDatum, digits: number, yFactor = 1): string => (
   `
   <div
     class="peak-tp"
@@ -56,7 +95,7 @@ const tpDiv = (d, digits, yFactor = 1) => (
   `
 );
 
-const msPeakTpDiv = (d, relInt, digits) => (
+const msPeakTpDiv = (d: PeakTipDatum, relInt: number, digits: number): string => (
   `
   <div
     class="peak-tp"
@@ -67,7 +106,10 @@ const msPeakTpDiv = (d, relInt, digits) => (
   `
 );
 
-const resolveDigits = (layout, xDigits) => (
+const resolveDigits = (
+  layout: string | undefined | null,
+  xDigits: number | string | undefined | null,
+): number => (
   xDigits != null && xDigits !== ''
     ? FN.clampDecimalPlaces(xDigits, FN.spectraDigit(layout))
     : FN.spectraDigit(layout)
@@ -75,17 +117,17 @@ const resolveDigits = (layout, xDigits) => (
 
 const peakTipHtml = ({
   d, layout, yFactor, xDigits, msMaxY,
-}) => {
+}: PeakTipOptions): string => {
   const digits = resolveDigits(layout, xDigits);
-  if (FN.isMsLayout(layout) && msMaxY > 0) {
+  if (FN.isMsLayout(layout) && msMaxY && msMaxY > 0) {
     const relPct = (100 * d.y) / msMaxY;
-    const rel = parseInt(relPct, 10);
+    const rel = parseInt(String(relPct), 10);
     return msPeakTpDiv(d, rel, digits);
   }
   return tpDiv(d, digits, yFactor || 1);
 };
 
-const InitTip = () => {
+const InitTip = (): D3Tip => {
   d3.select('.peak-tp').remove();
   const tip = d3Tip()
     .attr('class', 'd3-tip')

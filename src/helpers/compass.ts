@@ -3,11 +3,11 @@ import Format from './format';
 import { Convert2DValue } from './chem';
 import { LIST_UI_SWEEP_TYPE } from '../constants/list_ui';
 import Cfg from './cfg';
-import { buildSweepPayloadFromXBounds } from './sweep.js'; // eslint-disable-line import/extensions
+import { buildSweepPayloadFromXBounds } from './sweep';
 import {
   forgetPendingIntegrationDraft,
   setPendingIntegrationDraft,
-} from './integration_draft.js'; // eslint-disable-line import/extensions
+} from './integration_draft';
 import {
   clearIntegrationSplitPreview,
   drawIntegrationSplitPreview,
@@ -15,17 +15,18 @@ import {
   getVisualSplitLineAtX,
   isAlreadyVisuallySplit,
 } from './integration_split';
+import type { AnyRecord } from '../types/index';
 
-const TfRescale = (focus) => {
+const TfRescale = (focus: AnyRecord): { xt: any; yt: any } => {
   const xt = focus.scales.x;
   const yt = focus.scales.y;
   return { xt, yt };
 };
 
-const fetchPt = (event, focus, xt) => {
+const fetchPt = (event: any, focus: AnyRecord, xt: any): AnyRecord | undefined => {
   const rawMouseX = d3.pointer(event, focus.root.node())[0];
   const mouseX = xt.invert(rawMouseX);
-  const bisectDate = d3.bisector((d) => +d.x).left;
+  const bisectDate = d3.bisector((d: AnyRecord) => +d.x).left;
   const dt = focus.data;
   const ls = dt.length;
   const sortData = ls > 0 && dt[0].x > dt[ls - 1].x ? [...dt].reverse() : dt;
@@ -33,13 +34,18 @@ const fetchPt = (event, focus, xt) => {
   return sortData[Math.min(idx, ls - 1)];
 };
 
-const fetchFreePt = (event, focus, xt, yt) => {
+const fetchFreePt = (
+  event: any,
+  focus: AnyRecord,
+  xt: any,
+  yt: any,
+): AnyRecord | null => {
   const rawMouseX = d3.pointer(event, focus.root.node())[0];
   const rawMouseY = d3.pointer(event, focus.root.node())[1];
   const mouseX = xt.invert(rawMouseX);
   const mouseY = yt.invert(rawMouseY);
 
-  const distance2 = (x1, x2, y1, y2) => {
+  const distance2 = (x1: number, x2: number, y1: number, y2: number): number => {
     const dx = x1 - x2;
     const dy = y1 - y2;
     return dx * dx + dy * dy;
@@ -48,8 +54,8 @@ const fetchFreePt = (event, focus, xt, yt) => {
   let minDistance = Number.MAX_VALUE;
 
   const dt = focus.data;
-  let selectPoint = null;
-  dt.forEach((pt) => {
+  let selectPoint: AnyRecord | null = null;
+  dt.forEach((pt: AnyRecord) => {
     const distance = distance2(pt.x, mouseX, pt.y, mouseY);
     if (minDistance > distance) {
       minDistance = distance;
@@ -59,12 +65,16 @@ const fetchFreePt = (event, focus, xt, yt) => {
   return selectPoint;
 };
 
-const clearIntegrationPreview = (focus) => {
+const clearIntegrationPreview = (focus: AnyRecord | undefined | null): void => {
   if (!focus || !focus.root) return;
   focus.root.select('.integration-preview-line').remove();
 };
 
-const drawIntegrationPreview = (focus, firstPoint, nextPoint) => {
+const drawIntegrationPreview = (
+  focus: AnyRecord,
+  firstPoint: AnyRecord | null | undefined,
+  nextPoint: AnyRecord | null | undefined,
+): void => {
   if (!firstPoint || !nextPoint) return;
   const { xt, yt } = TfRescale(focus);
   const preview = focus.root.select('.integration-preview');
@@ -81,13 +91,13 @@ const drawIntegrationPreview = (focus, firstPoint, nextPoint) => {
     .attr('stroke-dasharray', '4,3')
     .style('pointer-events', 'none')
     .merge(line)
-    .attr('x1', (d) => xt(d.firstPoint.x))
-    .attr('y1', (d) => yt(d.firstPoint.y))
-    .attr('x2', (d) => xt(d.nextPoint.x))
-    .attr('y2', (d) => yt(d.nextPoint.y));
+    .attr('x1', (d: AnyRecord) => xt(d.firstPoint.x))
+    .attr('y1', (d: AnyRecord) => yt(d.firstPoint.y))
+    .attr('x2', (d: AnyRecord) => xt(d.nextPoint.x))
+    .attr('y2', (d: AnyRecord) => yt(d.nextPoint.y));
 };
 
-const getCurvePointFromEvent = (event, focus) => {
+const getCurvePointFromEvent = (event: any, focus: AnyRecord): AnyRecord | null | undefined => {
   const { xt, yt } = TfRescale(focus);
   if (Format.isCyclicVoltaLayout(focus.layout)) {
     return fetchFreePt(event, focus, xt, yt);
@@ -95,13 +105,13 @@ const getCurvePointFromEvent = (event, focus) => {
   return fetchPt(event, focus, xt);
 };
 
-const cancelIntegrationDraft = (focus) => {
+const cancelIntegrationDraft = (focus: AnyRecord): void => {
   Object.assign(focus, { firstIntegrationPoint: null });
   clearIntegrationPreview(focus);
   forgetPendingIntegrationDraft();
 };
 
-const updateIntegrationPreview = (event, focus) => {
+const updateIntegrationPreview = (event: any, focus: AnyRecord): void => {
   if (!focus.isUiAddIntgSt || !focus.firstIntegrationPoint) return;
   if (!Cfg.showIntegSplitTools(focus.layout)) return;
   const pt = getCurvePointFromEvent(event, focus);
@@ -109,7 +119,7 @@ const updateIntegrationPreview = (event, focus) => {
   drawIntegrationPreview(focus, focus.firstIntegrationPoint, pt);
 };
 
-const updateIntegrationSplitPreview = (event, focus) => {
+const updateIntegrationSplitPreview = (event: any, focus: AnyRecord): void => {
   if (!focus.isUiSplitIntgSt && !focus.isUiVisualSplitIntgSt) return;
 
   const { splitX, target } = getIntegrationSplitTargetFromEvent(event, focus);
@@ -127,7 +137,7 @@ const updateIntegrationSplitPreview = (event, focus) => {
   drawIntegrationSplitPreview(focus, target, splitX, shift, ignoreRef);
 };
 
-const MouseMove = (event, focus) => {
+const MouseMove = (event: any, focus: AnyRecord): void => {
   const { xt, yt } = TfRescale(focus);
   const { freq, layout, wavelength } = focus;
   if (Format.isCyclicVoltaLayout(layout)) {
@@ -161,7 +171,7 @@ const MouseMove = (event, focus) => {
         .attr('y1', 0 - ty)
         .attr('y2', focus.h - ty);
       if (Format.isXRDLayout(layout)) {
-        let dValue = 0.0;
+        let dValue: number | string = 0.0;
         if (wavelength) {
           dValue = Convert2DValue(pt.x, wavelength.value).toExponential(2);
         } else {
@@ -175,9 +185,9 @@ const MouseMove = (event, focus) => {
           .attr('transform', `translate(${tx},${10})`)
           .text(`X: ${pt.x.toFixed(3)}, Y: ${pt.y.toFixed(3)}`);
       } else if (Format.isMsLayout(layout)) {
-        const maxY = d3.max(focus.data, (row) => row.y) || 0;
+        const maxY = d3.max(focus.data, (row: AnyRecord) => row.y as number) || 0;
         const relPct = maxY > 0 ? (100 * pt.y) / maxY : 0;
-        const rel = maxY > 0 ? parseInt(relPct, 10) : 0;
+        const rel = maxY > 0 ? parseInt(String(relPct), 10) : 0;
         const xPrecision = Format.clampDecimalPlaces(focus.decimal);
         focus.root.select('.cursor-txt')
           .attr('transform', `translate(${tx},${10})`)
@@ -203,7 +213,7 @@ const MouseMove = (event, focus) => {
   updateIntegrationSplitPreview(event, focus);
 };
 
-const clickIntegrationPoint = (event, focus) => {
+const clickIntegrationPoint = (event: any, focus: AnyRecord): void => {
   const pt = getCurvePointFromEvent(event, focus);
   if (!pt) return;
 
@@ -238,7 +248,7 @@ const clickIntegrationPoint = (event, focus) => {
   ));
 };
 
-const ClickCompass = (event, focus) => {
+const ClickCompass = (event: any, focus: AnyRecord): void => {
   event.stopPropagation();
   event.preventDefault();
   if (focus.isUiAddIntgSt && Cfg.showIntegSplitTools(focus.layout)) {
@@ -296,7 +306,7 @@ const ClickCompass = (event, focus) => {
   const { xt, yt } = TfRescale(focus);
   let pt = fetchPt(event, focus, xt);
   if (Format.isCyclicVoltaLayout(layout)) {
-    pt = fetchFreePt(event, focus, xt, yt);
+    pt = fetchFreePt(event, focus, xt, yt) ?? undefined;
     const onPeak = false;
     if (cyclicvoltaSt) {
       const { spectraList } = cyclicvoltaSt;
@@ -313,7 +323,7 @@ const ClickCompass = (event, focus) => {
   }
 };
 
-const MountCompass = (focus) => {
+const MountCompass = (focus: AnyRecord): void => {
   const { root, w, h } = focus;
   const compass = root.append('g')
     .attr('class', 'compass');
@@ -352,8 +362,8 @@ const MountCompass = (focus) => {
   preview.selectAll('*').remove();
 
   overlay
-    .on('mousemove', (event) => MouseMove(event, focus))
-    .on('click', (event) => ClickCompass(event, focus));
+    .on('mousemove', (event: any) => MouseMove(event, focus))
+    .on('click', (event: any) => ClickCompass(event, focus));
 };
 
 export {

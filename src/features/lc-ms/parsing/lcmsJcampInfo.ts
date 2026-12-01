@@ -1,7 +1,8 @@
 /* eslint-disable import/prefer-default-export */
+import type { AnyRecord } from '../../../types/index';
 import { parsePageValue } from './lcmsMsPage';
 
-export const readLcmsMzPageFromJcampInfo = (info) => {
+export const readLcmsMzPageFromJcampInfo = (info?: AnyRecord | null): number | null => {
   if (!info || info.$CSLCMSMZPAGE == null || info.$CSLCMSMZPAGE === '') return null;
   const raw = info.$CSLCMSMZPAGE;
   const scalar = Array.isArray(raw) ? raw[0] : raw;
@@ -9,5 +10,5 @@ export const readLcmsMzPageFromJcampInfo = (info) => {
   const parsed = typeof scalar === 'number' && Number.isFinite(scalar)
     ? scalar
     : parsePageValue(String(scalar).trim());
-  return Number.isFinite(parsed) ? parsed : null;
+  return parsed !== null && Number.isFinite(parsed) ? parsed : null;
 };

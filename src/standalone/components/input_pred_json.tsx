@@ -1,8 +1,8 @@
 /* eslint-disable react/jsx-props-no-spreading */
 import React from 'react';
-import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { bindActionCreators } from 'redux';
+import type { Dispatch } from 'redux';
 import Dropzone from 'react-dropzone';
 import classNames from 'classnames';
 
@@ -11,6 +11,9 @@ import Tooltip from '@mui/material/Tooltip';
 import withStyles from '../../helpers/with_styles';
 import { addPredJsonInit, addPredJsonFail } from '../actions/action_predict';
 import { parsePredictionJson } from '../utils/util_predict';
+import type { StandaloneRootState } from '../reducers/index';
+import type { PredictState } from '../reducers/reducer_predict';
+import type { WithStylesProps } from '../../types/index';
 
 import { dropBox, dropBoxMuted, hint } from './styles';
 
@@ -19,7 +22,7 @@ const styles = () => ({
   hint,
 });
 
-const tpHint = (classes) => (
+const tpHint = (classes: Record<string, string>) => (
   <ul className={classNames(classes.hint, 'txt-sv-tp')}>
     <li>optional</li>
     <li>a prediction *.json saved by ChemSpectra</li>
@@ -30,7 +33,7 @@ const tpHint = (classes) => (
 const msgDefault = '(Optional) Add Prediction';
 const msgExist = 'Predicted';
 
-const content = (classes, desc) => (
+const content = (classes: Record<string, string>, desc: string) => (
   <Tooltip
     title={tpHint(classes)}
     placement="bottom"
@@ -39,17 +42,24 @@ const content = (classes, desc) => (
   </Tooltip>
 );
 
+interface InputPredJsonProps extends WithStylesProps {
+  classes: Record<string, string>;
+  predictSt: PredictState;
+  addPredJsonInitAct: typeof addPredJsonInit;
+  addPredJsonFailAct: typeof addPredJsonFail;
+}
+
 function InputPredJson({
   classes, addPredJsonInitAct, addPredJsonFailAct, predictSt,
-}) {
+}: InputPredJsonProps) {
   const hasPredict = predictSt.output.result.length !== 0;
   const desc = hasPredict ? msgExist : msgDefault;
 
-  const onDrop = (files) => {
+  const onDrop = (files: File[]) => {
     const file = files[0];
     const reader = new FileReader();
     reader.onload = () => {
-      const str = reader.result;
+      const str = typeof reader.result === 'string' ? reader.result : '';
       const prediction = parsePredictionJson(str);
       if (prediction) {
         addPredJsonInitAct(prediction);
@@ -62,7 +72,6 @@ function InputPredJson({
 
   return (
     <Dropzone
-      className="dropbox"
       onDrop={onDrop}
     >
       {
@@ -80,25 +89,18 @@ function InputPredJson({
   );
 }
 
-const mapStateToProps = (state, props) => ( // eslint-disable-line
+const mapStateToProps = (state: StandaloneRootState) => (
   {
     predictSt: state.predict,
   }
 );
 
-const mapDispatchToProps = (dispatch) => (
+const mapDispatchToProps = (dispatch: Dispatch) => (
   bindActionCreators({
     addPredJsonInitAct: addPredJsonInit,
     addPredJsonFailAct: addPredJsonFail,
   }, dispatch)
 );
-
-InputPredJson.propTypes = {
-  classes: PropTypes.object.isRequired,
-  predictSt: PropTypes.object.isRequired,
-  addPredJsonInitAct: PropTypes.func.isRequired,
-  addPredJsonFailAct: PropTypes.func.isRequired,
-};
 
 export default connect(
   mapStateToProps,

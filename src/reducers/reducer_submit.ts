@@ -1,19 +1,27 @@
 /* eslint-disable prefer-object-spread, default-param-last */
 import { SUBMIT, LAYOUT, MANAGER } from '../constants/action_type';
 import Format from '../helpers/format';
+import type { AnyRecord, AppAction } from '../types/index';
 
-const initialState = {
+export interface SubmitState {
+  isAscend: boolean;
+  isIntensity: boolean;
+  decimal: number | string;
+  operation: AnyRecord;
+}
+
+const initialState: SubmitState = {
   isAscend: false,
   isIntensity: true,
   decimal: 2,
   operation: { name: 'empty' },
 };
 
-const updateOperation = (action) => (
+const updateOperation = (action: AppAction): { operation: AnyRecord } => (
   { operation: action.payload || initialState.operation }
 );
 
-const submitReducer = (state = initialState, action) => {
+const submitReducer = (state: SubmitState = initialState, action: AppAction): SubmitState => {
   switch (action.type) {
     case SUBMIT.TOGGLE_IS_ASCEND:
       return Object.assign({}, state, { isAscend: !state.isAscend });

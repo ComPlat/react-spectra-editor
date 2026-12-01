@@ -13,7 +13,7 @@ var _index2 = _interopRequireDefault(require("./sagas/index"));
 // importing the standalone client has no side effects until it first renders.
 const createClientStore = () => {
   const sagaMiddleware = (0, _reduxSaga.default)();
-  const store = (0, _redux.compose)((0, _redux.applyMiddleware)(sagaMiddleware))(_redux.createStore)(_index.default);
+  const store = (0, _redux.createStore)(_index.default, (0, _redux.compose)((0, _redux.applyMiddleware)(sagaMiddleware)));
   sagaMiddleware.run(_index2.default);
   return store;
 };
