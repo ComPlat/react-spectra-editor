@@ -21,6 +21,7 @@ var _list_graph = require("../../constants/list_graph");
 var _cyclic_voltammetry = require("../../actions/cyclic_voltammetry");
 var _multi_focus = _interopRequireDefault(require("./multi_focus"));
 var _draw = require("../common/draw");
+var _normalize = require("../../helpers/normalize");
 var _jsxRuntime = require("react/jsx-runtime");
 /* eslint-disable no-mixed-operators, react/require-default-props,
 react/no-unused-prop-types */
@@ -193,7 +194,9 @@ class ViewerMulti extends _react.default.Component {
       const baseUnit = /mA/i.test(String(yyLabel)) ? 'mA' : 'A';
       yyLabel = `Current density in ${baseUnit}/${areaUnit}`;
     }
-    if (curveSt && curveSt.isNormalized && !_format.default.isCyclicVoltaLayout(props.layoutSt)) {
+    // MultiFocus only normalises against a working curve with a positive peak; label
+    // the axis as percent only when it does.
+    if (curveSt && curveSt.isNormalized && !_format.default.isCyclicVoltaLayout(props.layoutSt) && (0, _normalize.maxY)(props.seed) > 0) {
       yyLabel = 'Normalized intensity in %';
     }
     return {
