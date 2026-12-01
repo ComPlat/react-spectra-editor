@@ -891,7 +891,7 @@ const strNumberFixedLength = (number: number, maxLength = -1): string => {
   return number.toFixed(lengthToFix);
 };
 
-interface QuillOp {
+export interface QuillOp {
   insert: string;
   attributes?: {
     script: string;

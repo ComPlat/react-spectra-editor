@@ -1,6 +1,3 @@
-/// <reference types="vite/client" />
-/// <reference types="@testing-library/jest-dom" />
-
 declare module '*.css';
 
 declare module '@complat/react-svg-file-zoom-pan' {
