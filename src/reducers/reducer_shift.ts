@@ -106,7 +106,8 @@ const resetShift = (state: ShiftState, action: AppAction): ShiftState => {
 };
 
 const updateShift = (state: ShiftState, action: AppAction): ShiftState => {  // eslint-disable-line
-  const { selectedIdx, shifts } = state;
+  const { selectedIdx } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[selectedIdx];
   if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
@@ -129,7 +130,7 @@ const updateShift = (state: ShiftState, action: AppAction): ShiftState => {  // 
 const setRef = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
   if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
@@ -152,7 +153,7 @@ const setRef = (state: ShiftState, action: AppAction): ShiftState => {
 const setPeak = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToSet, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[curveIdx];
   if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
@@ -164,8 +165,12 @@ const setPeak = (state: ShiftState, action: AppAction): ShiftState => {
     dataToSet,
   );
   const trueApex = RealPts([dataToSet], resX)[0];
-  const isSamePt = (selectedShift.peak as AnyRecord).x === trueApex.x;
-  const truePeak = trueApex && trueApex.x && !isSamePt ? trueApex : false;
+  const isSamePt = Boolean(
+    selectedShift.peak
+    && typeof selectedShift.peak === 'object'
+    && selectedShift.peak.x === trueApex.x,
+  );
+  const truePeak = trueApex && Number.isFinite(trueApex.x) && !isSamePt ? trueApex : false;
 
   const newShift = Object.assign(
     {},
@@ -182,7 +187,8 @@ const setPeak = (state: ShiftState, action: AppAction): ShiftState => {
 };
 
 const removePeak = (state: ShiftState, action: AppAction): ShiftState => { // eslint-disable-line
-  const { selectedIdx, shifts } = state;
+  const { selectedIdx } = state;
+  const shifts = [...state.shifts];
   let selectedShift = shifts[selectedIdx];
   if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
@@ -205,14 +211,18 @@ const removePeak = (state: ShiftState, action: AppAction): ShiftState => { // es
 const addNegative = (state: ShiftState, action: AppAction): ShiftState => {
   const { payload } = action;
   const { dataToAdd, curveIdx } = payload;
-  const { shifts } = state;
+  const shifts = [...state.shifts];
 
   let selectedShift = shifts[curveIdx];
   if ((selectedShift as unknown) === false || selectedShift === undefined) {
     selectedShift = defaultEmptyShift;
   }
 
-  const rmApex = (selectedShift.peak as AnyRecord).x === dataToAdd.x;
+  const rmApex = Boolean(
+    selectedShift.peak
+    && typeof selectedShift.peak === 'object'
+    && selectedShift.peak.x === dataToAdd.x,
+  );
 
   if (!rmApex) {
     return state;

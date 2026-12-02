@@ -2,7 +2,7 @@
 import {
   STATUS, EDITPEAK, THRESHOLD, MANAGER, LAYOUT,
 } from '../constants/action_type';
-import type { AnyRecord, AppAction } from '../types/index';
+import type { AppAction } from '../types/index';
 
 export interface StatusState {
   btnSubmit: boolean;
@@ -11,8 +11,6 @@ export interface StatusState {
 const initialState: StatusState = {
   btnSubmit: false,
 };
-
-const legacyEditPeak = EDITPEAK as AnyRecord;
 
 const statusReducer = (state: StatusState = initialState, action: AppAction): StatusState => {
   switch (action.type) {
@@ -29,10 +27,10 @@ const statusReducer = (state: StatusState = initialState, action: AppAction): St
         { btnSubmit: false }, // !state.btnSubmit
       );
     case STATUS.ENABLEBTNALL:
-    case legacyEditPeak.ADDPOSITIVE:
-    case legacyEditPeak.RMPOSITIVE:
-    case legacyEditPeak.ADDNEGATIVE:
-    case legacyEditPeak.RMNEGATIVE:
+    case EDITPEAK.ADD_POSITIVE:
+    case EDITPEAK.RM_POSITIVE:
+    case EDITPEAK.ADD_NEGATIVE:
+    case EDITPEAK.RM_NEGATIVE:
     case THRESHOLD.UPDATE_VALUE:
     case THRESHOLD.RESET_VALUE:
       return Object.assign(
@@ -49,7 +47,7 @@ const statusReducer = (state: StatusState = initialState, action: AppAction): St
     case MANAGER.RESETALL:
       return initialState;
     default:
-      return initialState;
+      return state;
   }
 };
 

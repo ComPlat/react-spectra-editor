@@ -63,4 +63,15 @@ describe('Test redux axes reducer', () => {
     expect(xUnit).toEqual(xLabel);
     expect(yUnit).toEqual('');
   });
+
+  it('does not mutate previous state.axes array when updating an axis', () => {
+    const prevAxes = axesState.axes;
+    const prevSnapshot = [...prevAxes];
+    const nextState = axesReducer(axesState, {
+      type: AXES.UPDATE_X_AXIS,
+      payload: { value: 'Hz', curveIndex: 0 },
+    });
+    expect(nextState.axes).not.toBe(prevAxes);
+    expect(axesState.axes).toEqual(prevSnapshot);
+  });
 });

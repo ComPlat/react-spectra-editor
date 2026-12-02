@@ -2,7 +2,7 @@ import {
   SpectraEditor,
   fn_default,
   with_styles_default
-} from "../chunk-32N4SZAT.mjs";
+} from "../chunk-ZZEC3WGJ.mjs";
 
 // src/standalone/index.tsx
 import { Provider } from "react-redux";
@@ -341,8 +341,13 @@ var jcampReducer = (state = initialState8, action) => {
   switch (action.type) {
     case JCAMP.ADD_OTHERS_RDC:
       return addOthers(action.payload);
-    default:
+    case FILE.ADD_DONE:
+    case FILE.CONVERT_DONE:
+    case FILE.ADD_FAIL:
+    case FILE.CONVERT_FAIL:
       return initialState8;
+    default:
+      return state;
   }
 };
 var reducer_jcamp_default = jcampReducer;
