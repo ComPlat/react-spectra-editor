@@ -10,7 +10,6 @@ import {
 } from '../../../actions/ui';
 import { UI } from '../../../constants/action_type';
 import { LIST_UI_SWEEP_TYPE } from '../../../constants/list_ui';
-import type { AnyRecord } from '../../../types/index';
 
 import { confirmCancelPendingIntegration } from '../../../helpers/integration_draft';
 
@@ -59,7 +58,7 @@ describe('Test redux action for ui', () => {
 
   it('blocks sweep type change while integration draft is active', () => {
     mockedConfirm.mockReturnValue(false);
-    const action = setUiSweepType((LIST_UI_SWEEP_TYPE as AnyRecord).ZOOM, 2);
+    const action = setUiSweepType(LIST_UI_SWEEP_TYPE.ZOOMIN, 2);
     expect(action.type).toEqual(UI.SWEEP.SET_TYPE);
     expect(action.payload).toEqual(LIST_UI_SWEEP_TYPE.INTEGRATION_ADD);
     expect(action.jcampIdx).toEqual(2);

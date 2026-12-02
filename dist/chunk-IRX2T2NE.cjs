@@ -7994,7 +7994,7 @@ function* clickUiTarget(action) {
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: xExtent, curveIdx: targetCurveIdx }
       });
-    } else if (xL && xU) {
+    } else if (Number.isFinite(xL) && Number.isFinite(xU)) {
       yield _effects.put.call(void 0, {
         type: MULTIPLICITY.ONE_CLICK_BY_UI,
         payload: { payloadData: { xL, xU }, curveIdx: targetCurveIdx }
@@ -8339,7 +8339,7 @@ function* addUiPeakToStack(action) {
   const selectedMulti = multiplicities[curveIdx];
   const { shift, stack, smExtext } = selectedMulti;
   let { x, y } = action.payload;
-  if (!x || !y) return;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
   x += shift;
   const newPeak = { x, y };
   const { xL, xU } = smExtext;
@@ -8402,8 +8402,9 @@ var rmPeakFromStack = (action, metaSt, mpySt, curveIdx = 0) => {
   newStack = newStack.filter((k) => k.peaks.length !== 0);
   if (newStack.length === 0) {
     const newSelectedMulti2 = Object.assign({}, selectedMulti, { stack: newStack, smExtext: false });
-    multiplicities[curveIdx] = newSelectedMulti2;
-    return Object.assign({}, mpySt, { multiplicities });
+    const newMultiplicities2 = [...multiplicities];
+    newMultiplicities2[curveIdx] = newSelectedMulti2;
+    return Object.assign({}, mpySt, { multiplicities: newMultiplicities2 });
   }
   const noSmExtext = newStack.map((k) => k.xExtent.xL === xExtent.xL && k.xExtent.xU === xExtent.xU ? 1 : 0).reduce((a, s) => a + s) === 0;
   const newSmExtext = noSmExtext ? newStack[0].xExtent : xExtent;
