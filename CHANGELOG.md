@@ -4,6 +4,38 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [1.9.0] - 2026-12-02
+
+### Added
+- The ChemSpectra upload page, formerly `@complat/chem-spectra-client`, ships with the editor: `import { ChemSpectraClient } from '@complat/react-spectra-editor/dist/standalone'`. It runs on this editor instead of a pinned old copy, and the main entry does not load it. `CHEM_SPECTRA_APP_URL=… yarn start` serves it on port 4000 against a chem-spectra-app; the editor's dev page moved to `yarn start:dev`. Supersedes `@complat/chem-spectra-client` (#347)
+- Multi-spectrum comparison: several spectra overlaid, with a selector for the one being edited. Shift, peaks, integrations, multiplets and threshold are kept per spectrum, a Normalize toggle scales the others to the selected one, and toolbar controls that don't apply to a layout are hidden. Hosts can pass `curveIdx` (the spectrum selected on open) and `sweepExtent` (a zoom to restore) (#310)
+- Analysis and prediction with several NMR or IR spectra open. The simulation and Predict's counts follow the selected spectrum, and a host that tags `forecast.predictions.curveIdx` keeps predictions per spectrum. Untagged predictions behave as before (#354)
+
+### Changed
+- Standalone page: save posts the selected spectrum's integration and multiplicity entry (`{}` when there is none) instead of the whole list, and uploads up to 200 MB (#347)
+- Clear All Multiplicity also removes the multiplets' integrations (#310)
+- The npm package no longer ships compiled tests, fixtures or the dev page (1.8.5 published 292 files, 8.4 MB unpacked; 1.9.0 has 214 files, 1.1 MB). `@babel/runtime` is declared, `regenerator-runtime` is no longer needed, and `typescript`, `@types/*` and `browserslist` are dev dependencies (#346)
+
+### Fixed
+- Acetone-d6's 13C reference is 29.84 ppm, not 29.64. Spectra saved with the old value reopen referenced to the new one. Ship with a chem-spectra-app that has the same correction (#358)
+- Predict's "expected" count no longer merges predicted signals that differ by less than 0.005 ppm (#361)
+- With several spectra open, Restore Threshold and the edit toggle act on the selected spectrum, and each spectrum keeps (and saves) its own reference threshold. Opening another set of spectra resets the thresholds (#355, #310)
+- Switching between HPLC UV/VIS and NMR no longer leaves the previous spectrum's peak labels, AUC or integral bars, and the multi-spectrum chart always redraws peak markers on a curve switch (#355)
+- The analysis view no longer crashes while predictions are incomplete (#354)
+- Standalone page: chem-spectra-app's reason is shown when it refuses a request, a refused save no longer downloads the error as a zip, a failed prediction no longer stops the page, Refresh Simulation asks for a simulation, and empty optional fields are left out instead of sent as "undefined" (#347)
+
+### Documentation
+- The manual moved to `docs/user-manual.md` and describes the current editor; `DEMO_MANUAL.md` stays as a pointer. New `docs/standalone-client.md`. The standalone page's "User manual" link opens `docs/user-manual.md` (#348, #347)
+
+### CI
+- Lint runs over all of `src/` in the unit-test job; `.nvmrc` sets one Node version for every workflow; a `verify:dist` check keeps `dist/` in step with `src/`; E2E runs on Cypress's bundled Electron (#346, #310)
+
+### Dependencies
+- Bump shell-quote 1.10.0 → 1.12.0 (#349), source-map-js 1.2.1 → 1.2.2 (#350), handlebars 4.7.9 → 4.7.10 (#351), compression 1.8.1 → 1.8.2 (#352), follow-redirects 1.16.0 → 1.16.2 (#353, #365), proxy-addr 2.0.7 → 2.0.8 (#356), launch-editor 2.14.1 → 2.14.2 (#357), brace-expansion 1.1.15 → 1.1.21 (#359), fast-uri 3.1.7 → 3.1.9 (#362), postcss-selector-parser 6.1.2 → 6.1.5 (#363), node-forge 1.4.0 → 1.4.3 (#364, #367), js-yaml 3.14.2 → 3.15.2 (#366), form-data 3.0.4 → 3.0.5 (#368), cross-spawn 7.0.6 → 7.1.2 (#369)
+- Add `humps` and `base-64` for the standalone page (#347)
+
+[1.9.0]: https://github.com/ComPlat/react-spectra-editor/releases/tag/v1.9.0
+
 ## [1.8.5] - 2026-10-04
 
 ### Fixed
