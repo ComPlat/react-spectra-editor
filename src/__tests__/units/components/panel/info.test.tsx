@@ -164,4 +164,30 @@ describe('<InfoPanel />', () => {
     expect(screen.getByText('[254 nm]: 3.00 (75.00%), 1.00 (25.00%)')).toBeInTheDocument();
     expect(screen.queryByText(/280 nm/)).not.toBeInTheDocument();
   });
+
+  test('renders fallback "-" instead of "NaN MHz" when observeFrequency is missing, and renders MHz when finite', () => {
+    const { rerender } = render(
+      <AppWrapper store={store}>
+        <ThemeProvider theme={theme}>
+          <InfoPanel expand onExpand={() => {}} {...baseProps} feature={{}} />
+        </ThemeProvider>
+      </AppWrapper>,
+    );
+    expect(screen.queryByText(/NaN MHz/)).not.toBeInTheDocument();
+    expect(screen.getByText('-')).toBeInTheDocument();
+
+    rerender(
+      <AppWrapper store={store}>
+        <ThemeProvider theme={theme}>
+          <InfoPanel
+            expand
+            onExpand={() => {}}
+            {...baseProps}
+            feature={{ observeFrequency: 400.13 }}
+          />
+        </ThemeProvider>
+      </AppWrapper>,
+    );
+    expect(screen.getByText('400 MHz')).toBeInTheDocument();
+  });
 });

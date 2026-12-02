@@ -169,15 +169,14 @@ const ChangeAxes = ({
   classes, layoutSt, curveSt, axesUnitsSt, updateXAxisAct, updateYAxisAct,
 }: ChangeAxesProps) => {
   const { curveIdx } = curveSt;
-  const axes = axesUnitsSt?.axes || [];
+  const selectedYUnit = axesUnitsSt?.axes?.[curveIdx]?.yUnit ?? '';
 
   useEffect(() => {
     if (layoutSt !== LIST_LAYOUT.CYCLIC_VOLTAMMETRY) return;
-    const selectedAxes = axes[curveIdx] || { yUnit: '' };
-    if (selectedAxes.yUnit !== '') {
+    if (selectedYUnit !== '') {
       updateYAxisAct({ value: '', curveIndex: curveIdx });
     }
-  }, [layoutSt, axes, curveIdx, updateYAxisAct]);
+  }, [layoutSt, selectedYUnit, curveIdx, updateYAxisAct]);
 
   if (!listLayoutToShow.includes(layoutSt)) return null;
 

@@ -2,7 +2,7 @@ import {
   SpectraEditor,
   fn_default,
   with_styles_default
-} from "../chunk-32N4SZAT.mjs";
+} from "../chunk-Q753H2H2.mjs";
 
 // src/standalone/index.tsx
 import { Provider } from "react-redux";
@@ -457,8 +457,10 @@ var saveFile = (target) => {
   appendDefined(data, "peaks_str", peakStr);
   if (shift) {
     appendDefined(data, "shift_select_x", shift.peak ? shift.peak.x : void 0);
-    appendDefined(data, "shift_ref_name", shift.ref.name);
-    appendDefined(data, "shift_ref_value", shift.ref.value);
+    if (shift.ref && typeof shift.ref === "object") {
+      appendDefined(data, "shift_ref_name", shift.ref.name);
+      appendDefined(data, "shift_ref_value", shift.ref.value);
+    }
   }
   appendDefined(data, "mass", mass);
   appendDefined(data, "scan", scan);
@@ -526,9 +528,13 @@ var refreshFile = (target) => {
   appendDefined(data, "molfile", mol);
   appendDefined(data, "filename", filename);
   appendDefined(data, "peaks_str", peakStr);
-  appendDefined(data, "shift_select_x", shift.peak ? shift.peak.x : void 0);
-  appendDefined(data, "shift_ref_name", shift.ref.name);
-  appendDefined(data, "shift_ref_value", shift.ref.value);
+  if (shift) {
+    appendDefined(data, "shift_select_x", shift.peak ? shift.peak.x : void 0);
+    if (shift.ref && typeof shift.ref === "object") {
+      appendDefined(data, "shift_ref_name", shift.ref.name);
+      appendDefined(data, "shift_ref_value", shift.ref.value);
+    }
+  }
   appendDefined(data, "mass", mass);
   appendDefined(data, "scan", scan);
   appendDefined(data, "thres", thres);
@@ -1873,7 +1879,7 @@ var stylesBar = (theme2) => ({
   },
   iconVariant: {
     opacity: 0.9,
-    marginRight: theme2.spacing.unit
+    marginRight: theme2.spacing(1)
   },
   message: {
     display: "flex",
@@ -1929,7 +1935,6 @@ function BarContent(props) {
               {
                 "aria-label": "Close",
                 color: "inherit",
-                className: classes.close,
                 onClick: onClose,
                 size: "large",
                 children: /* @__PURE__ */ jsx7(CloseIcon, { className: classes.icon })
@@ -1946,7 +1951,7 @@ function BarContent(props) {
 var BarContentWrapper = with_styles_default(stylesBar)(BarContent);
 var stylesNotice = (theme2) => ({
   margin: {
-    margin: theme2.spacing.unit
+    margin: theme2.spacing(1)
   }
 });
 function BarContentMain(variant, className, message, open, onClose) {

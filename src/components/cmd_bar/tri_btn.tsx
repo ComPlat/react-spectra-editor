@@ -10,7 +10,7 @@ import Tooltip from '@mui/material/Tooltip';
 import Cfg from '../../helpers/cfg';
 import withStyles from '../../helpers/with_styles';
 import { MuButton, commonStyle } from './common';
-import type { AnyRecord, RootState, StylesMap } from '../../types/index';
+import type { RootState, StylesMap } from '../../types/index';
 
 const styles = (): StylesMap => (
   Object.assign(
@@ -96,7 +96,7 @@ class TriBtn extends React.Component<TriBtnProps, TriBtnState> {
 
   renderStageTwo() {
     const {
-      classes, layoutSt, cb,
+      classes, cb,
     } = this.props;
     const onExec = (e: React.MouseEvent<HTMLButtonElement>) => {
       cb();
@@ -104,8 +104,7 @@ class TriBtn extends React.Component<TriBtnProps, TriBtnState> {
     };
 
     return (
-      // eslint-disable-next-line react/jsx-props-no-spreading
-      <span {...({ disabled: Cfg.btnCmdMpy(layoutSt) && Cfg.btnCmdIntg(layoutSt) } as AnyRecord)}>
+      <span>
         <span className={classNames(classes.txtLabel, 'txt-sv-bar-desc')}>
           Delete ALL?
         </span>

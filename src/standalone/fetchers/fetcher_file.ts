@@ -8,15 +8,15 @@ export interface ConvertFileTarget {
 }
 
 export interface ShiftSaveData {
-  peak: {
+  peak?: {
     x?: number | string;
     [key: string]: any;
-  } | false;
-  ref: {
+  } | false | null;
+  ref?: {
     name?: string;
     value?: number | string;
     [key: string]: any;
-  };
+  } | false | null;
   [key: string]: any;
 }
 
@@ -27,7 +27,7 @@ export interface SaveFileTarget {
   mol?: File | Blob | false;
   dstList?: File[] | false;
   peakStr?: string;
-  shift?: ShiftSaveData;
+  shift?: ShiftSaveData | false | null;
   mass?: number | string | false;
   scan?: unknown;
   thres?: unknown;
@@ -46,7 +46,7 @@ export interface RefreshFileTarget {
   dstList?: File[] | false;
   mol?: File | Blob | false;
   peakStr?: string;
-  shift: ShiftSaveData;
+  shift?: ShiftSaveData | false | null;
   mass?: number | string | false;
   scan?: unknown;
   thres?: unknown;
@@ -108,8 +108,10 @@ const saveFile = (target: SaveFileTarget): Promise<SaveFileResult> => {
   appendDefined(data, 'peaks_str', peakStr);
   if (shift) {
     appendDefined(data, 'shift_select_x', shift.peak ? shift.peak.x : undefined);
-    appendDefined(data, 'shift_ref_name', shift.ref.name);
-    appendDefined(data, 'shift_ref_value', shift.ref.value);
+    if (shift.ref && typeof shift.ref === 'object') {
+      appendDefined(data, 'shift_ref_name', shift.ref.name);
+      appendDefined(data, 'shift_ref_value', shift.ref.value);
+    }
   }
   appendDefined(data, 'mass', mass);
   appendDefined(data, 'scan', scan);
@@ -172,9 +174,13 @@ const refreshFile = (target: RefreshFileTarget): Promise<AnyRecord | void> => {
   appendDefined(data, 'molfile', mol);
   appendDefined(data, 'filename', filename);
   appendDefined(data, 'peaks_str', peakStr);
-  appendDefined(data, 'shift_select_x', shift.peak ? shift.peak.x : undefined);
-  appendDefined(data, 'shift_ref_name', shift.ref.name);
-  appendDefined(data, 'shift_ref_value', shift.ref.value);
+  if (shift) {
+    appendDefined(data, 'shift_select_x', shift.peak ? shift.peak.x : undefined);
+    if (shift.ref && typeof shift.ref === 'object') {
+      appendDefined(data, 'shift_ref_name', shift.ref.name);
+      appendDefined(data, 'shift_ref_value', shift.ref.value);
+    }
+  }
   appendDefined(data, 'mass', mass);
   appendDefined(data, 'scan', scan);
   appendDefined(data, 'thres', thres);
