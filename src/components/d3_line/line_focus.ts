@@ -500,7 +500,7 @@ class LineFocus {
         d3.select(`#mpp${Math.round(1000 * d.x)}`)
           .attr('stroke-opacity', '0.0');
         d3.select(`#bpt${Math.round(1000 * d.x)}`)
-          .style('fill', 'red');
+          .style('fill', null);
         const tipParams = { d, layout: this.layout };
         this.tip?.hide(tipParams, event.target);
       })
@@ -521,7 +521,7 @@ class LineFocus {
         .attr('fill', '#228B22')
         .style('text-anchor', 'middle')
         .merge(bpTxt)
-        .attr('id', (d: Point2D) => `mpp${Math.round(1000 * d.x)}`)
+        .attr('id', (d: Point2D) => `bpt${Math.round(1000 * d.x)}`)
         .text((d: Point2D) => d.x.toFixed(2))
         .attr('transform', (d: Point2D) => `translate(${xt(d.x)}, ${yt(d.y) - 25})`)
         .on('click', (event: any, d: Point2D) => this.onClickTarget(event, d));

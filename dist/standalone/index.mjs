@@ -2,7 +2,7 @@ import {
   SpectraEditor,
   fn_default,
   with_styles_default
-} from "../chunk-32N4SZAT.mjs";
+} from "../chunk-LZ7EFESP.mjs";
 
 // src/standalone/index.tsx
 import { Provider } from "react-redux";

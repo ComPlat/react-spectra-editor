@@ -1,4 +1,7 @@
+import * as d3 from 'd3';
+import { vi } from 'vitest';
 import MultiFocus from '../../../../components/d3_multi/multi_focus';
+import LineFocus from '../../../../components/d3_line/line_focus';
 import { LIST_LAYOUT } from '../../../../constants/list_layout';
 import type { AnyRecord } from '../../../../types/index';
 
@@ -53,4 +56,111 @@ describe('MultiFocus.reverseXAxis (S1)', () => {
       expect(mf.reverseXAxis(layout)).toBe(false);
     },
   );
+});
+
+describe('MultiFocus.update MountBrush integration mode forwarding', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it('forwards isUiAddIntgSt to MountBrush and mounts brushX when integration add mode is active', () => {
+    const container = d3.select(document.body).append('div').attr('class', 'd3Line');
+    const svg = container.append('svg');
+    svg.append('g').attr('class', 'focus-main');
+
+    const mf = new MultiFocus({
+      W: 500,
+      H: 300,
+      entities: [],
+      clickUiTargetAct: vi.fn(),
+      selectUiSweepAct: vi.fn(),
+      scrollUiWheelAct: vi.fn(),
+    });
+    mf.svg = svg;
+
+    mf.update({
+      entities: [],
+      curveSt: { curveIdx: 0, isShowAllCurve: false, isNormalized: false },
+      filterSeed: [],
+      filterPeak: [],
+      tTrEndPts: [],
+      tSfPeaks: [],
+      editPeakSt: {
+        selectedIdx: 0,
+        peaks: [],
+      },
+      layoutSt: LIST_LAYOUT.H1,
+      sweepExtentSt: { xExtent: false, yExtent: false },
+      isUiAddIntgSt: true,
+      isUiSplitIntgSt: false,
+      isUiVisualSplitIntgSt: false,
+      isUiNoBrushSt: true,
+      cyclicvoltaSt: { spectraList: [] },
+      shiftSt: { shifts: [] },
+      integrationSt: { integrations: [] },
+      mtplySt: { multiplicities: [] },
+      uiSt: {},
+      yInvertedSt: false,
+    });
+
+    expect(mf.isUiAddIntgSt).toBe(true);
+    expect(svg.selectAll('.brushX').size()).toBe(1);
+    expect(svg.selectAll('.brush').size()).toBe(0);
+  });
+});
+
+describe('HPLC peak marker and text DOM IDs', () => {
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
+
+  it.each([
+    ['MultiFocus', MultiFocus],
+    ['LineFocus', LineFocus],
+  ])('%s assigns #mpp... to peak paths and #bpt... to peak labels without duplicate IDs', (_name, FocusCtor) => {
+    const svg = d3.select(document.body).append('svg');
+    const pPath = svg.append('g').attr('class', 'pPath');
+    const bpTxt = svg.append('g').attr('class', 'bpTxt');
+
+    const focus = Object.create(FocusCtor.prototype);
+    Object.assign(focus, {
+      svg,
+      tags: { pPath, bpTxt },
+      layout: LIST_LAYOUT.HPLC_UVVIS,
+      jcampIdx: 0,
+      cyclicvoltaSt: { spectraList: [] },
+      yTransformFactor: 1,
+      dataPks: [{ x: 1.25, y: 100 }],
+      scales: {
+        x: d3.scaleLinear().domain([0, 10]).range([0, 500]),
+        y: d3.scaleLinear().domain([0, 200]).range([200, 0]),
+      },
+      currentExtent: null,
+      shouldUpdate: {
+        sameXY: false,
+        sameEpSt: false,
+        sameDtPk: false,
+        sameSfPk: false,
+        sameJcampIdx: false,
+      },
+      onClickTarget: vi.fn(),
+    });
+
+    focus.drawPeaks(null);
+
+    expect(document.querySelectorAll('#mpp1250')).toHaveLength(1);
+    expect(document.querySelectorAll('#bpt1250')).toHaveLength(1);
+    const peakPath = document.querySelector('#mpp1250') as SVGElement;
+    const peakText = document.querySelector('#bpt1250') as SVGElement;
+    expect(peakPath.tagName.toLowerCase()).toBe('path');
+    expect(peakText.tagName.toLowerCase()).toBe('text');
+    expect(peakText.getAttribute('fill')).toBe('#228B22');
+
+    peakPath.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(peakText.style.fill).toBe('blue');
+
+    peakPath.dispatchEvent(new MouseEvent('mouseout', { bubbles: true }));
+    expect(peakText.style.fill).toBe('');
+    expect(peakText.getAttribute('fill')).toBe('#228B22');
+  });
 });

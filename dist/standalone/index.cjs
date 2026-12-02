@@ -2,7 +2,7 @@
 
 
 
-var _chunkBS3ISYHDcjs = require('../chunk-BS3ISYHD.cjs');
+var _chunkCOFNSG6Ecjs = require('../chunk-COFNSG6E.cjs');
 
 // src/standalone/index.tsx
 var _reactredux = require('react-redux');
@@ -593,7 +593,7 @@ function* convertFile2(action) {
     const { jcamp, img, listJcamps } = rsp;
     if (jcamp) {
       const origData = _base642.default.decode(jcamp);
-      const jcampData = _chunkBS3ISYHDcjs.fn_default.ExtractJcamp(origData);
+      const jcampData = _chunkCOFNSG6Ecjs.fn_default.ExtractJcamp(origData);
       const dst = new File([origData], "dst.jcamp");
       yield _effects.put.call(void 0, {
         type: FILE.CONVERT_DONE,
@@ -607,7 +607,7 @@ function* convertFile2(action) {
     } else if (listJcamps) {
       const jcampList = listJcamps.map((itemJcamp) => {
         const origData = _base642.default.decode(itemJcamp);
-        const jcampData = _chunkBS3ISYHDcjs.fn_default.ExtractJcamp(origData);
+        const jcampData = _chunkCOFNSG6Ecjs.fn_default.ExtractJcamp(origData);
         return jcampData;
       });
       const dstList = listJcamps.map((itemJcamp, idx) => {
@@ -675,7 +675,7 @@ function* refreshFile2(action) {
   if (rsp && rsp.status) {
     const { jcamp, img } = rsp;
     const origData = _base642.default.decode(jcamp);
-    const jcampData = _chunkBS3ISYHDcjs.fn_default.ExtractJcamp(origData);
+    const jcampData = _chunkCOFNSG6Ecjs.fn_default.ExtractJcamp(origData);
     const refreshedDst = new File([origData], "dst.jcamp");
     yield _effects.put.call(void 0, {
       type: FILE.CONVERT_DONE,
@@ -866,8 +866,8 @@ function* predictToWriteByServer(action) {
       payload: rsp
     });
     const predictions = rsp.output.result[0].shifts;
-    const body = _chunkBS3ISYHDcjs.fn_default.formatPeaksByPrediction(peaks, layout, isAscend, decimal, predictions);
-    const wrapper = _chunkBS3ISYHDcjs.fn_default.peaksWrapper(layout, shift);
+    const body = _chunkCOFNSG6Ecjs.fn_default.formatPeaksByPrediction(peaks, layout, isAscend, decimal, predictions);
+    const wrapper = _chunkCOFNSG6Ecjs.fn_default.peaksWrapper(layout, shift);
     const desc = RmDollarSign(wrapper.head) + body + wrapper.tail;
     yield _effects.put.call(void 0, {
       type: DESC.UPDATE,
@@ -902,7 +902,7 @@ function* addOthers2(action) {
     const rsp = yield _effects.call.call(void 0, fetcher_file_default.convertFile, { file: jcamp });
     if (rsp && rsp.status) {
       const origData = _base642.default.decode(rsp.jcamp);
-      const jcampData = _chunkBS3ISYHDcjs.fn_default.ExtractJcamp(origData);
+      const jcampData = _chunkCOFNSG6Ecjs.fn_default.ExtractJcamp(origData);
       yield _effects.put.call(void 0, {
         type: JCAMP.ADD_OTHERS_RDC,
         payload: { jcamp: jcampData }
@@ -1090,9 +1090,9 @@ var buildSavePayload = (params, mass) => {
   } = resolveOperationParams(params);
   const { curveIdx } = curveSt;
   const selectedShift = _optionalChain([shift, 'optionalAccess', _8 => _8.shifts, 'optionalAccess', _9 => _9[curveIdx]]);
-  const fPeaks = selectedShift ? _chunkBS3ISYHDcjs.fn_default.rmRef(peaks, shift, curveIdx) : peaks;
+  const fPeaks = selectedShift ? _chunkCOFNSG6Ecjs.fn_default.rmRef(peaks, shift, curveIdx) : peaks;
   return {
-    peakStr: _chunkBS3ISYHDcjs.fn_default.toPeakStr(fPeaks),
+    peakStr: _chunkCOFNSG6Ecjs.fn_default.toPeakStr(fPeaks),
     shift: selectedShift,
     mass,
     scan,
@@ -1122,7 +1122,7 @@ var Content = class extends _react2.default.Component {
   }
   getPeaksByLayout(peaks, layout, multiplicity, curveIdx = 0) {
     if (["IR"].indexOf(layout) >= 0) return peaks;
-    if (["13C"].indexOf(layout) >= 0) return _chunkBS3ISYHDcjs.fn_default.CarbonFeatures(peaks, multiplicity);
+    if (["13C"].indexOf(layout) >= 0) return _chunkCOFNSG6Ecjs.fn_default.CarbonFeatures(peaks, multiplicity);
     const { multiplicities } = multiplicity;
     const selectedMultiplicity = multiplicities[curveIdx];
     const { stack, shift } = selectedMultiplicity;
@@ -1130,7 +1130,7 @@ var Content = class extends _react2.default.Component {
       const { mpyType } = stk;
       const centers = stk.peaks;
       return {
-        x: _chunkBS3ISYHDcjs.fn_default.CalcMpyCenter(centers, shift, mpyType),
+        x: _chunkCOFNSG6Ecjs.fn_default.CalcMpyCenter(centers, shift, mpyType),
         y: 0
       };
     });
@@ -1152,11 +1152,11 @@ var Content = class extends _react2.default.Component {
     const { jcamp, jcampList } = fileSt;
     let data = null;
     if (jcamp) {
-      data = _chunkBS3ISYHDcjs.fn_default.buildData(jcamp);
+      data = _chunkCOFNSG6Ecjs.fn_default.buildData(jcamp);
     } else if (jcampList) {
       const { curveIdx } = curveSt;
       const selectedJcamp = jcampList[curveIdx];
-      data = _chunkBS3ISYHDcjs.fn_default.buildData(selectedJcamp);
+      data = _chunkCOFNSG6Ecjs.fn_default.buildData(selectedJcamp);
     }
     const { entity } = data || {};
     const { features } = entity || {};
@@ -1164,8 +1164,8 @@ var Content = class extends _react2.default.Component {
     const { maxY, minY } = Array.isArray(features) ? {} : features.editPeak || features.autoPeak;
     const boundary = { maxY, minY };
     const { curveIdx: atIndex = 0 } = curveSt || {};
-    const body = _chunkBS3ISYHDcjs.fn_default.peaksBody({ peaks, layout, decimal, shift, isAscend, isIntensity, boundary, integration, atIndex, waveLength, temperature });
-    const wrapper = _chunkBS3ISYHDcjs.fn_default.peaksWrapper(layout, shift, atIndex);
+    const body = _chunkCOFNSG6Ecjs.fn_default.peaksBody({ peaks, layout, decimal, shift, isAscend, isIntensity, boundary, integration, atIndex, waveLength, temperature });
+    const wrapper = _chunkCOFNSG6Ecjs.fn_default.peaksWrapper(layout, shift, atIndex);
     const desc = RmDollarSign(wrapper.head) + body + wrapper.tail;
     return desc;
   }
@@ -1180,7 +1180,7 @@ var Content = class extends _react2.default.Component {
   }) {
     const { curveIdx } = curveSt;
     const { fileSt } = this.props;
-    const { entity } = _chunkBS3ISYHDcjs.fn_default.buildData(fileSt.jcamp);
+    const { entity } = _chunkCOFNSG6Ecjs.fn_default.buildData(fileSt.jcamp);
     const { features } = entity || {};
     const { observeFrequency } = Array.isArray(features) ? features[0] : features.editPeak || features.autoPeak;
     const freq = observeFrequency;
@@ -1198,7 +1198,7 @@ var Content = class extends _react2.default.Component {
       const { xL, xU } = xExtent;
       const it = is.filter((i) => i.xL === xL && i.xU === xU)[0] || { area: 0 };
       const area = it.area * refFactor / refArea;
-      const center = _chunkBS3ISYHDcjs.fn_default.calcMpyCenter(peaks, shiftVal, mpyType);
+      const center = _chunkCOFNSG6Ecjs.fn_default.calcMpyCenter(peaks, shiftVal, mpyType);
       const xs = m.peaks.map((p) => p.x).sort((a, b) => a - b);
       const [aIdx, bIdx] = isAscend ? [0, xs.length - 1] : [xs.length - 1, 0];
       const mxA = mpyType === "m" ? (xs[aIdx] - shiftVal).toFixed(decimal) : 0;
@@ -1288,7 +1288,7 @@ var Content = class extends _react2.default.Component {
       fileSt
     } = this.props;
     const molfile = molSt.src;
-    const cleanPeaks = _chunkBS3ISYHDcjs.fn_default.rmShiftFromPeaks(peaks, shift);
+    const cleanPeaks = _chunkCOFNSG6Ecjs.fn_default.rmShiftFromPeaks(peaks, shift);
     predictToWriteInitAct({
       molfile,
       layout,
@@ -1318,8 +1318,8 @@ var Content = class extends _react2.default.Component {
       molSt
     } = this.props;
     const { mass } = molSt;
-    const fPeaks = _chunkBS3ISYHDcjs.fn_default.rmRef(peaks, shift);
-    const peakStr = _chunkBS3ISYHDcjs.fn_default.toPeakStr(fPeaks);
+    const fPeaks = _chunkCOFNSG6Ecjs.fn_default.rmRef(peaks, shift);
+    const peakStr = _chunkCOFNSG6Ecjs.fn_default.toPeakStr(fPeaks);
     const predict2 = JSON.stringify(analysis);
     const { curveIdx } = curveSt;
     const { shifts } = shift;
@@ -1408,7 +1408,7 @@ var Content = class extends _react2.default.Component {
       xLabel,
       yLabel,
       isExist
-    } = _chunkBS3ISYHDcjs.fn_default.buildData(fileSt.jcamp);
+    } = _chunkCOFNSG6Ecjs.fn_default.buildData(fileSt.jcamp);
     let currEntity = entity;
     let currXLabel = xLabel;
     let currYLabel = yLabel;
@@ -1421,7 +1421,7 @@ var Content = class extends _react2.default.Component {
           entity: itemEntity,
           xLabel: itemXLabel,
           yLabel: itemYLabel
-        } = _chunkBS3ISYHDcjs.fn_default.buildData(jcamp);
+        } = _chunkCOFNSG6Ecjs.fn_default.buildData(jcamp);
         currEntity = itemEntity;
         currXLabel = itemXLabel;
         currYLabel = itemYLabel;
@@ -1434,7 +1434,7 @@ var Content = class extends _react2.default.Component {
     const others = this.buildOthers();
     return /* @__PURE__ */ _jsxruntime.jsxs.call(void 0, "div", { style: containerStyle, children: [
       /* @__PURE__ */ _jsxruntime.jsx.call(void 0, 
-        _chunkBS3ISYHDcjs.SpectraEditor,
+        _chunkCOFNSG6Ecjs.SpectraEditor,
         {
           entity: currEntity,
           multiEntities,
@@ -1589,7 +1589,7 @@ var mapDispatchToProps2 = (dispatch) => _redux.bindActionCreators.call(void 0, {
 var input_mol_default = _reactredux.connect.call(void 0, 
   mapStateToProps2,
   mapDispatchToProps2
-)(_chunkBS3ISYHDcjs.with_styles_default.call(void 0, styles)(InputMol));
+)(_chunkCOFNSG6Ecjs.with_styles_default.call(void 0, styles)(InputMol));
 
 // src/standalone/components/input_file.tsx
 
@@ -1652,7 +1652,7 @@ var mapDispatchToProps3 = (dispatch) => _redux.bindActionCreators.call(void 0, {
 var input_file_default = _reactredux.connect.call(void 0, 
   mapStateToProps3,
   mapDispatchToProps3
-)(_chunkBS3ISYHDcjs.with_styles_default.call(void 0, styles2)(InputFile));
+)(_chunkCOFNSG6Ecjs.with_styles_default.call(void 0, styles2)(InputFile));
 
 // src/standalone/components/input_form.tsx
 
@@ -1798,7 +1798,7 @@ var mapDispatchToProps5 = (dispatch) => _redux.bindActionCreators.call(void 0, {
 var input_pred_json_default = _reactredux.connect.call(void 0, 
   mapStateToProps5,
   mapDispatchToProps5
-)(_chunkBS3ISYHDcjs.with_styles_default.call(void 0, styles3)(InputPredJson));
+)(_chunkCOFNSG6Ecjs.with_styles_default.call(void 0, styles3)(InputPredJson));
 
 // src/standalone/components/loading.tsx
 
@@ -1826,7 +1826,7 @@ var mapDispatchToProps6 = (dispatch) => _redux.bindActionCreators.call(void 0, {
 var loading_default = _reactredux.connect.call(void 0, 
   mapStateToProps6,
   mapDispatchToProps6
-)(_chunkBS3ISYHDcjs.with_styles_default.call(void 0, styles4)(Loading));
+)(_chunkCOFNSG6Ecjs.with_styles_default.call(void 0, styles4)(Loading));
 
 // src/standalone/components/notice.tsx
 
@@ -1943,7 +1943,7 @@ function BarContent(props) {
     }
   );
 }
-var BarContentWrapper = _chunkBS3ISYHDcjs.with_styles_default.call(void 0, stylesBar)(BarContent);
+var BarContentWrapper = _chunkCOFNSG6Ecjs.with_styles_default.call(void 0, stylesBar)(BarContent);
 var stylesNotice = (theme2) => ({
   margin: {
     margin: theme2.spacing.unit
@@ -1982,7 +1982,7 @@ var mapDispatchToProps7 = (dispatch) => _redux.bindActionCreators.call(void 0, {
   manualClearAct: manualClear
 }, dispatch);
 var notice_default = _redux.compose.call(void 0, 
-  _chunkBS3ISYHDcjs.with_styles_default.call(void 0, stylesNotice),
+  _chunkCOFNSG6Ecjs.with_styles_default.call(void 0, stylesNotice),
   _reactredux.connect.call(void 0, mapStateToProps7, mapDispatchToProps7)
 )(Notice);
 
@@ -2045,7 +2045,7 @@ function Frame({ classes, editorOnly }) {
     /* @__PURE__ */ _jsxruntime.jsx.call(void 0, loading_default, {})
   ] }) });
 }
-var frame_default = _chunkBS3ISYHDcjs.with_styles_default.call(void 0, styles5)(Frame);
+var frame_default = _chunkCOFNSG6Ecjs.with_styles_default.call(void 0, styles5)(Frame);
 
 // src/standalone/index.tsx
 
