@@ -13,23 +13,24 @@ import {
   normalizeSplitLines,
   splitAreaProportionally,
 } from '../../../helpers/integration';
+import type { IntegrationPoint } from '../../../helpers/integration';
 
 describe('Test helper for integration', () => {
   describe('Test get area', () => {
     it('Do not have area', () => {
-      const area = getArea(0, 1, [{ x: 0, k: 0 }, { x: 1, k: 0 }]);
+      const area = getArea(0, 1, [{ x: 0, k: 0 }, { x: 1, k: 0 }] as IntegrationPoint[]);
       expect(area).toEqual(0.0);
     });
 
     it('Have area', () => {
-      const area = getArea(0, 1, [{ x: 0, k: 0 }, { x: 1, k: 1 }]);
+      const area = getArea(0, 1, [{ x: 0, k: 0 }, { x: 1, k: 1 }] as IntegrationPoint[]);
       expect(area).toEqual(1.0);
     });
   });
 
   describe('Test get absolute area', () => {
     it('Do not have area', () => {
-      const area = getAbsoluteArea(0, 1, [{ k: 1 }, { k: 1 }]);
+      const area = getAbsoluteArea(0, 1, [{ k: 1 }, { k: 1 }] as IntegrationPoint[]);
       expect(area).toEqual(0);
     });
 
@@ -242,7 +243,7 @@ describe('Test helper for integration', () => {
     });
 
     it('Ignore ref', () => {
-      const data = { absoluteArea: 0.515469 };
+      const data = { absoluteArea: 0.515469 } as unknown as { area: number; absoluteArea?: number };
       const refFaktor = 0.5;
       const refArea = 1.5;
       const area = calcArea(data, refArea, refFaktor, true);

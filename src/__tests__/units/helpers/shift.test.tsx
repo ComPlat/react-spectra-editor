@@ -2,6 +2,7 @@ import {
   CalcResidualX, FromManualToOffset, RealPts, VirtalPts, shiftOffsetAtIndex,
 } from '../../../helpers/shift';
 import { LIST_SHIFT_1H, LIST_SHIFT_13C } from '../../../constants/list_shift';
+import type { ShiftStateLike } from '../../../helpers/shift';
 
 describe('Test helper for shift', () => {
   describe('Test from manual to offset', () => {
@@ -73,7 +74,7 @@ describe('Test helper for shift', () => {
     });
 
     it('Returns offset for the requested curve index', () => {
-      const shiftSt = {
+      const shiftSt: ShiftStateLike = {
         shifts: [
           { ref: LIST_SHIFT_1H[0], peak: false },
           { ref: LIST_SHIFT_1H[1], peak: { x: 1.5, y: 2 } },

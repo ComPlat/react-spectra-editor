@@ -1,3 +1,6 @@
+import * as d3 from 'd3';
+import { vi } from 'vitest';
+
 import MountBrush from '../../../helpers/brush';
 import Cfg from '../../../helpers/cfg';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
@@ -6,15 +9,13 @@ import {
   setPendingIntegrationDraft,
 } from '../../../helpers/integration_draft';
 
-const d3 = require('d3');
-
-jest.mock('../../../helpers/integration_draft', () => ({
-  clearPendingIntegrationDraft: jest.fn(),
-  setPendingIntegrationDraft: jest.fn(),
-  forgetPendingIntegrationDraft: jest.fn(),
-  confirmCancelPendingIntegration: jest.fn(() => true),
-  hasPendingIntegrationDraft: jest.fn(() => false),
-  isDraftForCurve: jest.fn(() => false),
+vi.mock('../../../helpers/integration_draft', () => ({
+  clearPendingIntegrationDraft: vi.fn(),
+  setPendingIntegrationDraft: vi.fn(),
+  forgetPendingIntegrationDraft: vi.fn(),
+  confirmCancelPendingIntegration: vi.fn(() => true),
+  hasPendingIntegrationDraft: vi.fn(() => false),
+  isDraftForCurve: vi.fn(() => false),
 }));
 
 describe('MountBrush', () => {
@@ -28,8 +29,8 @@ describe('MountBrush', () => {
     layout: string;
     data: Array<{ x: number; y: number }>;
     jcampIdx: number;
-    selectUiSweepAct: jest.Mock;
-    scrollUiWheelAct: jest.Mock;
+    selectUiSweepAct: ReturnType<typeof vi.fn>;
+    scrollUiWheelAct: ReturnType<typeof vi.fn>;
     firstIntegrationPoint: any;
   };
 
@@ -48,11 +49,11 @@ describe('MountBrush', () => {
       layout: LIST_LAYOUT.H1,
       data: [{ x: 0, y: 0 }, { x: 10, y: 1 }],
       jcampIdx: 0,
-      selectUiSweepAct: jest.fn(),
-      scrollUiWheelAct: jest.fn(),
+      selectUiSweepAct: vi.fn(),
+      scrollUiWheelAct: vi.fn(),
       firstIntegrationPoint: null,
     };
-    jest.clearAllMocks();
+    vi.clearAllMocks();
   });
 
   it('mounts brushX for NMR integration add', () => {
@@ -82,7 +83,7 @@ describe('MountBrush', () => {
 
   it('keeps draft when jcampIdx matches', () => {
     focus.firstIntegrationPoint = { jcampIdx: 0, dataLength: 2 };
-    setPendingIntegrationDraft({ jcampIdx: 0, dataLength: 2, cancel: jest.fn() });
+    setPendingIntegrationDraft({ jcampIdx: 0, dataLength: 2, cancel: vi.fn() });
     MountBrush(focus, true, true);
 
     expect(focus.firstIntegrationPoint).toEqual({ jcampIdx: 0, dataLength: 2 });

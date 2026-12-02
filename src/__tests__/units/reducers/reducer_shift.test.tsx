@@ -1,7 +1,9 @@
 import shiftReducer from '../../../reducers/reducer_shift';
+import type { ShiftState } from '../../../reducers/reducer_shift';
 import { MANAGER } from '../../../constants/action_type';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
 import { LIST_SHIFT_1H } from '../../../constants/list_shift';
+import type { ShiftRef } from '../../../helpers/shift';
 
 describe('Test redux shift reducer', () => {
   const resetShiftAction = (solventName: string) => ({
@@ -15,7 +17,7 @@ describe('Test redux shift reducer', () => {
   });
 
   it('Falls back to the empty reference for an unknown solvent', () => {
-    const state = {
+    const state: ShiftState = {
       selectedIdx: 0,
       shifts: [{ ref: LIST_SHIFT_1H[0], peak: false, enable: true }],
     };
@@ -25,7 +27,7 @@ describe('Test redux shift reducer', () => {
 
   it('Resolves a known solvent by name', () => {
     const known = LIST_SHIFT_1H[1];
-    const state = {
+    const state: ShiftState = {
       selectedIdx: 0,
       shifts: [{ ref: LIST_SHIFT_1H[0], peak: false, enable: true }],
     };
@@ -36,7 +38,7 @@ describe('Test redux shift reducer', () => {
 
 describe('Test shift reducer across nuclei', () => {
   it('Keeps a 13C solvent when resolved against the 13C layout', () => {
-    const state = {
+    const state: ShiftState = {
       selectedIdx: 0,
       shifts: [{ ref: LIST_SHIFT_1H[0], peak: false, enable: true }],
     };
@@ -50,7 +52,7 @@ describe('Test shift reducer across nuclei', () => {
       state,
       { type: MANAGER.RESETSHIFT, payload: payload(LIST_LAYOUT.C13) },
     );
-    expect(as13C.shifts[0].ref.name).toEqual('DMSO-d6');
+    expect((as13C.shifts[0].ref as ShiftRef).name).toEqual('DMSO-d6');
     const as1H = shiftReducer(
       state,
       { type: MANAGER.RESETSHIFT, payload: payload(LIST_LAYOUT.H1) },

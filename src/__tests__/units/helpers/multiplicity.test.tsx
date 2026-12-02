@@ -26,7 +26,7 @@ describe('Test helper for multiplicity', () => {
       const expectedGroup = [
         { c: [1, 4], es: [[1, 4]] }, { c: [2, 6], es: [[2, 6]] }, { c: [3, 8], es: [[3, 8]] },
       ];
-      const group = groupInterval(arrayInterval);
+      const group = groupInterval(arrayInterval as unknown as number[]);
       expect(group).toEqual(expectedGroup);
     });
   });

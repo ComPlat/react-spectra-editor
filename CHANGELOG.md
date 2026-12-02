@@ -4,6 +4,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Breaking (planned for v2.0.0)
+- **Strict `package.json` `"exports"` map**: Only `.`, `./standalone`, `./dist/standalone` (compatibility alias), and `./package.json` are exported. Deep imports into internal `dist/*` files are blocked with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+- **`chemotion_ELN` upgrade note**: When upgrading `chemotion_ELN` to v2.0.0, remove lines 44–51 of `chemotion_ELN/package_postinstall.sh` (which `require.resolve`d eight internal `dist/*.js` files to `sed`-patch `const d3 = require('d3');`). `d3` is now imported as native ESM throughout `src/`.
+- **Dual ESM + CJS library build**: Replaced per-file Babel transpilation with `tsup`, emitting bundled ESM (`.mjs`), CJS (`.cjs`), and TypeScript declarations (`.d.ts` / `.d.mts`) in `dist/`. Note: raw Node native ESM without a bundler should consume the CJS entry or bundle through Vite/Webpack/esbuild because `@mui/material@5` does not define package `"exports"`. Webpack 5 consumers importing the ESM build must set `module.rules` `resolve: { fullySpecified: false }` for `@mui/*` and `react/jsx-runtime` (already configured in `chemotion_ELN` `config/webpack/custom.js`).
+- **Node 24 LTS, CJS `engines.node` & pnpm**: Bumped `.nvmrc` to Node `24.23.0`, declared `"engines": { "node": "^20.19.0 || >=22.12.0" }` (the CJS build uses native `require('d3')` for ESM `d3@7`), and switched repository development from Yarn 1 to Corepack-managed `pnpm@11.29.0`.
+- **Known React 18 peer warning**: `@complat/react-svg-file-zoom-pan@1.1.5` currently declares only `react@^17`, so React 18 hosts may see an unmet-peer warning until that package is updated.
+
+### Added
+- **React 18 support alongside React 17**: Expanded `peerDependencies` to `"react": "^17.0.2 || ^18.0.0"` and `"react-dom": "^17.0.2 || ^18.0.0"` with zero React 18-only APIs in `dist/`. Unit tests run on React 18.3 + `@testing-library/react@16`, and `pnpm smoke:react17` verifies packed-tarball consumption on React 17.0.2.
+- **Full TypeScript migration**: Migrated all source and test files (`.ts` / `.tsx`, `strict: true`, `pnpm typecheck`) and published `.d.ts` / `.d.mts` declarations.
+- Implemented unit test coverage for `carbonFeatures`, `InitScale`, `MountZoom`, and `calcMpyComplat`.
+
+### Changed
+- Replaced Create React App (`react-scripts`) and Jest 27 with **Vite 8** and **Vitest 5**; removed unused Enzyme dependencies.
+- Replaced deprecated `@mui/styles` with an Emotion-backed `withStyles` helper (`src/helpers/with_styles.tsx`) and `@mui/material/styles` `styled()`.
+- Migrated ESLint 8 (`eslint-config-airbnb`) to **ESLint 9** flat config (`eslint.config.mjs`).
+- Upgraded GitHub Actions workflows to `ubuntu-26.04`, Node 24 LTS, `pnpm`, latest action majors (`actions/checkout@v7`, `pnpm/action-setup@v6`, `actions/setup-node@v7`, `cypress-io/github-action@v7`), and Cypress 16.4.0 with `browser: chrome` (required for Chrome 158+ compatibility per `cypress-io/cypress#35195`; pinned `pnpm@11.29.0` because `pnpm@12` rejects non-UTF-8 PAX headers in Cypress 15+/16+ npm tarballs).
+
 ## [1.9.0] - 2026-12-02
 
 ### Added

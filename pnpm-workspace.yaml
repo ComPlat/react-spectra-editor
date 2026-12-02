@@ -1,0 +1,11 @@
+allowBuilds:
+  cypress: true
+  core-js: false
+  core-js-pure: false
+  esbuild: true
+minimumReleaseAgeExclude:
+  - globals@17.15.0
+peerDependencyRules:
+  allowedVersions:
+    "@complat/react-svg-file-zoom-pan>react": "18"
+    "@complat/react-svg-file-zoom-pan>react-dom": "18"

@@ -1,9 +1,9 @@
-import React from 'react';
 import { render, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { createStore, applyMiddleware } from 'redux';
 import createSagaMiddleware from 'redux-saga';
+import { vi } from 'vitest';
 
 import rootReducer from '../../reducers/index';
 import rootSaga from '../../sagas/index';
@@ -20,12 +20,12 @@ import hplcUvVisJcamp from '../fixtures/hplc_uvvis_jcamp';
 
 // Same harness as layer_prism_single_curve_loop.test.tsx: real reducers + real saga
 // middleware + the real (unmocked) LayerInit, only the D3/SVG painting layer stubbed.
-jest.mock('../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const baseProps = {
@@ -188,7 +188,9 @@ const buildPlainEntity = (tweak = 0, extra = {}) => {
   return { ...entity, ...extra };
 };
 
-const pick = (store, layout) => act(() => { store.dispatch(updateLayout(layout)); });
+const pick = (store: ReturnType<typeof buildStore>, layout: string) => act(() => {
+  store.dispatch(updateLayout(layout));
+});
 
 // S5: a layout picked by hand for an unrecognised entity survives what the host does
 // to that same dataset, and does not leak into a different one.
@@ -220,7 +222,7 @@ describe('LayerInit — a hand-picked layout for an unrecognised entity', () => 
     // TGA keeps ViewerLine mounted, so only the threshold toggle can reset the pick.
     pick(store, LIST_LAYOUT.TGA);
 
-    act(() => { store.dispatch(toggleThresholdIsEdit()); });
+    act(() => { store.dispatch(toggleThresholdIsEdit(undefined)); });
 
     expect(store.getState().layout).toEqual(LIST_LAYOUT.TGA);
   });

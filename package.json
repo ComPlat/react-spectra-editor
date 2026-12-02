@@ -7,16 +7,19 @@
     "url": "https://github.com/ComPlat/react-spectra-editor"
   },
   "license": "MIT",
+  "packageManager": "pnpm@11.29.0",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "dependencies": {
-    "@babel/runtime": "^7.28.0",
     "@complat/react-svg-file-zoom-pan": "1.1.5",
+    "@emotion/cache": "^11.11.0",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@mdi/js": "^7.2.96",
     "@mdi/react": "^1.6.1",
     "@mui/icons-material": "^5.14.9",
     "@mui/material": "^5.14.9",
-    "@mui/styles": "^5.14.9",
     "@popperjs/core": "^2.11.8",
     "base-64": "^0.1.0",
     "classnames": "^2.3.2",
@@ -37,58 +40,94 @@
   "scripts": {
     "start": "node scripts/start.js",
     "start:dev": "node scripts/start.js --dev",
-    "build": "react-scripts --max_old_space_size=12288 build",
-    "compile": "rm -rf dist && NODE_ENV=production babel --ignore 'src/__tests__/**','src/setupTests.js','src/index.js','src/dev/**','src/standalone_page.js','src/setupProxy.js' ./src --out-dir ./dist",
-    "verify:dist": "yarn compile && git diff --exit-code --stat -- dist || (echo 'dist/ is out of date with src/ - run \"yarn compile\" and commit the result' && exit 1)",
-    "test": "react-scripts test --env=jsdom --verbose --testPathIgnorePatterns=./src/__tests__/fixtures/",
-    "test:coverage": "CI=true react-scripts test --env=jsdom --verbose --testPathIgnorePatterns=./src/__tests__/fixtures/ --coverage",
-    "eject": "react-scripts eject",
+    "build": "vite build",
+    "compile": "rm -rf dist && tsup",
+    "verify:dist": "pnpm compile && (test -z \"$(git status --porcelain -- dist)\" || (git status --short -- dist && echo 'dist/ is out of date with src/ - run \"pnpm compile\" and commit the result' && exit 1))",
+    "typecheck": "tsc --noEmit",
+    "smoke:react17": "node scripts/smoke-react17.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "e2e": "cypress open",
     "docs:diagrams": "bash docs/diagrams/generate.sh",
-    "lint": "eslint --ext .js,.jsx,.ts,.tsx src --ignore-pattern 'src/__tests__/fixtures/**'"
+    "lint": "eslint src"
   },
   "peerDependencies": {
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2"
+    "react": "^17.0.2 || ^18.0.0",
+    "react-dom": "^17.0.2 || ^18.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.21.5",
-    "@babel/core": "^7.21.8",
-    "@babel/plugin-transform-runtime": "^7.28.0",
-    "@babel/preset-env": "^7.21.5",
-    "@babel/preset-react": "^7.18.6",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "12.1.5",
-    "@types/enzyme": "^3.10.13",
-    "@types/jest": "^29.5.0",
-    "@types/node": "^18.15.11",
-    "@types/react": "^18.0.34",
-    "@types/react-dom": "^18.0.11",
-    "@typescript-eslint/eslint-plugin": "^8",
-    "@typescript-eslint/parser": "^8",
-    "@wojtekmaj/enzyme-adapter-react-17": "^0.8.0",
+    "@eslint/js": "^9.39.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/d3": "^7.4.3",
+    "@types/humps": "^2.0.6",
+    "@types/node": "^24.0.0",
+    "@types/prop-types": "^15.7.15",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@types/react-redux": "^7.1.35",
+    "@types/redux-logger": "^3.0.13",
+    "@types/redux-mock-store": "^1.5.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "browserslist": "^4.21.5",
-    "cypress": "^13.6.2",
-    "enzyme": "^3.11.0",
-    "enzyme-to-json": "^3.6.2",
-    "eslint": "^8.57.0",
-    "eslint-config-airbnb": "^19.0.4",
-    "eslint-plugin-import": "^2.25.0",
-    "eslint-plugin-jsx-a11y": "^6.5.1",
-    "eslint-plugin-react": "^7.28.0",
-    "eslint-plugin-react-hooks": "^4.3.0",
-    "http-proxy-middleware": "^2.0.6",
-    "postcss-normalize": "^13.0.1",
-    "react": "^17.0.2",
-    "react-dom": "^17.0.2",
-    "react-scripts": "5.0.1",
-    "react-select": "^4.0.0",
+    "cypress": "^16.4.0",
+    "eslint": "^9.39.5",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-import-x": "^4.18.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
     "redux-logger": "^3.0.6",
     "redux-mock-store": "^1.5.4",
-    "typescript": "^5.0.4"
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^8.4.0",
+    "vitest": "^5.1.2"
   },
-  "main": "dist/app.js",
-  "module": "dist/app.js",
+  "main": "./dist/app.cjs",
+  "module": "./dist/app.mjs",
+  "types": "./dist/app.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/app.d.mts",
+        "default": "./dist/app.mjs"
+      },
+      "require": {
+        "types": "./dist/app.d.ts",
+        "default": "./dist/app.cjs"
+      }
+    },
+    "./standalone": {
+      "import": {
+        "types": "./dist/standalone/index.d.mts",
+        "default": "./dist/standalone/index.mjs"
+      },
+      "require": {
+        "types": "./dist/standalone/index.d.ts",
+        "default": "./dist/standalone/index.cjs"
+      }
+    },
+    "./dist/standalone": {
+      "import": {
+        "types": "./dist/standalone/index.d.mts",
+        "default": "./dist/standalone/index.mjs"
+      },
+      "require": {
+        "types": "./dist/standalone/index.d.ts",
+        "default": "./dist/standalone/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
   "files": [
     "dist",
     "README.md"
@@ -98,25 +137,5 @@
   ],
   "publishConfig": {
     "access": "public"
-  },
-  "jest": {
-    "transformIgnorePatterns": [
-      "/node_modules/(?!d3|d3-array|internmap|delaunator|robust-predicates)"
-    ]
-  },
-  "babel": {
-    "presets": [
-      "@babel/preset-env",
-      [
-        "@babel/preset-react",
-        {
-          "runtime": "automatic"
-        }
-      ]
-    ],
-    "plugins": [
-      "@babel/plugin-transform-runtime",
-      "@babel/plugin-transform-function-name"
-    ]
   }
 }

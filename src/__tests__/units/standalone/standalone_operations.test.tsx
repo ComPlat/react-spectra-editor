@@ -1,9 +1,9 @@
-import React from 'react';
 import {
   render, screen, fireEvent, waitFor, within, configure,
 } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import Content from '../../../standalone/components/content';
@@ -14,21 +14,22 @@ import irJcamp from '../../fixtures/ir_jcamp';
 import nmr13cDeptJcamp from '../../fixtures/nmr13c_dept_jcamp';
 import irResult from '../../fixtures/ir_result';
 import nmrResult from '../../fixtures/nmr_result';
+import type { AnyRecord } from '../../../types/index';
 
 // Contract with the real editor: Content hands its operations to SpectraEditor, and the
 // editor's Submit button calls them with { spectra_list, curveSt }. Only the SVG painting
 // and fetch are stubbed, so a payload the editor reshapes breaks these tests.
 // These tests mount the real editor. Under a loaded full-suite run a single test can take
-// several seconds, so give them room rather than fail on Jest's and waitFor's defaults.
-jest.setTimeout(20000);
+// several seconds, so give them room rather than fail on Vitest's and waitFor's defaults.
+vi.setConfig({ testTimeout: 20000 });
 configure({ asyncUtilTimeout: 5000 });
 
-jest.mock('../../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const mount = async (source: string, editorOnly = true) => {
@@ -75,10 +76,10 @@ describe('standalone Content against the real editor', () => {
   beforeEach(() => {
     (window.URL as any).createObjectURL = () => 'blob:zip';
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 
@@ -116,8 +117,8 @@ describe('standalone Content against the real editor', () => {
     clickSubmit(view.container);
     await waitFor(() => expect(calls.some((c) => c.url.endsWith('file/save'))).toBe(true));
 
-    const save = calls.find((c) => c.url.endsWith('file/save'));
-    const body = formEntries(save.options.body);
+    const save = calls.find((c: AnyRecord) => c.url.endsWith('file/save'));
+    const body = formEntries(save.options.body) as AnyRecord;
     expect(body.filename).toBe('sample');
     expect(body.src.name).toBe('sample.jdx');
     expect(body.dst.name).toBe('dst.jcamp');

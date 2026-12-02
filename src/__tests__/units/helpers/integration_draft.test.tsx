@@ -1,3 +1,5 @@
+import { vi } from 'vitest';
+
 import {
   clearPendingIntegrationDraft,
   confirmCancelPendingIntegration,
@@ -8,7 +10,7 @@ import {
 
 describe('Test helper for pending integration draft', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     forgetPendingIntegrationDraft();
   });
 
@@ -21,7 +23,7 @@ describe('Test helper for pending integration draft', () => {
   });
 
   it('clears a draft and invokes its cancel callback', () => {
-    const cancel = jest.fn();
+    const cancel = vi.fn();
     setPendingIntegrationDraft({ cancel });
 
     clearPendingIntegrationDraft();
@@ -31,7 +33,7 @@ describe('Test helper for pending integration draft', () => {
   });
 
   it('keeps a draft when cancellation is refused', () => {
-    jest.spyOn(window, 'confirm').mockReturnValue(false);
+    vi.spyOn(window, 'confirm').mockReturnValue(false);
     setPendingIntegrationDraft({});
 
     expect(confirmCancelPendingIntegration()).toBe(false);
@@ -39,8 +41,8 @@ describe('Test helper for pending integration draft', () => {
   });
 
   it('clears a draft when cancellation is accepted', () => {
-    const cancel = jest.fn();
-    jest.spyOn(window, 'confirm').mockReturnValue(true);
+    const cancel = vi.fn();
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
     setPendingIntegrationDraft({ cancel });
 
     expect(confirmCancelPendingIntegration()).toBe(true);
