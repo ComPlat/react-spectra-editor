@@ -13,9 +13,9 @@ export default defineConfig({
   sourcemap: false,
   target: 'es2022',
   outDir: 'dist',
+  // ESM stays `.js` (no "type" in package.json): webpack 5 treats `.mjs` as strict ESM, which
+  // breaks default imports of CommonJS dependencies and extensionless requests into them.
   outExtension({ format }) {
-    return {
-      js: format === 'esm' ? '.mjs' : '.cjs',
-    };
+    return format === 'esm' ? { js: '.js', dts: '.d.mts' } : { js: '.cjs', dts: '.d.ts' };
   },
 });
