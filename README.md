@@ -24,7 +24,7 @@ $ npm i @complat/react-spectra-editor
 $ pnpm add https://github.com/ComPlat/react-spectra-editor
 ```
 
-> **Runtime & bundler notes (`v2.0.0+`):** Requires Node `^20.19.0 || >=22.12.0` when importing the CJS build (`require('d3')` loads ESM `d3@7`). Webpack 5 consumers importing the ESM build must set `resolve: { fullySpecified: false }` because `@mui/material@5` omits extensions in internal ESM imports.
+> **Runtime & bundler notes (`v2.0.0+`):** Requires Node `^20.19.0 || >=22.12.0` when importing the CJS build (`require('d3')` loads ESM `d3@7`). The ESM build is emitted as `.js`, so webpack 5 bundles it without `resolve: { fullySpecified: false }` (checked with React 17 by `pnpm smoke:webpack5`).
 
 #### Allows users manual edit spectra's description
 1. Set *canChangeDescription* to be ***true***
@@ -86,6 +86,11 @@ $ pnpm test
 #### React 17 consumer smoke test
 ```
 $ pnpm smoke:react17
+```
+
+#### Webpack 5 consumer smoke test
+```
+$ pnpm smoke:webpack5
 ```
 
 #### E2E test

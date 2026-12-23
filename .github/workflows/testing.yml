@@ -43,3 +43,4 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm smoke:react17
+      - run: pnpm smoke:webpack5

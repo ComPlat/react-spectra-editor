@@ -177,11 +177,11 @@ try {
 
   const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
   const rseInputs = Object.keys(meta.inputs).filter((k) => k.includes('react-spectra-editor/dist/'));
-  if (!rseInputs.some((p) => p.endsWith('dist/app.mjs'))) {
-    throw new Error('ESM bundler did not resolve dist/app.mjs');
+  if (!rseInputs.some((p) => p.endsWith('dist/app.js'))) {
+    throw new Error('ESM bundler did not resolve dist/app.js');
   }
-  if (!rseInputs.some((p) => p.endsWith('dist/standalone/index.mjs'))) {
-    throw new Error('ESM bundler did not resolve dist/standalone/index.mjs');
+  if (!rseInputs.some((p) => p.endsWith('dist/standalone/index.js'))) {
+    throw new Error('ESM bundler did not resolve dist/standalone/index.js');
   }
   if (rseInputs.some((p) => p.endsWith('.cjs'))) {
     throw new Error('ESM bundler unexpectedly resolved .cjs files');

@@ -16,7 +16,7 @@ import { ChemSpectraClient } from '@complat/react-spectra-editor/standalone';
 
 `@complat/react-spectra-editor/dist/standalone` is kept in `package.json` `"exports"` as a compatibility alias.
 
-- It is a separate entry point. The main entry (`dist/app.mjs` / `dist/app.cjs`) loads nothing from
+- It is a separate entry point. The main entry (`dist/app.js` / `dist/app.cjs`) loads nothing from
   `standalone/`, so hosts that embed only the editor are unaffected.
 - It talks to a [chem-spectra-app](https://github.com/ComPlat/chem-spectra-app) backend on the
   same origin: run it with `pnpm start` (below), which proxies the backend calls.
