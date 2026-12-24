@@ -1,4 +1,5 @@
 import { waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import {
@@ -8,13 +9,14 @@ import {
   encodeJcamp, installFetch, refusal, formEntries,
 } from '../../fixtures/standalone_client';
 import irJcamp from '../../fixtures/ir_jcamp';
+import type { AnyRecord } from '../../../types/index';
 
 // chem-spectra-app refuses a request it cannot process with HTTP 422 and { error } saying
 // why (for example a 2D NMR file). The client must show that reason, not a generic notice,
 // and a refused save must not download the error body as a zip.
 const REASON = 'this is a 2D NMR file (##NUM DIM= 2). ChemSpectra handles 1D spectra only';
 
-const loadSpectrum = async (store) => {
+const loadSpectrum = async (store: ReturnType<typeof createClientStore>) => {
   store.dispatch({ type: FILE.ADD_INIT, payload: { file: new File(['raw'], 'sample.jdx') } });
   await waitFor(() => expect(store.getState().file.src).toBeTruthy());
   store.dispatch({ type: FORM.SUBMIT, payload: {} });
@@ -29,10 +31,10 @@ describe('standalone client: refusals from the backend', () => {
     objectUrls = 0;
     (window.URL as any).createObjectURL = () => { objectUrls += 1; return 'blob:x'; };
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => { clicks += 1; });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => { clicks += 1; });
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 
@@ -103,8 +105,8 @@ describe('standalone client: refusals from the backend', () => {
     expect(store.getState().loading).toBe(false);
     expect(clicks).toBe(0);
     expect(objectUrls).toBe(0);
-    expect(formEntries(calls.find((c) => c.url.endsWith('file/save')).options.body).filename)
-      .toBe('sample');
+    const saveBody = formEntries(calls.find((c: AnyRecord) => c.url.endsWith('file/save')).options.body) as AnyRecord;
+    expect(saveBody.filename).toBe('sample');
   });
 
   it('reports a save that never reached the backend', async () => {
@@ -113,7 +115,7 @@ describe('standalone client: refusals from the backend', () => {
     await loadSpectrum(store);
     await waitFor(() => expect(store.getState().file.jcamp).toBeTruthy());
     global.fetch = () => Promise.reject(new TypeError('Failed to fetch'));
-    jest.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(console, 'log').mockImplementation(() => {});
     store.dispatch({ type: FILE.SAVE_INIT, payload: { peakStr: '', scan: 1, thres: 1 } });
     await waitFor(() => expect(store.getState().notice.status).toBe('error'));
     expect(store.getState().notice.message).toBe('Save error!');

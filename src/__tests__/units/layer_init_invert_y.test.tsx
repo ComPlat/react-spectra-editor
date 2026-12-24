@@ -1,9 +1,9 @@
-import React from 'react';
 import { render, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
 import { createStore, applyMiddleware } from 'redux';
 import createSagaMiddleware from 'redux-saga';
+import { vi } from 'vitest';
 
 import rootReducer from '../../reducers/index';
 import rootSaga from '../../sagas/index';
@@ -17,31 +17,31 @@ import dscJcamp from '../fixtures/dsc_jcamp';
 import cvJcamp from '../fixtures/cyclic_voltammetry_1';
 import plainJcamp from '../fixtures/plain_layout_jcamp';
 import hplcUvVisJcamp from '../fixtures/hplc_uvvis_jcamp';
+import type { AnyRecord } from '../../types/index';
 
 // Real reducers, sagas and LayerInit; only the SVG painting is stubbed. InitScale is
 // wrapped, not replaced, so each test can read the y range the focus actually drew with
-// (a plain wrapper, since CRA's jest config resets jest.fn implementations per test).
-jest.mock('../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+// (a plain wrapper, since Vitest's mockReset resets vi.fn implementations per test).
+const scaleCalls = vi.hoisted(() => [] as any[]);
+
+vi.mock('../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
-jest.mock('../../helpers/init', () => {
-  const actual = jest.requireActual('../../helpers/init');
-  const scaleCalls = [];
+vi.mock('../../helpers/init', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../helpers/init')>();
   return {
     ...actual,
-    scaleCalls,
-    InitScale: (...args) => {
+    InitScale: (...args: Parameters<typeof actual.InitScale>) => {
       const scales = actual.InitScale(...args);
       scaleCalls.push(scales);
       return scales;
     },
   };
 });
-const { scaleCalls } = jest.requireMock('../../helpers/init');
 
 const baseProps = {
   others: { others: [], addOthersCb: false },
@@ -90,7 +90,7 @@ const isDrawnInverted = () => {
   return top < bottom;
 };
 
-const mount = (store, entity, key = 'dataset-1') => render(
+const mount = (store: ReturnType<typeof buildStore>, entity: AnyRecord, key = 'dataset-1') => render(
   <Provider store={store}><LayerInit key={key} {...baseProps} entity={entity} /></Provider>,
 );
 
@@ -156,7 +156,7 @@ describe('LayerInit — a user toggle of the y-axis', () => {
     expect(entity.features.editPeak.data[0].x.length).toBeGreaterThan(0);
     mount(store, entity);
     act(() => { store.dispatch(toggleInvertY()); });
-    act(() => { store.dispatch(toggleThresholdIsEdit()); });
+    act(() => { store.dispatch(toggleThresholdIsEdit(undefined)); });
     expect(store.getState().yInverted).toBe(true);
     expect(isDrawnInverted()).toBe(true);
   });

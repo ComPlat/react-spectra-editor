@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [
+    "src/app.tsx",
+    "src/standalone/index.tsx",
+    "src/types/modules.d.ts"
+  ],
+  "exclude": [
+    "src/__tests__",
+    "src/dev",
+    "src/index.ts",
+    "src/standalone_page.tsx",
+    "src/types/env.d.ts"
+  ]
+}

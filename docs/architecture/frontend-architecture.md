@@ -6,7 +6,7 @@ Host props and callbacks are listed in [High-Level Overview](high-level-overview
 
 ## Redux Architecture
 
-The Redux store is created in [`src/app.js`](../../src/app.js) and uses the combined reducer from [`src/reducers/index.js`](../../src/reducers/index.js). The store is shared by the editor tree through `react-redux` and is the central coordination point for rendering state, editing state, multi-curve state, forecast state, and host-facing workflow state.
+The Redux store is created in [`src/app.tsx`](../../src/app.tsx) and uses the combined reducer from [`src/reducers/index.ts`](../../src/reducers/index.ts). The store is shared by the editor tree through `react-redux` and is the central coordination point for rendering state, editing state, multi-curve state, forecast state, and host-facing workflow state.
 
 <div align="center" style="overflow-x: auto;">
   <img src="../diagrams/generated/redux-architecture.svg" alt="Redux Architecture" width="100%" style="width: 100%; min-width: 1000px; max-height: 840px; height: auto; object-fit: contain;">
@@ -25,9 +25,9 @@ The root reducer combines these state domains:
 | Host integration | `submit`, `forecast`, `jcamp` | Tracks selected submit operation, forecast state, and comparison spectra/callbacks. |
 | Metadata and orchestration | `meta`, `status`, `manager` | Stores derived metadata and provides action namespaces used by sagas and reducers. |
 
-`editPeak`, `integration`, and `multiplicity` are undoable reducers. They are wrapped with `redux-undo` and share the action filter in [`src/reducers/undo_redo_config.js`](../../src/reducers/undo_redo_config.js). The undo configuration includes edit actions, integration actions, multiplicity actions, and manager reset actions. Reset-oriented actions clear history so that user-facing undo state stays aligned with the active spectrum and feature.
+`editPeak`, `integration`, and `multiplicity` are undoable reducers. They are wrapped with `redux-undo` and share the action filter in [`src/reducers/undo_redo_config.ts`](../../src/reducers/undo_redo_config.ts). The undo configuration includes edit actions, integration actions, multiplicity actions, and manager reset actions. Reset-oriented actions clear history so that user-facing undo state stays aligned with the active spectrum and feature.
 
-Action namespaces are defined in [`src/constants/action_type.js`](../../src/constants/action_type.js). They are organized around runtime domains rather than React components: `MANAGER`, `UI`, `EDITPEAK`, `INTEGRATION`, `MULTIPLICITY`, `CURVE`, `CYCLIC_VOLTA_METRY`, `FORECAST`, `JCAMP`, `SUBMIT`, and related display domains. This allows sagas to translate UI-level actions into domain-level mutations without coupling every component directly to every reducer.
+Action namespaces are defined in [`src/constants/action_type.ts`](../../src/constants/action_type.ts). They are organized around runtime domains rather than React components: `MANAGER`, `UI`, `EDITPEAK`, `INTEGRATION`, `MULTIPLICITY`, `CURVE`, `CYCLIC_VOLTA_METRY`, `FORECAST`, `JCAMP`, `SUBMIT`, and related display domains. This allows sagas to translate UI-level actions into domain-level mutations without coupling every component directly to every reducer.
 
 Reducers interact operationally through shared action streams. A single action can be handled by multiple reducers and sagas. For example:
 
@@ -40,7 +40,7 @@ The resulting model is action-driven synchronization: reducers own state mutatio
 
 ## Saga Orchestration Architecture
 
-The root saga in [`src/sagas/index.js`](../../src/sagas/index.js) composes all orchestration modules with `yield all([...])`. Sagas exist where a single action must coordinate multiple state domains, derive additional payload data, or translate UI gestures into domain-specific actions.
+The root saga in [`src/sagas/index.ts`](../../src/sagas/index.ts) composes all orchestration modules with `yield all([...])`. Sagas exist where a single action must coordinate multiple state domains, derive additional payload data, or translate UI gestures into domain-specific actions.
 
 <div align="center" style="overflow-x: auto;">
   <img src="../diagrams/generated/saga-orchestration.svg" alt="Saga Orchestration" width="100%" style="width: 100%; min-width: 1000px; max-height: 840px; height: auto; object-fit: contain;">
@@ -52,19 +52,19 @@ The saga modules have distinct runtime roles:
 
 | Saga module | Runtime role |
 |---|---|
-| [`saga_manager.js`](../../src/sagas/saga_manager.js) | Propagates manager resets into shift resets and initializes integration/simulation state for NMR and integration-enabled layouts. |
-| [`saga_ui.js`](../../src/sagas/saga_ui.js) | Translates click, brush, and wheel interactions into edit peak, shift, integration, multiplicity, zoom, and CV actions according to `ui.sweepType`. |
-| [`saga_meta.js`](../../src/sagas/saga_meta.js) | Computes peak metadata and DSC metadata reducer payloads. |
-| [`saga_multiplicity.js`](../../src/sagas/saga_multiplicity.js) | Coordinates multiplicity-specific mutations and reducer payloads. |
-| [`saga_edit_peak.js`](../../src/sagas/saga_edit_peak.js) | Synchronizes edited peaks with shift updates. |
-| [`saga_multi_entities.js`](../../src/sagas/saga_multi_entities.js) | Initializes per-curve integrations, multiplicities, simulations, and cyclic voltammetry state from `curve.listCurves`. |
-| [`saga_lcms_ui.js`](../../src/sagas/saga_lcms_ui.js) | LC/MS click and brush handlers. Not registered on its own: `saga_ui.js` calls them when the layout is LC/MS. |
+| [`saga_manager.ts`](../../src/sagas/saga_manager.ts) | Propagates manager resets into shift resets and initializes integration/simulation state for NMR and integration-enabled layouts. |
+| [`saga_ui.ts`](../../src/sagas/saga_ui.ts) | Translates click, brush, and wheel interactions into edit peak, shift, integration, multiplicity, zoom, and CV actions according to `ui.sweepType`. |
+| [`saga_meta.ts`](../../src/sagas/saga_meta.ts) | Computes peak metadata and DSC metadata reducer payloads. |
+| [`saga_multiplicity.ts`](../../src/sagas/saga_multiplicity.ts) | Coordinates multiplicity-specific mutations and reducer payloads. |
+| [`saga_edit_peak.ts`](../../src/sagas/saga_edit_peak.ts) | Synchronizes edited peaks with shift updates. |
+| [`saga_multi_entities.ts`](../../src/sagas/saga_multi_entities.ts) | Initializes per-curve integrations, multiplicities, simulations, and cyclic voltammetry state from `curve.listCurves`. |
+| [`saga_lcms_ui.ts`](../../src/sagas/saga_lcms_ui.ts) | LC/MS click and brush handlers. Not registered on its own: `saga_ui.ts` calls them when the layout is LC/MS. |
 
-Manager flows start with initialization or viewer resets. `LayerInit` dispatches layout-specific manager actions during `execReset()`. Viewers dispatch `resetAll(feature)` during mount and when their active feature changes. `saga_manager.js` listens to `MANAGER.RESETALL`, reads the current layout and curve state, and emits `MANAGER.RESETSHIFT` with curve metadata. That enriches downstream reducers with layout and multi-curve context.
+Manager flows start with initialization or viewer resets. `LayerInit` dispatches layout-specific manager actions during `execReset()`. Viewers dispatch `resetAll(feature)` during mount and when their active feature changes. `saga_manager.ts` listens to `MANAGER.RESETALL`, reads the current layout and curve state, and emits `MANAGER.RESETSHIFT` with curve metadata. That enriches downstream reducers with layout and multi-curve context.
 
-UI orchestration is driven by `ui.sweepType`. D3 interactions call `clickUiTarget`, `selectUiSweep`, or `scrollUiWheel`. `saga_ui.js` reads the current sweep mode and active `curveIdx`, then emits the domain action. The same click can mean "add peak", "delete peak", "anchor shift", "remove integration", "select multiplicity", or "edit cyclic voltammetry peak" depending on `ui.sweepType`.
+UI orchestration is driven by `ui.sweepType`. D3 interactions call `clickUiTarget`, `selectUiSweep`, or `scrollUiWheel`. `saga_ui.ts` reads the current sweep mode and active `curveIdx`, then emits the domain action. The same click can mean "add peak", "delete peak", "anchor shift", "remove integration", "select multiplicity", or "edit cyclic voltammetry peak" depending on `ui.sweepType`.
 
-Multi-entity orchestration is triggered by `CURVE.SET_ALL_CURVES`. `saga_multi_entities.js` reads `curve.listCurves`, resets CV state, initializes CV area settings from the first curve, creates pair peaks per curve, initializes reference peaks, and populates integration/multiplicity arrays by curve index. This keeps multi-curve rendering, editing overlays, and submit payloads aligned.
+Multi-entity orchestration is triggered by `CURVE.SET_ALL_CURVES`. `saga_multi_entities.ts` reads `curve.listCurves`, resets CV state, initializes CV area settings from the first curve, creates pair peaks per curve, initializes reference peaks, and populates integration/multiplicity arrays by curve index. This keeps multi-curve rendering, editing overlays, and submit payloads aligned.
 
 ## Rendering Pipeline Architecture
 
@@ -78,9 +78,9 @@ Rendering is split between React viewer wrappers and D3 focus classes. React own
 
 The viewer wrappers are:
 
-- [`ViewerLine`](../../src/components/d3_line/index.js), which wraps `LineFocus`.
-- [`ViewerRect`](../../src/components/d3_rect/index.js), which wraps `RectFocus`.
-- [`ViewerMulti`](../../src/components/d3_multi/index.js), which wraps `MultiFocus`.
+- [`ViewerLine`](../../src/components/d3_line/index.tsx), which wraps `LineFocus`.
+- [`ViewerRect`](../../src/components/d3_rect/index.tsx), which wraps `RectFocus`.
+- [`ViewerMulti`](../../src/components/d3_multi/index.tsx), which wraps `MultiFocus`.
 
 Each wrapper follows the same runtime pattern:
 
@@ -100,11 +100,11 @@ Each wrapper follows the same runtime pattern:
 
 D3 helper responsibilities are concentrated in:
 
-- [`src/components/common/draw.js`](../../src/components/common/draw.js): SVG creation, destruction, labels, visibility, and curve arrows.
-- [`src/helpers/mount.js`](../../src/helpers/mount.js): SVG groups, axes, clips, paths, threshold lines, markers, compare paths, and overlay containers.
-- [`src/helpers/brush.js`](../../src/helpers/brush.js): brush wiring.
-- [`src/helpers/compass.js`](../../src/helpers/compass.js): pointer-to-data translation and rescaling helpers.
-- [`src/helpers/init.js`](../../src/helpers/init.js): D3 scale, axis, and tooltip initialization.
+- [`src/components/common/draw.ts`](../../src/components/common/draw.ts): SVG creation, destruction, labels, visibility, and curve arrows.
+- [`src/helpers/mount.ts`](../../src/helpers/mount.ts): SVG groups, axes, clips, paths, threshold lines, markers, compare paths, and overlay containers.
+- [`src/helpers/brush.ts`](../../src/helpers/brush.ts): brush wiring.
+- [`src/helpers/compass.ts`](../../src/helpers/compass.ts): pointer-to-data translation and rescaling helpers.
+- [`src/helpers/init.ts`](../../src/helpers/init.ts): D3 scale, axis, and tooltip initialization.
 
 React does not render the SVG chart declaratively. React provides state and lifecycle signals; D3 mutates the SVG scene. Debug rendering issues by checking Redux-derived viewer props and focus-class D3 state together.
 
@@ -118,7 +118,7 @@ The editor receives host-provided `entity` objects and transforms them into rend
 
 <br />
 
-The pipeline starts in [`src/helpers/chem.js`](../../src/helpers/chem.js):
+The pipeline starts in [`src/helpers/chem.ts`](../../src/helpers/chem.ts):
 
 - `ExtractJcamp(source)` uses `jcampconverter` and preserved JCAMP records to build `{ spectra, features, layout }`.
 - Layout-specific feature builders derive peak features, integration data, multiplicity data, simulation data, CV metadata, DSC metadata, and XRD temperature metadata.
@@ -126,14 +126,14 @@ The pipeline starts in [`src/helpers/chem.js`](../../src/helpers/chem.js):
 
 `LayerInit` consumes `entity.layout` and `entity.features` to initialize reducer state. It does not render the data directly. Rendering input is derived later through `extractParams()` and selectors.
 
-[`extractParams`](../../src/helpers/extractParams.js) resolves:
+[`extractParams`](../../src/helpers/extractParams.ts) resolves:
 
 - `topic`: the spectral `x`/`y` source for the active scan or first spectrum.
 - `feature`: either edit peak or auto peak feature depending on threshold edit mode.
 - `hasEdit`: whether edit peak data is available.
 - `integration` and `multiplicity`: feature-level data used by panels and initialization.
 
-Rendering selectors in [`src/helpers/chem.js`](../../src/helpers/chem.js) convert the selected `topic` and `feature` into D3 inputs:
+Rendering selectors in [`src/helpers/chem.ts`](../../src/helpers/chem.ts) convert the selected `topic` and `feature` into D3 inputs:
 
 - `Topic2Seed` applies shift offset and creates renderable points. Integration-enabled layouts receive cumulative `k` values for integration curves.
 - `Feature2Peak` derives visible peak markers from feature data, thresholds, and shift offset.
@@ -147,7 +147,7 @@ The output of this pipeline is not a single normalized object. It is a set of re
 
 ## Multi-Curve and CV Architecture
 
-Multi-curve behavior is coordinated by the `curve` reducer, `cyclicvolta` reducer, `saga_multi_entities.js`, `MultiJcampsViewer`, `ViewerMulti`, and `MultiFocus`.
+Multi-curve behavior is coordinated by the `curve` reducer, `cyclicvolta` reducer, `saga_multi_entities.ts`, `MultiJcampsViewer`, `ViewerMulti`, and `MultiFocus`.
 
 <div align="center" style="overflow-x: auto;">
   <img src="../diagrams/generated/multi-curve-architecture.svg" alt="Multi-Curve Architecture" width="100%" style="width: 100%; min-width: 1000px; max-height: 840px; height: auto; object-fit: contain;">
@@ -164,7 +164,7 @@ The active curve is tracked by `curve.curveIdx`. Multiple state slices use that 
 - `multiplicity.present.multiplicities[curveIdx]` stores per-curve multiplicity state.
 - `cyclicvolta.spectraList[curveIdx]` stores CV-specific pair peaks, selected pair index, reference state, and shift history.
 
-`saga_multi_entities.js` is the key synchronization layer. On `CURVE.SET_ALL_CURVES`, it:
+`saga_multi_entities.ts` is the key synchronization layer. On `CURVE.SET_ALL_CURVES`, it:
 
 - Resets CV state.
 - Reads CV area value, area unit, and current mode from the first curve feature.
@@ -183,9 +183,9 @@ State is indexed by `curve.curveIdx` across `threshold`, `integration`, `multipl
 
 Forecast workflows are callback-driven and render through the same spectrum infrastructure used by standard line spectra.
 
-`BtnPredict` in [`src/components/cmd_bar/r06_predict_btn.js`](../../src/components/cmd_bar/r06_predict_btn.js) prepares prediction payloads from current peaks, layout, scan, shift, threshold, forecast analysis state, integration state, multiplicity state, and curve state. When prediction is ready, it switches the UI viewer to `analysis` and calls `forecast.btnCb(payload)`. When NMR simulation data is missing, it calls `forecast.refreshCb(payload)`.
+`BtnPredict` in [`src/components/cmd_bar/r06_predict_btn.tsx`](../../src/components/cmd_bar/r06_predict_btn.tsx) prepares prediction payloads from current peaks, layout, scan, shift, threshold, forecast analysis state, integration state, multiplicity state, and curve state. When prediction is ready, it switches the UI viewer to `analysis` and calls `forecast.btnCb(payload)`. When NMR simulation data is missing, it calls `forecast.refreshCb(payload)`.
 
-`ForecastViewer` in [`src/components/forecast_viewer.js`](../../src/components/forecast_viewer.js) initializes the `forecast` reducer from the incoming `forecast` prop. If forecast predictions are running or refreshed, it switches the UI viewer to analysis mode. It mounts a `ViewerLine`, passing comparison spectra from `jcamp` state for the active curve; in a multi-spectrum NMR or IR view (`MultiJcampsViewer` with a non-empty `forecast`) it mounts `ViewerMulti` with all curves instead. The chart is hidden when the active viewer mode is analysis, but it stays mounted, because mounting it again would reset the user's edits.
+`ForecastViewer` in [`src/components/forecast_viewer.tsx`](../../src/components/forecast_viewer.tsx) initializes the `forecast` reducer from the incoming `forecast` prop. If forecast predictions are running or refreshed, it switches the UI viewer to analysis mode. It mounts a `ViewerLine`, passing comparison spectra from `jcamp` state for the active curve; in a multi-spectrum NMR or IR view (`MultiJcampsViewer` with a non-empty `forecast`) it mounts `ViewerMulti` with all curves instead. The chart is hidden when the active viewer mode is analysis, but it stays mounted, because mounting it again would reset the user's edits.
 
 Analysis rendering is layout-specific:
 
@@ -214,16 +214,16 @@ The following table maps each host contract to runtime code inside the editor.
 
 ### DOM hooks for host stylesheets
 
-`withStyles` generates opaque class names (`jss8 jss4`) that change between builds, so a host
+`withStyles` (`src/helpers/with_styles.tsx`) generates scoped Emotion class names that change with style definitions, so a host
 stylesheet cannot target the editor's own containers. `LIST_HOST_HOOK_CLASS`
-(`src/constants/list_graph.js`) adds stable class names alongside them. They are part of the
+(`src/constants/list_graph.ts`) adds stable class names alongside them. They are part of the
 public DOM contract — renaming one is a breaking change for the host.
 
 | Class | Node | Why a host needs it |
 |---|---|---|
-| `react-spectrum-editor` | editor root, below `CmdBar` (`hplc_viewer.js`, `layer_prism.js`, `multi_jcamps_viewer.js`) | The node every host stylesheet already bounds and clips. Unprefixed for history: it predates this contract and hosts target it today. |
-| `rse-cmd-bar` | `CmdBar` card root (`src/components/cmd_bar/index.js`) — the whole toolbar card, not one row | The toolbar's outlined selects are compressed to 30px, so their shrunk `InputLabel` floats above its own box. A host that bounds the editor must not clip this card. |
-| `rse-lcms-stack` | LC/MS stack root (`src/components/d3_line_rect/index.js`) | The one place the editor mounts three chart containers (`.d3Line`, `.d3Multi`, `.d3Rect`) stacked in a single pane rather than one. A blanket `.d3Line { height: 100% }` rule written for the single-chart layouts triples this stack's height. |
+| `react-spectrum-editor` | editor root, below `CmdBar` (`hplc_viewer.tsx`, `layer_prism.tsx`, `multi_jcamps_viewer.tsx`) | The node every host stylesheet already bounds and clips. Unprefixed for history: it predates this contract and hosts target it today. |
+| `rse-cmd-bar` | `CmdBar` card root (`src/components/cmd_bar/index.tsx`) — the whole toolbar card, not one row | The toolbar's outlined selects are compressed to 30px, so their shrunk `InputLabel` floats above its own box. A host that bounds the editor must not clip this card. |
+| `rse-lcms-stack` | LC/MS stack root (`src/components/d3_line_rect/index.tsx`) | The one place the editor mounts three chart containers (`.d3Line`, `.d3Multi`, `.d3Rect`) stacked in a single pane rather than one. A blanket `.d3Line { height: 100% }` rule written for the single-chart layouts triples this stack's height. |
 | `rse-lcms-graph-panel` | m/z pane wrapper inside the stack | Wraps `.d3Rect` plus the loading overlay, so it — not `.d3Rect` — is the flex item beside the other two charts. |
 
 New hooks are `rse-` prefixed: they land in a host's global, non-modular stylesheet next to
@@ -234,7 +234,7 @@ historical name because hosts already depend on it.
 The chart mount classes themselves (`d3Line` / `d3Multi` / `d3Rect` and the inner
 `d3Svg` / `d3SvgMulti` / `d3SvgRect`) are already stable (`LIST_ROOT_SVG_GRAPH`,
 `LIST_BRUSH_SVG_GRAPH`). Each chart is drawn as a `viewBox` with
-`preserveAspectRatio="xMinYMin meet"` (`src/components/common/draw.js`) sized from
+`preserveAspectRatio="xMinYMin meet"` (`src/components/common/draw.ts`) sized from
 `window.inner*` at mount, with the LC/MS height already divided by three — so forcing
 `height: 100%` on a mount letterboxes the chart rather than enlarging it.
 
@@ -257,7 +257,7 @@ The initialization path begins in `LayerInit.componentDidMount()`:
 
 On `componentDidUpdate()`, `LayerInit` compares `entity` identity and reruns `execReset()` when the entity changes. It also refreshes comparison state and multi-entity state.
 
-Viewers participate in synchronization after React selects the rendering branch. `ViewerLine`, `ViewerRect`, and `ViewerMulti` dispatch `resetAll(feature)` on mount and when their active feature changes. This action resets and propagates feature-specific state. `saga_manager.js` enriches the reset with layout and curve metadata and dispatches `MANAGER.RESETSHIFT`.
+Viewers participate in synchronization after React selects the rendering branch. `ViewerLine`, `ViewerRect`, and `ViewerMulti` dispatch `resetAll(feature)` on mount and when their active feature changes. This action resets and propagates feature-specific state. `saga_manager.ts` enriches the reset with layout and curve metadata and dispatches `MANAGER.RESETSHIFT`.
 
 Rendering synchronization follows the state snapshot:
 

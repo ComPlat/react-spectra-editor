@@ -7,7 +7,7 @@ const encodeJcamp = (source) => Buffer.from(source).toString('base64');
 // { error } in the body.
 const refusal = (error) => ({ refusedWith: 422, body: { error } });
 
-// Replaces global.fetch with a plain function (CRA's jest config resets jest.fn
+// Replaces global.fetch with a plain function (Vitest's mockReset resets vi.fn
 // implementations before each test) that records every call and answers from `routes`,
 // a map of URL suffix -> JSON body (200) or refusal(...) (422).
 const installFetch = (routes = {}) => {

@@ -1,10 +1,11 @@
 import {
   ToXY, IsSame, PksEdit, PeckersEdit,
 } from '../../../helpers/converter';
+import type { Point2D } from '../../../helpers/converter';
 
 describe('Test Converter', () => {
   type VoltammetryPeaks = { max: any, min: any, pecker: any}
-  type EditPeaks = { selectedIdx: number, peaks: {}[]}
+  type EditPeaks = { selectedIdx: number, peaks: Record<string, any>[]}
 
   describe('Convert peak to xy data', () => {
     it('ToXY without data', () => {
@@ -40,8 +41,8 @@ describe('Test Converter', () => {
   });
 
   describe('Get edit peaks', () => {
-    let dataPeaks: {}[];
-    let expectedPeaks: {}[];
+    let dataPeaks: Point2D[];
+    let expectedPeaks: Point2D[];
 
     let editPeaks: EditPeaks;
 

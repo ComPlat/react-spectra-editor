@@ -1,10 +1,11 @@
 import undoableEditPeakReducer, { editPeakReducer } from '../../../reducers/reducer_edit_peak';
+import type { EditPeakState } from '../../../reducers/reducer_edit_peak';
 import { EDITPEAK, MANAGER } from '../../../constants/action_type';
 
 describe('Test redux reducer for edit peak', () => {
   interface PeaksState {
     selectedIdx: number,
-    peaks: Object[]
+    peaks: Record<string, any>[]
   }
 
   interface PeaksAction {
@@ -21,7 +22,10 @@ describe('Test redux reducer for edit peak', () => {
   });
 
   it('Get default state', () => {
-    const newState = undoableEditPeakReducer(peaksState, action);
+    const newState = undoableEditPeakReducer(
+      peaksState as unknown as Parameters<typeof undoableEditPeakReducer>[0],
+      action,
+    );
     expect(newState.present).toEqual(peaksState);
   });
 
@@ -29,7 +33,7 @@ describe('Test redux reducer for edit peak', () => {
     action.type = EDITPEAK.ADD_POSITIVE;
     action.payload = { dataToAdd: { x: 1, y: 2 }, curveIdx: 0 };
 
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     const expectedValue = [action.payload.dataToAdd];
     expect(newState.peaks[0].pos).toEqual(expectedValue);
   });
@@ -38,7 +42,7 @@ describe('Test redux reducer for edit peak', () => {
     action.type = EDITPEAK.ADD_NEGATIVE;
     action.payload = { dataToAdd: { x: 1, y: 2 }, curveIdx: 0 };
 
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     const expectedValue = [action.payload.dataToAdd];
     expect(newState.peaks[0].neg).toEqual(expectedValue);
   });
@@ -49,7 +53,7 @@ describe('Test redux reducer for edit peak', () => {
 
     peaksState = { peaks: [{ pos: [{ x: 1, y: 2 }, { x: 3, y: 4 }] }], selectedIdx: 0 };
 
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     const expectedValue = [{ x: 3, y: 4 }];
     expect(newState.peaks[0].pos).toEqual(expectedValue);
   });
@@ -60,7 +64,7 @@ describe('Test redux reducer for edit peak', () => {
 
     peaksState = { peaks: [{ neg: [{ x: 1, y: 2 }, { x: 3, y: 4 }] }], selectedIdx: 0 };
 
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     const expectedValue = [{ x: 3, y: 4 }];
     expect(newState.peaks[0].neg).toEqual(expectedValue);
   });
@@ -68,7 +72,7 @@ describe('Test redux reducer for edit peak', () => {
   it('Reset to default value', () => {
     action.type = MANAGER.RESETALL;
     const expectedValue = { peaks: [{ neg: [], pos: [], prevOffset: 0 }], selectedIdx: 0 };
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     expect(newState).toEqual(expectedValue);
   });
 
@@ -80,7 +84,7 @@ describe('Test redux reducer for edit peak', () => {
       peaks: [{ neg: [{ x: 1, y: 2 }, { x: 3, y: 4 }, { x: 5, y: 6 }], pos: [] }],
       selectedIdx: 0,
     };
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     expect(newState).toEqual(expectedValue);
   });
 
@@ -91,7 +95,7 @@ describe('Test redux reducer for edit peak', () => {
       peaks: [{ pos: [], neg: [] }, { pos: [{ x: 1, y: 2 }], neg: [] }],
       selectedIdx: 0,
     };
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     expect(newState.selectedIdx).toEqual(1);
     expect(newState.peaks[1]).toEqual({ pos: [], neg: [{ x: 1, y: 2 }] });
   });
@@ -100,7 +104,7 @@ describe('Test redux reducer for edit peak', () => {
     action.type = EDITPEAK.CLEAR_ALL;
     action.payload = { curveIdx: 2, dataPeaks: [{ x: 5, y: 6 }] };
     peaksState = { peaks: [{ pos: [], neg: [] }], selectedIdx: 0 };
-    const newState = editPeakReducer(peaksState, action);
+    const newState = editPeakReducer(peaksState as unknown as EditPeakState, action);
     expect(newState.selectedIdx).toEqual(2);
     expect(newState.peaks[2]).toEqual({ prevOffset: 0, pos: [], neg: [{ x: 5, y: 6 }] });
   });

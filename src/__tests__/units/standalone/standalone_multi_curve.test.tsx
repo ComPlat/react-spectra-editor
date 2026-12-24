@@ -1,9 +1,9 @@
-import React from 'react';
 import {
   render, screen, fireEvent, waitFor, within, act, configure,
 } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import Content from '../../../standalone/components/content';
@@ -13,20 +13,21 @@ import { selectCurve } from '../../../actions/curve';
 import { encodeJcamp, installFetch, formEntries } from '../../fixtures/standalone_client';
 import cv1 from '../../fixtures/cyclic_voltammetry_1';
 import cv2 from '../../fixtures/cyclic_voltammetry_2';
+import type { AnyRecord } from '../../../types/index';
 
 // A multi-spectrum upload with the second curve selected: the adapter must use the
 // selected curve's entries (index 1), not the first curve's.
 // These tests mount the real editor. Under a loaded full-suite run a single test can take
-// several seconds, so give them room rather than fail on Jest's and waitFor's defaults.
-jest.setTimeout(20000);
+// several seconds, so give them room rather than fail on Vitest's and waitFor's defaults.
+vi.setConfig({ testTimeout: 20000 });
 configure({ asyncUtilTimeout: 5000 });
 
-jest.mock('../../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const mountCv = async () => {
@@ -63,10 +64,10 @@ describe('standalone Content with the second of two curves selected', () => {
   beforeEach(() => {
     (window.URL as any).createObjectURL = () => 'blob:zip';
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 
@@ -84,7 +85,7 @@ describe('standalone Content with the second of two curves selected', () => {
     clickSubmit(view.container);
     await waitFor(() => expect(calls.some((c) => c.url.endsWith('file/save'))).toBe(true));
 
-    const body = formEntries(calls.find((c) => c.url.endsWith('file/save')).options.body);
+    const body = formEntries(calls.find((c: AnyRecord) => c.url.endsWith('file/save')).options.body) as AnyRecord;
     // For CV the editor keeps a shift per curve but a single integration and multiplicity
     // entry, so the second curve has none of its own. The backend json.loads these fields:
     // they must be valid JSON (an entry with an empty stack = none), never another curve's
@@ -93,7 +94,8 @@ describe('standalone Content with the second of two curves selected', () => {
     expect(integrations[1]).toBeUndefined();
     expect(JSON.parse(body.integration).stack).toEqual([]);
     expect(JSON.parse(body.multiplicity).stack).toEqual([]);
-    expect(body.shift_ref_name).toBe(editorStore.getState().shift.shifts[1].ref.name);
-    expect(body.dst_list.map((f) => f.name)).toEqual(['dst_0.jcamp', 'dst_1.jcamp']);
+    const shiftRef = editorStore.getState().shift.shifts[1].ref as AnyRecord;
+    expect(body.shift_ref_name).toBe(shiftRef.name);
+    expect(body.dst_list.map((f: File) => f.name)).toEqual(['dst_0.jcamp', 'dst_1.jcamp']);
   });
 });

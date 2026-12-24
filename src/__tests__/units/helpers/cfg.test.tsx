@@ -2,8 +2,8 @@ import Config from '../../../helpers/cfg';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
 
 describe('Test Config helper', () => {
-  let layoutShouldView: String[];
-  let layoutShouldHide: String[];
+  let layoutShouldView: string[];
+  let layoutShouldHide: string[];
 
   describe('Analytical view button', () => {
     beforeEach(() => {

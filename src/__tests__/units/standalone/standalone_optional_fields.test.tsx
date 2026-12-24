@@ -1,4 +1,5 @@
 import { waitFor } from '@testing-library/react';
+import { vi } from 'vitest';
 
 import createClientStore from '../../../standalone/store';
 import { FILE, FORM } from '../../../standalone/constants/action_type';
@@ -6,29 +7,30 @@ import {
   encodeJcamp, installFetch, formEntries,
 } from '../../fixtures/standalone_client';
 import irJcamp from '../../fixtures/ir_jcamp';
+import type { AnyRecord } from '../../../types/index';
 
 // chem-spectra-app parses wave_length, cyclic_volta and dsc_meta_data as JSON. A value the
 // editor does not have must be left out: sent as the string "undefined", it fails to parse and
 // the backend answers 500. Refresh never has the first two, and only some layouts have the third.
-const loadSpectrum = async (store) => {
+const loadSpectrum = async (store: ReturnType<typeof createClientStore>) => {
   store.dispatch({ type: FILE.ADD_INIT, payload: { file: new File(['raw'], 'sample.jdx') } });
   await waitFor(() => expect(store.getState().file.src).toBeTruthy());
   store.dispatch({ type: FORM.SUBMIT, payload: {} });
   await waitFor(() => expect(store.getState().file.jcamp).toBeTruthy());
 };
 
-const sentValues = (calls, route) => Object.entries(
-  formEntries(calls.find((c) => c.url.endsWith(route)).options.body),
+const sentValues = (calls: AnyRecord[], route: string) => Object.entries(
+  formEntries(calls.find((c) => c.url.endsWith(route))?.options.body) as AnyRecord,
 );
 
 describe('standalone client: optional fields', () => {
   beforeEach(() => {
     (window.URL as any).createObjectURL = () => 'blob:x';
     (window.URL as any).revokeObjectURL = () => {};
-    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
   });
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 

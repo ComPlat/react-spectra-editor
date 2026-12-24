@@ -1,7 +1,7 @@
-import React from 'react';
 import { render, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { Provider } from 'react-redux';
+import { vi } from 'vitest';
 
 import { ChemSpectraClient } from '../../../standalone/index';
 import createClientStore from '../../../standalone/store';
@@ -12,17 +12,17 @@ import irJcamp from '../../fixtures/ir_jcamp';
 
 // React reports a given warning once per module registry, so these live in their own
 // file and render each variant for the first time.
-jest.mock('../../../components/common/draw', () => ({
-  drawMain: jest.fn(),
-  drawLabel: jest.fn(),
-  drawDisplay: jest.fn(),
-  drawDestroy: jest.fn(),
-  drawArrowOnCurve: jest.fn(),
+vi.mock('../../../components/common/draw', () => ({
+  drawMain: vi.fn(),
+  drawLabel: vi.fn(),
+  drawDisplay: vi.fn(),
+  drawDestroy: vi.fn(),
+  drawArrowOnCurve: vi.fn(),
 }));
 
 const collectErrors = () => {
   const messages: string[] = [];
-  jest.spyOn(console, 'error').mockImplementation((...args) => {
+  vi.spyOn(console, 'error').mockImplementation((...args) => {
     messages.push(args.map(String).join(' '));
   });
   return messages;
@@ -30,7 +30,7 @@ const collectErrors = () => {
 
 describe('standalone client render warnings', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     delete (global as any).fetch;
   });
 

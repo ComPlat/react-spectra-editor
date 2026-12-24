@@ -1,34 +1,43 @@
+import { vi } from 'vitest';
+
 import { LIST_LAYOUT } from '../../../constants/list_layout';
-
-const mockGetIntegrationSplitTargetFromEvent = jest.fn(() => ({
-  splitX: 5,
-  target: {
-    xL: 0, xU: 10, area: 5, absoluteArea: 5,
-  },
-}));
-
-jest.mock('../../../helpers/integration_split', () => ({
-  ...jest.requireActual('../../../helpers/integration_split'),
-  getIntegrationSplitTargetFromEvent: (...args: unknown[]) => (
-    mockGetIntegrationSplitTargetFromEvent(...args)
-  ),
-  clearIntegrationSplitPreview: jest.fn(),
-  getVisualSplitLineAtX: jest.fn(() => null),
-  isAlreadyVisuallySplit: jest.fn(() => false),
-}));
-
-// eslint-disable-next-line import/first
 import { ClickCompass } from '../../../helpers/compass';
 
+const mockGetIntegrationSplitTargetFromEvent = vi.hoisted(() => {
+  const fn: (...args: unknown[]) => {
+    splitX: number;
+    target: { xL: number; xU: number; area: number; absoluteArea: number };
+  } = () => ({
+    splitX: 5,
+    target: {
+      xL: 0, xU: 10, area: 5, absoluteArea: 5,
+    },
+  });
+  return vi.fn(fn);
+});
+
+vi.mock('../../../helpers/integration_split', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../../helpers/integration_split')>();
+  return {
+    ...actual,
+    getIntegrationSplitTargetFromEvent: (...args: unknown[]) => (
+      mockGetIntegrationSplitTargetFromEvent(...args)
+    ),
+    clearIntegrationSplitPreview: vi.fn(),
+    getVisualSplitLineAtX: vi.fn(() => null),
+    isAlreadyVisuallySplit: vi.fn(() => false),
+  };
+});
+
 const makeEvent = () => ({
-  stopPropagation: jest.fn(),
-  preventDefault: jest.fn(),
+  stopPropagation: vi.fn(),
+  preventDefault: vi.fn(),
 });
 
 const makeD3Chain = () => {
   const chain: any = {};
   ['attr', 'style', 'on', 'text', 'merge', 'append', 'selectAll', 'data', 'remove', 'call', 'enter'].forEach((method) => {
-    chain[method] = jest.fn(() => chain);
+    chain[method] = vi.fn(() => chain);
   });
   chain.nodes = () => [];
   return chain;
@@ -37,12 +46,12 @@ const makeD3Chain = () => {
 const makeFocus = (overrides = {}) => {
   const previewChain = makeD3Chain();
   const lineChain = makeD3Chain();
-  previewChain.selectAll = jest.fn(() => ({
-    data: jest.fn(() => lineChain),
+  previewChain.selectAll = vi.fn(() => ({
+    data: vi.fn(() => lineChain),
   }));
 
   const rootChain = makeD3Chain();
-  rootChain.select = jest.fn((selector: string) => (
+  rootChain.select = vi.fn((selector: string) => (
     selector === '.integration-preview' ? previewChain : rootChain
   ));
   rootChain.node = () => document.createElement('g');
@@ -72,11 +81,11 @@ const makeFocus = (overrides = {}) => {
       shift: 0,
       ignoreRef: true,
     },
-    selectUiSweepAct: jest.fn(),
-    splitIntegrationAct: jest.fn(),
-    addVisualSplitLineAct: jest.fn(),
-    removeVisualSplitLineAct: jest.fn(),
-    clickUiTargetAct: jest.fn(),
+    selectUiSweepAct: vi.fn(),
+    splitIntegrationAct: vi.fn(),
+    addVisualSplitLineAct: vi.fn(),
+    removeVisualSplitLineAct: vi.fn(),
+    clickUiTargetAct: vi.fn(),
     firstIntegrationPoint: null,
     ...overrides,
   };

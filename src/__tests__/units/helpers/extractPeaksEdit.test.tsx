@@ -5,6 +5,7 @@ import {
   getLcmsMzPageData,
 } from '../../../helpers/extractPeaksEdit';
 import { LIST_LAYOUT } from '../../../constants/list_layout';
+import type { AnyRecord } from '../../../types/index';
 import { LIST_SHIFT_1H } from '../../../constants/list_shift';
 
 describe('Test extract edited peaks and area under curve', () => {
@@ -99,7 +100,7 @@ describe('Test extract edited peaks and area under curve', () => {
         ],
       },
     ];
-    const presentIntegrationSt = true;
+    const presentIntegrationSt = true as unknown as AnyRecord;
     it('Non-HPLC layout', () => {
       const auc = extractAreaUnderCurve(allIntegrationSt, presentIntegrationSt, LIST_LAYOUT.H1);
       expect(auc).toBeNull();

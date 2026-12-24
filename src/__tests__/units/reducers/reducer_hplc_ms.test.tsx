@@ -94,7 +94,7 @@ describe('Test redux reducer_hplc_ms', () => {
 
     expect(state.uvvis.listWaveLength).toEqual([210, 220]);
     expect(state.uvvis.selectedWaveLength).toEqual(210);
-    expect(state.uvvis.currentSpectrum.pageValue).toEqual(210);
+    expect(state.uvvis.currentSpectrum!.pageValue).toEqual(210);
 
     expect(state.tic.available).toEqual({
       positive: false,
@@ -284,14 +284,14 @@ describe('Test redux reducer_hplc_ms', () => {
     state = hplcMsReducer(state, {
       type: HPLC_MS.UPDATE_HPLCMS_PEAKS,
       payload: {
-        spectrumId: state.uvvis.listWaveLength[0],
+        spectrumId: state.uvvis.listWaveLength![0],
         peaks: [{ x: 1.1, y: 0.11 }],
       },
     } as any);
     state = hplcMsReducer(state, {
       type: HPLC_MS.UPDATE_HPLCMS_INTEGRATIONS,
       payload: {
-        spectrumId: state.uvvis.listWaveLength[0],
+        spectrumId: state.uvvis.listWaveLength![0],
         integration: {
           xExtent: { xL: 1, xU: 1.5 },
           data: { x: [1, 1.5], y: [0.1, 0.15] },
@@ -420,7 +420,7 @@ describe('Test redux reducer_hplc_ms', () => {
     state = hplcMsReducer(state, {
       type: HPLC_MS.UPDATE_HPLCMS_PEAKS,
       payload: {
-        spectrumId: state.uvvis.listWaveLength[0],
+        spectrumId: state.uvvis.listWaveLength![0],
         peaks: [...origPeaks, { x: 5, y: 0.5 }],
       },
     } as any);

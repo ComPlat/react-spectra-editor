@@ -16,8 +16,8 @@ renamed or added since the recordings: the text describes the current editor.
    ```bash
    git clone https://github.com/ComPlat/react-spectra-editor.git
    cd react-spectra-editor
-   yarn install
-   CHEM_SPECTRA_APP_URL=http://localhost:3007 yarn start
+   pnpm install
+   CHEM_SPECTRA_APP_URL=http://localhost:3007 pnpm start
    ```
 
    Then open <http://localhost:4000>. `CHEM_SPECTRA_APP_URL` is the backend's address, and

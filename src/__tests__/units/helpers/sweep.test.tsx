@@ -30,7 +30,7 @@ describe('Test helper for sweep payloads', () => {
       h: 10,
       scales: {
         y: {
-          invert: (value) => value,
+          invert: (value: number) => value,
         },
       },
     };

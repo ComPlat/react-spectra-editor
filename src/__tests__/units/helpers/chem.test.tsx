@@ -16,6 +16,7 @@ import lcMsTicChemstationJcamp from '../../fixtures/lc_ms_jcamp_tic_chemstation'
 import lcMsMzChemstationJcamp from '../../fixtures/lc_ms_jcamp_mz_chemstation';
 import plainJcamp from '../../fixtures/plain_layout_jcamp';
 import irJcamp from '../../fixtures/ir_jcamp';
+import type { AnyRecord } from '../../../types/index';
 
 const buildTicJcamp = ({
   xUnits, unitsLine = '', xValues, yValues,
@@ -112,7 +113,7 @@ describe('Test for chem helper', () => {
   describe('Test extract jcamp file', () => {
     // TODO: need more implementation
     describe('Extract NMR', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(nmr1HJcamp);
@@ -128,7 +129,7 @@ describe('Test for chem helper', () => {
     });
 
     describe('Extract SDM', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(aifJcamp1);
@@ -144,7 +145,7 @@ describe('Test for chem helper', () => {
     });
 
     describe('Extract Emission Spec', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(emissionsJcamp);
@@ -160,7 +161,7 @@ describe('Test for chem helper', () => {
     });
 
     describe('Extract DLS ACF', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(dlsAcfJcamp);
@@ -176,7 +177,7 @@ describe('Test for chem helper', () => {
     });
 
     describe('Extract DLS Intensity', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(dlsIntensityJcamp);
@@ -194,7 +195,7 @@ describe('Test for chem helper', () => {
     // B2: an unrecognised datatype gets PLAIN on entity.layout, spectra[].layout and
     // feature.operation.layout alike, for any host reading the entity directly.
     describe('Extract unrecognized datatype (PLAIN)', () => {
-      let extractedData: { spectra: any, features: any, layout: any };
+      let extractedData: AnyRecord;
 
       beforeAll(() => {
         extractedData = ExtractJcamp(plainJcamp);
@@ -381,10 +382,15 @@ describe('Test for chem helper', () => {
 
   describe('Convert2Peak', () => {
     it('Convert without feature data', () => {
-      const peaksList1 = Convert2Peak(null);
+      const convert2Peak = Convert2Peak as (
+        feature: unknown,
+        threshold?: unknown,
+        offset?: unknown,
+      ) => Array<{ x: number; y: number }>;
+      const peaksList1 = convert2Peak(null);
       expect(peaksList1).toEqual([]);
 
-      const peaksList2 = Convert2Peak({ data: null });
+      const peaksList2 = convert2Peak({ data: null });
       expect(peaksList2).toEqual([]);
     });
 
@@ -468,7 +474,7 @@ describe('Test for chem helper', () => {
       const feature = {
         maxY: 100, maxX: 10, minX: 0, data: [{ x: [1, 2], y: [3, 4] }],
       };
-      expect(convertThresEndPts(feature, '')).toEqual([]);
+      expect(convertThresEndPts(feature, '' as unknown as boolean)).toEqual([]);
     });
   });
 
@@ -597,7 +603,7 @@ describe('Test for chem helper', () => {
       });
     });
 
-    describe('Get the frequency', () => {
+    it('Get the frequency', () => {
       const props = { feature: { observeFrequency: 10.5 } };
       listNMRLayout.forEach((layout) => {
         const state = { layout };
@@ -734,19 +740,25 @@ describe('Test for chem helper', () => {
 
   describe('Test convert to max and min peak for CV layout', () => {
     describe('Do not have max min peaks', () => {
+      const convert2MaxMinPeak = Convert2MaxMinPeak as (
+        layout: unknown,
+        feature?: unknown,
+        offset?: unknown,
+      ) => unknown;
+
       it('Layout is not CV', () => {
-        const peaksList = Convert2MaxMinPeak(LIST_LAYOUT.H1);
+        const peaksList = convert2MaxMinPeak(LIST_LAYOUT.H1);
         expect(peaksList).toBeNull();
       });
 
       it('Layout is CV but does not have feature', () => {
-        const peaksList = Convert2MaxMinPeak(LIST_LAYOUT.CYCLIC_VOLTAMMETRY);
+        const peaksList = convert2MaxMinPeak(LIST_LAYOUT.CYCLIC_VOLTAMMETRY);
         expect(peaksList).toBeNull();
       });
 
       it('Layout is CV but does not have feature data', () => {
         const feature = { data: null };
-        const peaksList = Convert2MaxMinPeak(LIST_LAYOUT.CYCLIC_VOLTAMMETRY, feature);
+        const peaksList = convert2MaxMinPeak(LIST_LAYOUT.CYCLIC_VOLTAMMETRY, feature);
         expect(peaksList).toBeNull();
       });
     });
@@ -1085,7 +1097,10 @@ describe('Test for chem helper', () => {
       }],
     };
     it('When it does not have volta data', () => {
-      const offset = GetCyclicVoltaPreviousShift(null);
+      const offset = (GetCyclicVoltaPreviousShift as (
+        cyclicVolta: unknown,
+        curveIdx?: unknown,
+      ) => number)(null);
       expect(offset).toEqual(0.0);
     });
 

@@ -1,5 +1,7 @@
 import { FORECAST, MANAGER } from '../../../constants/action_type';
 import forecastReducer from '../../../reducers/reducer_forecast';
+import type { ForecastState as ReducerForecastState } from '../../../reducers/reducer_forecast';
+import type { AnyRecord } from '../../../types/index';
 
 describe('Test redux reducer for forecast', () => {
   interface ForecastPrediction {
@@ -28,7 +30,7 @@ describe('Test redux reducer for forecast', () => {
   });
 
   it('Get default state', () => {
-    const newState = forecastReducer(forecastState, action);
+    const newState = forecastReducer(forecastState as ReducerForecastState, action);
     expect(newState).toEqual(forecastState);
   });
 
@@ -37,22 +39,25 @@ describe('Test redux reducer for forecast', () => {
       action.type = FORECAST.INIT_STATUS;
     });
     it('Do not have any payload', () => {
-      const newState = forecastReducer(forecastState, action);
+      const newState = forecastReducer(forecastState as ReducerForecastState, action);
       expect(newState).toEqual(forecastState);
     });
 
     it('Init with payload', () => {
       const payload: ForecastPrediction = { outline: {}, output: {} };
       action.payload = payload;
-      const newState = forecastReducer(forecastState, action);
+      const newState = forecastReducer(forecastState as ReducerForecastState, action);
       expect(newState).toEqual({ ...payload, predictionsByCurve: {} });
     });
 
     it('Keeps each curve\'s tagged predictions', () => {
       const first = { outline: { code: 200 }, output: { result: [{ a: 1 }] }, curveIdx: 0 };
       const second = { outline: { code: 200 }, output: { result: [{ b: 2 }] }, curveIdx: 1 };
-      const init = (predictions) => ({ type: FORECAST.INIT_STATUS, payload: { predictions } });
-      let state = forecastReducer(forecastState, init(first));
+      const init = (predictions: AnyRecord) => ({
+        type: FORECAST.INIT_STATUS,
+        payload: { predictions },
+      });
+      let state = forecastReducer(forecastState as ReducerForecastState, init(first));
       state = forecastReducer(state, init(second));
       expect(state.predictions).toEqual(second);
       expect(state.predictionsByCurve).toEqual({ 0: first, 1: second });
@@ -61,7 +66,7 @@ describe('Test redux reducer for forecast', () => {
     it('Does not tag predictions without a curve index', () => {
       const predictions = { outline: { code: 200 }, output: { result: [] } };
       const state = forecastReducer(
-        forecastState,
+        forecastState as ReducerForecastState,
         { type: FORECAST.INIT_STATUS, payload: { predictions } },
       );
       expect(state.predictionsByCurve).toEqual({});
@@ -113,13 +118,13 @@ describe('Test redux reducer for forecast', () => {
     it('Clear status', () => {
       action.type = FORECAST.CLEAR_STATUS;
 
-      const newState = forecastReducer(forecastState, action);
+      const newState = forecastReducer(forecastState as ReducerForecastState, action);
       expect(newState).toEqual(initState);
     });
 
     it('Reset status', () => {
       action.type = MANAGER.RESETALL;
-      const newState = forecastReducer(forecastState, action);
+      const newState = forecastReducer(forecastState as ReducerForecastState, action);
       expect(newState).toEqual(initState);
     });
   });

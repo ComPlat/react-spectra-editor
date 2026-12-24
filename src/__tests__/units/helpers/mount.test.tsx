@@ -1,16 +1,15 @@
 import { useEffect } from 'react';
 import { render } from '@testing-library/react';
+import * as d3 from 'd3';
 import {
   MountBars, MountPath, MountRef, MountTags,
 } from '../../../helpers/mount';
 import { drawMain } from '../../../components/common/draw';
 import '@testing-library/jest-dom';
 
-const d3 = require('d3');
-
 describe('helpers/mount', () => {
   const enum MountType { TAG, BAR, REF, PATH }
-  function TestComponent({ mountType }) {
+  function TestComponent({ mountType }: { mountType: MountType }) {
     useEffect(() => {
       drawMain('.testsvg', 100, 100);
       const target = d3.select('.d3Svg');
